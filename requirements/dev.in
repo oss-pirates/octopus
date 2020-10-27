@@ -1,0 +1,5 @@
+pytest
+pytest-sugar
+pytest-factoryboy
+pytest-cov
+pytest-django

@@ -1,0 +1,5 @@
+.git
+.venv
+.envrc
+static_files/
+media_files/
