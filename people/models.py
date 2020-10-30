@@ -272,3 +272,14 @@ class PersonEvent(models.Model):
     class Meta:
         verbose_name = "událost osoby"
         verbose_name_plural = "události lidí"
+
+    @classmethod
+    def get_events_list(cls, person):
+        """
+        Vrátí seznam eventů od nejstaršího.
+        """
+        return list(
+            cls.objects.filter(person=person)
+            .values_list("event", flat=True)
+            .order_by("-date")
+        )

@@ -136,3 +136,24 @@ def test_person_event__no_effect_on_status(
     person = person_factory(status=initial_status)
     person_event_factory(person=person, event=event)
     assert person.status == initial_status
+
+
+def test_person_event__get_events_list(person_factory, person_event_factory):
+    person = person_factory()
+    another = person_factory()
+
+    person_event_factory(
+        person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
+    )
+    person_event_factory(
+        person=another, date=date(2020, 1, 2), event=PersonEvent.NOTIFICATION_SENT
+    )
+    person_event_factory(
+        person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_APPLICATION
+    )
+
+    expected = [
+        PersonEvent.SUPPORTER_APPLICATION,
+        PersonEvent.REGISTRATION,
+    ]
+    assert PersonEvent.get_events_list(person) == expected
