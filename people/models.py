@@ -270,10 +270,12 @@ class PersonEvent(models.Model):
     set_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True
     )
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         verbose_name = "událost osoby"
         verbose_name_plural = "události lidí"
+        ordering = ("-date", "-created_at")
 
     def save(self, *args, **kwargs):
         if self.event == PersonEvent.SUPPORTER_APPLICATION:
@@ -357,8 +359,4 @@ class PersonEvent(models.Model):
         """
         Vrátí seznam eventů od nejnovějšího.
         """
-        return list(
-            cls.objects.filter(person=person)
-            .values_list("event", flat=True)
-            .order_by("-date")
-        )
+        return list(cls.objects.filter(person=person).values_list("event", flat=True))

@@ -159,6 +159,25 @@ def test_person_event__get_events_list(person_factory, person_event_factory):
     assert PersonEvent.get_events_list(person) == expected
 
 
+def test_person_event__get_events_list__ordering(person, person_event_factory):
+    person_event_factory(
+        person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
+    )
+    person_event_factory(
+        person=person, date=date(2020, 1, 2), event=PersonEvent.NOTIFICATION_SENT
+    )
+    person_event_factory(
+        person=person, date=date(2020, 1, 1), event=PersonEvent.SUPPORTER_APPLICATION
+    )
+
+    expected = [
+        PersonEvent.NOTIFICATION_SENT,
+        PersonEvent.SUPPORTER_APPLICATION,
+        PersonEvent.REGISTRATION,
+    ]
+    assert PersonEvent.get_events_list(person) == expected
+
+
 def test_person_event__verification(person_factory, person_event_factory):
     person = person_factory(is_verified=False)
     person_event_factory(person=person, event=PersonEvent.VERIFICATION)
