@@ -121,7 +121,7 @@ def test_person__official_name__no_name(person_factory):
     assert person.official_name == "bezejmenný 42"
 
 
-@pytest.mark.parametrize("initial_status", all_statuses)
+@pytest.mark.parametrize("initial_status", [s for s, _ in Person.STATUS_CHOICES])
 @pytest.mark.parametrize(
     "event",
     [
@@ -157,3 +157,48 @@ def test_person_event__get_events_list(person_factory, person_event_factory):
         PersonEvent.REGISTRATION,
     ]
     assert PersonEvent.get_events_list(person) == expected
+
+
+def test_person_event__verification(person_factory, person_event_factory):
+    person = person_factory(is_verified=False)
+    person_event_factory(person=person, event=PersonEvent.VERIFICATION)
+    person.refresh_from_db(fields=["is_verified"])
+    assert person.is_verified is True
+
+
+def test_person_event__verification_cancel(person_factory, person_event_factory):
+    person = person_factory(is_verified=True)
+    person_event_factory(person=person, event=PersonEvent.VERIFICATION_CANCEL)
+    person.refresh_from_db(fields=["is_verified"])
+    assert person.is_verified is False
+
+
+def test_person_event__verification_cancel__of_supporter(
+    person_factory, person_event_factory
+):
+    person = person_factory(is_verified=True, status=Person.SUPPORTER)
+    person_event_factory(person=person, event=PersonEvent.VERIFICATION_CANCEL)
+    person.refresh_from_db(fields=["is_verified", "status"])
+    assert person.is_verified is False
+    assert person.status == Person.ORDINARY
+
+
+def test_person_event__supporter_begin(person_factory, person_event_factory):
+    person = person_factory(status=Person.ORDINARY)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.SUPPORTER
+
+
+def test_person_event__supporter_end(person_factory, person_event_factory):
+    person = person_factory(status=Person.SUPPORTER)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_END)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.ORDINARY
+
+
+def test_person_event__supporter_end_requested(person_factory, person_event_factory):
+    person = person_factory(status=Person.SUPPORTER)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_END_REQUESTED)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.ORDINARY

@@ -229,6 +229,7 @@ class PersonEvent(models.Model):
     SUPPORTER_APPLICATION = "supporter_application"
     SUPPORTER_BEGIN = "supporter_begin"
     SUPPORTER_END = "supporter_end"
+    SUPPORTER_END_REQUESTED = "supporter_end_requested"
     MEMBERSHIP_APPLICATION = "membership_application"
     MEMBERSHIP_VOTE = "membership_vote"
     MEMBERSHIP_BEGIN = "membership_begin"
@@ -246,6 +247,7 @@ class PersonEvent(models.Model):
         (SUPPORTER_APPLICATION, "RegP - žádost"),
         (SUPPORTER_BEGIN, "RegP - vznik"),
         (SUPPORTER_END, "RegP - ukončení"),
+        (SUPPORTER_END_REQUESTED, "RegP - ukončení na žádost"),
         (MEMBERSHIP_APPLICATION, "členství - žádost"),
         (MEMBERSHIP_VOTE, "členství - hlasování"),
         (MEMBERSHIP_BEGIN, "členství - vznik"),
@@ -273,10 +275,87 @@ class PersonEvent(models.Model):
         verbose_name = "událost osoby"
         verbose_name_plural = "události lidí"
 
+    def save(self, *args, **kwargs):
+        if self.event == PersonEvent.SUPPORTER_APPLICATION:
+            if not self.person.can_apply_for_supporter:
+                # TODO
+                raise ValueError()
+
+        super().save(*args, **kwargs)
+
+        if self.event == PersonEvent.VERIFICATION:
+            self.person.is_verified = True
+            self.person._change_reason = f"Událost: {self.get_event_display()}"
+            self.person.save()
+
+        if self.event == PersonEvent.VERIFICATION_CANCEL:
+            self.person.is_verified = False
+            self.person._change_reason = f"Událost: {self.get_event_display()}"
+            self.person.save()
+
+        if self.event == PersonEvent.SUPPORTER_BEGIN:
+            self.person.status = Person.SUPPORTER
+            self.person._change_reason = f"Událost: {self.get_event_display()}"
+            self.person.save()
+
+        if self.event == PersonEvent.SUPPORTER_END:
+            self.person.status = Person.ORDINARY
+            self.person._change_reason = f"Událost: {self.get_event_display()}"
+            self.person.save()
+
+        if self.event == PersonEvent.SUPPORTER_END_REQUESTED:
+            self.person.status = Person.ORDINARY
+            self.person._change_reason = f"Událost: {self.get_event_display()}"
+            self.person.save()
+
+        if self.event == PersonEvent.SUPPORTER_APPLICATION and self.person.is_verified:
+            PersonEvent.objects.create(
+                person=self.person,
+                date=self.date,
+                event=PersonEvent.SUPPORTER_BEGIN,
+                is_system=True,
+                note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
+            )
+
+        if (
+            self.event == PersonEvent.VERIFICATION
+            and self.person.status == Person.ORDINARY
+        ):
+            events = PersonEvent.get_events_list(self.person)
+            if PersonEvent.SUPPORTER_APPLICATION in events:
+                valid_application = True
+
+                if PersonEvent.SUPPORTER_END_REQUESTED in events:
+                    if events.index(PersonEvent.SUPPORTER_END_REQUESTED) < events.index(
+                        PersonEvent.SUPPORTER_APPLICATION
+                    ):
+                        valid_application = False
+
+                if valid_application:
+                    PersonEvent.objects.create(
+                        person=self.person,
+                        date=self.date,
+                        event=PersonEvent.SUPPORTER_BEGIN,
+                        is_system=True,
+                        note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
+                    )
+
+        if (
+            self.event == PersonEvent.VERIFICATION_CANCEL
+            and self.person.status == Person.SUPPORTER
+        ):
+            PersonEvent.objects.create(
+                person=self.person,
+                date=self.date,
+                event=PersonEvent.SUPPORTER_END,
+                is_system=True,
+                note="Zrušen status registrovaného příznivce na základě storna ověření identity.",
+            )
+
     @classmethod
     def get_events_list(cls, person):
         """
-        Vrátí seznam eventů od nejstaršího.
+        Vrátí seznam eventů od nejnovějšího.
         """
         return list(
             cls.objects.filter(person=person)
