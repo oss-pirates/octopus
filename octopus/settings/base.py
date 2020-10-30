@@ -169,3 +169,5 @@ if SENTRY_DSN:
 
 # CUSTOM SETTINGS
 # ------------------------------------------------------------------------------
+
+SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True

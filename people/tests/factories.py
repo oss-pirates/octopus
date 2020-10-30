@@ -1,0 +1,29 @@
+from factory import Faker, SubFactory
+from factory.django import DjangoModelFactory
+
+from ..models import Person, PersonEvent
+
+
+class PersonFactory(DjangoModelFactory):
+    official_first_name = Faker("first_name")
+    official_last_name = Faker("last_name")
+    display_first_name = Faker("first_name")
+    display_last_name = Faker("last_name")
+    degree_before_name = Faker("prefix_nonbinary")
+    degree_after_name = Faker("suffix_nonbinary")
+    birth_date = Faker("date_of_birth")
+    registration_email = Faker("ascii_email")
+    contact_email = Faker("ascii_email")
+    username = Faker("user_name")
+
+    class Meta:
+        model = Person
+
+
+class PersonEventFactory(DjangoModelFactory):
+    person = SubFactory(PersonFactory)
+    date = Faker("date_this_decade")
+    is_system = False
+
+    class Meta:
+        model = PersonEvent
