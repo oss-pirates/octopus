@@ -33,6 +33,7 @@ DATABASES["default"]["ATOMIC_REQUESTS"] = True
 # APPS
 # ------------------------------------------------------------------------------
 INSTALLED_APPS = [
+    "people",
     "users",
     "pirates",
     "simple_history",
