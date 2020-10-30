@@ -178,6 +178,40 @@ class Person(models.Model):
         verbose_name = "osoba"
         verbose_name_plural = "lidé"
 
+    def __str__(self):
+        return f"Person {self.id}: {self.display_name}"
+
+    @property
+    def display_name(self):
+        """
+        Uživatelem preferované jméno pro zobrazení na systémech strany. Bez titulů.
+        """
+        display_names = [self.display_first_name, self.display_last_name]
+        if any(display_names):
+            return " ".join(name for name in display_names if name)
+
+        official_names = [self.official_first_name, self.official_last_name]
+        if any(official_names):
+            return " ".join(name for name in official_names if name)
+
+        return f"bezejmenný {self.id}"
+
+    @property
+    def official_name(self):
+        """
+        Úřední jméno s tituly. Např. na kandidátní listiny.
+        """
+        parts = [
+            self.degree_before_name,
+            self.official_first_name,
+            self.official_last_name,
+            self.degree_after_name,
+        ]
+        if any(parts):
+            return " ".join(part for part in parts if part)
+
+        return f"bezejmenný {self.id}"
+
 
 class PersonEvent(models.Model):
     """
@@ -197,6 +231,7 @@ class PersonEvent(models.Model):
     REMINDER_SENT = "reminder_sent"
     REGISTRATION = "registration"
     VERIFICATION = "verification"
+    VERIFICATION_CANCEL = "verification_cancel"
     DEATH = "death"
 
     EVENT_CHOICES = (
@@ -213,6 +248,7 @@ class PersonEvent(models.Model):
         (REMINDER_SENT, "upomínka platby"),
         (REGISTRATION, "registrace"),
         (VERIFICATION, "ověření identity"),
+        (VERIFICATION_CANCEL, "storno ověření identity"),
         (DEATH, "úmrtí"),
     )
 
