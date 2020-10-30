@@ -212,6 +212,14 @@ class Person(models.Model):
 
         return f"bezejmenný {self.id}"
 
+    @property
+    def can_apply_for_supporter(self):
+        return self.status == self.ORDINARY
+
+    @property
+    def can_apply_for_membership(self):
+        return self.status in [self.ORDINARY, self.SUPPORTER]
+
 
 class PersonEvent(models.Model):
     """

@@ -8,6 +8,36 @@ pytestmark = pytest.mark.django_db
 
 
 @pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.ORDINARY, True),
+        (Person.SUPPORTER, False),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_person__can_apply_for_supporter(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.can_apply_for_supporter is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.ORDINARY, True),
+        (Person.SUPPORTER, True),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_person__can_apply_for_membership(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.can_apply_for_membership is expected
+
+
+@pytest.mark.parametrize(
     "display_first_name, display_last_name, expected",
     [
         ("Henry", "Morgan", "Henry Morgan"),
@@ -89,3 +119,20 @@ def test_person__official_name__no_name(person_factory):
         degree_after_name=None,
     )
     assert person.official_name == "bezejmenný 42"
+
+
+@pytest.mark.parametrize("initial_status", all_statuses)
+@pytest.mark.parametrize(
+    "event",
+    [
+        PersonEvent.REGISTRATION,
+        PersonEvent.NOTIFICATION_SENT,
+        PersonEvent.REMINDER_SENT,
+    ],
+)
+def test_person_event__no_effect_on_status(
+    initial_status, event, person_factory, person_event_factory
+):
+    person = person_factory(status=initial_status)
+    person_event_factory(person=person, event=event)
+    assert person.status == initial_status
