@@ -8,17 +8,19 @@ class Person(models.Model):
     Model reprezentující (meta)fyzickou osobu.
     """
 
-    ORDINARY = "ordinary"
+    CITIZEN = "citizen"
     SUPPORTER = "supporter"
     MEMBER = "member"
-    SUSPENDED = "suspended"
+    SUSPENDED_MEMBER = "suspended_member"
+    SUSPENDED_SUPPORTER = "suspended_supporter"
     DEAD = "dead"
 
     STATUS_CHOICES = (
-        (ORDINARY, "kdokoliv"),
-        (SUPPORTER, "registrovaný příznivec"),
+        (CITIZEN, "občan"),
+        (SUPPORTER, "RegP"),
         (MEMBER, "člen"),
-        (SUSPENDED, "pozastavené členství"),
+        (SUSPENDED_MEMBER, "PozČ"),
+        (SUSPENDED_SUPPORTER, "PozRegP"),
         (DEAD, "nežije"),
     )
 
@@ -35,6 +37,11 @@ class Person(models.Model):
     MALE = "M"
     FEMALE = "F"
     NONBINARY = "X"
+
+    SEX_CHOICES = (
+        (MALE, "muž"),
+        (FEMALE, "žena"),
+    )
 
     GENDER_CHOICES = (
         (MALE, "muž"),
@@ -59,7 +66,7 @@ class Person(models.Model):
     # status
 
     status = models.CharField(
-        "status", max_length=30, choices=STATUS_CHOICES, default=ORDINARY, db_index=True
+        "status", max_length=30, choices=STATUS_CHOICES, default=CITIZEN, db_index=True
     )
     is_verified = models.BooleanField("identita ověřena", default=False)
     note = models.TextField("poznámka", null=True, blank=True)
@@ -85,8 +92,11 @@ class Person(models.Model):
         "tituly za jménem", max_length=255, null=True, blank=True
     )
     birth_date = models.DateField("datum narození", null=True, blank=True)
+    official_sex = models.CharField(
+        "úřední pohlaví", max_length=1, choices=SEX_CHOICES, null=True, blank=True
+    )
     gender = models.CharField(
-        "pohlaví", max_length=1, choices=GENDER_CHOICES, null=True, blank=True
+        "gender", max_length=1, choices=GENDER_CHOICES, null=True, blank=True
     )
     citizenship = models.CharField("občanství", max_length=255, null=True, blank=True)
     occupation = models.CharField("povolání", max_length=255, null=True, blank=True)
@@ -214,11 +224,11 @@ class Person(models.Model):
 
     @property
     def can_apply_for_supporter(self):
-        return self.status == self.ORDINARY
+        return self.status == self.CITIZEN
 
     @property
     def can_apply_for_membership(self):
-        return self.status in [self.ORDINARY, self.SUPPORTER]
+        return self.status in [self.CITIZEN, self.SUPPORTER]
 
 
 class PersonEvent(models.Model):
@@ -226,39 +236,55 @@ class PersonEvent(models.Model):
     Záznamy událostí, které obvykle mají vliv na status osoby.
     """
 
-    SUPPORTER_APPLICATION = "supporter_application"
+    REGISTRATION = "registration"
+    VERIFICATION_APPLIED = "verification_applied"
+    VERIFICATION_DONE = "verification_done"
+    VERIFICATION_CANCELLED = "verification_cancelled"
+    SUPPORTER_APPLIED = "supporter_applied"
+    SUPPORTER_ACCEPTED = "supporter_accepted"
     SUPPORTER_BEGIN = "supporter_begin"
     SUPPORTER_END = "supporter_end"
     SUPPORTER_END_REQUESTED = "supporter_end_requested"
+    SUPPORTER_SUSPENDED = "supporter_suspended"
+    SUPPORTER_RENEWED = "supporter_renewed"
+    MEMBERSHIP_APPLIED = "membership_applied"
+    MEMBERSHIP_ACCEPTED = "membership_accepted"
     MEMBERSHIP_APPLICATION = "membership_application"
-    MEMBERSHIP_VOTE = "membership_vote"
     MEMBERSHIP_BEGIN = "membership_begin"
     MEMBERSHIP_END = "membership_end"
+    MEMBERSHIP_EXPULSED = "membership_expulsed"
     SUSPENSION_BEGIN = "suspension_begin"
+    SUSPENSION_PAYMENT = "suspension_payment"
     SUSPENSION_END = "suspension_end"
-    NOTIFICATION_SENT = "notification_sent"
-    REMINDER_SENT = "reminder_sent"
-    REGISTRATION = "registration"
-    VERIFICATION = "verification"
-    VERIFICATION_CANCEL = "verification_cancel"
+    PAYMENT_DONE = "payment_done"
+    PAYMENT_NOTIFICATION = "payment_notification"
+    PAYMENT_REMINDER = "payment_reminder"
     DEATH = "death"
 
     EVENT_CHOICES = (
-        (SUPPORTER_APPLICATION, "RegP - žádost"),
+        (REGISTRATION, "registrace"),
+        (VERIFICATION_APPLIED, "ověření - žádost"),
+        (VERIFICATION_DONE, "ověření - provedeno"),
+        (VERIFICATION_CANCELLED, "ověření - storno"),
+        (SUPPORTER_APPLIED, "RegP - žádost"),
+        (SUPPORTER_ACCEPTED, "RegP - přijetí"),
         (SUPPORTER_BEGIN, "RegP - vznik"),
         (SUPPORTER_END, "RegP - ukončení"),
         (SUPPORTER_END_REQUESTED, "RegP - ukončení na žádost"),
-        (MEMBERSHIP_APPLICATION, "členství - žádost"),
-        (MEMBERSHIP_VOTE, "členství - hlasování"),
+        (SUPPORTER_SUSPENDED, "RegP - pozastavení"),
+        (SUPPORTER_RENEWED, "RegP - ověření"),
+        (MEMBERSHIP_APPLIED, "členství - žádost"),
+        (MEMBERSHIP_ACCEPTED, "členství - přijetí"),
+        (MEMBERSHIP_APPLICATION, "členství - přihláška"),
         (MEMBERSHIP_BEGIN, "členství - vznik"),
         (MEMBERSHIP_END, "členství - ukončení"),
+        (MEMBERSHIP_EXPULSED, "členství - vyloučení"),
         (SUSPENSION_BEGIN, "pozastaveno - začátek"),
+        (SUSPENSION_PAYMENT, "pozastaveno - příspěvek"),
         (SUSPENSION_END, "pozastaveno - konec"),
-        (NOTIFICATION_SENT, "notifikace platby"),
-        (REMINDER_SENT, "upomínka platby"),
-        (REGISTRATION, "registrace"),
-        (VERIFICATION, "ověření identity"),
-        (VERIFICATION_CANCEL, "storno ověření identity"),
+        (PAYMENT_DONE, "platba - provedena"),
+        (PAYMENT_NOTIFICATION, "platba - notifikace"),
+        (PAYMENT_REMINDER, "platba - upomínka"),
         (DEATH, "úmrtí"),
     )
 
@@ -278,19 +304,19 @@ class PersonEvent(models.Model):
         ordering = ("-date", "-created_at")
 
     def save(self, *args, **kwargs):
-        if self.event == PersonEvent.SUPPORTER_APPLICATION:
+        if self.event == PersonEvent.SUPPORTER_APPLIED:
             if not self.person.can_apply_for_supporter:
                 # TODO
                 raise ValueError()
 
         super().save(*args, **kwargs)
 
-        if self.event == PersonEvent.VERIFICATION:
+        if self.event == PersonEvent.VERIFICATION_DONE:
             self.person.is_verified = True
             self.person._change_reason = f"Událost: {self.get_event_display()}"
             self.person.save()
 
-        if self.event == PersonEvent.VERIFICATION_CANCEL:
+        if self.event == PersonEvent.VERIFICATION_CANCELLED:
             self.person.is_verified = False
             self.person._change_reason = f"Událost: {self.get_event_display()}"
             self.person.save()
@@ -301,16 +327,16 @@ class PersonEvent(models.Model):
             self.person.save()
 
         if self.event == PersonEvent.SUPPORTER_END:
-            self.person.status = Person.ORDINARY
+            self.person.status = Person.CITIZEN
             self.person._change_reason = f"Událost: {self.get_event_display()}"
             self.person.save()
 
         if self.event == PersonEvent.SUPPORTER_END_REQUESTED:
-            self.person.status = Person.ORDINARY
+            self.person.status = Person.CITIZEN
             self.person._change_reason = f"Událost: {self.get_event_display()}"
             self.person.save()
 
-        if self.event == PersonEvent.SUPPORTER_APPLICATION and self.person.is_verified:
+        if self.event == PersonEvent.SUPPORTER_APPLIED and self.person.is_verified:
             PersonEvent.objects.create(
                 person=self.person,
                 date=self.date,
@@ -320,16 +346,16 @@ class PersonEvent(models.Model):
             )
 
         if (
-            self.event == PersonEvent.VERIFICATION
-            and self.person.status == Person.ORDINARY
+            self.event == PersonEvent.VERIFICATION_DONE
+            and self.person.status == Person.CITIZEN
         ):
             events = PersonEvent.get_events_list(self.person)
-            if PersonEvent.SUPPORTER_APPLICATION in events:
+            if PersonEvent.SUPPORTER_APPLIED in events:
                 valid_application = True
 
                 if PersonEvent.SUPPORTER_END_REQUESTED in events:
                     if events.index(PersonEvent.SUPPORTER_END_REQUESTED) < events.index(
-                        PersonEvent.SUPPORTER_APPLICATION
+                        PersonEvent.SUPPORTER_APPLIED
                     ):
                         valid_application = False
 
@@ -343,7 +369,7 @@ class PersonEvent(models.Model):
                     )
 
         if (
-            self.event == PersonEvent.VERIFICATION_CANCEL
+            self.event == PersonEvent.VERIFICATION_CANCELLED
             and self.person.status == Person.SUPPORTER
         ):
             PersonEvent.objects.create(

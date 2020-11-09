@@ -7,23 +7,23 @@ from ..models import Person, PersonEvent
 pytestmark = pytest.mark.django_db
 
 
-def test_ordinary_to_supporter_flow_1(person, person_event_factory):
-    assert person.status == Person.ORDINARY
+def test_citizen_to_supporter_flow_1(person, person_event_factory):
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
         person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.SUPPORTER_APPLICATION
+        person=person, date=date(2020, 1, 2), event=PersonEvent.SUPPORTER_APPLIED
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
-        person=person, date=date(2020, 1, 3), event=PersonEvent.VERIFICATION
+        person=person, date=date(2020, 1, 3), event=PersonEvent.VERIFICATION_DONE
     )
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
@@ -37,29 +37,29 @@ def test_ordinary_to_supporter_flow_1(person, person_event_factory):
 
     assert PersonEvent.get_events_list(person) == [
         PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.VERIFICATION,
-        PersonEvent.SUPPORTER_APPLICATION,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
     ]
 
 
-def test_ordinary_to_supporter_flow_2(person, person_event_factory):
-    assert person.status == Person.ORDINARY
+def test_citizen_to_supporter_flow_2(person, person_event_factory):
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
         person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.VERIFICATION
+        person=person, date=date(2020, 1, 2), event=PersonEvent.VERIFICATION_DONE
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
-        person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_APPLICATION
+        person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_APPLIED
     )
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
@@ -73,21 +73,21 @@ def test_ordinary_to_supporter_flow_2(person, person_event_factory):
 
     assert PersonEvent.get_events_list(person) == [
         PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_APPLICATION,
-        PersonEvent.VERIFICATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
         PersonEvent.REGISTRATION,
     ]
 
 
 def test_old_supporter_got_reverified_and_applied_again(person, person_event_factory):
     person_event_factory(
-        person=person, date=date(2020, 1, 1), event=PersonEvent.SUPPORTER_APPLICATION
+        person=person, date=date(2020, 1, 1), event=PersonEvent.SUPPORTER_APPLIED
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.VERIFICATION
+        person=person, date=date(2020, 1, 2), event=PersonEvent.VERIFICATION_DONE
     )
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
@@ -103,22 +103,22 @@ def test_old_supporter_got_reverified_and_applied_again(person, person_event_fac
         person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_END_REQUESTED
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
-        person=person, date=date(2020, 1, 4), event=PersonEvent.VERIFICATION_CANCEL
+        person=person, date=date(2020, 1, 4), event=PersonEvent.VERIFICATION_CANCELLED
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
-        person=person, date=date(2020, 1, 5), event=PersonEvent.VERIFICATION
+        person=person, date=date(2020, 1, 5), event=PersonEvent.VERIFICATION_DONE
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY  # important!
+    assert person.status == Person.CITIZEN  # important!
 
     person_event_factory(
-        person=person, date=date(2020, 1, 6), event=PersonEvent.SUPPORTER_APPLICATION
+        person=person, date=date(2020, 1, 6), event=PersonEvent.SUPPORTER_APPLIED
     )
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
@@ -132,25 +132,25 @@ def test_old_supporter_got_reverified_and_applied_again(person, person_event_fac
 
     assert PersonEvent.get_events_list(person) == [
         PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_APPLICATION,
-        PersonEvent.VERIFICATION,
-        PersonEvent.VERIFICATION_CANCEL,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_CANCELLED,
         PersonEvent.SUPPORTER_END_REQUESTED,
         PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.VERIFICATION,
-        PersonEvent.SUPPORTER_APPLICATION,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_APPLIED,
     ]
 
 
 def test_supporter_verification_cancelled_and_renewed(person, person_event_factory):
     person_event_factory(
-        person=person, date=date(2020, 1, 1), event=PersonEvent.VERIFICATION
+        person=person, date=date(2020, 1, 1), event=PersonEvent.VERIFICATION_DONE
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
     person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.SUPPORTER_APPLICATION
+        person=person, date=date(2020, 1, 2), event=PersonEvent.SUPPORTER_APPLIED
     )
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
@@ -163,10 +163,10 @@ def test_supporter_verification_cancelled_and_renewed(person, person_event_facto
     ).exists()
 
     person_event_factory(
-        person=person, date=date(2020, 1, 3), event=PersonEvent.VERIFICATION_CANCEL
+        person=person, date=date(2020, 1, 3), event=PersonEvent.VERIFICATION_CANCELLED
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY  # important!
+    assert person.status == Person.CITIZEN  # important!
     assert PersonEvent.objects.filter(
         person=person,
         date=date(2020, 1, 3),
@@ -176,7 +176,7 @@ def test_supporter_verification_cancelled_and_renewed(person, person_event_facto
     ).exists()
 
     person_event_factory(
-        person=person, date=date(2020, 1, 4), event=PersonEvent.VERIFICATION
+        person=person, date=date(2020, 1, 4), event=PersonEvent.VERIFICATION_DONE
     )
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
@@ -190,10 +190,10 @@ def test_supporter_verification_cancelled_and_renewed(person, person_event_facto
 
     assert PersonEvent.get_events_list(person) == [
         PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.VERIFICATION,
+        PersonEvent.VERIFICATION_DONE,
         PersonEvent.SUPPORTER_END,
-        PersonEvent.VERIFICATION_CANCEL,
+        PersonEvent.VERIFICATION_CANCELLED,
         PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_APPLICATION,
-        PersonEvent.VERIFICATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
     ]

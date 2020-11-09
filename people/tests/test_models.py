@@ -10,10 +10,11 @@ pytestmark = pytest.mark.django_db
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.ORDINARY, True),
+        (Person.CITIZEN, True),
         (Person.SUPPORTER, False),
         (Person.MEMBER, False),
-        (Person.SUSPENDED, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
         (Person.DEAD, False),
     ],
 )
@@ -25,10 +26,11 @@ def test_person__can_apply_for_supporter(person_factory, status, expected):
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.ORDINARY, True),
+        (Person.CITIZEN, True),
         (Person.SUPPORTER, True),
         (Person.MEMBER, False),
-        (Person.SUSPENDED, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
         (Person.DEAD, False),
     ],
 )
@@ -126,8 +128,8 @@ def test_person__official_name__no_name(person_factory):
     "event",
     [
         PersonEvent.REGISTRATION,
-        PersonEvent.NOTIFICATION_SENT,
-        PersonEvent.REMINDER_SENT,
+        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.PAYMENT_REMINDER,
     ],
 )
 def test_person_event__no_effect_on_status(
@@ -146,14 +148,14 @@ def test_person_event__get_events_list(person_factory, person_event_factory):
         person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
     )
     person_event_factory(
-        person=another, date=date(2020, 1, 2), event=PersonEvent.NOTIFICATION_SENT
+        person=another, date=date(2020, 1, 2), event=PersonEvent.PAYMENT_NOTIFICATION
     )
     person_event_factory(
-        person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_APPLICATION
+        person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_APPLIED
     )
 
     expected = [
-        PersonEvent.SUPPORTER_APPLICATION,
+        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
     ]
     assert PersonEvent.get_events_list(person) == expected
@@ -164,15 +166,15 @@ def test_person_event__get_events_list__ordering(person, person_event_factory):
         person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
     )
     person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.NOTIFICATION_SENT
+        person=person, date=date(2020, 1, 2), event=PersonEvent.PAYMENT_NOTIFICATION
     )
     person_event_factory(
-        person=person, date=date(2020, 1, 1), event=PersonEvent.SUPPORTER_APPLICATION
+        person=person, date=date(2020, 1, 1), event=PersonEvent.SUPPORTER_APPLIED
     )
 
     expected = [
-        PersonEvent.NOTIFICATION_SENT,
-        PersonEvent.SUPPORTER_APPLICATION,
+        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
     ]
     assert PersonEvent.get_events_list(person) == expected
@@ -180,14 +182,14 @@ def test_person_event__get_events_list__ordering(person, person_event_factory):
 
 def test_person_event__verification(person_factory, person_event_factory):
     person = person_factory(is_verified=False)
-    person_event_factory(person=person, event=PersonEvent.VERIFICATION)
+    person_event_factory(person=person, event=PersonEvent.VERIFICATION_DONE)
     person.refresh_from_db(fields=["is_verified"])
     assert person.is_verified is True
 
 
 def test_person_event__verification_cancel(person_factory, person_event_factory):
     person = person_factory(is_verified=True)
-    person_event_factory(person=person, event=PersonEvent.VERIFICATION_CANCEL)
+    person_event_factory(person=person, event=PersonEvent.VERIFICATION_CANCELLED)
     person.refresh_from_db(fields=["is_verified"])
     assert person.is_verified is False
 
@@ -196,14 +198,14 @@ def test_person_event__verification_cancel__of_supporter(
     person_factory, person_event_factory
 ):
     person = person_factory(is_verified=True, status=Person.SUPPORTER)
-    person_event_factory(person=person, event=PersonEvent.VERIFICATION_CANCEL)
+    person_event_factory(person=person, event=PersonEvent.VERIFICATION_CANCELLED)
     person.refresh_from_db(fields=["is_verified", "status"])
     assert person.is_verified is False
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
 
 def test_person_event__supporter_begin(person_factory, person_event_factory):
-    person = person_factory(status=Person.ORDINARY)
+    person = person_factory(status=Person.CITIZEN)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
@@ -213,11 +215,11 @@ def test_person_event__supporter_end(person_factory, person_event_factory):
     person = person_factory(status=Person.SUPPORTER)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_END)
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
 
 
 def test_person_event__supporter_end_requested(person_factory, person_event_factory):
     person = person_factory(status=Person.SUPPORTER)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_END_REQUESTED)
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.ORDINARY
+    assert person.status == Person.CITIZEN
