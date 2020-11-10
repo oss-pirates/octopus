@@ -299,20 +299,20 @@ def test_person_event__person_changes__supporter_end_requested(
     assert person.status == Person.CITIZEN
 
 
-def test_person_event__person_changes__supporter_suspended(
+def test_person_event__person_changes__supporter_suspension_begin(
     person_factory, person_event_factory
 ):
     person = person_factory(status=Person.SUPPORTER)
-    person_event_factory(person=person, event=PersonEvent.SUPPORTER_SUSPENDED)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_SUSPENSION_BEGIN)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUSPENDED_SUPPORTER
 
 
-def test_person_event__person_changes__supporter_renewed(
+def test_person_event__person_changes__supporter_suspension_end(
     person_factory, person_event_factory
 ):
     person = person_factory(status=Person.SUSPENDED_SUPPORTER)
-    person_event_factory(person=person, event=PersonEvent.SUPPORTER_RENEWED)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_SUSPENSION_END)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
 

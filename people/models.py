@@ -275,8 +275,8 @@ class PersonEvent(models.Model):
     SUPPORTER_BEGIN = "supporter_begin"
     SUPPORTER_END = "supporter_end"
     SUPPORTER_END_REQUESTED = "supporter_end_requested"
-    SUPPORTER_SUSPENDED = "supporter_suspended"
-    SUPPORTER_RENEWED = "supporter_renewed"
+    SUPPORTER_SUSPENSION_BEGIN = "supporter_suspension_begin"
+    SUPPORTER_SUSPENSION_END = "supporter_suspension_end"
     MEMBERSHIP_APPLIED = "membership_applied"
     MEMBERSHIP_ACCEPTED = "membership_accepted"
     MEMBERSHIP_APPLICATION = "membership_application"
@@ -301,8 +301,8 @@ class PersonEvent(models.Model):
         (SUPPORTER_BEGIN, "RegP - vznik"),
         (SUPPORTER_END, "RegP - ukončení"),
         (SUPPORTER_END_REQUESTED, "RegP - ukončení na žádost"),
-        (SUPPORTER_SUSPENDED, "RegP - pozastavení"),
-        (SUPPORTER_RENEWED, "RegP - ověření"),
+        (SUPPORTER_SUSPENSION_BEGIN, "PozRegP - začátek"),
+        (SUPPORTER_SUSPENSION_END, "PozRegP - konec"),
         (MEMBERSHIP_APPLIED, "členství - žádost"),
         (MEMBERSHIP_ACCEPTED, "členství - přijetí"),
         (MEMBERSHIP_APPLICATION, "členství - přihláška"),
@@ -359,11 +359,11 @@ class PersonEvent(models.Model):
             self.person.status = Person.CITIZEN
             changed = True
 
-        elif self.event == PersonEvent.SUPPORTER_SUSPENDED:
+        elif self.event == PersonEvent.SUPPORTER_SUSPENSION_BEGIN:
             self.person.status = Person.SUSPENDED_SUPPORTER
             changed = True
 
-        elif self.event == PersonEvent.SUPPORTER_RENEWED:
+        elif self.event == PersonEvent.SUPPORTER_SUSPENSION_END:
             self.person.status = Person.SUPPORTER
             changed = True
 
@@ -489,8 +489,8 @@ EVENT_RESTRICTIONS = {
     PersonEvent.SUPPORTER_BEGIN: {Person.CITIZEN},
     PersonEvent.SUPPORTER_END: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
     PersonEvent.SUPPORTER_END_REQUESTED: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
-    PersonEvent.SUPPORTER_SUSPENDED: {Person.SUPPORTER},
-    PersonEvent.SUPPORTER_RENEWED: {Person.SUSPENDED_SUPPORTER},
+    PersonEvent.SUPPORTER_SUSPENSION_BEGIN: {Person.SUPPORTER},
+    PersonEvent.SUPPORTER_SUSPENSION_END: {Person.SUSPENDED_SUPPORTER},
     PersonEvent.MEMBERSHIP_APPLIED: {Person.CITIZEN, Person.SUPPORTER},
     PersonEvent.MEMBERSHIP_ACCEPTED: {Person.CITIZEN, Person.SUPPORTER},
     PersonEvent.MEMBERSHIP_APPLICATION: {Person.CITIZEN, Person.SUPPORTER},
