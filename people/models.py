@@ -110,6 +110,10 @@ class Person(models.Model):
     registration_email = models.EmailField(
         "registrační email", unique=True, null=True, blank=True
     )
+    # lowercase kopie kvůli unikátnosti
+    registration_email_clean = models.EmailField(
+        "čistý registrační email", unique=True, null=True, blank=True
+    )
     contact_email = models.EmailField("kontaktní email", null=True, blank=True)
     contact_email_visibility = models.IntegerField(
         "viditelnost kontaktního emailu",
@@ -165,6 +169,10 @@ class Person(models.Model):
     username = models.CharField(
         "uživatelské jméno", max_length=255, unique=True, null=True, blank=True
     )
+    # lowercase kopie kvůli unikátnosti
+    username_clean = models.CharField(
+        "čisté uživatelské jméno", max_length=255, unique=True, null=True, blank=True
+    )
     forum_id = models.IntegerField("ID ve fóru", unique=True, null=True, blank=True)
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
@@ -194,6 +202,19 @@ class Person(models.Model):
 
     def __str__(self):
         return f"Person {self.id}: {self.display_name}"
+
+    def save(self, *args, **kwargs):
+        if self.registration_email:
+            self.registration_email_clean = self.registration_email.lower()
+        else:
+            self.registration_email_clean = None
+
+        if self.username:
+            self.username_clean = self.username.lower()
+        else:
+            self.username_clean = None
+
+        super().save(*args, **kwargs)
 
     @property
     def display_name(self):

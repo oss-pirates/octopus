@@ -1,6 +1,7 @@
 from datetime import date
 
 import pytest
+from django.db.utils import IntegrityError
 
 from ..models import Person, PersonEvent
 
@@ -148,6 +149,44 @@ def test_person__official_name__no_name(person_factory):
 def test_person__can_event_happen(person_factory, status, event, expected):
     person = person_factory(status=status)
     assert person.can_event_happen(event) == expected
+
+
+def test_person__username_clean(person):
+    person.username = "Henry.Morgan"
+    person.save()
+    assert person.username_clean == "henry.morgan"
+
+
+def test_person__username_clean__remove(person_factory):
+    person = person_factory(username="Thomas.Tew")
+    person.username = None
+    person.save()
+    assert person.username_clean is None
+
+
+def test_person__registration_email_clean(person):
+    person.registration_email = "Henry.Morgan@Pirate.sea"
+    person.save()
+    assert person.registration_email_clean == "henry.morgan@pirate.sea"
+
+
+def test_person__registration_email_clean__remove(person_factory):
+    person = person_factory(registration_email="Thomas.Tew@Pirate.sea")
+    person.registration_email = None
+    person.save()
+    assert person.registration_email_clean is None
+
+
+def test_person__username__is_unique_case_insensitive(person_factory):
+    person_factory(username="William.Kidd")
+    with pytest.raises(IntegrityError):
+        person_factory(username="william.kidd")
+
+
+def test_person__registration_email__is_unique_case_insensitive(person_factory):
+    person_factory(registration_email="William.Kidd@Pirate.sea")
+    with pytest.raises(IntegrityError):
+        person_factory(registration_email="william.kidd@pirate.sea")
 
 
 @pytest.mark.parametrize(
