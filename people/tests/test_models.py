@@ -123,21 +123,43 @@ def test_person__official_name__no_name(person_factory):
     assert person.official_name == "bezejmenný 42"
 
 
-@pytest.mark.parametrize("initial_status", [s for s, _ in Person.STATUS_CHOICES])
 @pytest.mark.parametrize(
-    "event",
+    "status, event, expected",
     [
-        PersonEvent.REGISTRATION,
-        PersonEvent.PAYMENT_NOTIFICATION,
-        PersonEvent.PAYMENT_REMINDER,
+        # NOTE: jen pár namátkových příkladů, je tam moc kombinací
+        (Person.CITIZEN, PersonEvent.SUPPORTER_APPLIED, True),
+        (Person.CITIZEN, PersonEvent.MEMBERSHIP_APPLIED, True),
+        (Person.CITIZEN, PersonEvent.PAYMENT_DONE, False),
+        (Person.MEMBER, PersonEvent.PAYMENT_DONE, True),
+        (Person.MEMBER, PersonEvent.SUSPENSION_END, False),
+        (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED, False),
     ],
 )
-def test_person_event__no_effect_on_status(
-    initial_status, event, person_factory, person_event_factory
+def test_person__can_event_happen(person_factory, status, event, expected):
+    person = person_factory(status=status)
+    assert person.can_event_happen(event) == expected
+
+
+@pytest.mark.parametrize(
+    "status, event",
+    [
+        # NOTE: jen pár namátkových příkladů, je tam moc kombinací
+        (Person.MEMBER, PersonEvent.SUPPORTER_APPLIED),
+        (Person.CITIZEN, PersonEvent.PAYMENT_DONE),
+        (Person.MEMBER, PersonEvent.SUSPENSION_END),
+        (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED),
+    ],
+)
+def test_person_event__unexpected_event(
+    person_factory, person_event_factory, status, event
 ):
-    person = person_factory(status=initial_status)
-    person_event_factory(person=person, event=event)
-    assert person.status == initial_status
+    person = person_factory(status=status)
+    with pytest.raises(ValueError) as excinfo:
+        person_event_factory(person=person, event=event)
+    msg = "Nepovolená událost '{}' pro osobu ID '{}' se statusem '{}'".format(
+        event, person.id, status
+    )
+    assert str(excinfo.value) == msg
 
 
 def test_person_event__get_events_list(person_factory, person_event_factory):
@@ -148,7 +170,7 @@ def test_person_event__get_events_list(person_factory, person_event_factory):
         person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
     )
     person_event_factory(
-        person=another, date=date(2020, 1, 2), event=PersonEvent.PAYMENT_NOTIFICATION
+        person=another, date=date(2020, 1, 2), event=PersonEvent.MEMBERSHIP_APPLIED
     )
     person_event_factory(
         person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_APPLIED
@@ -166,14 +188,14 @@ def test_person_event__get_events_list__ordering(person, person_event_factory):
         person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
     )
     person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.PAYMENT_NOTIFICATION
+        person=person, date=date(2020, 1, 2), event=PersonEvent.MEMBERSHIP_APPLIED
     )
     person_event_factory(
         person=person, date=date(2020, 1, 1), event=PersonEvent.SUPPORTER_APPLIED
     )
 
     expected = [
-        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
         PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
     ]

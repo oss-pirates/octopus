@@ -222,13 +222,16 @@ class Person(models.Model):
 
         return f"bezejmenný {self.id}"
 
+    def can_event_happen(self, event):
+        return self.status in EVENT_RESTRICTIONS[event]
+
     @property
     def can_apply_for_supporter(self):
-        return self.status == self.CITIZEN
+        return self.can_event_happen(PersonEvent.SUPPORTER_APPLIED)
 
     @property
     def can_apply_for_membership(self):
-        return self.status in [self.CITIZEN, self.SUPPORTER]
+        return self.can_event_happen(PersonEvent.MEMBERSHIP_APPLIED)
 
 
 class PersonEvent(models.Model):
@@ -304,10 +307,11 @@ class PersonEvent(models.Model):
         ordering = ("-date", "-created_at")
 
     def save(self, *args, **kwargs):
-        if self.event == PersonEvent.SUPPORTER_APPLIED:
-            if not self.person.can_apply_for_supporter:
-                # TODO
-                raise ValueError()
+        if not self.person.can_event_happen(self.event):
+            raise ValueError(
+                f"Nepovolená událost '{self.event}' pro osobu ID "
+                f"'{self.person.id}' se statusem '{self.person.status}'"
+            )
 
         super().save(*args, **kwargs)
 
@@ -386,3 +390,42 @@ class PersonEvent(models.Model):
         Vrátí seznam eventů od nejnovějšího.
         """
         return list(cls.objects.filter(person=person).values_list("event", flat=True))
+
+
+any_but_dead_statuses = {
+    Person.CITIZEN,
+    Person.SUPPORTER,
+    Person.MEMBER,
+    Person.SUSPENDED_MEMBER,
+    Person.SUSPENDED_SUPPORTER,
+}
+
+
+# tohle je důležité, tak na to nesahej pokud nemáš vážný důvod (např. se změnily
+# předpisy a něco má fungovat fundamentálně jinak)
+EVENT_RESTRICTIONS = {
+    PersonEvent.REGISTRATION: {Person.CITIZEN},
+    PersonEvent.VERIFICATION_APPLIED: any_but_dead_statuses,
+    PersonEvent.VERIFICATION_DONE: any_but_dead_statuses,
+    PersonEvent.VERIFICATION_CANCELLED: any_but_dead_statuses,
+    PersonEvent.SUPPORTER_APPLIED: {Person.CITIZEN},
+    PersonEvent.SUPPORTER_ACCEPTED: {Person.CITIZEN},
+    PersonEvent.SUPPORTER_BEGIN: {Person.CITIZEN},
+    PersonEvent.SUPPORTER_END: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
+    PersonEvent.SUPPORTER_END_REQUESTED: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
+    PersonEvent.SUPPORTER_SUSPENDED: {Person.SUPPORTER},
+    PersonEvent.SUPPORTER_RENEWED: {Person.SUSPENDED_SUPPORTER},
+    PersonEvent.MEMBERSHIP_APPLIED: {Person.CITIZEN, Person.SUPPORTER},
+    PersonEvent.MEMBERSHIP_ACCEPTED: {Person.CITIZEN, Person.SUPPORTER},
+    PersonEvent.MEMBERSHIP_APPLICATION: {Person.CITIZEN, Person.SUPPORTER},
+    PersonEvent.MEMBERSHIP_BEGIN: {Person.CITIZEN, Person.SUPPORTER},
+    PersonEvent.MEMBERSHIP_END: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.MEMBERSHIP_EXPULSED: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.SUSPENSION_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
+    PersonEvent.PAYMENT_DONE: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.PAYMENT_REMINDER: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.DEATH: any_but_dead_statuses,
+}
