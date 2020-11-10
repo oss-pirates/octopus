@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from simple_history.models import HistoricalRecords
 
+from .utils import contains_in_order
+
 
 class Person(models.Model):
     """
@@ -233,6 +235,31 @@ class Person(models.Model):
     def can_apply_for_membership(self):
         return self.can_event_happen(PersonEvent.MEMBERSHIP_APPLIED)
 
+    @property
+    def is_former_supporter(self):
+        """
+        Byl RegP než se stal členem?
+        """
+        events = PersonEvent.get_events_list(self)
+        if PersonEvent.SUPPORTER_BEGIN in events:
+
+            if PersonEvent.SUPPORTER_END in events:
+                if contains_in_order(
+                    events, PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_BEGIN
+                ):
+                    return False
+
+            if PersonEvent.SUPPORTER_END_REQUESTED in events:
+                if contains_in_order(
+                    events,
+                    PersonEvent.SUPPORTER_END_REQUESTED,
+                    PersonEvent.SUPPORTER_BEGIN,
+                ):
+                    return False
+
+            return True
+        return False
+
 
 class PersonEvent(models.Model):
     """
@@ -306,40 +333,75 @@ class PersonEvent(models.Model):
         verbose_name_plural = "události lidí"
         ordering = ("-date", "-created_at")
 
-    def save(self, *args, **kwargs):
-        if not self.person.can_event_happen(self.event):
-            raise ValueError(
-                f"Nepovolená událost '{self.event}' pro osobu ID "
-                f"'{self.person.id}' se statusem '{self.person.status}'"
-            )
-
-        super().save(*args, **kwargs)
+    def _process_person_changes(self):
+        """
+        Vyhodnotí a provede změny v modelu osoby na základě události.
+        """
+        changed = False
 
         if self.event == PersonEvent.VERIFICATION_DONE:
             self.person.is_verified = True
-            self.person._change_reason = f"Událost: {self.get_event_display()}"
-            self.person.save()
+            changed = True
 
-        if self.event == PersonEvent.VERIFICATION_CANCELLED:
+        elif self.event == PersonEvent.VERIFICATION_CANCELLED:
             self.person.is_verified = False
-            self.person._change_reason = f"Událost: {self.get_event_display()}"
-            self.person.save()
+            changed = True
 
-        if self.event == PersonEvent.SUPPORTER_BEGIN:
+        elif self.event == PersonEvent.SUPPORTER_BEGIN:
             self.person.status = Person.SUPPORTER
-            self.person._change_reason = f"Událost: {self.get_event_display()}"
-            self.person.save()
+            changed = True
 
-        if self.event == PersonEvent.SUPPORTER_END:
+        elif self.event == PersonEvent.SUPPORTER_END:
             self.person.status = Person.CITIZEN
-            self.person._change_reason = f"Událost: {self.get_event_display()}"
-            self.person.save()
+            changed = True
 
-        if self.event == PersonEvent.SUPPORTER_END_REQUESTED:
+        elif self.event == PersonEvent.SUPPORTER_END_REQUESTED:
             self.person.status = Person.CITIZEN
+            changed = True
+
+        elif self.event == PersonEvent.SUPPORTER_SUSPENDED:
+            self.person.status = Person.SUSPENDED_SUPPORTER
+            changed = True
+
+        elif self.event == PersonEvent.SUPPORTER_RENEWED:
+            self.person.status = Person.SUPPORTER
+            changed = True
+
+        elif self.event == PersonEvent.MEMBERSHIP_BEGIN:
+            self.person.status = Person.MEMBER
+            changed = True
+
+        elif self.event == PersonEvent.MEMBERSHIP_END:
+            if self.person.is_former_supporter:
+                self.person.status = Person.SUPPORTER
+            else:
+                self.person.status = Person.CITIZEN
+            changed = True
+
+        elif self.event == PersonEvent.SUSPENSION_BEGIN:
+            self.person.status = Person.SUSPENDED_MEMBER
+            changed = True
+
+        elif self.event == PersonEvent.SUSPENSION_PAYMENT:
+            self.person.status = Person.SUSPENDED_MEMBER
+            changed = True
+
+        elif self.event == PersonEvent.SUSPENSION_END:
+            self.person.status = Person.MEMBER
+            changed = True
+
+        elif self.event == PersonEvent.MEMBERSHIP_EXPULSED:
+            self.person.status = Person.CITIZEN
+            changed = True
+
+        if changed:
             self.person._change_reason = f"Událost: {self.get_event_display()}"
             self.person.save()
 
+    def _process_auto_events(self):
+        """
+        Vyhodnotí a vygeneruje automatické události na základě předchozích událostí.
+        """
         if self.event == PersonEvent.SUPPORTER_APPLIED and self.person.is_verified:
             PersonEvent.objects.create(
                 person=self.person,
@@ -358,8 +420,10 @@ class PersonEvent(models.Model):
                 valid_application = True
 
                 if PersonEvent.SUPPORTER_END_REQUESTED in events:
-                    if events.index(PersonEvent.SUPPORTER_END_REQUESTED) < events.index(
-                        PersonEvent.SUPPORTER_APPLIED
+                    if contains_in_order(
+                        events,
+                        PersonEvent.SUPPORTER_END_REQUESTED,
+                        PersonEvent.SUPPORTER_APPLIED,
                     ):
                         valid_application = False
 
@@ -383,6 +447,18 @@ class PersonEvent(models.Model):
                 is_system=True,
                 note="Zrušen status registrovaného příznivce na základě storna ověření identity.",
             )
+
+    def save(self, *args, **kwargs):
+        if not self.person.can_event_happen(self.event):
+            raise ValueError(
+                f"Nepovolená událost '{self.get_event_display()}' pro osobu ID "
+                f"'{self.person.id}' se statusem '{self.person.get_status_display()}'"
+            )
+
+        super().save(*args, **kwargs)
+
+        self._process_person_changes()
+        self._process_auto_events()
 
     @classmethod
     def get_events_list(cls, person):

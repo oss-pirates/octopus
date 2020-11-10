@@ -141,6 +141,55 @@ def test_person__can_event_happen(person_factory, status, event, expected):
 
 
 @pytest.mark.parametrize(
+    "events, expected",
+    [
+        ([PersonEvent.MEMBERSHIP_BEGIN], False),
+        ([PersonEvent.SUPPORTER_BEGIN, PersonEvent.MEMBERSHIP_BEGIN], True),
+        (
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END,
+                PersonEvent.MEMBERSHIP_BEGIN,
+            ],
+            False,
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END_REQUESTED,
+                PersonEvent.MEMBERSHIP_BEGIN,
+            ],
+            False,
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END,
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.MEMBERSHIP_BEGIN,
+            ],
+            True,
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END_REQUESTED,
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.MEMBERSHIP_BEGIN,
+            ],
+            True,
+        ),
+    ],
+)
+def test_person__is_former_supporter(
+    person, person_event_factory, date_gen, events, expected
+):
+    for event in events:
+        person_event_factory(person=person, event=event, date=next(date_gen))
+    assert person.is_former_supporter == expected
+
+
+@pytest.mark.parametrize(
     "status, event",
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
@@ -156,8 +205,11 @@ def test_person_event__unexpected_event(
     person = person_factory(status=status)
     with pytest.raises(ValueError) as excinfo:
         person_event_factory(person=person, event=event)
+
     msg = "Nepovolená událost '{}' pro osobu ID '{}' se statusem '{}'".format(
-        event, person.id, status
+        next(val for key, val in PersonEvent.EVENT_CHOICES if key == event),
+        person.id,
+        next(val for key, val in Person.STATUS_CHOICES if key == status),
     )
     assert str(excinfo.value) == msg
 
@@ -202,46 +254,129 @@ def test_person_event__get_events_list__ordering(person, person_event_factory):
     assert PersonEvent.get_events_list(person) == expected
 
 
-def test_person_event__verification(person_factory, person_event_factory):
+def test_person_event__person_changes__verification(
+    person_factory, person_event_factory
+):
     person = person_factory(is_verified=False)
     person_event_factory(person=person, event=PersonEvent.VERIFICATION_DONE)
     person.refresh_from_db(fields=["is_verified"])
     assert person.is_verified is True
 
 
-def test_person_event__verification_cancel(person_factory, person_event_factory):
+def test_person_event__person_changes__verification_cancelled(
+    person_factory, person_event_factory
+):
     person = person_factory(is_verified=True)
     person_event_factory(person=person, event=PersonEvent.VERIFICATION_CANCELLED)
     person.refresh_from_db(fields=["is_verified"])
     assert person.is_verified is False
 
 
-def test_person_event__verification_cancel__of_supporter(
+def test_person_event__person_changes__supporter_begin(
     person_factory, person_event_factory
 ):
-    person = person_factory(is_verified=True, status=Person.SUPPORTER)
-    person_event_factory(person=person, event=PersonEvent.VERIFICATION_CANCELLED)
-    person.refresh_from_db(fields=["is_verified", "status"])
-    assert person.is_verified is False
-    assert person.status == Person.CITIZEN
-
-
-def test_person_event__supporter_begin(person_factory, person_event_factory):
     person = person_factory(status=Person.CITIZEN)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
 
 
-def test_person_event__supporter_end(person_factory, person_event_factory):
+def test_person_event__person_changes__supporter_end(
+    person_factory, person_event_factory
+):
     person = person_factory(status=Person.SUPPORTER)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_END)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.CITIZEN
 
 
-def test_person_event__supporter_end_requested(person_factory, person_event_factory):
+def test_person_event__person_changes__supporter_end_requested(
+    person_factory, person_event_factory
+):
     person = person_factory(status=Person.SUPPORTER)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_END_REQUESTED)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.CITIZEN
+
+
+def test_person_event__person_changes__supporter_suspended(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.SUPPORTER)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_SUSPENDED)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.SUSPENDED_SUPPORTER
+
+
+def test_person_event__person_changes__supporter_renewed(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.SUSPENDED_SUPPORTER)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_RENEWED)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.SUPPORTER
+
+
+def test_person_event__person_changes__membership_begin(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.CITIZEN)
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.MEMBER
+
+
+def test_person_event__person_changes__membership_end__former_citizen(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.MEMBER)
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_END)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.CITIZEN
+
+
+def test_person_event__person_changes__membership_end__former_supporter(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.CITIZEN)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_END)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.SUPPORTER
+
+
+def test_person_event__person_changes__suspension_begin(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.MEMBER)
+    person_event_factory(person=person, event=PersonEvent.SUSPENSION_BEGIN)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.SUSPENDED_MEMBER
+
+
+def test_person_event__person_changes__suspension_payment(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.MEMBER)
+    person_event_factory(person=person, event=PersonEvent.SUSPENSION_PAYMENT)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.SUSPENDED_MEMBER
+
+
+def test_person_event__person_changes__suspension_end(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.SUSPENDED_MEMBER)
+    person_event_factory(person=person, event=PersonEvent.SUSPENSION_END)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.MEMBER
+
+
+def test_person_event__person_changes__membership_expulsed(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.MEMBER)
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_EXPULSED)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.CITIZEN
