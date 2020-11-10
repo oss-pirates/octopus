@@ -23,6 +23,11 @@ def test_person__can_apply_for_supporter(person_factory, status, expected):
     assert person.can_apply_for_supporter is expected
 
 
+def test_person__can_apply_for_supporter__banned(person_factory):
+    person = person_factory(status=Person.CITIZEN, is_supporter_banned=True)
+    assert person.can_apply_for_supporter is False
+
+
 @pytest.mark.parametrize(
     "status, expected",
     [
@@ -37,6 +42,11 @@ def test_person__can_apply_for_supporter(person_factory, status, expected):
 def test_person__can_apply_for_membership(person_factory, status, expected):
     person = person_factory(status=status)
     assert person.can_apply_for_membership is expected
+
+
+def test_person__can_apply_for_membership__banned(person_factory):
+    person = person_factory(status=Person.CITIZEN, is_membership_banned=True)
+    assert person.can_apply_for_membership is False
 
 
 @pytest.mark.parametrize(
@@ -299,6 +309,15 @@ def test_person_event__person_changes__supporter_end_requested(
     assert person.status == Person.CITIZEN
 
 
+def test_person_event__person_changes__supporter_ban(
+    person_factory, person_event_factory
+):
+    person = person_factory(is_supporter_banned=False)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BAN)
+    person.refresh_from_db(fields=["is_supporter_banned"])
+    assert person.is_supporter_banned is True
+
+
 def test_person_event__person_changes__supporter_suspension_begin(
     person_factory, person_event_factory
 ):
@@ -344,6 +363,15 @@ def test_person_event__person_changes__membership_end__former_supporter(
     person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_END)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
+
+
+def test_person_event__person_changes__membership_ban(
+    person_factory, person_event_factory
+):
+    person = person_factory(is_membership_banned=False)
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BAN)
+    person.refresh_from_db(fields=["is_membership_banned"])
+    assert person.is_membership_banned is True
 
 
 def test_person_event__person_changes__suspension_begin(
