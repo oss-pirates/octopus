@@ -355,7 +355,7 @@ class PersonEvent(models.Model):
     event = models.CharField("událost", max_length=30, choices=EVENT_CHOICES)
     date = models.DateField("datum")
     note = models.CharField("poznámka", max_length=255, null=True, blank=True)
-    is_system = models.BooleanField("systémová")
+    is_auto = models.BooleanField("auto")
     set_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True
     )
@@ -448,7 +448,7 @@ class PersonEvent(models.Model):
                 person=self.person,
                 date=self.date,
                 event=PersonEvent.SUPPORTER_BEGIN,
-                is_system=True,
+                is_auto=True,
                 note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
             )
 
@@ -473,7 +473,7 @@ class PersonEvent(models.Model):
                         person=self.person,
                         date=self.date,
                         event=PersonEvent.SUPPORTER_BEGIN,
-                        is_system=True,
+                        is_auto=True,
                         note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
                     )
 
@@ -485,7 +485,7 @@ class PersonEvent(models.Model):
                 person=self.person,
                 date=self.date,
                 event=PersonEvent.SUPPORTER_END,
-                is_system=True,
+                is_auto=True,
                 note="Zrušen status registrovaného příznivce na základě storna ověření identity.",
             )
 
@@ -538,7 +538,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.MEMBERSHIP_APPLICATION: {Person.CITIZEN, Person.SUPPORTER},
     PersonEvent.MEMBERSHIP_BEGIN: {Person.CITIZEN, Person.SUPPORTER},
     PersonEvent.MEMBERSHIP_END: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.MEMBERSHIP_EXPULSED: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.MEMBERSHIP_EXPULSED: any_but_dead_statuses,
     PersonEvent.MEMBERSHIP_BAN: any_but_dead_statuses,
     PersonEvent.SUSPENSION_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},

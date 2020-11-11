@@ -1,5 +1,3 @@
-from datetime import date
-
 import pytest
 
 from ..models import Person, PersonEvent
@@ -7,31 +5,32 @@ from ..models import Person, PersonEvent
 pytestmark = pytest.mark.django_db
 
 
-def test_citizen_to_supporter_flow_1(person, person_event_factory):
-    assert person.status == Person.CITIZEN
+def has_status(person, status):
+    person.refresh_from_db(fields=["status"])
+    return person.status == status
+
+
+def test_citizen_to_supporter_flow_1(date_gen, person, person_event_factory):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
+    )
+    assert has_status(person, Person.CITIZEN)
 
     person_event_factory(
-        person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert has_status(person, Person.CITIZEN)
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.SUPPORTER_APPLIED
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert has_status(person, Person.SUPPORTER)
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 3), event=PersonEvent.VERIFICATION_DONE
-    )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.SUPPORTER
     assert PersonEvent.objects.filter(
         person=person,
-        date=date(2020, 1, 3),
+        date=event.date,
         event=PersonEvent.SUPPORTER_BEGIN,
-        is_system=True,
+        is_auto=True,
         note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
     ).exists()
 
@@ -43,31 +42,27 @@ def test_citizen_to_supporter_flow_1(person, person_event_factory):
     ]
 
 
-def test_citizen_to_supporter_flow_2(person, person_event_factory):
-    assert person.status == Person.CITIZEN
+def test_citizen_to_supporter_flow_2(date_gen, person, person_event_factory):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
+    )
+    assert has_status(person, Person.CITIZEN)
 
     person_event_factory(
-        person=person, date=date(2020, 1, 1), event=PersonEvent.REGISTRATION
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert has_status(person, Person.CITIZEN)
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.VERIFICATION_DONE
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert has_status(person, Person.SUPPORTER)
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_APPLIED
-    )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.SUPPORTER
     assert PersonEvent.objects.filter(
         person=person,
-        date=date(2020, 1, 3),
+        date=event.date,
         event=PersonEvent.SUPPORTER_BEGIN,
-        is_system=True,
+        is_auto=True,
         note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
     ).exists()
 
@@ -79,54 +74,52 @@ def test_citizen_to_supporter_flow_2(person, person_event_factory):
     ]
 
 
-def test_old_supporter_got_reverified_and_applied_again(person, person_event_factory):
+def test_old_supporter_got_reverified_and_applied_again(
+    date_gen, person, person_event_factory
+):
     person_event_factory(
-        person=person, date=date(2020, 1, 1), event=PersonEvent.SUPPORTER_APPLIED
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert has_status(person, Person.CITIZEN)
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.VERIFICATION_DONE
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.SUPPORTER
+    assert has_status(person, Person.SUPPORTER)
+
     assert PersonEvent.objects.filter(
         person=person,
-        date=date(2020, 1, 2),
+        date=event.date,
         event=PersonEvent.SUPPORTER_BEGIN,
-        is_system=True,
+        is_auto=True,
         note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
     ).exists()
 
     person_event_factory(
-        person=person, date=date(2020, 1, 3), event=PersonEvent.SUPPORTER_END_REQUESTED
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END_REQUESTED
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert has_status(person, Person.CITIZEN)
 
     person_event_factory(
-        person=person, date=date(2020, 1, 4), event=PersonEvent.VERIFICATION_CANCELLED
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_CANCELLED
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert has_status(person, Person.CITIZEN)
 
     person_event_factory(
-        person=person, date=date(2020, 1, 5), event=PersonEvent.VERIFICATION_DONE
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN  # important!
+    assert has_status(person, Person.CITIZEN)
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 6), event=PersonEvent.SUPPORTER_APPLIED
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.SUPPORTER
+    assert has_status(person, Person.SUPPORTER)
+
     assert PersonEvent.objects.filter(
         person=person,
-        date=date(2020, 1, 6),
+        date=event.date,
         event=PersonEvent.SUPPORTER_BEGIN,
-        is_system=True,
+        is_auto=True,
         note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
     ).exists()
 
@@ -142,49 +135,50 @@ def test_old_supporter_got_reverified_and_applied_again(person, person_event_fac
     ]
 
 
-def test_supporter_verification_cancelled_and_renewed(person, person_event_factory):
+def test_supporter_verification_cancelled_and_renewed(
+    date_gen, person, person_event_factory
+):
     person_event_factory(
-        person=person, date=date(2020, 1, 1), event=PersonEvent.VERIFICATION_DONE
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert has_status(person, Person.CITIZEN)
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 2), event=PersonEvent.SUPPORTER_APPLIED
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.SUPPORTER
+    assert has_status(person, Person.SUPPORTER)
+
     assert PersonEvent.objects.filter(
         person=person,
-        date=date(2020, 1, 2),
+        date=event.date,
         event=PersonEvent.SUPPORTER_BEGIN,
-        is_system=True,
+        is_auto=True,
         note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
     ).exists()
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 3), event=PersonEvent.VERIFICATION_CANCELLED
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_CANCELLED
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN  # important!
+    assert has_status(person, Person.CITIZEN)  # important!
+
     assert PersonEvent.objects.filter(
         person=person,
-        date=date(2020, 1, 3),
+        date=event.date,
         event=PersonEvent.SUPPORTER_END,
-        is_system=True,
+        is_auto=True,
         note="Zrušen status registrovaného příznivce na základě storna ověření identity.",
     ).exists()
 
-    person_event_factory(
-        person=person, date=date(2020, 1, 4), event=PersonEvent.VERIFICATION_DONE
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.SUPPORTER
+    assert has_status(person, Person.SUPPORTER)
+
     assert PersonEvent.objects.filter(
         person=person,
-        date=date(2020, 1, 4),
+        date=event.date,
         event=PersonEvent.SUPPORTER_BEGIN,
-        is_system=True,
+        is_auto=True,
         note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
     ).exists()
 

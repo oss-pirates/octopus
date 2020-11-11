@@ -23,7 +23,7 @@ class PersonFactory(DjangoModelFactory):
 class PersonEventFactory(DjangoModelFactory):
     person = SubFactory(PersonFactory)
     date = Faker("date_this_decade")
-    is_system = False
+    is_auto = False
 
     class Meta:
         model = PersonEvent
