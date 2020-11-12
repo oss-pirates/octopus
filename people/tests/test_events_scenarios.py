@@ -1,6 +1,14 @@
 import pytest
 
-from ..models import Person, PersonEvent
+from ..models import (
+    NOTE_MEMBERSHIP_BEGIN,
+    NOTE_MEMBERSHIP_EXPULSED,
+    NOTE_SUPPORTER_BEGIN,
+    NOTE_SUPPORTER_END_UNVERIFIED,
+    NOTE_SUSPENSION_PAYMENT_END,
+    Person,
+    PersonEvent,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -10,177 +18,220 @@ def has_status(person, status):
     return person.status == status
 
 
-def test_citizen_to_supporter_flow_1(date_gen, person, person_event_factory):
+def is_verified(person):
+    person.refresh_from_db(fields=["is_verified"])
+    return person.is_verified
+
+
+def create_supporter(person, person_event_factory, date_gen):
+    for event in [
+        PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+    ]:
+        person_event_factory(person=person, date=next(date_gen), event=event)
+
+
+def create_member(person, person_event_factory, date_gen):
+    for event in [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+    ]:
+        person_event_factory(person=person, date=next(date_gen), event=event)
+
+
+def create_member_former_supporter(person, person_event_factory, date_gen):
+    for event in [
+        PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+    ]:
+        person_event_factory(person=person, date=next(date_gen), event=event)
+
+
+def test_verification_repeated_and_cancelled(date_gen, person, person_event_factory):
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
     )
     assert has_status(person, Person.CITIZEN)
+    assert not is_verified(person)
 
     person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_APPLIED
     )
     assert has_status(person, Person.CITIZEN)
-
-    event = person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
-    )
-    assert has_status(person, Person.SUPPORTER)
-
-    assert PersonEvent.objects.filter(
-        person=person,
-        date=event.date,
-        event=PersonEvent.SUPPORTER_BEGIN,
-        is_auto=True,
-        note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
-    ).exists()
-
-    assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.SUPPORTER_APPLIED,
-        PersonEvent.REGISTRATION,
-    ]
-
-
-def test_citizen_to_supporter_flow_2(date_gen, person, person_event_factory):
-    person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
-    )
-    assert has_status(person, Person.CITIZEN)
+    assert not is_verified(person)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
     assert has_status(person, Person.CITIZEN)
+    assert is_verified(person)
 
-    event = person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
-    )
-    assert has_status(person, Person.SUPPORTER)
-
-    assert PersonEvent.objects.filter(
-        person=person,
-        date=event.date,
-        event=PersonEvent.SUPPORTER_BEGIN,
-        is_auto=True,
-        note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
-    ).exists()
-
-    assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_APPLIED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.REGISTRATION,
-    ]
-
-
-def test_old_supporter_got_reverified_and_applied_again(
-    date_gen, person, person_event_factory
-):
     person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_APPLIED
     )
     assert has_status(person, Person.CITIZEN)
+    assert is_verified(person)  # stále ověřen
 
-    event = person_event_factory(
+    person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
-    assert has_status(person, Person.SUPPORTER)
-
-    assert PersonEvent.objects.filter(
-        person=person,
-        date=event.date,
-        event=PersonEvent.SUPPORTER_BEGIN,
-        is_auto=True,
-        note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
-    ).exists()
-
-    person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END_REQUESTED
-    )
     assert has_status(person, Person.CITIZEN)
+    assert is_verified(person)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_CANCELLED
     )
     assert has_status(person, Person.CITIZEN)
+    assert not is_verified(person)  # ověření zrušeno
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
     assert has_status(person, Person.CITIZEN)
-
-    event = person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
-    )
-    assert has_status(person, Person.SUPPORTER)
-
-    assert PersonEvent.objects.filter(
-        person=person,
-        date=event.date,
-        event=PersonEvent.SUPPORTER_BEGIN,
-        is_auto=True,
-        note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
-    ).exists()
+    assert is_verified(person)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.VERIFICATION_DONE,
         PersonEvent.VERIFICATION_CANCELLED,
-        PersonEvent.SUPPORTER_END_REQUESTED,
-        PersonEvent.SUPPORTER_BEGIN,
         PersonEvent.VERIFICATION_DONE,
-        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.REGISTRATION,
     ]
 
 
-def test_supporter_verification_cancelled_and_renewed(
-    date_gen, person, person_event_factory
-):
+def test_citizen_to_supporter__not_verified(date_gen, person, person_event_factory):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
     assert has_status(person, Person.CITIZEN)
 
     event = person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_ACCEPTED
     )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.SUPPORTER_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_BEGIN,
+    ).exists()
     assert has_status(person, Person.SUPPORTER)
 
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_citizen_to_supporter__already_verified(date_gen, person, person_event_factory):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_ACCEPTED
+    )
     assert PersonEvent.objects.filter(
-        person=person,
-        date=event.date,
-        event=PersonEvent.SUPPORTER_BEGIN,
         is_auto=True,
-        note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
+        event=PersonEvent.SUPPORTER_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_BEGIN,
     ).exists()
+    assert has_status(person, Person.SUPPORTER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_citizen_to_supporter__verification_cancelled(
+    date_gen, person, person_event_factory
+):
+    create_supporter(person, person_event_factory, date_gen)
 
     event = person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_CANCELLED
     )
-    assert has_status(person, Person.CITIZEN)  # important!
-
+    assert not is_verified(person)
     assert PersonEvent.objects.filter(
-        person=person,
-        date=event.date,
-        event=PersonEvent.SUPPORTER_END,
         is_auto=True,
-        note="Zrušen status registrovaného příznivce na základě storna ověření identity.",
+        event=PersonEvent.SUPPORTER_END,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_END_UNVERIFIED,
     ).exists()
+    assert has_status(person, Person.CITIZEN)
 
     event = person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
     )
-    assert has_status(person, Person.SUPPORTER)
-
+    assert is_verified(person)
     assert PersonEvent.objects.filter(
-        person=person,
-        date=event.date,
-        event=PersonEvent.SUPPORTER_BEGIN,
         is_auto=True,
-        note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
+        event=PersonEvent.SUPPORTER_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_BEGIN,
     ).exists()
+    assert has_status(person, Person.SUPPORTER)
 
     assert PersonEvent.get_events_list(person) == [
         PersonEvent.SUPPORTER_BEGIN,
@@ -188,6 +239,461 @@ def test_supporter_verification_cancelled_and_renewed(
         PersonEvent.SUPPORTER_END,
         PersonEvent.VERIFICATION_CANCELLED,
         PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.SUPPORTER_ACCEPTED,
         PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_supporter__end_requested_and_applied_again(
+    date_gen, person, person_event_factory
+):
+    create_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END_REQUESTED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_ACCEPTED
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.SUPPORTER_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_BEGIN,
+    ).exists()
+    assert has_status(person, Person.SUPPORTER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.SUPPORTER_END_REQUESTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_supporter__end_requested_and_new_verification(
+    date_gen, person, person_event_factory
+):
+    create_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END_REQUESTED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_END_REQUESTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_supporter__suspended_and_renewed(date_gen, person, person_event_factory):
+    create_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.SUSPENDED_SUPPORTER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_SUSPENSION_END
+    )
+    assert has_status(person, Person.SUPPORTER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.SUPPORTER_SUSPENSION_END,
+        PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_supporter__suspended_and_ended(date_gen, person, person_event_factory):
+    create_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.SUSPENDED_SUPPORTER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.SUPPORTER_END,
+        PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_citizen_to_member(date_gen, person, person_event_factory):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_ACCEPTED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLICATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.MEMBERSHIP_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_BEGIN,
+    ).exists()
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_supporter_to_member(date_gen, person, person_event_factory):
+    create_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLIED
+    )
+    assert has_status(person, Person.SUPPORTER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_ACCEPTED
+    )
+    assert has_status(person, Person.SUPPORTER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLICATION
+    )
+    assert has_status(person, Person.SUPPORTER)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.MEMBERSHIP_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_BEGIN,
+    ).exists()
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_member__end_by_request(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.MEMBERSHIP_END,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_member__former_supporter__end_by_request(
+    date_gen, person, person_event_factory
+):
+    create_member_former_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
+    assert has_status(person, Person.SUPPORTER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.MEMBERSHIP_END,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_member__expulsed(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_EXPULSED
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.SUPPORTER_BAN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_EXPULSED,
+    ).exists()
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.MEMBERSHIP_BAN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_EXPULSED,
+    ).exists()
+    assert has_status(person, Person.CITIZEN)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.MEMBERSHIP_BAN,
+        PersonEvent.SUPPORTER_BAN,
+        PersonEvent.MEMBERSHIP_EXPULSED,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_member__former_supporter__expulsed(date_gen, person, person_event_factory):
+    create_member_former_supporter(person, person_event_factory, date_gen)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_EXPULSED
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.SUPPORTER_BAN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_EXPULSED,
+    ).exists()
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.MEMBERSHIP_BAN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_EXPULSED,
+    ).exists()
+    assert has_status(person, Person.CITIZEN)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.MEMBERSHIP_BAN,
+        PersonEvent.SUPPORTER_BAN,
+        PersonEvent.MEMBERSHIP_EXPULSED,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_member__unverified_member_verification(date_gen, person, person_event_factory):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_ACCEPTED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLICATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.MEMBERSHIP_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_BEGIN,
+    ).exists()
+    assert has_status(person, Person.MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.MEMBER)
+    assert not is_verified(person)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
+    )
+    assert has_status(person, Person.MEMBER)
+    assert is_verified(person)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_member__suspended_late_payment(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_NOTIFICATION
+    )
+    assert has_status(person, Person.MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_REMINDER
+    )
+    assert has_status(person, Person.MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.SUSPENSION_END,
+        date=event.date,
+        person=person,
+        note=NOTE_SUSPENSION_PAYMENT_END,
+    ).exists()
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.SUSPENSION_END,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.SUSPENSION_PAYMENT,
+        PersonEvent.PAYMENT_REMINDER,
+        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.REGISTRATION,
     ]

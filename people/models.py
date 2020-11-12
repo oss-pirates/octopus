@@ -4,6 +4,12 @@ from simple_history.models import HistoricalRecords
 
 from .utils import contains_in_order
 
+NOTE_SUPPORTER_BEGIN = "Splněny podmínky RegP (ověření a přijetí)."
+NOTE_SUPPORTER_END_UNVERIFIED = "Zrušen status RegP na základě storna ověření identity."
+NOTE_MEMBERSHIP_BEGIN = "Splněny podmínky členství (přijetí, přihláška a platba)."
+NOTE_MEMBERSHIP_EXPULSED = "Na základě vyloučení člena."
+NOTE_SUSPENSION_PAYMENT_END = "Obnova členství po zaplacení příspěvku."
+
 
 class Person(models.Model):
     """
@@ -443,50 +449,93 @@ class PersonEvent(models.Model):
         """
         Vyhodnotí a vygeneruje automatické události na základě předchozích událostí.
         """
-        if self.event == PersonEvent.SUPPORTER_APPLIED and self.person.is_verified:
-            PersonEvent.objects.create(
-                person=self.person,
-                date=self.date,
-                event=PersonEvent.SUPPORTER_BEGIN,
-                is_auto=True,
-                note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
-            )
+        if self.event == PersonEvent.SUPPORTER_ACCEPTED:
+            # už je ověřen? -> RegP
+            if self.person.is_verified:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.SUPPORTER_BEGIN,
+                    is_auto=True,
+                    note=NOTE_SUPPORTER_BEGIN,
+                )
 
-        if (
-            self.event == PersonEvent.VERIFICATION_DONE
-            and self.person.status == Person.CITIZEN
-        ):
+        elif self.event == PersonEvent.VERIFICATION_DONE:
+            # nebyl zrovna ověřen zájemce o RegP?
+            if self.person.status == Person.CITIZEN:
+                events = PersonEvent.get_events_list(self.person)
+                if PersonEvent.SUPPORTER_ACCEPTED in events:
+                    supporter_acceptation_valid = True
+
+                    if PersonEvent.SUPPORTER_END_REQUESTED in events:
+                        if contains_in_order(
+                            events,
+                            PersonEvent.SUPPORTER_END_REQUESTED,
+                            PersonEvent.SUPPORTER_ACCEPTED,
+                        ):
+                            supporter_acceptation_valid = False
+
+                    if supporter_acceptation_valid:
+                        PersonEvent.objects.create(
+                            person=self.person,
+                            date=self.date,
+                            event=PersonEvent.SUPPORTER_BEGIN,
+                            is_auto=True,
+                            note=NOTE_SUPPORTER_BEGIN,
+                        )
+
+        elif self.event == PersonEvent.VERIFICATION_CANCELLED:
+            # ověření je podmínka RegP
+            if self.person.status == Person.SUPPORTER:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.SUPPORTER_END,
+                    is_auto=True,
+                    note=NOTE_SUPPORTER_END_UNVERIFIED,
+                )
+
+        elif self.event == PersonEvent.PAYMENT_DONE:
             events = PersonEvent.get_events_list(self.person)
-            if PersonEvent.SUPPORTER_APPLIED in events:
-                valid_application = True
 
-                if PersonEvent.SUPPORTER_END_REQUESTED in events:
-                    if contains_in_order(
-                        events,
-                        PersonEvent.SUPPORTER_END_REQUESTED,
-                        PersonEvent.SUPPORTER_APPLIED,
-                    ):
-                        valid_application = False
+            # nemá pozastavené členství kvůli platbě?
+            if self.person.status == Person.SUSPENDED_MEMBER:
+                # TODO check if suspended because of payment
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.SUSPENSION_END,
+                    is_auto=True,
+                    note=NOTE_SUSPENSION_PAYMENT_END,
+                )
 
-                if valid_application:
+            elif self.person.status != Person.MEMBER:
+                if (
+                    PersonEvent.MEMBERSHIP_APPLICATION in events
+                    and PersonEvent.MEMBERSHIP_ACCEPTED in events
+                ):
                     PersonEvent.objects.create(
                         person=self.person,
                         date=self.date,
-                        event=PersonEvent.SUPPORTER_BEGIN,
+                        event=PersonEvent.MEMBERSHIP_BEGIN,
                         is_auto=True,
-                        note="Splněny podmínky registrovaného příznivce (žádost a ověření).",
+                        note=NOTE_MEMBERSHIP_BEGIN,
                     )
 
-        if (
-            self.event == PersonEvent.VERIFICATION_CANCELLED
-            and self.person.status == Person.SUPPORTER
-        ):
+        elif self.event == PersonEvent.MEMBERSHIP_EXPULSED:
             PersonEvent.objects.create(
                 person=self.person,
                 date=self.date,
-                event=PersonEvent.SUPPORTER_END,
+                event=PersonEvent.SUPPORTER_BAN,
                 is_auto=True,
-                note="Zrušen status registrovaného příznivce na základě storna ověření identity.",
+                note=NOTE_MEMBERSHIP_EXPULSED,
+            )
+            PersonEvent.objects.create(
+                person=self.person,
+                date=self.date,
+                event=PersonEvent.MEMBERSHIP_BAN,
+                is_auto=True,
+                note=NOTE_MEMBERSHIP_EXPULSED,
             )
 
     def save(self, *args, **kwargs):
@@ -509,7 +558,7 @@ class PersonEvent(models.Model):
         return list(cls.objects.filter(person=person).values_list("event", flat=True))
 
 
-any_but_dead_statuses = {
+_any_but_dead_statuses = {
     Person.CITIZEN,
     Person.SUPPORTER,
     Person.MEMBER,
@@ -522,15 +571,15 @@ any_but_dead_statuses = {
 # předpisy a něco má fungovat fundamentálně jinak)
 EVENT_RESTRICTIONS = {
     PersonEvent.REGISTRATION: {Person.CITIZEN},
-    PersonEvent.VERIFICATION_APPLIED: any_but_dead_statuses,
-    PersonEvent.VERIFICATION_DONE: any_but_dead_statuses,
-    PersonEvent.VERIFICATION_CANCELLED: any_but_dead_statuses,
+    PersonEvent.VERIFICATION_APPLIED: _any_but_dead_statuses,
+    PersonEvent.VERIFICATION_DONE: _any_but_dead_statuses,
+    PersonEvent.VERIFICATION_CANCELLED: _any_but_dead_statuses,
     PersonEvent.SUPPORTER_APPLIED: {Person.CITIZEN},
     PersonEvent.SUPPORTER_ACCEPTED: {Person.CITIZEN},
     PersonEvent.SUPPORTER_BEGIN: {Person.CITIZEN},
     PersonEvent.SUPPORTER_END: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
     PersonEvent.SUPPORTER_END_REQUESTED: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
-    PersonEvent.SUPPORTER_BAN: any_but_dead_statuses,
+    PersonEvent.SUPPORTER_BAN: _any_but_dead_statuses,
     PersonEvent.SUPPORTER_SUSPENSION_BEGIN: {Person.SUPPORTER},
     PersonEvent.SUPPORTER_SUSPENSION_END: {Person.SUSPENDED_SUPPORTER},
     PersonEvent.MEMBERSHIP_APPLIED: {Person.CITIZEN, Person.SUPPORTER},
@@ -538,13 +587,13 @@ EVENT_RESTRICTIONS = {
     PersonEvent.MEMBERSHIP_APPLICATION: {Person.CITIZEN, Person.SUPPORTER},
     PersonEvent.MEMBERSHIP_BEGIN: {Person.CITIZEN, Person.SUPPORTER},
     PersonEvent.MEMBERSHIP_END: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.MEMBERSHIP_EXPULSED: any_but_dead_statuses,
-    PersonEvent.MEMBERSHIP_BAN: any_but_dead_statuses,
+    PersonEvent.MEMBERSHIP_EXPULSED: _any_but_dead_statuses,
+    PersonEvent.MEMBERSHIP_BAN: _any_but_dead_statuses,
     PersonEvent.SUSPENSION_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
-    PersonEvent.PAYMENT_DONE: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.PAYMENT_DONE: _any_but_dead_statuses,
     PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.PAYMENT_REMINDER: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.DEATH: any_but_dead_statuses,
+    PersonEvent.DEATH: _any_but_dead_statuses,
 }

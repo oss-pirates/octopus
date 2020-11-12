@@ -140,7 +140,7 @@ def test_person__official_name__no_name(person_factory):
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
         (Person.CITIZEN, PersonEvent.SUPPORTER_APPLIED, True),
         (Person.CITIZEN, PersonEvent.MEMBERSHIP_APPLIED, True),
-        (Person.CITIZEN, PersonEvent.PAYMENT_DONE, False),
+        (Person.CITIZEN, PersonEvent.PAYMENT_NOTIFICATION, False),
         (Person.MEMBER, PersonEvent.PAYMENT_DONE, True),
         (Person.MEMBER, PersonEvent.SUSPENSION_END, False),
         (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED, False),
@@ -243,7 +243,7 @@ def test_person__is_former_supporter(
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
         (Person.MEMBER, PersonEvent.SUPPORTER_APPLIED),
-        (Person.CITIZEN, PersonEvent.PAYMENT_DONE),
+        (Person.CITIZEN, PersonEvent.PAYMENT_REMINDER),
         (Person.MEMBER, PersonEvent.SUSPENSION_END),
         (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED),
     ],
