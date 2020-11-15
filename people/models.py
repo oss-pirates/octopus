@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import models
 from simple_history.models import HistoricalRecords
 
-from .utils import contains_in_order
+from .utils import contains_in_order, make_name
 
 NOTE_SUPPORTER_BEGIN = "Splněny podmínky RegP (ověření a přijetí)."
 NOTE_SUPPORTER_END_UNVERIFIED = "Zrušen status RegP na základě storna ověření identity."
@@ -227,15 +227,9 @@ class Person(models.Model):
         """
         Uživatelem preferované jméno pro zobrazení na systémech strany. Bez titulů.
         """
-        display_names = [self.display_first_name, self.display_last_name]
-        if any(display_names):
-            return " ".join(name for name in display_names if name)
-
-        official_names = [self.official_first_name, self.official_last_name]
-        if any(official_names):
-            return " ".join(name for name in official_names if name)
-
-        return f"bezejmenný {self.id}"
+        display = [self.display_first_name, self.display_last_name]
+        official = [self.official_first_name, self.official_last_name]
+        return make_name(display) or make_name(official) or f"bezejmenný {self.id}"
 
     @property
     def official_name(self):
@@ -248,10 +242,7 @@ class Person(models.Model):
             self.official_last_name,
             self.degree_after_name,
         ]
-        if any(parts):
-            return " ".join(part for part in parts if part)
-
-        return f"bezejmenný {self.id}"
+        return make_name(parts) or f"bezejmenný {self.id}"
 
     def can_event_happen(self, event):
         return self.status in EVENT_RESTRICTIONS[event]

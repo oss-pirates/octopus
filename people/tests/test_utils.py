@@ -1,6 +1,6 @@
 import pytest
 
-from ..utils import contains_in_order
+from ..utils import contains_in_order, make_name
 
 
 @pytest.mark.parametrize(
@@ -14,3 +14,16 @@ from ..utils import contains_in_order
 )
 def test_contains_in_order(collection, item_earlier, item_later, expected):
     assert contains_in_order(collection, item_earlier, item_later) == expected
+
+
+@pytest.mark.parametrize(
+    "parts, expected",
+    [
+        (["Lady", "Mary", "Killigrew"], "Lady Mary Killigrew"),
+        ([None, "Maria", None, None, "Lindsey", None], "Maria Lindsey"),
+        (["Ladgerda"], "Ladgerda"),
+        ([None, None], ""),
+    ],
+)
+def test_make_name(parts, expected):
+    assert make_name(parts) == expected
