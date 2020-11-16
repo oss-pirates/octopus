@@ -16,6 +16,7 @@ def state():
         "is_verified": False,
         "is_membership_banned": False,
         "is_supporter_banned": False,
+        "valid_supporter_acceptation": False,
         "_is_former_supporter": False,
     }
 
@@ -329,7 +330,7 @@ def test_person_event__determine_state__verification(events, effect, state):
             [
                 PersonEvent.MEMBERSHIP_END,
                 PersonEvent.MEMBERSHIP_BEGIN,
-                PersonEvent.SUPPORTER_END,
+                PersonEvent.SUPPORTER_END_UNVERIFIED,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
             {"status": Person.CITIZEN},
@@ -338,7 +339,7 @@ def test_person_event__determine_state__verification(events, effect, state):
             [
                 PersonEvent.MEMBERSHIP_END,
                 PersonEvent.MEMBERSHIP_BEGIN,
-                PersonEvent.SUPPORTER_END_REQUESTED,
+                PersonEvent.SUPPORTER_END,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
             {"status": Person.CITIZEN},
@@ -371,17 +372,17 @@ def test_person_event__determine_state__membership(events, effect, state):
             {"status": Person.SUPPORTER, "_is_former_supporter": True},
         ),
         (
-            [PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_BEGIN],
+            [PersonEvent.SUPPORTER_END_UNVERIFIED, PersonEvent.SUPPORTER_BEGIN],
             {"status": Person.CITIZEN, "_is_former_supporter": False},
         ),
         (
-            [PersonEvent.SUPPORTER_END_REQUESTED, PersonEvent.SUPPORTER_BEGIN],
+            [PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_BEGIN],
             {"status": Person.CITIZEN, "_is_former_supporter": False},
         ),
         (
             [
                 PersonEvent.SUPPORTER_BEGIN,
-                PersonEvent.SUPPORTER_END,
+                PersonEvent.SUPPORTER_END_UNVERIFIED,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
             {"status": Person.SUPPORTER, "_is_former_supporter": True},
@@ -389,7 +390,7 @@ def test_person_event__determine_state__membership(events, effect, state):
         (
             [
                 PersonEvent.SUPPORTER_BEGIN,
-                PersonEvent.SUPPORTER_END_REQUESTED,
+                PersonEvent.SUPPORTER_END,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
             {"status": Person.SUPPORTER, "_is_former_supporter": True},
@@ -461,13 +462,41 @@ def test_person_event__determine_state__supporter_suspension(events, effect, sta
 @pytest.mark.parametrize(
     "events, effect",
     [
-        (
-            [PersonEvent.DEATH],
-            {"status": Person.DEAD},
-        ),
+        ([PersonEvent.DEATH], {"status": Person.DEAD}),
     ],
 )
 def test_person_event__determine_state__death(events, effect, state):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        ([PersonEvent.SUPPORTER_ACCEPTED], {"valid_supporter_acceptation": True}),
+        (
+            [PersonEvent.SUPPORTER_BEGIN, PersonEvent.SUPPORTER_ACCEPTED],
+            {
+                "valid_supporter_acceptation": True,
+                "_is_former_supporter": True,
+                "status": Person.SUPPORTER,
+            },
+        ),
+        (
+            [PersonEvent.SUPPORTER_END_UNVERIFIED, PersonEvent.SUPPORTER_ACCEPTED],
+            {"valid_supporter_acceptation": True},
+        ),
+        (
+            [PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_ACCEPTED],
+            {"valid_supporter_acceptation": False},
+        ),
+        (
+            [PersonEvent.SUPPORTER_BAN, PersonEvent.SUPPORTER_ACCEPTED],
+            {"valid_supporter_acceptation": False, "is_supporter_banned": True},
+        ),
+    ],
+)
+def test_person_event__determine_state__supporter_acceptation(events, effect, state):
     state.update(effect)
     assert PersonEvent.determine_state(events) == state
 
@@ -499,20 +528,20 @@ def test_person_event__person_changes__supporter_begin(
     assert person.status == Person.SUPPORTER
 
 
+def test_person_event__person_changes__supporter_end_unverified(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.SUPPORTER)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_END_UNVERIFIED)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.CITIZEN
+
+
 def test_person_event__person_changes__supporter_end(
     person_factory, person_event_factory
 ):
     person = person_factory(status=Person.SUPPORTER)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_END)
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
-
-
-def test_person_event__person_changes__supporter_end_requested(
-    person_factory, person_event_factory
-):
-    person = person_factory(status=Person.SUPPORTER)
-    person_event_factory(person=person, event=PersonEvent.SUPPORTER_END_REQUESTED)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.CITIZEN
 

@@ -213,7 +213,7 @@ def test_citizen_to_supporter__verification_cancelled(
     assert not is_verified(person)
     assert PersonEvent.objects.filter(
         is_auto=True,
-        event=PersonEvent.SUPPORTER_END,
+        event=PersonEvent.SUPPORTER_END_UNVERIFIED,
         date=event.date,
         person=person,
         note=NOTE_SUPPORTER_END_UNVERIFIED,
@@ -236,7 +236,7 @@ def test_citizen_to_supporter__verification_cancelled(
     assert PersonEvent.get_events_list(person) == [
         PersonEvent.SUPPORTER_BEGIN,
         PersonEvent.VERIFICATION_DONE,
-        PersonEvent.SUPPORTER_END,
+        PersonEvent.SUPPORTER_END_UNVERIFIED,
         PersonEvent.VERIFICATION_CANCELLED,
         PersonEvent.SUPPORTER_BEGIN,
         PersonEvent.SUPPORTER_ACCEPTED,
@@ -253,7 +253,7 @@ def test_supporter__end_requested_and_applied_again(
     create_supporter(person, person_event_factory, date_gen)
 
     person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END_REQUESTED
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END
     )
     assert has_status(person, Person.CITIZEN)
 
@@ -278,7 +278,7 @@ def test_supporter__end_requested_and_applied_again(
         PersonEvent.SUPPORTER_BEGIN,
         PersonEvent.SUPPORTER_ACCEPTED,
         PersonEvent.SUPPORTER_APPLIED,
-        PersonEvent.SUPPORTER_END_REQUESTED,
+        PersonEvent.SUPPORTER_END,
         PersonEvent.SUPPORTER_BEGIN,
         PersonEvent.SUPPORTER_ACCEPTED,
         PersonEvent.VERIFICATION_DONE,
@@ -294,7 +294,7 @@ def test_supporter__end_requested_and_new_verification(
     create_supporter(person, person_event_factory, date_gen)
 
     person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END_REQUESTED
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_END
     )
     assert has_status(person, Person.CITIZEN)
 
@@ -311,7 +311,7 @@ def test_supporter__end_requested_and_new_verification(
     assert PersonEvent.get_events_list(person) == [
         PersonEvent.VERIFICATION_DONE,
         PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_END_REQUESTED,
+        PersonEvent.SUPPORTER_END,
         PersonEvent.SUPPORTER_BEGIN,
         PersonEvent.SUPPORTER_ACCEPTED,
         PersonEvent.VERIFICATION_DONE,

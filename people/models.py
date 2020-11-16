@@ -274,8 +274,8 @@ class PersonEvent(models.Model):
     SUPPORTER_APPLIED = "supporter_applied"
     SUPPORTER_ACCEPTED = "supporter_accepted"
     SUPPORTER_BEGIN = "supporter_begin"
+    SUPPORTER_END_UNVERIFIED = "supporter_end_unverified"
     SUPPORTER_END = "supporter_end"
-    SUPPORTER_END_REQUESTED = "supporter_end_requested"
     SUPPORTER_BAN = "supporter_ban"
     SUPPORTER_SUSPENSION_BEGIN = "supporter_suspension_begin"
     SUPPORTER_SUSPENSION_END = "supporter_suspension_end"
@@ -302,8 +302,8 @@ class PersonEvent(models.Model):
         (SUPPORTER_APPLIED, "RegP - žádost"),
         (SUPPORTER_ACCEPTED, "RegP - přijetí"),
         (SUPPORTER_BEGIN, "RegP - vznik"),
+        (SUPPORTER_END_UNVERIFIED, "RegP - ukončení neověřen"),
         (SUPPORTER_END, "RegP - ukončení"),
-        (SUPPORTER_END_REQUESTED, "RegP - ukončení na žádost"),
         (SUPPORTER_BAN, "RegP - zákaz"),
         (SUPPORTER_SUSPENSION_BEGIN, "PozRegP - začátek"),
         (SUPPORTER_SUSPENSION_END, "PozRegP - konec"),
@@ -370,7 +370,7 @@ class PersonEvent(models.Model):
         Vyhodnotí a vygeneruje automatické události na základě předchozích událostí.
         """
         if self.event == PersonEvent.SUPPORTER_ACCEPTED:
-            # už je ověřen? -> RegP
+            # už je ověřen? je to RegP
             if self.person.is_verified:
                 PersonEvent.objects.create(
                     person=self.person,
@@ -384,25 +384,15 @@ class PersonEvent(models.Model):
             # nebyl zrovna ověřen zájemce o RegP?
             if self.person.status == Person.CITIZEN:
                 events = PersonEvent.get_events_list(self.person)
-                if PersonEvent.SUPPORTER_ACCEPTED in events:
-                    supporter_acceptation_valid = True
-
-                    if PersonEvent.SUPPORTER_END_REQUESTED in events:
-                        if contains_in_order(
-                            events,
-                            PersonEvent.SUPPORTER_END_REQUESTED,
-                            PersonEvent.SUPPORTER_ACCEPTED,
-                        ):
-                            supporter_acceptation_valid = False
-
-                    if supporter_acceptation_valid:
-                        PersonEvent.objects.create(
-                            person=self.person,
-                            date=self.date,
-                            event=PersonEvent.SUPPORTER_BEGIN,
-                            is_auto=True,
-                            note=NOTE_SUPPORTER_BEGIN,
-                        )
+                state = PersonEvent.determine_state(events)
+                if state["valid_supporter_acceptation"]:
+                    PersonEvent.objects.create(
+                        person=self.person,
+                        date=self.date,
+                        event=PersonEvent.SUPPORTER_BEGIN,
+                        is_auto=True,
+                        note=NOTE_SUPPORTER_BEGIN,
+                    )
 
         elif self.event == PersonEvent.VERIFICATION_CANCELLED:
             # ověření je podmínka RegP
@@ -410,7 +400,7 @@ class PersonEvent(models.Model):
                 PersonEvent.objects.create(
                     person=self.person,
                     date=self.date,
-                    event=PersonEvent.SUPPORTER_END,
+                    event=PersonEvent.SUPPORTER_END_UNVERIFIED,
                     is_auto=True,
                     note=NOTE_SUPPORTER_END_UNVERIFIED,
                 )
@@ -487,6 +477,7 @@ class PersonEvent(models.Model):
             "is_verified": False,
             "is_membership_banned": False,
             "is_supporter_banned": False,
+            "valid_supporter_acceptation": False,
             "_is_former_supporter": False,  # slouží jen k vyhodnocení MEMBERSHIP_END
         }
 
@@ -512,20 +503,25 @@ class PersonEvent(models.Model):
             elif event == PersonEvent.MEMBERSHIP_BAN:
                 state["is_membership_banned"] = True
 
+            elif event == PersonEvent.SUPPORTER_ACCEPTED:
+                state["valid_supporter_acceptation"] = True
+
             elif event == PersonEvent.SUPPORTER_BEGIN:
                 state["status"] = Person.SUPPORTER
                 state["_is_former_supporter"] = True
 
-            elif event == PersonEvent.SUPPORTER_END:
+            elif event == PersonEvent.SUPPORTER_END_UNVERIFIED:
                 state["status"] = Person.CITIZEN
                 state["_is_former_supporter"] = False
 
-            elif event == PersonEvent.SUPPORTER_END_REQUESTED:
+            elif event == PersonEvent.SUPPORTER_END:
                 state["status"] = Person.CITIZEN
+                state["valid_supporter_acceptation"] = False
                 state["_is_former_supporter"] = False
 
             elif event == PersonEvent.SUPPORTER_BAN:
                 state["is_supporter_banned"] = True
+                state["valid_supporter_acceptation"] = False
 
             elif event == PersonEvent.SUSPENSION_BEGIN:
                 state["status"] = Person.SUSPENDED_MEMBER
@@ -567,8 +563,11 @@ EVENT_RESTRICTIONS = {
     PersonEvent.SUPPORTER_APPLIED: {Person.CITIZEN},
     PersonEvent.SUPPORTER_ACCEPTED: {Person.CITIZEN},
     PersonEvent.SUPPORTER_BEGIN: {Person.CITIZEN},
+    PersonEvent.SUPPORTER_END_UNVERIFIED: {
+        Person.SUPPORTER,
+        Person.SUSPENDED_SUPPORTER,
+    },
     PersonEvent.SUPPORTER_END: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
-    PersonEvent.SUPPORTER_END_REQUESTED: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
     PersonEvent.SUPPORTER_BAN: _any_but_dead_statuses,
     PersonEvent.SUPPORTER_SUSPENSION_BEGIN: {Person.SUPPORTER},
     PersonEvent.SUPPORTER_SUSPENSION_END: {Person.SUSPENDED_SUPPORTER},
