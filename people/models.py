@@ -411,14 +411,14 @@ class PersonEvent(models.Model):
 
             # nemá pozastavené členství kvůli platbě?
             if self.person.status == Person.SUSPENDED_MEMBER:
-                # TODO check if suspended because of payment
-                PersonEvent.objects.create(
-                    person=self.person,
-                    date=self.date,
-                    event=PersonEvent.SUSPENSION_END,
-                    is_auto=True,
-                    note=NOTE_SUSPENSION_PAYMENT_END,
-                )
+                if state["suspension_only_payment"]:
+                    PersonEvent.objects.create(
+                        person=self.person,
+                        date=self.date,
+                        event=PersonEvent.SUSPENSION_END,
+                        is_auto=True,
+                        note=NOTE_SUSPENSION_PAYMENT_END,
+                    )
 
             # nesplňuje podmínky členství?
             elif self.person.status != Person.MEMBER:
@@ -482,8 +482,12 @@ class PersonEvent(models.Model):
             "valid_supporter_acceptation": False,
             "valid_membership_acceptation": False,
             "valid_membership_application": False,
+            "suspension_only_payment": False,
             "is_former_supporter": False,
         }
+
+        active_suspension_payment = False
+        active_suspension = False
 
         for event in reversed(events):
             if event == PersonEvent.VERIFICATION_DONE:
@@ -541,12 +545,16 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.SUSPENSION_BEGIN:
                 state["status"] = Person.SUSPENDED_MEMBER
+                active_suspension = True
 
             elif event == PersonEvent.SUSPENSION_PAYMENT:
                 state["status"] = Person.SUSPENDED_MEMBER
+                active_suspension_payment = True
 
             elif event == PersonEvent.SUSPENSION_END:
                 state["status"] = Person.MEMBER
+                active_suspension = False
+                active_suspension_payment = False
 
             elif event == PersonEvent.SUPPORTER_SUSPENSION_BEGIN:
                 state["status"] = Person.SUSPENDED_SUPPORTER
@@ -556,6 +564,10 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.DEATH:
                 state["status"] = Person.DEAD
+
+        state["suspension_only_payment"] = (
+            active_suspension_payment and not active_suspension
+        )
 
         return state
 

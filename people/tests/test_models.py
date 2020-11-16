@@ -19,6 +19,7 @@ def state():
         "valid_supporter_acceptation": False,
         "valid_membership_acceptation": False,
         "valid_membership_application": False,
+        "suspension_only_payment": False,
         "is_former_supporter": False,
     }
 
@@ -414,7 +415,7 @@ def test_person_event__determine_state__supporter(events, effect, state):
         ),
         (
             [PersonEvent.SUSPENSION_PAYMENT, PersonEvent.MEMBERSHIP_BEGIN],
-            {"status": Person.SUSPENDED_MEMBER},
+            {"status": Person.SUSPENDED_MEMBER, "suspension_only_payment": True},
         ),
         (
             [
@@ -551,6 +552,48 @@ def test_person_event__determine_state__valid_membership_acceptation(
 def test_person_event__determine_state__valid_membership_application(
     events, effect, state
 ):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        (
+            [PersonEvent.SUSPENSION_PAYMENT],
+            {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
+        ),
+        (
+            [PersonEvent.SUSPENSION_BEGIN, PersonEvent.SUSPENSION_PAYMENT],
+            {"suspension_only_payment": False, "status": Person.SUSPENDED_MEMBER},
+        ),
+        (
+            [PersonEvent.SUSPENSION_PAYMENT, PersonEvent.SUSPENSION_BEGIN],
+            {"suspension_only_payment": False, "status": Person.SUSPENDED_MEMBER},
+        ),
+        (
+            [
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_END,
+                PersonEvent.SUSPENSION_BEGIN,
+            ],
+            {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
+        ),
+        (
+            [PersonEvent.SUSPENSION_END, PersonEvent.SUSPENSION_PAYMENT],
+            {"suspension_only_payment": False, "status": Person.MEMBER},
+        ),
+        (
+            [
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_END,
+                PersonEvent.SUSPENSION_PAYMENT,
+            ],
+            {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
+        ),
+    ],
+)
+def test_person_event__determine_state__suspension_only_payment(events, effect, state):
     state.update(effect)
     assert PersonEvent.determine_state(events) == state
 
