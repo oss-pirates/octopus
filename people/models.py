@@ -478,7 +478,7 @@ class PersonEvent(models.Model):
             "is_membership_banned": False,
             "is_supporter_banned": False,
             "valid_supporter_acceptation": False,
-            "_is_former_supporter": False,  # slouží jen k vyhodnocení MEMBERSHIP_END
+            "is_former_supporter": False,
         }
 
         for event in reversed(events):
@@ -492,7 +492,7 @@ class PersonEvent(models.Model):
                 state["status"] = Person.MEMBER
 
             elif event == PersonEvent.MEMBERSHIP_END:
-                if state["_is_former_supporter"]:
+                if state["is_former_supporter"]:
                     state["status"] = Person.SUPPORTER
                 else:
                     state["status"] = Person.CITIZEN
@@ -508,16 +508,16 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.SUPPORTER_BEGIN:
                 state["status"] = Person.SUPPORTER
-                state["_is_former_supporter"] = True
+                state["is_former_supporter"] = True
 
             elif event == PersonEvent.SUPPORTER_END_UNVERIFIED:
                 state["status"] = Person.CITIZEN
-                state["_is_former_supporter"] = False
+                state["is_former_supporter"] = False
 
             elif event == PersonEvent.SUPPORTER_END:
                 state["status"] = Person.CITIZEN
                 state["valid_supporter_acceptation"] = False
-                state["_is_former_supporter"] = False
+                state["is_former_supporter"] = False
 
             elif event == PersonEvent.SUPPORTER_BAN:
                 state["is_supporter_banned"] = True

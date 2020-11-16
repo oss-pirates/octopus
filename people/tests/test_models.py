@@ -17,7 +17,7 @@ def state():
         "is_membership_banned": False,
         "is_supporter_banned": False,
         "valid_supporter_acceptation": False,
-        "_is_former_supporter": False,
+        "is_former_supporter": False,
     }
 
 
@@ -324,7 +324,7 @@ def test_person_event__determine_state__verification(events, effect, state):
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
-            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+            {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
         (
             [
@@ -354,7 +354,7 @@ def test_person_event__determine_state__verification(events, effect, state):
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
-            {"status": Person.CITIZEN, "_is_former_supporter": True},
+            {"status": Person.CITIZEN, "is_former_supporter": True},
         ),
         ([PersonEvent.MEMBERSHIP_BAN], {"is_membership_banned": True}),
     ],
@@ -369,15 +369,15 @@ def test_person_event__determine_state__membership(events, effect, state):
     [
         (
             [PersonEvent.SUPPORTER_BEGIN],
-            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+            {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
         (
             [PersonEvent.SUPPORTER_END_UNVERIFIED, PersonEvent.SUPPORTER_BEGIN],
-            {"status": Person.CITIZEN, "_is_former_supporter": False},
+            {"status": Person.CITIZEN, "is_former_supporter": False},
         ),
         (
             [PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_BEGIN],
-            {"status": Person.CITIZEN, "_is_former_supporter": False},
+            {"status": Person.CITIZEN, "is_former_supporter": False},
         ),
         (
             [
@@ -385,7 +385,7 @@ def test_person_event__determine_state__membership(events, effect, state):
                 PersonEvent.SUPPORTER_END_UNVERIFIED,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
-            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+            {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
         (
             [
@@ -393,7 +393,7 @@ def test_person_event__determine_state__membership(events, effect, state):
                 PersonEvent.SUPPORTER_END,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
-            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+            {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
         ([PersonEvent.SUPPORTER_BAN], {"is_supporter_banned": True}),
     ],
@@ -442,7 +442,7 @@ def test_person_event__determine_state__membership_suspension(events, effect, st
     [
         (
             [PersonEvent.SUPPORTER_SUSPENSION_BEGIN, PersonEvent.SUPPORTER_BEGIN],
-            {"status": Person.SUSPENDED_SUPPORTER, "_is_former_supporter": True},
+            {"status": Person.SUSPENDED_SUPPORTER, "is_former_supporter": True},
         ),
         (
             [
@@ -450,7 +450,7 @@ def test_person_event__determine_state__membership_suspension(events, effect, st
                 PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
                 PersonEvent.SUPPORTER_BEGIN,
             ],
-            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+            {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
     ],
 )
@@ -478,7 +478,7 @@ def test_person_event__determine_state__death(events, effect, state):
             [PersonEvent.SUPPORTER_BEGIN, PersonEvent.SUPPORTER_ACCEPTED],
             {
                 "valid_supporter_acceptation": True,
-                "_is_former_supporter": True,
+                "is_former_supporter": True,
                 "status": Person.SUPPORTER,
             },
         ),
