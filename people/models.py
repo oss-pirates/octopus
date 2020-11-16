@@ -261,31 +261,6 @@ class Person(models.Model):
             and not self.is_membership_banned
         )
 
-    @property
-    def is_former_supporter(self):
-        """
-        Byl RegP než se stal členem?
-        """
-        events = PersonEvent.get_events_list(self)
-        if PersonEvent.SUPPORTER_BEGIN in events:
-
-            if PersonEvent.SUPPORTER_END in events:
-                if contains_in_order(
-                    events, PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_BEGIN
-                ):
-                    return False
-
-            if PersonEvent.SUPPORTER_END_REQUESTED in events:
-                if contains_in_order(
-                    events,
-                    PersonEvent.SUPPORTER_END_REQUESTED,
-                    PersonEvent.SUPPORTER_BEGIN,
-                ):
-                    return False
-
-            return True
-        return False
-
 
 class PersonEvent(models.Model):
     """
@@ -367,69 +342,23 @@ class PersonEvent(models.Model):
         """
         Vyhodnotí a provede změny v modelu osoby na základě události.
         """
+        state = self.determine_state(self.get_events_list(self.person))
         changed = False
 
-        if self.event == PersonEvent.VERIFICATION_DONE:
-            self.person.is_verified = True
+        if self.person.status != state["status"]:
+            self.person.status = state["status"]
             changed = True
 
-        elif self.event == PersonEvent.VERIFICATION_CANCELLED:
-            self.person.is_verified = False
+        if self.person.is_verified != state["is_verified"]:
+            self.person.is_verified = state["is_verified"]
             changed = True
 
-        elif self.event == PersonEvent.SUPPORTER_BEGIN:
-            self.person.status = Person.SUPPORTER
+        if self.person.is_membership_banned != state["is_membership_banned"]:
+            self.person.is_membership_banned = state["is_membership_banned"]
             changed = True
 
-        elif self.event == PersonEvent.SUPPORTER_END:
-            self.person.status = Person.CITIZEN
-            changed = True
-
-        elif self.event == PersonEvent.SUPPORTER_END_REQUESTED:
-            self.person.status = Person.CITIZEN
-            changed = True
-
-        elif self.event == PersonEvent.SUPPORTER_BAN:
-            self.person.is_supporter_banned = True
-            changed = True
-
-        elif self.event == PersonEvent.SUPPORTER_SUSPENSION_BEGIN:
-            self.person.status = Person.SUSPENDED_SUPPORTER
-            changed = True
-
-        elif self.event == PersonEvent.SUPPORTER_SUSPENSION_END:
-            self.person.status = Person.SUPPORTER
-            changed = True
-
-        elif self.event == PersonEvent.MEMBERSHIP_BEGIN:
-            self.person.status = Person.MEMBER
-            changed = True
-
-        elif self.event == PersonEvent.MEMBERSHIP_END:
-            if self.person.is_former_supporter:
-                self.person.status = Person.SUPPORTER
-            else:
-                self.person.status = Person.CITIZEN
-            changed = True
-
-        elif self.event == PersonEvent.SUSPENSION_BEGIN:
-            self.person.status = Person.SUSPENDED_MEMBER
-            changed = True
-
-        elif self.event == PersonEvent.SUSPENSION_PAYMENT:
-            self.person.status = Person.SUSPENDED_MEMBER
-            changed = True
-
-        elif self.event == PersonEvent.SUSPENSION_END:
-            self.person.status = Person.MEMBER
-            changed = True
-
-        elif self.event == PersonEvent.MEMBERSHIP_EXPULSED:
-            self.person.status = Person.CITIZEN
-            changed = True
-
-        elif self.event == PersonEvent.MEMBERSHIP_BAN:
-            self.person.is_membership_banned = True
+        if self.person.is_supporter_banned != state["is_supporter_banned"]:
+            self.person.is_supporter_banned = state["is_supporter_banned"]
             changed = True
 
         if changed:
@@ -558,7 +487,7 @@ class PersonEvent(models.Model):
             "is_verified": False,
             "is_membership_banned": False,
             "is_supporter_banned": False,
-            "_is_former_supporter": False,
+            "_is_former_supporter": False,  # slouží jen k vyhodnocení MEMBERSHIP_END
         }
 
         for event in reversed(events):
@@ -612,6 +541,9 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.SUPPORTER_SUSPENSION_END:
                 state["status"] = Person.SUPPORTER
+
+            elif event == PersonEvent.DEATH:
+                state["status"] = Person.DEAD
 
         return state
 

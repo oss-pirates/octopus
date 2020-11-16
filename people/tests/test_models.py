@@ -202,55 +202,6 @@ def test_person__registration_email__is_unique_case_insensitive(person_factory):
 
 
 @pytest.mark.parametrize(
-    "events, expected",
-    [
-        ([PersonEvent.MEMBERSHIP_BEGIN], False),
-        ([PersonEvent.SUPPORTER_BEGIN, PersonEvent.MEMBERSHIP_BEGIN], True),
-        (
-            [
-                PersonEvent.SUPPORTER_BEGIN,
-                PersonEvent.SUPPORTER_END,
-                PersonEvent.MEMBERSHIP_BEGIN,
-            ],
-            False,
-        ),
-        (
-            [
-                PersonEvent.SUPPORTER_BEGIN,
-                PersonEvent.SUPPORTER_END_REQUESTED,
-                PersonEvent.MEMBERSHIP_BEGIN,
-            ],
-            False,
-        ),
-        (
-            [
-                PersonEvent.SUPPORTER_BEGIN,
-                PersonEvent.SUPPORTER_END,
-                PersonEvent.SUPPORTER_BEGIN,
-                PersonEvent.MEMBERSHIP_BEGIN,
-            ],
-            True,
-        ),
-        (
-            [
-                PersonEvent.SUPPORTER_BEGIN,
-                PersonEvent.SUPPORTER_END_REQUESTED,
-                PersonEvent.SUPPORTER_BEGIN,
-                PersonEvent.MEMBERSHIP_BEGIN,
-            ],
-            True,
-        ),
-    ],
-)
-def test_person__is_former_supporter(
-    person, person_event_factory, date_gen, events, expected
-):
-    for event in events:
-        person_event_factory(person=person, event=event, date=next(date_gen))
-    assert person.is_former_supporter == expected
-
-
-@pytest.mark.parametrize(
     "status, event",
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
@@ -507,6 +458,20 @@ def test_person_event__determine_state__supporter_suspension(events, effect, sta
     assert PersonEvent.determine_state(events) == state
 
 
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        (
+            [PersonEvent.DEATH],
+            {"status": Person.DEAD},
+        ),
+    ],
+)
+def test_person_event__determine_state__death(events, effect, state):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
 def test_person_event__person_changes__verification(
     person_factory, person_event_factory
 ):
@@ -598,12 +563,18 @@ def test_person_event__person_changes__membership_end__former_citizen(
 
 
 def test_person_event__person_changes__membership_end__former_supporter(
-    person_factory, person_event_factory
+    person_factory, person_event_factory, date_gen
 ):
     person = person_factory(status=Person.CITIZEN)
-    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
-    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
-    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_END)
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_BEGIN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
 
@@ -651,3 +622,10 @@ def test_person_event__person_changes__membership_expulsed(
     person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_EXPULSED)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.CITIZEN
+
+
+def test_person_event__person_changes__death(person_factory, person_event_factory):
+    person = person_factory(status=Person.CITIZEN)
+    person_event_factory(person=person, event=PersonEvent.DEATH)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.DEAD
