@@ -17,6 +17,8 @@ def state():
         "is_membership_banned": False,
         "is_supporter_banned": False,
         "valid_supporter_acceptation": False,
+        "valid_membership_acceptation": False,
+        "valid_membership_application": False,
         "is_former_supporter": False,
     }
 
@@ -496,7 +498,59 @@ def test_person_event__determine_state__death(events, effect, state):
         ),
     ],
 )
-def test_person_event__determine_state__supporter_acceptation(events, effect, state):
+def test_person_event__determine_state__valid_supporter_acceptation(
+    events, effect, state
+):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        ([PersonEvent.MEMBERSHIP_ACCEPTED], {"valid_membership_acceptation": True}),
+        (
+            [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_ACCEPTED],
+            {"valid_membership_acceptation": False},
+        ),
+        (
+            [PersonEvent.MEMBERSHIP_EXPULSED, PersonEvent.MEMBERSHIP_ACCEPTED],
+            {"valid_membership_acceptation": False},
+        ),
+        (
+            [PersonEvent.MEMBERSHIP_BAN, PersonEvent.MEMBERSHIP_ACCEPTED],
+            {"valid_membership_acceptation": False, "is_membership_banned": True},
+        ),
+    ],
+)
+def test_person_event__determine_state__valid_membership_acceptation(
+    events, effect, state
+):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        ([PersonEvent.MEMBERSHIP_APPLICATION], {"valid_membership_application": True}),
+        (
+            [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_APPLICATION],
+            {"valid_membership_application": False},
+        ),
+        (
+            [PersonEvent.MEMBERSHIP_EXPULSED, PersonEvent.MEMBERSHIP_APPLICATION],
+            {"valid_membership_application": False},
+        ),
+        (
+            [PersonEvent.MEMBERSHIP_BAN, PersonEvent.MEMBERSHIP_APPLICATION],
+            {"valid_membership_application": False, "is_membership_banned": True},
+        ),
+    ],
+)
+def test_person_event__determine_state__valid_membership_application(
+    events, effect, state
+):
     state.update(effect)
     assert PersonEvent.determine_state(events) == state
 

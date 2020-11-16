@@ -407,6 +407,7 @@ class PersonEvent(models.Model):
 
         elif self.event == PersonEvent.PAYMENT_DONE:
             events = PersonEvent.get_events_list(self.person)
+            state = PersonEvent.determine_state(events)
 
             # nemá pozastavené členství kvůli platbě?
             if self.person.status == Person.SUSPENDED_MEMBER:
@@ -419,10 +420,11 @@ class PersonEvent(models.Model):
                     note=NOTE_SUSPENSION_PAYMENT_END,
                 )
 
+            # nesplňuje podmínky členství?
             elif self.person.status != Person.MEMBER:
                 if (
-                    PersonEvent.MEMBERSHIP_APPLICATION in events
-                    and PersonEvent.MEMBERSHIP_ACCEPTED in events
+                    state["valid_membership_application"]
+                    and state["valid_membership_acceptation"]
                 ):
                     PersonEvent.objects.create(
                         person=self.person,
@@ -478,6 +480,8 @@ class PersonEvent(models.Model):
             "is_membership_banned": False,
             "is_supporter_banned": False,
             "valid_supporter_acceptation": False,
+            "valid_membership_acceptation": False,
+            "valid_membership_application": False,
             "is_former_supporter": False,
         }
 
@@ -488,6 +492,12 @@ class PersonEvent(models.Model):
             elif event == PersonEvent.VERIFICATION_CANCELLED:
                 state["is_verified"] = False
 
+            elif event == PersonEvent.MEMBERSHIP_ACCEPTED:
+                state["valid_membership_acceptation"] = True
+
+            elif event == PersonEvent.MEMBERSHIP_APPLICATION:
+                state["valid_membership_application"] = True
+
             elif event == PersonEvent.MEMBERSHIP_BEGIN:
                 state["status"] = Person.MEMBER
 
@@ -496,12 +506,18 @@ class PersonEvent(models.Model):
                     state["status"] = Person.SUPPORTER
                 else:
                     state["status"] = Person.CITIZEN
+                state["valid_membership_acceptation"] = False
+                state["valid_membership_application"] = False
 
             elif event == PersonEvent.MEMBERSHIP_EXPULSED:
                 state["status"] = Person.CITIZEN
+                state["valid_membership_acceptation"] = False
+                state["valid_membership_application"] = False
 
             elif event == PersonEvent.MEMBERSHIP_BAN:
                 state["is_membership_banned"] = True
+                state["valid_membership_acceptation"] = False
+                state["valid_membership_application"] = False
 
             elif event == PersonEvent.SUPPORTER_ACCEPTED:
                 state["valid_supporter_acceptation"] = True
