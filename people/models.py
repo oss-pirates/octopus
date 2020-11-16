@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db import models
 from simple_history.models import HistoricalRecords
 
-from .utils import contains_in_order, make_name
+from .utils import make_name
 
 NOTE_SUPPORTER_BEGIN = "Splněny podmínky RegP (ověření a přijetí)."
 NOTE_SUPPORTER_END_UNVERIFIED = "Zrušen status RegP na základě storna ověření identity."
@@ -370,7 +370,7 @@ class PersonEvent(models.Model):
         Vyhodnotí a vygeneruje automatické události na základě předchozích událostí.
         """
         if self.event == PersonEvent.SUPPORTER_ACCEPTED:
-            # už je ověřen? je to RegP
+            # už je ověřen? tak je to RegP
             if self.person.is_verified:
                 PersonEvent.objects.create(
                     person=self.person,
