@@ -548,6 +548,73 @@ class PersonEvent(models.Model):
         """
         return list(cls.objects.filter(person=person).values_list("event", flat=True))
 
+    @staticmethod
+    def determine_state(events):
+        """
+        Dle historie eventů vyhodnotí očekávaný state osoby.
+        """
+        state = {
+            "status": Person.CITIZEN,
+            "is_verified": False,
+            "is_membership_banned": False,
+            "is_supporter_banned": False,
+            "_is_former_supporter": False,
+        }
+
+        for event in reversed(events):
+            if event == PersonEvent.VERIFICATION_DONE:
+                state["is_verified"] = True
+
+            elif event == PersonEvent.VERIFICATION_CANCELLED:
+                state["is_verified"] = False
+
+            elif event == PersonEvent.MEMBERSHIP_BEGIN:
+                state["status"] = Person.MEMBER
+
+            elif event == PersonEvent.MEMBERSHIP_END:
+                if state["_is_former_supporter"]:
+                    state["status"] = Person.SUPPORTER
+                else:
+                    state["status"] = Person.CITIZEN
+
+            elif event == PersonEvent.MEMBERSHIP_EXPULSED:
+                state["status"] = Person.CITIZEN
+
+            elif event == PersonEvent.MEMBERSHIP_BAN:
+                state["is_membership_banned"] = True
+
+            elif event == PersonEvent.SUPPORTER_BEGIN:
+                state["status"] = Person.SUPPORTER
+                state["_is_former_supporter"] = True
+
+            elif event == PersonEvent.SUPPORTER_END:
+                state["status"] = Person.CITIZEN
+                state["_is_former_supporter"] = False
+
+            elif event == PersonEvent.SUPPORTER_END_REQUESTED:
+                state["status"] = Person.CITIZEN
+                state["_is_former_supporter"] = False
+
+            elif event == PersonEvent.SUPPORTER_BAN:
+                state["is_supporter_banned"] = True
+
+            elif event == PersonEvent.SUSPENSION_BEGIN:
+                state["status"] = Person.SUSPENDED_MEMBER
+
+            elif event == PersonEvent.SUSPENSION_PAYMENT:
+                state["status"] = Person.SUSPENDED_MEMBER
+
+            elif event == PersonEvent.SUSPENSION_END:
+                state["status"] = Person.MEMBER
+
+            elif event == PersonEvent.SUPPORTER_SUSPENSION_BEGIN:
+                state["status"] = Person.SUSPENDED_SUPPORTER
+
+            elif event == PersonEvent.SUPPORTER_SUSPENSION_END:
+                state["status"] = Person.SUPPORTER
+
+        return state
+
 
 _any_but_dead_statuses = {
     Person.CITIZEN,

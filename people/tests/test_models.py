@@ -8,6 +8,18 @@ from ..models import Person, PersonEvent
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture
+def state():
+    """Fixtura vracející defaultní state osoby."""
+    return {
+        "status": Person.CITIZEN,
+        "is_verified": False,
+        "is_membership_banned": False,
+        "is_supporter_banned": False,
+        "_is_former_supporter": False,
+    }
+
+
 @pytest.mark.parametrize(
     "status, expected",
     [
@@ -301,6 +313,198 @@ def test_person_event__get_events_list__ordering(person, person_event_factory):
         PersonEvent.REGISTRATION,
     ]
     assert PersonEvent.get_events_list(person) == expected
+
+
+def test_person_event__determine_state__events_without_effect(state):
+    events = [
+        PersonEvent.PAYMENT_REMINDER,
+        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        ([PersonEvent.VERIFICATION_DONE], {"is_verified": True}),
+        (
+            [PersonEvent.VERIFICATION_CANCELLED, PersonEvent.VERIFICATION_DONE],
+            {"is_verified": False},
+        ),
+        (
+            [
+                PersonEvent.VERIFICATION_DONE,
+                PersonEvent.VERIFICATION_CANCELLED,
+                PersonEvent.VERIFICATION_DONE,
+            ],
+            {"is_verified": True},
+        ),
+    ],
+)
+def test_person_event__determine_state__verification(events, effect, state):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        ([PersonEvent.MEMBERSHIP_BEGIN], {"status": Person.MEMBER}),
+        (
+            [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_BEGIN],
+            {"status": Person.CITIZEN},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.MEMBERSHIP_END,
+                PersonEvent.MEMBERSHIP_BEGIN,
+            ],
+            {"status": Person.MEMBER},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_END,
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
+            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_END,
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUPPORTER_END,
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
+            {"status": Person.CITIZEN},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_END,
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUPPORTER_END_REQUESTED,
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
+            {"status": Person.CITIZEN},
+        ),
+        (
+            [PersonEvent.MEMBERSHIP_EXPULSED, PersonEvent.MEMBERSHIP_BEGIN],
+            {"status": Person.CITIZEN},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_EXPULSED,
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
+            {"status": Person.CITIZEN, "_is_former_supporter": True},
+        ),
+        ([PersonEvent.MEMBERSHIP_BAN], {"is_membership_banned": True}),
+    ],
+)
+def test_person_event__determine_state__membership(events, effect, state):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        (
+            [PersonEvent.SUPPORTER_BEGIN],
+            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+        ),
+        (
+            [PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_BEGIN],
+            {"status": Person.CITIZEN, "_is_former_supporter": False},
+        ),
+        (
+            [PersonEvent.SUPPORTER_END_REQUESTED, PersonEvent.SUPPORTER_BEGIN],
+            {"status": Person.CITIZEN, "_is_former_supporter": False},
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END,
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
+            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END_REQUESTED,
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
+            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+        ),
+        ([PersonEvent.SUPPORTER_BAN], {"is_supporter_banned": True}),
+    ],
+)
+def test_person_event__determine_state__supporter(events, effect, state):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        (
+            [PersonEvent.SUSPENSION_BEGIN, PersonEvent.MEMBERSHIP_BEGIN],
+            {"status": Person.SUSPENDED_MEMBER},
+        ),
+        (
+            [PersonEvent.SUSPENSION_PAYMENT, PersonEvent.MEMBERSHIP_BEGIN],
+            {"status": Person.SUSPENDED_MEMBER},
+        ),
+        (
+            [
+                PersonEvent.SUSPENSION_END,
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.MEMBERSHIP_BEGIN,
+            ],
+            {"status": Person.MEMBER},
+        ),
+        (
+            [
+                PersonEvent.SUSPENSION_END,
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.MEMBERSHIP_BEGIN,
+            ],
+            {"status": Person.MEMBER},
+        ),
+    ],
+)
+def test_person_event__determine_state__membership_suspension(events, effect, state):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        (
+            [PersonEvent.SUPPORTER_SUSPENSION_BEGIN, PersonEvent.SUPPORTER_BEGIN],
+            {"status": Person.SUSPENDED_SUPPORTER, "_is_former_supporter": True},
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_SUSPENSION_END,
+                PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
+            {"status": Person.SUPPORTER, "_is_former_supporter": True},
+        ),
+    ],
+)
+def test_person_event__determine_state__supporter_suspension(events, effect, state):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
 
 
 def test_person_event__person_changes__verification(
