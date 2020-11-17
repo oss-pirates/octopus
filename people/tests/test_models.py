@@ -20,8 +20,9 @@ def state():
         "valid_membership_acceptation": False,
         "valid_membership_application": False,
         "valid_payment": False,
-        "suspension_only_payment": False,
         "is_former_supporter": False,
+        "active_suspension_payment": False,
+        "active_suspension_other": False,
     }
 
 
@@ -452,14 +453,14 @@ def test_person_event__determine_state__supporter(events, effect, state):
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.SUSPENSION_BEGIN,
             ],
-            {"status": Person.SUSPENDED_MEMBER},
+            {"status": Person.SUSPENDED_MEMBER, "active_suspension_other": True},
         ),
         (
             [
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.SUSPENSION_PAYMENT,
             ],
-            {"status": Person.SUSPENDED_MEMBER, "suspension_only_payment": True},
+            {"status": Person.SUSPENDED_MEMBER, "active_suspension_payment": True},
         ),
         (
             [
@@ -473,9 +474,59 @@ def test_person_event__determine_state__supporter(events, effect, state):
             [
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_PAYMENT_END,
+            ],
+            {"status": Person.MEMBER},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_END,
+            ],
+            {"status": Person.SUSPENDED_MEMBER, "active_suspension_payment": True},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT_END,
+            ],
+            {"status": Person.SUSPENDED_MEMBER, "active_suspension_other": True},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_END,
+                PersonEvent.SUSPENSION_PAYMENT_END,
+            ],
+            {"status": Person.MEMBER},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT_END,
                 PersonEvent.SUSPENSION_END,
             ],
             {"status": Person.MEMBER},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT,
+            ],
+            {
+                "status": Person.SUSPENDED_MEMBER,
+                "active_suspension_other": True,
+                "active_suspension_payment": True,
+            },
         ),
     ],
 )
@@ -651,59 +702,6 @@ def test_person_event__determine_state__valid_membership_application(
 @pytest.mark.parametrize(
     "events, effect",
     [
-        (
-            [
-                PersonEvent.SUSPENSION_PAYMENT,
-            ],
-            {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
-        ),
-        (
-            [
-                PersonEvent.SUSPENSION_PAYMENT,
-                PersonEvent.SUSPENSION_BEGIN,
-            ],
-            {"suspension_only_payment": False, "status": Person.SUSPENDED_MEMBER},
-        ),
-        (
-            [
-                PersonEvent.SUSPENSION_BEGIN,
-                PersonEvent.SUSPENSION_PAYMENT,
-            ],
-            {"suspension_only_payment": False, "status": Person.SUSPENDED_MEMBER},
-        ),
-        (
-            [
-                PersonEvent.SUSPENSION_BEGIN,
-                PersonEvent.SUSPENSION_END,
-                PersonEvent.SUSPENSION_PAYMENT,
-            ],
-            {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
-        ),
-        (
-            [
-                PersonEvent.SUSPENSION_PAYMENT,
-                PersonEvent.SUSPENSION_END,
-            ],
-            {"suspension_only_payment": False, "status": Person.MEMBER},
-        ),
-        (
-            [
-                PersonEvent.SUSPENSION_PAYMENT,
-                PersonEvent.SUSPENSION_END,
-                PersonEvent.SUSPENSION_PAYMENT,
-            ],
-            {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
-        ),
-    ],
-)
-def test_person_event__determine_state__suspension_only_payment(events, effect, state):
-    state.update(effect)
-    assert PersonEvent.determine_state(events) == state
-
-
-@pytest.mark.parametrize(
-    "events, effect",
-    [
         ([PersonEvent.PAYMENT_DONE], {"valid_payment": True}),
     ],
 )
@@ -853,6 +851,35 @@ def test_person_event__person_changes__suspension_end(
     person_event_factory(person=person, event=PersonEvent.SUSPENSION_END)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.MEMBER
+
+
+def test_person_event__person_changes__suspension_end__with_payment_suspension(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.SUSPENDED_MEMBER)
+    person_event_factory(person=person, event=PersonEvent.SUSPENSION_PAYMENT)
+    person_event_factory(person=person, event=PersonEvent.SUSPENSION_END)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.SUSPENDED_MEMBER
+
+
+def test_person_event__person_changes__suspension_payment_end(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.SUSPENDED_MEMBER)
+    person_event_factory(person=person, event=PersonEvent.SUSPENSION_PAYMENT_END)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.MEMBER
+
+
+def test_person_event__person_changes__suspension_payment_end__with_other_suspesnion(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.SUSPENDED_MEMBER)
+    person_event_factory(person=person, event=PersonEvent.SUSPENSION_BEGIN)
+    person_event_factory(person=person, event=PersonEvent.SUSPENSION_PAYMENT_END)
+    person.refresh_from_db(fields=["status"])
+    assert person.status == Person.SUSPENDED_MEMBER
 
 
 def test_person_event__person_changes__membership_expulsed(

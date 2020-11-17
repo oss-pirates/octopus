@@ -932,7 +932,7 @@ def test_member__suspended_late_payment(date_gen, person, person_event_factory):
     )
     assert PersonEvent.objects.filter(
         is_auto=True,
-        event=PersonEvent.SUSPENSION_END,
+        event=PersonEvent.SUSPENSION_PAYMENT_END,
         date=event.date,
         person=person,
         note=NOTE_SUSPENSION_PAYMENT_END,
@@ -952,5 +952,187 @@ def test_member__suspended_late_payment(date_gen, person, person_event_factory):
         PersonEvent.PAYMENT_REMINDER,
         PersonEvent.SUSPENSION_PAYMENT,
         PersonEvent.PAYMENT_DONE,
+        PersonEvent.SUSPENSION_PAYMENT_END,
+    ]
+
+
+def test_member__suspended(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_END
+    )
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.SUSPENSION_BEGIN,
+        PersonEvent.SUSPENSION_END,
+    ]
+
+
+def test_member__suspended_multiple_times(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_END
+    )
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.SUSPENSION_BEGIN,
+        PersonEvent.SUSPENSION_BEGIN,
+        PersonEvent.SUSPENSION_END,
+    ]
+
+
+def test_member__suspended_concurrently_with_late_payment_1(
+    date_gen, person, person_event_factory
+):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_NOTIFICATION
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_REMINDER
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_END
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.SUSPENSION_PAYMENT_END,
+        date=event.date,
+        person=person,
+        note=NOTE_SUSPENSION_PAYMENT_END,
+    ).exists()
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.SUSPENSION_BEGIN,
+        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.PAYMENT_REMINDER,
+        PersonEvent.SUSPENSION_PAYMENT,
+        PersonEvent.SUSPENSION_END,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.SUSPENSION_PAYMENT_END,
+    ]
+
+
+def test_member__suspended_concurrently_with_late_payment_2(
+    date_gen, person, person_event_factory
+):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_NOTIFICATION
+    )
+    assert has_status(person, Person.MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_REMINDER
+    )
+    assert has_status(person, Person.MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.SUSPENSION_PAYMENT_END,
+        date=event.date,
+        person=person,
+        note=NOTE_SUSPENSION_PAYMENT_END,
+    ).exists()
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_END
+    )
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.PAYMENT_REMINDER,
+        PersonEvent.SUSPENSION_PAYMENT,
+        PersonEvent.SUSPENSION_BEGIN,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.SUSPENSION_PAYMENT_END,
         PersonEvent.SUSPENSION_END,
     ]

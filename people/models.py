@@ -287,8 +287,9 @@ class PersonEvent(models.Model):
     MEMBERSHIP_EXPULSED = "membership_expulsed"
     MEMBERSHIP_BAN = "membership_ban"
     SUSPENSION_BEGIN = "suspension_begin"
-    SUSPENSION_PAYMENT = "suspension_payment"
     SUSPENSION_END = "suspension_end"
+    SUSPENSION_PAYMENT = "suspension_payment"
+    SUSPENSION_PAYMENT_END = "suspension_payment_end"
     PAYMENT_DONE = "payment_done"
     PAYMENT_NOTIFICATION = "payment_notification"
     PAYMENT_REMINDER = "payment_reminder"
@@ -315,8 +316,9 @@ class PersonEvent(models.Model):
         (MEMBERSHIP_EXPULSED, "členství - vyloučení"),
         (MEMBERSHIP_BAN, "členství - zákaz"),
         (SUSPENSION_BEGIN, "PozČ - začátek"),
-        (SUSPENSION_PAYMENT, "PozČ - příspěvek"),
         (SUSPENSION_END, "PozČ - konec"),
+        (SUSPENSION_PAYMENT, "PozČ - platba"),
+        (SUSPENSION_PAYMENT_END, "PozČ - platba konec"),
         (PAYMENT_DONE, "platba - provedena"),
         (PAYMENT_NOTIFICATION, "platba - notifikace"),
         (PAYMENT_REMINDER, "platba - upomínka"),
@@ -411,11 +413,11 @@ class PersonEvent(models.Model):
 
             # nemá pozastavené členství kvůli platbě?
             if self.person.status == Person.SUSPENDED_MEMBER:
-                if state["suspension_only_payment"]:
+                if state["active_suspension_payment"]:
                     PersonEvent.objects.create(
                         person=self.person,
                         date=self.date,
-                        event=PersonEvent.SUSPENSION_END,
+                        event=PersonEvent.SUSPENSION_PAYMENT_END,
                         is_auto=True,
                         note=NOTE_SUSPENSION_PAYMENT_END,
                     )
@@ -512,12 +514,10 @@ class PersonEvent(models.Model):
             "valid_membership_application": False,
             # TODO tohle není úplně dobře, měl by se ověřit rok platby
             "valid_payment": False,
-            "suspension_only_payment": False,
             "is_former_supporter": False,
+            "active_suspension_payment": False,
+            "active_suspension_other": False,
         }
-
-        active_suspension_payment = False
-        active_suspension = False
 
         for event in events:
             if event == PersonEvent.VERIFICATION_DONE:
@@ -575,16 +575,21 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.SUSPENSION_BEGIN:
                 state["status"] = Person.SUSPENDED_MEMBER
-                active_suspension = True
+                state["active_suspension_other"] = True
 
             elif event == PersonEvent.SUSPENSION_PAYMENT:
                 state["status"] = Person.SUSPENDED_MEMBER
-                active_suspension_payment = True
+                state["active_suspension_payment"] = True
 
             elif event == PersonEvent.SUSPENSION_END:
-                state["status"] = Person.MEMBER
-                active_suspension = False
-                active_suspension_payment = False
+                state["active_suspension_other"] = False
+                if not state["active_suspension_payment"]:
+                    state["status"] = Person.MEMBER
+
+            elif event == PersonEvent.SUSPENSION_PAYMENT_END:
+                state["active_suspension_payment"] = False
+                if not state["active_suspension_other"]:
+                    state["status"] = Person.MEMBER
 
             elif event == PersonEvent.SUPPORTER_SUSPENSION_BEGIN:
                 state["status"] = Person.SUSPENDED_SUPPORTER
@@ -597,10 +602,6 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.PAYMENT_DONE:
                 state["valid_payment"] = True
-
-        state["suspension_only_payment"] = (
-            active_suspension_payment and not active_suspension
-        )
 
         return state
 
@@ -640,8 +641,9 @@ EVENT_RESTRICTIONS = {
     PersonEvent.MEMBERSHIP_EXPULSED: _any_but_dead_statuses,
     PersonEvent.MEMBERSHIP_BAN: _any_but_dead_statuses,
     PersonEvent.SUSPENSION_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
+    PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.SUSPENSION_PAYMENT_END: {Person.SUSPENDED_MEMBER},
     PersonEvent.PAYMENT_DONE: _any_but_dead_statuses,
     PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.PAYMENT_REMINDER: {Person.MEMBER, Person.SUSPENDED_MEMBER},
