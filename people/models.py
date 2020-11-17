@@ -542,11 +542,13 @@ class PersonEvent(models.Model):
                     state["status"] = Person.CITIZEN
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
+                state["valid_payment"] = False
 
             elif event == PersonEvent.MEMBERSHIP_EXPULSED:
                 state["status"] = Person.CITIZEN
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
+                state["valid_payment"] = False
 
             elif event == PersonEvent.MEMBERSHIP_BAN:
                 state["is_membership_banned"] = True

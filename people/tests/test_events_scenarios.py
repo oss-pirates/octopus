@@ -1136,3 +1136,207 @@ def test_member__suspended_concurrently_with_late_payment_2(
         PersonEvent.SUSPENSION_PAYMENT_END,
         PersonEvent.SUSPENSION_END,
     ]
+
+
+def test_member__end_and_new_application__last_event_payment(
+    date_gen, person, person_event_factory
+):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_ACCEPTED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLICATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.MEMBERSHIP_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_BEGIN,
+    ).exists()
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_END,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+    ]
+
+
+def test_member__end_and_new_application__last_event_application(
+    date_gen, person, person_event_factory
+):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_ACCEPTED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLICATION
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.MEMBERSHIP_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_BEGIN,
+    ).exists()
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_END,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_BEGIN,
+    ]
+
+
+def test_member__end_and_new_application__last_event_acceptations(
+    date_gen, person, person_event_factory
+):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_APPLICATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_DONE
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_ACCEPTED
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.MEMBERSHIP_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_MEMBERSHIP_BEGIN,
+    ).exists()
+    assert has_status(person, Person.MEMBER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_END,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_BEGIN,
+    ]
+
+
+def test_member__end_by_late_payment(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_NOTIFICATION
+    )
+    assert has_status(person, Person.MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_REMINDER
+    )
+    assert has_status(person, Person.MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
+    )
+    assert has_status(person, Person.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.PAYMENT_REMINDER,
+        PersonEvent.SUSPENSION_PAYMENT,
+        PersonEvent.MEMBERSHIP_END,
+    ]

@@ -703,6 +703,14 @@ def test_person_event__determine_state__valid_membership_application(
     "events, effect",
     [
         ([PersonEvent.PAYMENT_DONE], {"valid_payment": True}),
+        (
+            [PersonEvent.PAYMENT_DONE, PersonEvent.MEMBERSHIP_END],
+            {"valid_payment": False},
+        ),
+        (
+            [PersonEvent.PAYMENT_DONE, PersonEvent.MEMBERSHIP_EXPULSED],
+            {"valid_payment": False},
+        ),
     ],
 )
 def test_person_event__determine_state__valid_payment(events, effect, state):
