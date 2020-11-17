@@ -116,7 +116,9 @@ def test_verification_repeated_and_cancelled(date_gen, person, person_event_fact
     ]
 
 
-def test_citizen_to_supporter__not_verified(date_gen, person, person_event_factory):
+def test_citizen_to_supporter__not_verified__last_event_acceptation(
+    date_gen, person, person_event_factory
+):
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
     )
@@ -153,6 +155,51 @@ def test_citizen_to_supporter__not_verified(date_gen, person, person_event_facto
         PersonEvent.SUPPORTER_BEGIN,
         PersonEvent.SUPPORTER_ACCEPTED,
         PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.REGISTRATION,
+    ]
+
+
+def test_citizen_to_supporter__not_verified__last_event_verification(
+    date_gen, person, person_event_factory
+):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.REGISTRATION
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_ACCEPTED
+    )
+    assert has_status(person, Person.CITIZEN)
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.VERIFICATION_DONE
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.SUPPORTER_BEGIN,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_BEGIN,
+    ).exists()
+    assert has_status(person, Person.SUPPORTER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
         PersonEvent.VERIFICATION_APPLIED,
         PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
