@@ -1,4 +1,4 @@
-# Octopus
+# Chobotnice
 
 Aplikace na správu lidí a organizační struktury Pirátské strany.
 
