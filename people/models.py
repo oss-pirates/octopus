@@ -489,9 +489,13 @@ class PersonEvent(models.Model):
     @classmethod
     def get_events_list(cls, person):
         """
-        Vrátí seznam eventů od nejnovějšího.
+        Vrátí seznam eventů od nejstaršího.
         """
-        return list(cls.objects.filter(person=person).values_list("event", flat=True))
+        return list(
+            cls.objects.filter(person=person)
+            .order_by("date", "created_at")
+            .values_list("event", flat=True)
+        )
 
     @staticmethod
     def determine_state(events):
@@ -515,7 +519,7 @@ class PersonEvent(models.Model):
         active_suspension_payment = False
         active_suspension = False
 
-        for event in reversed(events):
+        for event in events:
             if event == PersonEvent.VERIFICATION_DONE:
                 state["is_verified"] = True
 

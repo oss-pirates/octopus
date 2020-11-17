@@ -106,13 +106,13 @@ def test_verification_repeated_and_cancelled(date_gen, person, person_event_fact
     assert is_verified(person)
 
     assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.VERIFICATION_APPLIED,
         PersonEvent.VERIFICATION_DONE,
         PersonEvent.VERIFICATION_CANCELLED,
         PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.REGISTRATION,
     ]
 
 
@@ -152,12 +152,12 @@ def test_citizen_to_supporter__not_verified__last_event_acceptation(
     assert has_status(person, Person.SUPPORTER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
     ]
 
 
@@ -197,12 +197,12 @@ def test_citizen_to_supporter__not_verified__last_event_verification(
     assert has_status(person, Person.SUPPORTER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_BEGIN,
     ]
 
 
@@ -240,12 +240,12 @@ def test_citizen_to_supporter__already_verified(date_gen, person, person_event_f
     assert has_status(person, Person.SUPPORTER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.SUPPORTER_APPLIED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
     ]
 
 
@@ -281,16 +281,16 @@ def test_citizen_to_supporter__verification_cancelled(
     assert has_status(person, Person.SUPPORTER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.SUPPORTER_END_UNVERIFIED,
-        PersonEvent.VERIFICATION_CANCELLED,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.VERIFICATION_CANCELLED,
+        PersonEvent.SUPPORTER_END_UNVERIFIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_BEGIN,
     ]
 
 
@@ -322,16 +322,16 @@ def test_supporter__end_requested_and_applied_again(
     assert has_status(person, Person.SUPPORTER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.SUPPORTER_APPLIED,
-        PersonEvent.SUPPORTER_END,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_END,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
     ]
 
 
@@ -356,15 +356,15 @@ def test_supporter__end_requested_and_new_verification(
     assert has_status(person, Person.CITIZEN)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_END,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_END,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
     ]
 
 
@@ -382,14 +382,14 @@ def test_supporter__suspended_and_renewed(date_gen, person, person_event_factory
     assert has_status(person, Person.SUPPORTER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_SUSPENSION_END,
-        PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+        PersonEvent.SUPPORTER_SUSPENSION_END,
     ]
 
 
@@ -407,14 +407,14 @@ def test_supporter__suspended_and_ended(date_gen, person, person_event_factory):
     assert has_status(person, Person.CITIZEN)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUPPORTER_END,
-        PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+        PersonEvent.SUPPORTER_END,
     ]
 
 
@@ -462,14 +462,14 @@ def test_citizen_to_member__last_event_payment(date_gen, person, person_event_fa
     assert has_status(person, Person.MEMBER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.MEMBERSHIP_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
     ]
 
 
@@ -519,14 +519,14 @@ def test_citizen_to_member__last_event_application(
     assert has_status(person, Person.MEMBER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.MEMBERSHIP_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_BEGIN,
     ]
 
 
@@ -576,14 +576,14 @@ def test_citizen_to_member__last_event_acceptation(
     assert has_status(person, Person.MEMBER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.MEMBERSHIP_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_BEGIN,
     ]
 
 
@@ -620,17 +620,17 @@ def test_supporter_to_member__last_event_payment(
     assert has_status(person, Person.MEMBER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.MEMBERSHIP_APPLIED,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
     ]
 
 
@@ -667,17 +667,17 @@ def test_supporter_to_member__last_event_application(
     assert has_status(person, Person.MEMBER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.MEMBERSHIP_APPLIED,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.MEMBERSHIP_BEGIN,
     ]
 
 
@@ -714,17 +714,17 @@ def test_supporter_to_member__last_event_acceptation(
     assert has_status(person, Person.MEMBER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_APPLIED,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_BEGIN,
     ]
 
 
@@ -737,15 +737,15 @@ def test_member__end_by_request(date_gen, person, person_event_factory):
     assert has_status(person, Person.CITIZEN)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_END,
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.MEMBERSHIP_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_END,
     ]
 
 
@@ -760,18 +760,18 @@ def test_member__former_supporter__end_by_request(
     assert has_status(person, Person.SUPPORTER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_END,
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.MEMBERSHIP_APPLIED,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_END,
     ]
 
 
@@ -798,17 +798,17 @@ def test_member__expulsed(date_gen, person, person_event_factory):
     assert has_status(person, Person.CITIZEN)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_BAN,
-        PersonEvent.SUPPORTER_BAN,
-        PersonEvent.MEMBERSHIP_EXPULSED,
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.MEMBERSHIP_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_EXPULSED,
+        PersonEvent.SUPPORTER_BAN,
+        PersonEvent.MEMBERSHIP_BAN,
     ]
 
 
@@ -835,20 +835,20 @@ def test_member__former_supporter__expulsed(date_gen, person, person_event_facto
     assert has_status(person, Person.CITIZEN)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.MEMBERSHIP_BAN,
-        PersonEvent.SUPPORTER_BAN,
-        PersonEvent.MEMBERSHIP_EXPULSED,
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.MEMBERSHIP_APPLIED,
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.SUPPORTER_ACCEPTED,
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_EXPULSED,
+        PersonEvent.SUPPORTER_BAN,
+        PersonEvent.MEMBERSHIP_BAN,
     ]
 
 
@@ -898,14 +898,14 @@ def test_member__unverified_member_verification(date_gen, person, person_event_f
     assert is_verified(person)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.MEMBERSHIP_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
     ]
 
 
@@ -940,17 +940,17 @@ def test_member__suspended_late_payment(date_gen, person, person_event_factory):
     assert has_status(person, Person.MEMBER)
 
     assert PersonEvent.get_events_list(person) == [
-        PersonEvent.SUSPENSION_END,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.SUSPENSION_PAYMENT,
-        PersonEvent.PAYMENT_REMINDER,
-        PersonEvent.PAYMENT_NOTIFICATION,
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.PAYMENT_DONE,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.MEMBERSHIP_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.PAYMENT_NOTIFICATION,
+        PersonEvent.PAYMENT_REMINDER,
+        PersonEvent.SUSPENSION_PAYMENT,
+        PersonEvent.PAYMENT_DONE,
+        PersonEvent.SUSPENSION_END,
     ]

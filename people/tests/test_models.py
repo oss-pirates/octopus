@@ -246,8 +246,8 @@ def test_person_event__get_events_list(person_factory, person_event_factory):
     )
 
     expected = [
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
     ]
     assert PersonEvent.get_events_list(person) == expected
 
@@ -264,9 +264,9 @@ def test_person_event__get_events_list__ordering(person, person_event_factory):
     )
 
     expected = [
-        PersonEvent.MEMBERSHIP_APPLIED,
-        PersonEvent.SUPPORTER_APPLIED,
         PersonEvent.REGISTRATION,
+        PersonEvent.SUPPORTER_APPLIED,
+        PersonEvent.MEMBERSHIP_APPLIED,
     ]
     assert PersonEvent.get_events_list(person) == expected
 
@@ -286,9 +286,17 @@ def test_person_event__determine_state__events_without_effect(state):
 @pytest.mark.parametrize(
     "events, effect",
     [
-        ([PersonEvent.VERIFICATION_DONE], {"is_verified": True}),
         (
-            [PersonEvent.VERIFICATION_CANCELLED, PersonEvent.VERIFICATION_DONE],
+            [
+                PersonEvent.VERIFICATION_DONE,
+            ],
+            {"is_verified": True},
+        ),
+        (
+            [
+                PersonEvent.VERIFICATION_DONE,
+                PersonEvent.VERIFICATION_CANCELLED,
+            ],
             {"is_verified": False},
         ),
         (
@@ -309,9 +317,17 @@ def test_person_event__determine_state__verification(events, effect, state):
 @pytest.mark.parametrize(
     "events, effect",
     [
-        ([PersonEvent.MEMBERSHIP_BEGIN], {"status": Person.MEMBER}),
         (
-            [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_BEGIN],
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+            ],
+            {"status": Person.MEMBER},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.MEMBERSHIP_END,
+            ],
             {"status": Person.CITIZEN},
         ),
         (
@@ -324,43 +340,51 @@ def test_person_event__determine_state__verification(events, effect, state):
         ),
         (
             [
-                PersonEvent.MEMBERSHIP_END,
-                PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.MEMBERSHIP_END,
             ],
             {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
         (
             [
-                PersonEvent.MEMBERSHIP_END,
-                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUPPORTER_BEGIN,
                 PersonEvent.SUPPORTER_END_UNVERIFIED,
-                PersonEvent.SUPPORTER_BEGIN,
-            ],
-            {"status": Person.CITIZEN},
-        ),
-        (
-            [
+                PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.MEMBERSHIP_END,
-                PersonEvent.MEMBERSHIP_BEGIN,
-                PersonEvent.SUPPORTER_END,
-                PersonEvent.SUPPORTER_BEGIN,
             ],
             {"status": Person.CITIZEN},
         ),
         (
-            [PersonEvent.MEMBERSHIP_EXPULSED, PersonEvent.MEMBERSHIP_BEGIN],
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END,
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.MEMBERSHIP_END,
+            ],
             {"status": Person.CITIZEN},
         ),
         (
             [
-                PersonEvent.MEMBERSHIP_EXPULSED,
                 PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.MEMBERSHIP_EXPULSED,
+            ],
+            {"status": Person.CITIZEN},
+        ),
+        (
+            [
                 PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.MEMBERSHIP_EXPULSED,
             ],
             {"status": Person.CITIZEN, "is_former_supporter": True},
         ),
-        ([PersonEvent.MEMBERSHIP_BAN], {"is_membership_banned": True}),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BAN,
+            ],
+            {"is_membership_banned": True},
+        ),
     ],
 )
 def test_person_event__determine_state__membership(events, effect, state):
@@ -372,15 +396,23 @@ def test_person_event__determine_state__membership(events, effect, state):
     "events, effect",
     [
         (
-            [PersonEvent.SUPPORTER_BEGIN],
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
             {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
         (
-            [PersonEvent.SUPPORTER_END_UNVERIFIED, PersonEvent.SUPPORTER_BEGIN],
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END_UNVERIFIED,
+            ],
             {"status": Person.CITIZEN, "is_former_supporter": False},
         ),
         (
-            [PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_BEGIN],
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_END,
+            ],
             {"status": Person.CITIZEN, "is_former_supporter": False},
         ),
         (
@@ -399,7 +431,12 @@ def test_person_event__determine_state__membership(events, effect, state):
             ],
             {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
-        ([PersonEvent.SUPPORTER_BAN], {"is_supporter_banned": True}),
+        (
+            [
+                PersonEvent.SUPPORTER_BAN,
+            ],
+            {"is_supporter_banned": True},
+        ),
     ],
 )
 def test_person_event__determine_state__supporter(events, effect, state):
@@ -411,26 +448,32 @@ def test_person_event__determine_state__supporter(events, effect, state):
     "events, effect",
     [
         (
-            [PersonEvent.SUSPENSION_BEGIN, PersonEvent.MEMBERSHIP_BEGIN],
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_BEGIN,
+            ],
             {"status": Person.SUSPENDED_MEMBER},
         ),
         (
-            [PersonEvent.SUSPENSION_PAYMENT, PersonEvent.MEMBERSHIP_BEGIN],
+            [
+                PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT,
+            ],
             {"status": Person.SUSPENDED_MEMBER, "suspension_only_payment": True},
         ),
         (
             [
-                PersonEvent.SUSPENSION_END,
-                PersonEvent.SUSPENSION_BEGIN,
                 PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.SUSPENSION_END,
             ],
             {"status": Person.MEMBER},
         ),
         (
             [
-                PersonEvent.SUSPENSION_END,
-                PersonEvent.SUSPENSION_PAYMENT,
                 PersonEvent.MEMBERSHIP_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_END,
             ],
             {"status": Person.MEMBER},
         ),
@@ -445,14 +488,17 @@ def test_person_event__determine_state__membership_suspension(events, effect, st
     "events, effect",
     [
         (
-            [PersonEvent.SUPPORTER_SUSPENSION_BEGIN, PersonEvent.SUPPORTER_BEGIN],
+            [
+                PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+            ],
             {"status": Person.SUSPENDED_SUPPORTER, "is_former_supporter": True},
         ),
         (
             [
-                PersonEvent.SUPPORTER_SUSPENSION_END,
-                PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
                 PersonEvent.SUPPORTER_BEGIN,
+                PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+                PersonEvent.SUPPORTER_SUSPENSION_END,
             ],
             {"status": Person.SUPPORTER, "is_former_supporter": True},
         ),
@@ -477,9 +523,17 @@ def test_person_event__determine_state__death(events, effect, state):
 @pytest.mark.parametrize(
     "events, effect",
     [
-        ([PersonEvent.SUPPORTER_ACCEPTED], {"valid_supporter_acceptation": True}),
         (
-            [PersonEvent.SUPPORTER_BEGIN, PersonEvent.SUPPORTER_ACCEPTED],
+            [
+                PersonEvent.SUPPORTER_ACCEPTED,
+            ],
+            {"valid_supporter_acceptation": True},
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_ACCEPTED,
+                PersonEvent.SUPPORTER_BEGIN,
+            ],
             {
                 "valid_supporter_acceptation": True,
                 "is_former_supporter": True,
@@ -487,15 +541,24 @@ def test_person_event__determine_state__death(events, effect, state):
             },
         ),
         (
-            [PersonEvent.SUPPORTER_END_UNVERIFIED, PersonEvent.SUPPORTER_ACCEPTED],
+            [
+                PersonEvent.SUPPORTER_ACCEPTED,
+                PersonEvent.SUPPORTER_END_UNVERIFIED,
+            ],
             {"valid_supporter_acceptation": True},
         ),
         (
-            [PersonEvent.SUPPORTER_END, PersonEvent.SUPPORTER_ACCEPTED],
+            [
+                PersonEvent.SUPPORTER_ACCEPTED,
+                PersonEvent.SUPPORTER_END,
+            ],
             {"valid_supporter_acceptation": False},
         ),
         (
-            [PersonEvent.SUPPORTER_BAN, PersonEvent.SUPPORTER_ACCEPTED],
+            [
+                PersonEvent.SUPPORTER_ACCEPTED,
+                PersonEvent.SUPPORTER_BAN,
+            ],
             {"valid_supporter_acceptation": False, "is_supporter_banned": True},
         ),
     ],
@@ -510,17 +573,31 @@ def test_person_event__determine_state__valid_supporter_acceptation(
 @pytest.mark.parametrize(
     "events, effect",
     [
-        ([PersonEvent.MEMBERSHIP_ACCEPTED], {"valid_membership_acceptation": True}),
         (
-            [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_ACCEPTED],
+            [
+                PersonEvent.MEMBERSHIP_ACCEPTED,
+            ],
+            {"valid_membership_acceptation": True},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_ACCEPTED,
+                PersonEvent.MEMBERSHIP_END,
+            ],
             {"valid_membership_acceptation": False},
         ),
         (
-            [PersonEvent.MEMBERSHIP_EXPULSED, PersonEvent.MEMBERSHIP_ACCEPTED],
+            [
+                PersonEvent.MEMBERSHIP_ACCEPTED,
+                PersonEvent.MEMBERSHIP_EXPULSED,
+            ],
             {"valid_membership_acceptation": False},
         ),
         (
-            [PersonEvent.MEMBERSHIP_BAN, PersonEvent.MEMBERSHIP_ACCEPTED],
+            [
+                PersonEvent.MEMBERSHIP_ACCEPTED,
+                PersonEvent.MEMBERSHIP_BAN,
+            ],
             {"valid_membership_acceptation": False, "is_membership_banned": True},
         ),
     ],
@@ -535,17 +612,31 @@ def test_person_event__determine_state__valid_membership_acceptation(
 @pytest.mark.parametrize(
     "events, effect",
     [
-        ([PersonEvent.MEMBERSHIP_APPLICATION], {"valid_membership_application": True}),
         (
-            [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_APPLICATION],
+            [
+                PersonEvent.MEMBERSHIP_APPLICATION,
+            ],
+            {"valid_membership_application": True},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_APPLICATION,
+                PersonEvent.MEMBERSHIP_END,
+            ],
             {"valid_membership_application": False},
         ),
         (
-            [PersonEvent.MEMBERSHIP_EXPULSED, PersonEvent.MEMBERSHIP_APPLICATION],
+            [
+                PersonEvent.MEMBERSHIP_APPLICATION,
+                PersonEvent.MEMBERSHIP_EXPULSED,
+            ],
             {"valid_membership_application": False},
         ),
         (
-            [PersonEvent.MEMBERSHIP_BAN, PersonEvent.MEMBERSHIP_APPLICATION],
+            [
+                PersonEvent.MEMBERSHIP_APPLICATION,
+                PersonEvent.MEMBERSHIP_BAN,
+            ],
             {"valid_membership_application": False, "is_membership_banned": True},
         ),
     ],
@@ -561,27 +652,38 @@ def test_person_event__determine_state__valid_membership_application(
     "events, effect",
     [
         (
-            [PersonEvent.SUSPENSION_PAYMENT],
+            [
+                PersonEvent.SUSPENSION_PAYMENT,
+            ],
             {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
         ),
         (
-            [PersonEvent.SUSPENSION_BEGIN, PersonEvent.SUSPENSION_PAYMENT],
+            [
+                PersonEvent.SUSPENSION_PAYMENT,
+                PersonEvent.SUSPENSION_BEGIN,
+            ],
             {"suspension_only_payment": False, "status": Person.SUSPENDED_MEMBER},
         ),
         (
-            [PersonEvent.SUSPENSION_PAYMENT, PersonEvent.SUSPENSION_BEGIN],
+            [
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.SUSPENSION_PAYMENT,
+            ],
             {"suspension_only_payment": False, "status": Person.SUSPENDED_MEMBER},
+        ),
+        (
+            [
+                PersonEvent.SUSPENSION_BEGIN,
+                PersonEvent.SUSPENSION_END,
+                PersonEvent.SUSPENSION_PAYMENT,
+            ],
+            {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
         ),
         (
             [
                 PersonEvent.SUSPENSION_PAYMENT,
                 PersonEvent.SUSPENSION_END,
-                PersonEvent.SUSPENSION_BEGIN,
             ],
-            {"suspension_only_payment": True, "status": Person.SUSPENDED_MEMBER},
-        ),
-        (
-            [PersonEvent.SUSPENSION_END, PersonEvent.SUSPENSION_PAYMENT],
             {"suspension_only_payment": False, "status": Person.MEMBER},
         ),
         (
