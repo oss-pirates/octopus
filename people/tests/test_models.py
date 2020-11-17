@@ -19,6 +19,7 @@ def state():
         "valid_supporter_acceptation": False,
         "valid_membership_acceptation": False,
         "valid_membership_application": False,
+        "valid_payment": False,
         "suspension_only_payment": False,
         "is_former_supporter": False,
     }
@@ -594,6 +595,17 @@ def test_person_event__determine_state__valid_membership_application(
     ],
 )
 def test_person_event__determine_state__suspension_only_payment(events, effect, state):
+    state.update(effect)
+    assert PersonEvent.determine_state(events) == state
+
+
+@pytest.mark.parametrize(
+    "events, effect",
+    [
+        ([PersonEvent.PAYMENT_DONE], {"valid_payment": True}),
+    ],
+)
+def test_person_event__determine_state__valid_payment(events, effect, state):
     state.update(effect)
     assert PersonEvent.determine_state(events) == state
 

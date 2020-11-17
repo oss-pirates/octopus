@@ -434,6 +434,30 @@ class PersonEvent(models.Model):
                         note=NOTE_MEMBERSHIP_BEGIN,
                     )
 
+        elif self.event == PersonEvent.MEMBERSHIP_ACCEPTED:
+            events = PersonEvent.get_events_list(self.person)
+            state = PersonEvent.determine_state(events)
+            if state["valid_membership_application"] and state["valid_payment"]:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.MEMBERSHIP_BEGIN,
+                    is_auto=True,
+                    note=NOTE_MEMBERSHIP_BEGIN,
+                )
+
+        elif self.event == PersonEvent.MEMBERSHIP_APPLICATION:
+            events = PersonEvent.get_events_list(self.person)
+            state = PersonEvent.determine_state(events)
+            if state["valid_membership_acceptation"] and state["valid_payment"]:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.MEMBERSHIP_BEGIN,
+                    is_auto=True,
+                    note=NOTE_MEMBERSHIP_BEGIN,
+                )
+
         elif self.event == PersonEvent.MEMBERSHIP_EXPULSED:
             PersonEvent.objects.create(
                 person=self.person,
@@ -482,6 +506,8 @@ class PersonEvent(models.Model):
             "valid_supporter_acceptation": False,
             "valid_membership_acceptation": False,
             "valid_membership_application": False,
+            # TODO tohle není úplně dobře, měl by se ověřit rok platby
+            "valid_payment": False,
             "suspension_only_payment": False,
             "is_former_supporter": False,
         }
@@ -564,6 +590,9 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.DEATH:
                 state["status"] = Person.DEAD
+
+            elif event == PersonEvent.PAYMENT_DONE:
+                state["valid_payment"] = True
 
         state["suspension_only_payment"] = (
             active_suspension_payment and not active_suspension
