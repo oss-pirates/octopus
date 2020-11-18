@@ -16,7 +16,7 @@ class Person(models.Model):
     Model reprezentující (meta)fyzickou osobu.
     """
 
-    CITIZEN = "citizen"
+    PERSON = "person"
     SUPPORTER = "supporter"
     MEMBER = "member"
     SUSPENDED_MEMBER = "suspended_member"
@@ -24,7 +24,7 @@ class Person(models.Model):
     DEAD = "dead"
 
     STATUS_CHOICES = (
-        (CITIZEN, "občan"),
+        (PERSON, "osoba"),
         (SUPPORTER, "RegP"),
         (MEMBER, "člen"),
         (SUSPENDED_MEMBER, "PozČ"),
@@ -74,7 +74,7 @@ class Person(models.Model):
     # status
 
     status = models.CharField(
-        "status", max_length=30, choices=STATUS_CHOICES, default=CITIZEN, db_index=True
+        "status", max_length=30, choices=STATUS_CHOICES, default=PERSON, db_index=True
     )
     is_verified = models.BooleanField("identita ověřena", default=False)
     is_membership_banned = models.BooleanField("zákaz žádat o členství", default=False)
@@ -384,7 +384,7 @@ class PersonEvent(models.Model):
 
         elif self.event == PersonEvent.VERIFICATION_DONE:
             # nebyl zrovna ověřen zájemce o RegP?
-            if self.person.status == Person.CITIZEN:
+            if self.person.status == Person.PERSON:
                 events = PersonEvent.get_events_list(self.person)
                 state = PersonEvent.determine_state(events)
                 if state["valid_supporter_acceptation"]:
@@ -505,7 +505,7 @@ class PersonEvent(models.Model):
         Dle historie eventů vyhodnotí očekávaný state osoby.
         """
         state = {
-            "status": Person.CITIZEN,
+            "status": Person.PERSON,
             "is_verified": False,
             "is_membership_banned": False,
             "is_supporter_banned": False,
@@ -539,13 +539,13 @@ class PersonEvent(models.Model):
                 if state["is_former_supporter"]:
                     state["status"] = Person.SUPPORTER
                 else:
-                    state["status"] = Person.CITIZEN
+                    state["status"] = Person.PERSON
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False
 
             elif event == PersonEvent.MEMBERSHIP_EXPULSED:
-                state["status"] = Person.CITIZEN
+                state["status"] = Person.PERSON
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False
@@ -563,11 +563,11 @@ class PersonEvent(models.Model):
                 state["is_former_supporter"] = True
 
             elif event == PersonEvent.SUPPORTER_END_UNVERIFIED:
-                state["status"] = Person.CITIZEN
+                state["status"] = Person.PERSON
                 state["is_former_supporter"] = False
 
             elif event == PersonEvent.SUPPORTER_END:
-                state["status"] = Person.CITIZEN
+                state["status"] = Person.PERSON
                 state["valid_supporter_acceptation"] = False
                 state["is_former_supporter"] = False
 
@@ -609,7 +609,7 @@ class PersonEvent(models.Model):
 
 
 _any_but_dead_statuses = {
-    Person.CITIZEN,
+    Person.PERSON,
     Person.SUPPORTER,
     Person.MEMBER,
     Person.SUSPENDED_MEMBER,
@@ -620,13 +620,13 @@ _any_but_dead_statuses = {
 # tohle je důležité, tak na to nesahej pokud nemáš vážný důvod (např. se změnily
 # předpisy a něco má fungovat fundamentálně jinak)
 EVENT_RESTRICTIONS = {
-    PersonEvent.REGISTRATION: {Person.CITIZEN},
+    PersonEvent.REGISTRATION: {Person.PERSON},
     PersonEvent.VERIFICATION_APPLIED: _any_but_dead_statuses,
     PersonEvent.VERIFICATION_DONE: _any_but_dead_statuses,
     PersonEvent.VERIFICATION_CANCELLED: _any_but_dead_statuses,
-    PersonEvent.SUPPORTER_APPLIED: {Person.CITIZEN},
-    PersonEvent.SUPPORTER_ACCEPTED: {Person.CITIZEN},
-    PersonEvent.SUPPORTER_BEGIN: {Person.CITIZEN},
+    PersonEvent.SUPPORTER_APPLIED: {Person.PERSON},
+    PersonEvent.SUPPORTER_ACCEPTED: {Person.PERSON},
+    PersonEvent.SUPPORTER_BEGIN: {Person.PERSON},
     PersonEvent.SUPPORTER_END_UNVERIFIED: {
         Person.SUPPORTER,
         Person.SUSPENDED_SUPPORTER,
@@ -635,10 +635,10 @@ EVENT_RESTRICTIONS = {
     PersonEvent.SUPPORTER_BAN: _any_but_dead_statuses,
     PersonEvent.SUPPORTER_SUSPENSION_BEGIN: {Person.SUPPORTER},
     PersonEvent.SUPPORTER_SUSPENSION_END: {Person.SUSPENDED_SUPPORTER},
-    PersonEvent.MEMBERSHIP_APPLIED: {Person.CITIZEN, Person.SUPPORTER},
-    PersonEvent.MEMBERSHIP_ACCEPTED: {Person.CITIZEN, Person.SUPPORTER},
-    PersonEvent.MEMBERSHIP_APPLICATION: {Person.CITIZEN, Person.SUPPORTER},
-    PersonEvent.MEMBERSHIP_BEGIN: {Person.CITIZEN, Person.SUPPORTER},
+    PersonEvent.MEMBERSHIP_APPLIED: {Person.PERSON, Person.SUPPORTER},
+    PersonEvent.MEMBERSHIP_ACCEPTED: {Person.PERSON, Person.SUPPORTER},
+    PersonEvent.MEMBERSHIP_APPLICATION: {Person.PERSON, Person.SUPPORTER},
+    PersonEvent.MEMBERSHIP_BEGIN: {Person.PERSON, Person.SUPPORTER},
     PersonEvent.MEMBERSHIP_END: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.MEMBERSHIP_EXPULSED: _any_but_dead_statuses,
     PersonEvent.MEMBERSHIP_BAN: _any_but_dead_statuses,

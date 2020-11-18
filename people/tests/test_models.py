@@ -12,7 +12,7 @@ pytestmark = pytest.mark.django_db
 def state():
     """Fixtura vracející defaultní state osoby."""
     return {
-        "status": Person.CITIZEN,
+        "status": Person.PERSON,
         "is_verified": False,
         "is_membership_banned": False,
         "is_supporter_banned": False,
@@ -29,7 +29,7 @@ def state():
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.CITIZEN, True),
+        (Person.PERSON, True),
         (Person.SUPPORTER, False),
         (Person.MEMBER, False),
         (Person.SUSPENDED_MEMBER, False),
@@ -43,14 +43,14 @@ def test_person__can_apply_for_supporter(person_factory, status, expected):
 
 
 def test_person__can_apply_for_supporter__banned(person_factory):
-    person = person_factory(status=Person.CITIZEN, is_supporter_banned=True)
+    person = person_factory(status=Person.PERSON, is_supporter_banned=True)
     assert person.can_apply_for_supporter is False
 
 
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.CITIZEN, True),
+        (Person.PERSON, True),
         (Person.SUPPORTER, True),
         (Person.MEMBER, False),
         (Person.SUSPENDED_MEMBER, False),
@@ -64,7 +64,7 @@ def test_person__can_apply_for_membership(person_factory, status, expected):
 
 
 def test_person__can_apply_for_membership__banned(person_factory):
-    person = person_factory(status=Person.CITIZEN, is_membership_banned=True)
+    person = person_factory(status=Person.PERSON, is_membership_banned=True)
     assert person.can_apply_for_membership is False
 
 
@@ -156,9 +156,9 @@ def test_person__official_name__no_name(person_factory):
     "status, event, expected",
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
-        (Person.CITIZEN, PersonEvent.SUPPORTER_APPLIED, True),
-        (Person.CITIZEN, PersonEvent.MEMBERSHIP_APPLIED, True),
-        (Person.CITIZEN, PersonEvent.PAYMENT_NOTIFICATION, False),
+        (Person.PERSON, PersonEvent.SUPPORTER_APPLIED, True),
+        (Person.PERSON, PersonEvent.MEMBERSHIP_APPLIED, True),
+        (Person.PERSON, PersonEvent.PAYMENT_NOTIFICATION, False),
         (Person.MEMBER, PersonEvent.PAYMENT_DONE, True),
         (Person.MEMBER, PersonEvent.SUSPENSION_END, False),
         (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED, False),
@@ -212,7 +212,7 @@ def test_person__registration_email__is_unique_case_insensitive(person_factory):
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
         (Person.MEMBER, PersonEvent.SUPPORTER_APPLIED),
-        (Person.CITIZEN, PersonEvent.PAYMENT_REMINDER),
+        (Person.PERSON, PersonEvent.PAYMENT_REMINDER),
         (Person.MEMBER, PersonEvent.SUSPENSION_END),
         (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED),
     ],
@@ -329,7 +329,7 @@ def test_person_event__determine_state__verification(events, effect, state):
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.MEMBERSHIP_END,
             ],
-            {"status": Person.CITIZEN},
+            {"status": Person.PERSON},
         ),
         (
             [
@@ -354,7 +354,7 @@ def test_person_event__determine_state__verification(events, effect, state):
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.MEMBERSHIP_END,
             ],
-            {"status": Person.CITIZEN},
+            {"status": Person.PERSON},
         ),
         (
             [
@@ -363,14 +363,14 @@ def test_person_event__determine_state__verification(events, effect, state):
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.MEMBERSHIP_END,
             ],
-            {"status": Person.CITIZEN},
+            {"status": Person.PERSON},
         ),
         (
             [
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.MEMBERSHIP_EXPULSED,
             ],
-            {"status": Person.CITIZEN},
+            {"status": Person.PERSON},
         ),
         (
             [
@@ -378,7 +378,7 @@ def test_person_event__determine_state__verification(events, effect, state):
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.MEMBERSHIP_EXPULSED,
             ],
-            {"status": Person.CITIZEN, "is_former_supporter": True},
+            {"status": Person.PERSON, "is_former_supporter": True},
         ),
         (
             [
@@ -407,14 +407,14 @@ def test_person_event__determine_state__membership(events, effect, state):
                 PersonEvent.SUPPORTER_BEGIN,
                 PersonEvent.SUPPORTER_END_UNVERIFIED,
             ],
-            {"status": Person.CITIZEN, "is_former_supporter": False},
+            {"status": Person.PERSON, "is_former_supporter": False},
         ),
         (
             [
                 PersonEvent.SUPPORTER_BEGIN,
                 PersonEvent.SUPPORTER_END,
             ],
-            {"status": Person.CITIZEN, "is_former_supporter": False},
+            {"status": Person.PERSON, "is_former_supporter": False},
         ),
         (
             [
@@ -739,7 +739,7 @@ def test_person_event__person_changes__verification_cancelled(
 def test_person_event__person_changes__supporter_begin(
     person_factory, person_event_factory
 ):
-    person = person_factory(status=Person.CITIZEN)
+    person = person_factory(status=Person.PERSON)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.SUPPORTER
@@ -751,7 +751,7 @@ def test_person_event__person_changes__supporter_end_unverified(
     person = person_factory(status=Person.SUPPORTER)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_END_UNVERIFIED)
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert person.status == Person.PERSON
 
 
 def test_person_event__person_changes__supporter_end(
@@ -760,7 +760,7 @@ def test_person_event__person_changes__supporter_end(
     person = person_factory(status=Person.SUPPORTER)
     person_event_factory(person=person, event=PersonEvent.SUPPORTER_END)
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert person.status == Person.PERSON
 
 
 def test_person_event__person_changes__supporter_ban(
@@ -793,7 +793,7 @@ def test_person_event__person_changes__supporter_suspension_end(
 def test_person_event__person_changes__membership_begin(
     person_factory, person_event_factory
 ):
-    person = person_factory(status=Person.CITIZEN)
+    person = person_factory(status=Person.PERSON)
     person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.MEMBER
@@ -805,13 +805,13 @@ def test_person_event__person_changes__membership_end__former_citizen(
     person = person_factory(status=Person.MEMBER)
     person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_END)
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert person.status == Person.PERSON
 
 
 def test_person_event__person_changes__membership_end__former_supporter(
     person_factory, person_event_factory, date_gen
 ):
-    person = person_factory(status=Person.CITIZEN)
+    person = person_factory(status=Person.PERSON)
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_BEGIN
     )
@@ -896,11 +896,11 @@ def test_person_event__person_changes__membership_expulsed(
     person = person_factory(status=Person.MEMBER)
     person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_EXPULSED)
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.CITIZEN
+    assert person.status == Person.PERSON
 
 
 def test_person_event__person_changes__death(person_factory, person_event_factory):
-    person = person_factory(status=Person.CITIZEN)
+    person = person_factory(status=Person.PERSON)
     person_event_factory(person=person, event=PersonEvent.DEATH)
     person.refresh_from_db(fields=["status"])
     assert person.status == Person.DEAD
