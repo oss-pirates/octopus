@@ -477,7 +477,7 @@ class PersonEvent(models.Model):
             )
 
     def save(self, *args, **kwargs):
-        if not self.person.can_event_happen(self.event):
+        if self._state.adding and not self.person.can_event_happen(self.event):
             raise ValueError(
                 f"Nepovolená událost '{self.get_event_display()}' pro osobu ID "
                 f"'{self.person.id}' se statusem '{self.person.get_status_display()}'"

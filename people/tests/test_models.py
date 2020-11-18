@@ -232,6 +232,17 @@ def test_person_event__unexpected_event(
     assert str(excinfo.value) == msg
 
 
+def test_person_event__unexpected_event__allow_update(person, person_event_factory):
+    event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    person.state = Person.MEMBER
+    person.save()
+    event.note = "just a test"
+    try:
+        event.save()
+    except ValueError:
+        pytest.fail("Unexpected ValueError on PersonEvent update.")
+
+
 def test_person_event__get_events_list(person_factory, person_event_factory):
     person = person_factory()
     another = person_factory()
