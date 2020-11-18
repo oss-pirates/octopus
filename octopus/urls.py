@@ -4,7 +4,7 @@ from django.contrib import admin
 from pirates.urls import urlpatterns as pirates_urlpatterns
 
 urlpatterns = [
-    url(r"^admin/", admin.site.urls),
+    url("", admin.site.urls),
 ] + pirates_urlpatterns
 
 

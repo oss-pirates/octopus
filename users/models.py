@@ -2,4 +2,7 @@ from pirates.models import AbstractUser
 
 
 class User(AbstractUser):
-    pass
+
+    # for admin interface
+    def get_username(self):
+        return str(self)

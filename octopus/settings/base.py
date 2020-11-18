@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     "pirates",
     "simple_history",
     "django_extensions",
-    "django.contrib.admin",
+    "octopus.apps.OctopusAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -51,9 +51,9 @@ INSTALLED_APPS = [
 # ------------------------------------------------------------------------------
 AUTHENTICATION_BACKENDS = ["pirates.auth.PiratesOIDCAuthenticationBackend"]
 AUTH_USER_MODEL = "users.User"
-LOGIN_REDIRECT_URL = "/admin"
-LOGOUT_REDIRECT_URL = "/admin"
-LOGIN_URL = "/admin"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/"
+LOGIN_URL = "/login"
 
 OIDC_RP_CLIENT_ID = env.str("OIDC_RP_CLIENT_ID")
 OIDC_RP_CLIENT_SECRET = env.str("OIDC_RP_CLIENT_SECRET")
