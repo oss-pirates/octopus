@@ -6,3 +6,5 @@ psycopg2-binary
 pirates<=0.4
 whitenoise
 sentry-sdk
+mysqlclient  # jen kvůli importu
+SQLAlchemy  # jen kvůli importu

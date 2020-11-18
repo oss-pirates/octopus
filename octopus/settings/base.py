@@ -171,3 +171,4 @@ if SENTRY_DSN:
 # ------------------------------------------------------------------------------
 
 SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
+PEOPLE_DB_DSN = env.str("PEOPLE_DB_DSN", default="")
