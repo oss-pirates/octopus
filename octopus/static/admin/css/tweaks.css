@@ -1,0 +1,13 @@
+tbody th {
+    font-weight: normal;
+}
+.inline-group .tabular tr.has_original td {
+    padding-top: 8px !important;
+}
+.original {
+    display: none;
+}
+a[target="_blank"]::after {
+  content: url(../external-link.png);
+  margin: 0 3px 0 5px;
+}
