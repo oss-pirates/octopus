@@ -10,6 +10,8 @@ Aplikace na správu lidí a organizační struktury Pirátské strany.
 ### Struktura projektu
 
     .
+    ├── people          = appka na lidi
+    ├── organization    = appka na týmy a skupiny
     ├── octopus         = Django projekt s konfigurací Majáku
     └── users           = app s custom user modelem a SSO, apod.
 
