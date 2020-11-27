@@ -2,6 +2,23 @@ from django.contrib import admin
 
 from .models import Person, PersonEvent
 
+MANUAL_EVENTS_AO = [
+    PersonEvent.VERIFICATION_CANCELLED,
+    PersonEvent.SUPPORTER_END,
+    PersonEvent.SUPPORTER_BAN,
+    PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+    PersonEvent.SUPPORTER_SUSPENSION_END,
+    PersonEvent.MEMBERSHIP_ACCEPTED,
+    PersonEvent.MEMBERSHIP_APPLICATION,
+    PersonEvent.MEMBERSHIP_END,
+    PersonEvent.MEMBERSHIP_EXPULSED,
+    PersonEvent.MEMBERSHIP_BAN,
+    PersonEvent.SUSPENSION_BEGIN,
+    PersonEvent.SUSPENSION_END,
+    PersonEvent.PAYMENT_DONE,
+    PersonEvent.DEATH,
+]
+
 
 class PersonEventInline(admin.TabularInline):
     model = PersonEvent
@@ -23,6 +40,11 @@ class PersonEventInline(admin.TabularInline):
     )
     ordering = ("date", "created_at")
 
+    def has_add_permission(self, request, obj=None):
+        if obj and obj.status != Person.DEAD:
+            return True
+        return False
+
     def has_change_permission(self, request, obj=None):
         return False
 
@@ -37,7 +59,8 @@ class PersonEventInline(admin.TabularInline):
             kwargs["choices"] = [
                 ch
                 for ch in PersonEvent.EVENT_CHOICES
-                if self._parent_obj.can_event_happen(ch[0])
+                if ch[0] in MANUAL_EVENTS_AO
+                and self._parent_obj.can_event_happen(ch[0])
             ]
         return super().formfield_for_choice_field(db_field, request, **kwargs)
 
