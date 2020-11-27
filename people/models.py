@@ -331,14 +331,21 @@ class PersonEvent(models.Model):
     note = models.CharField("poznámka", max_length=255, null=True, blank=True)
     is_auto = models.BooleanField("auto")
     set_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True
+        settings.AUTH_USER_MODEL,
+        verbose_name="vytvořil",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
 
     class Meta:
         verbose_name = "událost osoby"
         verbose_name_plural = "události lidí"
         ordering = ("-date", "-created_at")
+
+    def __str__(self):
+        return f"PersonEvent {self.id}"
 
     def _process_person_changes(self):
         """
