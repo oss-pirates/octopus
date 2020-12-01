@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
+from organization.models import Team
+
 from .models import Person, PersonEvent
 
 STATUS_COLORS = {
@@ -14,6 +16,7 @@ STATUS_COLORS = {
 
 MANUAL_EVENTS_AO = [
     PersonEvent.VERIFICATION_CANCELLED,
+    PersonEvent.VERIFICATION_DONE,  # TODO tohle je tu jen dočasně na hraní
     PersonEvent.SUPPORTER_ACCEPTED,
     PersonEvent.SUPPORTER_END,
     PersonEvent.SUPPORTER_BAN,
@@ -282,6 +285,21 @@ class MemberStatusListFilter(admin.SimpleListFilter):
         return queryset
 
 
+class MemberRegionListFilter(admin.SimpleListFilter):
+    title = "krajské sdružení"
+    parameter_name = "team"
+
+    def lookups(self, request, model_admin):
+        return Team.objects.filter(type=Team.KS).values_list("id", "name")
+
+    def queryset(self, request, queryset):
+        if self.value():
+            # TODO tohle fakčí jen na členy KF a jen díky tomu, že MembersAdmin
+            # firtruje členy
+            return queryset.filter(team__parent__id=self.value())
+        return queryset
+
+
 @admin.register(MemberProxy)
 class MembersAdmin(PeopleAdmin):
     list_display = (
@@ -293,7 +311,12 @@ class MembersAdmin(PeopleAdmin):
         "forum_link",
         "application_exists",
     )
-    list_filter = (MemberStatusListFilter, "is_verified", "application_exists")
+    list_filter = (
+        MemberStatusListFilter,
+        "is_verified",
+        MemberRegionListFilter,
+        "application_exists",
+    )
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -324,6 +347,11 @@ class SupporterStatusListFilter(admin.SimpleListFilter):
         return queryset
 
 
+class SupprterRegionListFilter(MemberRegionListFilter):
+    # TODO díky primitivní implementaci to fakčí i na RegP
+    pass
+
+
 @admin.register(SupporterProxy)
 class SupportersAdmin(PeopleAdmin):
     list_display = (
@@ -334,7 +362,7 @@ class SupportersAdmin(PeopleAdmin):
         "registration_email",
         "forum_link",
     )
-    list_filter = (SupporterStatusListFilter,)
+    list_filter = (SupporterStatusListFilter, SupprterRegionListFilter)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
