@@ -33,19 +33,19 @@ DATABASES["default"]["ATOMIC_REQUESTS"] = True
 # APPS
 # ------------------------------------------------------------------------------
 INSTALLED_APPS = [
-    "people",
-    "organization",
-    "users",
-    "pirates",
-    "simple_history",
-    "django_extensions",
-    "octopus.apps.OctopusAdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.humanize",
+    "django_extensions",
+    "simple_history",
+    "pirates",
+    "octopus.apps.OctopusAdminConfig",
+    "users",
+    "people",
+    "organization",
 ]
 
 # AUTHENTICATION

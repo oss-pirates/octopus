@@ -4,7 +4,61 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from sqlalchemy import create_engine, text
 
+from organization.models import Team, TeamMembership
+
 from ...models import Person, PersonEvent
+
+
+def create_regions():
+    party, _ = Team.objects.get_or_create(
+        type=Team.PARTY,
+        defaults={
+            "team": Team.PARTY,
+            "name": "Piráti",
+        },
+    )
+
+    regions = [
+        (130100, "KS Praha"),
+        (130200, "KS Karlovarský kraj"),
+        (130300, "KS Olomoucký kraj"),
+        (130400, "KS Moravskoslezský kraj"),
+        (130500, "KS Zlínský kraj"),
+        (130600, "KS Jihomoravský kraj"),
+        (130700, "KS Vysočina"),
+        (130800, "KS Pardubický kraj"),
+        (130900, "KS Královéhradecký kraj"),
+        (131000, "KS Ústecký kraj"),
+        (131100, "KS Liberecký kraj"),
+        (131200, "KS Jihočeský kraj"),
+        (131300, "KS Plzeňský kraj"),
+        (131400, "KS Středočeský kraj"),
+    ]
+
+    out = {}
+    for id, name in regions:
+        ks, _ = Team.objects.get_or_create(
+            people_db_id=id,
+            type=Team.KS,
+            defaults={
+                "type": Team.KS,
+                "people_db_id": id,
+                "name": name,
+                "parent": party,
+            },
+        )
+        kf, _ = Team.objects.get_or_create(
+            parent__people_db_id=id,
+            type=Team.KF,
+            defaults={
+                "type": Team.KF,
+                "name": f"členové {name}",
+                "parent": ks,
+            },
+        )
+        out[id] = kf
+
+    return out
 
 
 def get_people(conn):
@@ -41,10 +95,13 @@ class Command(BaseCommand):
         if not settings.PEOPLE_DB_DSN:
             raise CommandError("V konfiguraci chybí PEOPLE_DB_DSN.")
 
+        regions = create_regions()
+
         engine = create_engine(settings.PEOPLE_DB_DSN)
         with engine.connect() as conn:
             people_data = get_people(conn)
 
+        n = 0
         for old in people_data:
 
             if Person.objects.filter(people_db_id=old.id).exists():
@@ -59,6 +116,10 @@ class Command(BaseCommand):
                     f"- skip {old.id} | {old.status} | {old.name} {old.surname}"
                 )
                 continue
+
+            n += 1
+            if n == 10:
+                break
 
             self.stdout.write(
                 f"+ import {old.id} | {old.status} | {old.name} {old.surname}"
@@ -196,5 +257,11 @@ class Command(BaseCommand):
             #  - district_id
             #  - contact_district_id
             #  - updated_at
+
+            # členství v týmech
+            kf = regions[old.area_id]
+            TeamMembership.objects.create(
+                team=kf, person=person, role=TeamMembership.MEMBER
+            )
 
         self.stdout.write(self.style.SUCCESS("Hotovo!"))
