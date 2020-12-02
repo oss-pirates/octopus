@@ -132,6 +132,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "last_payment",
         "next_payment",
         "forum_link",
+        "team_info",
     )
 
     fieldsets = (
@@ -140,8 +141,9 @@ class PeopleAdmin(SimpleHistoryAdmin):
             {
                 "fields": (
                     "colored_status",
+                    "team_info",
                     ("username", "registration_email"),
-                )
+                ),
             },
         ),
         (
@@ -218,7 +220,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
         (
             "poznámka",
             {
-                "classes": ("wide",),
                 "fields": ("note", "history_change_reason"),
             },
         ),
@@ -266,6 +267,20 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     forum_link.short_description = "ID ve fóru"
     forum_link.admin_order_field = "forum_id"
+
+    def team_info(self, obj):
+        info = []
+        try:
+            info.append(obj.team_set.get(type=Team.KF).parent.name)
+        except Team.DoesNotExist:
+            pass
+        try:
+            info.append(obj.team_set.get(type=Team.MF).parent.name)
+        except Team.DoesNotExist:
+            pass
+        return " - ".join(info)
+
+    team_info.short_description = "sdružení"
 
 
 class MemberProxy(Person):
