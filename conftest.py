@@ -3,6 +3,7 @@ from datetime import date, timedelta
 import pytest
 from pytest_factoryboy import register
 
+from organization.tests.factories import TeamFactory, TeamMembershipFactory
 from people.tests.factories import PersonEventFactory, PersonFactory
 
 
@@ -20,3 +21,5 @@ def date_gen():
 
 register(PersonFactory)
 register(PersonEventFactory)
+register(TeamFactory)
+register(TeamMembershipFactory)

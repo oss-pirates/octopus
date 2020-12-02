@@ -119,7 +119,6 @@ class Team(models.Model):
         "úroveň", max_length=10, choices=LEVEL_CHOICES, db_index=True
     )
     name = models.CharField("název", max_length=255)
-    members = models.ManyToManyField(Person, through="TeamMembership")
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
     )
@@ -139,15 +138,16 @@ class Team(models.Model):
             self.level = Team.REGION
         elif self.type in Team.DISTRICT_TYPES:
             self.level = Team.DISTRICT
-
         super().save(*args, **kwargs)
 
 
 class TeamMembership(models.Model):
     MEMBER = "member"
+    GUEST_MEMBER = "guest_member"
     HEAD = "vedoucí"
     ROLE_CHOICES = (
-        (MEMBER, "člen"),
+        (MEMBER, "člen*ka"),
+        (GUEST_MEMBER, "hostující člen*ka"),
         (HEAD, "vedoucí"),
     )
 
@@ -162,12 +162,3 @@ class TeamMembership(models.Model):
 
     def __str__(self):
         return f"TM {self.id}: {self.person} - {self.role} - {self.team}"
-
-    def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-        if self.team.type in [Team.KF, Team.REGP]:
-            self.person.region = self.team.parent
-            self.person.save_without_historical_record()
-        elif self.team.type in Team.MF:
-            self.person.district = self.team.parent
-            self.person.save_without_historical_record()

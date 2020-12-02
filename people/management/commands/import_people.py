@@ -61,7 +61,7 @@ def create_regions():
             type=Team.KF,
             defaults={
                 "type": Team.KF,
-                "name": f"{name} - členové",
+                "name": f"{name} - fórum",
                 "parent": ks,
             },
         )
@@ -113,7 +113,7 @@ def create_districts(data, regions):
             type=Team.MF,
             defaults={
                 "type": Team.MF,
-                "name": f"{name} - členové",
+                "name": f"{name} - fórum",
                 "parent": ms,
             },
         )
