@@ -2,9 +2,14 @@ from django.contrib import admin
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
-from organization.models import Team
-
+from .filters import (
+    DistrictListFilter,
+    MemberStatusListFilter,
+    RegionListFilter,
+    SupporterStatusListFilter,
+)
 from .forms import HistoryPersonForm
+from .inlines import PersonEventInline
 from .models import Person, PersonEvent
 
 STATUS_COLORS = {
@@ -15,72 +20,6 @@ STATUS_COLORS = {
     Person.SUSPENDED_SUPPORTER: "FF0088",
     Person.DEAD: "888888",
 }
-
-MANUAL_EVENTS_AO = [
-    PersonEvent.VERIFICATION_CANCELLED,
-    PersonEvent.VERIFICATION_DONE,  # TODO tohle je tu jen dočasně na hraní
-    PersonEvent.SUPPORTER_ACCEPTED,
-    PersonEvent.SUPPORTER_END,
-    PersonEvent.SUPPORTER_BAN,
-    PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
-    PersonEvent.SUPPORTER_SUSPENSION_END,
-    PersonEvent.MEMBERSHIP_ACCEPTED,
-    PersonEvent.MEMBERSHIP_APPLICATION,
-    PersonEvent.MEMBERSHIP_END,
-    PersonEvent.MEMBERSHIP_EXPULSED,
-    PersonEvent.MEMBERSHIP_BAN,
-    PersonEvent.SUSPENSION_BEGIN,
-    PersonEvent.SUSPENSION_END,
-    PersonEvent.PAYMENT_DONE,
-    PersonEvent.DEATH,
-]
-
-NONE = "none"
-
-
-class PersonEventInline(admin.TabularInline):
-    model = PersonEvent
-    verbose_name_plural = "události"
-    extra = 0
-    can_delete = False
-    fields = (
-        "date",
-        "event",
-        "note",
-        "is_auto",
-        "set_by",
-        "created_at",
-    )
-    readonly_fields = (
-        "is_auto",
-        "set_by",
-        "created_at",
-    )
-    ordering = ("date", "created_at")
-
-    def has_add_permission(self, request, obj=None):
-        if obj and obj.status != Person.DEAD:
-            return True
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def get_formset(self, request, obj=None, **kwargs):
-        # potřebujeme si uložit `obj` např. pro `formfield_for_choice_field`
-        self._parent_obj = obj
-        return super().get_formset(request, obj, **kwargs)
-
-    def formfield_for_choice_field(self, db_field, request, **kwargs):
-        if db_field.name == "event":
-            # TODO omezit podle role uživatele (AO, PKS, ...)
-            kwargs["choices"] = [
-                ch
-                for ch in PersonEvent.EVENT_CHOICES
-                if ch[0] in MANUAL_EVENTS_AO
-                and self._parent_obj.can_event_happen(ch[0])
-            ]
-        return super().formfield_for_choice_field(db_field, request, **kwargs)
 
 
 @admin.register(Person)
@@ -281,46 +220,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
     team_info.short_description = "sdružení"
 
 
-class RegionListFilter(admin.SimpleListFilter):
-    title = "krajské sdružení"
-    parameter_name = "region"
-
-    def lookups(self, request, model_admin):
-        choices = Team.objects.filter(type=Team.KS).values_list("id", "name")
-        return list(choices) + [(NONE, "bez zařazení")]
-
-    def queryset(self, request, queryset):
-        if self.value():
-            if self.value() == NONE:
-                return queryset.filter(region_id__isnull=True)
-            return queryset.filter(region_id=self.value())
-        return queryset
-
-
-class DistrictListFilter(admin.SimpleListFilter):
-    title = "místní sdružení"
-    parameter_name = "district"
-
-    def lookups(self, request, model_admin):
-        if "region" in request.GET:
-            region_id = request.GET["region"]
-            if region_id != NONE:
-                choices = Team.objects.filter(
-                    type=Team.MS, parent_id=region_id
-                ).values_list("id", "name")
-                return list(choices) + [(NONE, "bez zařazení")]
-        return []
-
-    def queryset(self, request, queryset):
-        if self.value():
-            if self.value() == NONE:
-                return queryset.filter(district_id__isnull=True)
-            available = [str(ch[0]) for ch in self.lookups(request, None)]
-            if self.value() in available:
-                return queryset.filter(district_id=self.value())
-        return queryset
-
-
 class MemberProxy(Person):
     class Meta:
         proxy = True
@@ -331,23 +230,6 @@ class MemberProxy(Person):
 class MemberProxyForm(HistoryPersonForm):
     class Meta(HistoryPersonForm.Meta):
         model = MemberProxy
-
-
-class MemberStatusListFilter(admin.SimpleListFilter):
-    title = "status"
-    parameter_name = "status"
-
-    def lookups(self, request, model_admin):
-        return [
-            choice
-            for choice in Person.STATUS_CHOICES
-            if choice[0] in (Person.MEMBER, Person.SUSPENDED_MEMBER)
-        ]
-
-    def queryset(self, request, queryset):
-        if self.value():
-            return queryset.filter(status__exact=self.value())
-        return queryset
 
 
 @admin.register(MemberProxy)
@@ -382,23 +264,6 @@ class SupporterProxy(Person):
         proxy = True
         verbose_name = "RegP"
         verbose_name_plural = "RegP"
-
-
-class SupporterStatusListFilter(admin.SimpleListFilter):
-    title = "status"
-    parameter_name = "status"
-
-    def lookups(self, request, model_admin):
-        return [
-            choice
-            for choice in Person.STATUS_CHOICES
-            if choice[0] in (Person.SUPPORTER, Person.SUSPENDED_SUPPORTER)
-        ]
-
-    def queryset(self, request, queryset):
-        if self.value():
-            return queryset.filter(status__exact=self.value())
-        return queryset
 
 
 @admin.register(SupporterProxy)
