@@ -194,6 +194,24 @@ class Person(models.Model):
     last_payment = models.DateField("datum platby", null=True, blank=True)
     next_payment = models.DateField("příští platba", null=True, blank=True)
 
+    # denormalizované KS a MS pro efektivní filtrování, viz TeamMembership.save()
+    region = models.ForeignKey(
+        "organization.Team",
+        verbose_name="krajské sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    district = models.ForeignKey(
+        "organization.Team",
+        verbose_name="místní sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
     # ostatní
 
     # TODO tohle je z People, konsolidovat s údaji z nalodění
@@ -222,6 +240,13 @@ class Person(models.Model):
             self.username_clean = None
 
         super().save(*args, **kwargs)
+
+    def save_without_historical_record(self, *args, **kwargs):
+        self.skip_history_when_saving = True
+        try:
+            self.save(*args, **kwargs)
+        finally:
+            del self.skip_history_when_saving
 
     @property
     def display_name(self):

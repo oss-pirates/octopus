@@ -35,6 +35,8 @@ MANUAL_EVENTS_AO = [
     PersonEvent.DEATH,
 ]
 
+NONE = "none"
+
 
 class PersonEventInline(admin.TabularInline):
     model = PersonEvent
@@ -270,17 +272,53 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     def team_info(self, obj):
         info = []
-        try:
-            info.append(obj.team_set.get(type=Team.KF).parent.name)
-        except Team.DoesNotExist:
-            pass
-        try:
-            info.append(obj.team_set.get(type=Team.MF).parent.name)
-        except Team.DoesNotExist:
-            pass
-        return " - ".join(info)
+        if obj.region:
+            info.append(obj.region.name)
+        if obj.district:
+            info.append(obj.district.name)
+        return " — ".join(info)
 
     team_info.short_description = "sdružení"
+
+
+class RegionListFilter(admin.SimpleListFilter):
+    title = "krajské sdružení"
+    parameter_name = "region"
+
+    def lookups(self, request, model_admin):
+        choices = Team.objects.filter(type=Team.KS).values_list("id", "name")
+        return list(choices) + [(NONE, "bez zařazení")]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == NONE:
+                return queryset.filter(region_id__isnull=True)
+            return queryset.filter(region_id=self.value())
+        return queryset
+
+
+class DistrictListFilter(admin.SimpleListFilter):
+    title = "místní sdružení"
+    parameter_name = "district"
+
+    def lookups(self, request, model_admin):
+        if "region" in request.GET:
+            region_id = request.GET["region"]
+            if region_id != NONE:
+                choices = Team.objects.filter(
+                    type=Team.MS, parent_id=region_id
+                ).values_list("id", "name")
+                return list(choices) + [(NONE, "bez zařazení")]
+        return []
+
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == NONE:
+                return queryset.filter(district_id__isnull=True)
+            available = [str(ch[0]) for ch in self.lookups(request, None)]
+            if self.value() in available:
+                return queryset.filter(district_id=self.value())
+        return queryset
 
 
 class MemberProxy(Person):
@@ -312,21 +350,6 @@ class MemberStatusListFilter(admin.SimpleListFilter):
         return queryset
 
 
-class MemberRegionListFilter(admin.SimpleListFilter):
-    title = "krajské sdružení"
-    parameter_name = "team"
-
-    def lookups(self, request, model_admin):
-        return Team.objects.filter(type=Team.KS).values_list("id", "name")
-
-    def queryset(self, request, queryset):
-        if self.value():
-            # TODO tohle fakčí jen na členy KF a jen díky tomu, že MembersAdmin
-            # firtruje členy
-            return queryset.filter(team__parent__id=self.value())
-        return queryset
-
-
 @admin.register(MemberProxy)
 class MembersAdmin(PeopleAdmin):
     form = MemberProxyForm
@@ -338,12 +361,14 @@ class MembersAdmin(PeopleAdmin):
         "username",
         "registration_email",
         "forum_link",
-        "application_exists",
+        "region",
+        "district",
     )
     list_filter = (
         MemberStatusListFilter,
         "is_verified",
-        MemberRegionListFilter,
+        RegionListFilter,
+        DistrictListFilter,
         "application_exists",
     )
 
@@ -376,11 +401,6 @@ class SupporterStatusListFilter(admin.SimpleListFilter):
         return queryset
 
 
-class SupprterRegionListFilter(MemberRegionListFilter):
-    # TODO díky primitivní implementaci to fakčí i na RegP
-    pass
-
-
 @admin.register(SupporterProxy)
 class SupportersAdmin(PeopleAdmin):
     list_display = (
@@ -390,8 +410,9 @@ class SupportersAdmin(PeopleAdmin):
         "username",
         "registration_email",
         "forum_link",
+        "region",
     )
-    list_filter = (SupporterStatusListFilter, SupprterRegionListFilter)
+    list_filter = (SupporterStatusListFilter, RegionListFilter)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

@@ -162,3 +162,12 @@ class TeamMembership(models.Model):
 
     def __str__(self):
         return f"TM {self.id}: {self.person} - {self.role} - {self.team}"
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        if self.team.type in [Team.KF, Team.REGP]:
+            self.person.region = self.team.parent
+            self.person.save_without_historical_record()
+        elif self.team.type in Team.MF:
+            self.person.district = self.team.parent
+            self.person.save_without_historical_record()
