@@ -1,8 +1,10 @@
 from django.contrib import admin
 from django.utils.html import format_html
+from simple_history.admin import SimpleHistoryAdmin
 
 from organization.models import Team
 
+from .forms import HistoryPersonForm
 from .models import Person, PersonEvent
 
 STATUS_COLORS = {
@@ -80,9 +82,13 @@ class PersonEventInline(admin.TabularInline):
 
 
 @admin.register(Person)
-class PeopleAdmin(admin.ModelAdmin):
+class PeopleAdmin(SimpleHistoryAdmin):
+    form = HistoryPersonForm
+
     actions = None
     preserve_filters = True
+
+    history_list_display = ("colored_status",)
 
     list_display = (
         "colored_status",
@@ -212,7 +218,8 @@ class PeopleAdmin(admin.ModelAdmin):
         (
             "poznámka",
             {
-                "fields": ("note",),
+                "classes": ("wide",),
+                "fields": ("note", "history_change_reason"),
             },
         ),
     )
@@ -268,6 +275,11 @@ class MemberProxy(Person):
         verbose_name_plural = "členové"
 
 
+class MemberProxyForm(HistoryPersonForm):
+    class Meta(HistoryPersonForm.Meta):
+        model = MemberProxy
+
+
 class MemberStatusListFilter(admin.SimpleListFilter):
     title = "status"
     parameter_name = "status"
@@ -302,6 +314,8 @@ class MemberRegionListFilter(admin.SimpleListFilter):
 
 @admin.register(MemberProxy)
 class MembersAdmin(PeopleAdmin):
+    form = MemberProxyForm
+
     list_display = (
         "colored_status",
         "official_first_name",

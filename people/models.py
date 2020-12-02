@@ -1,8 +1,7 @@
 from django.conf import settings
 from django.db import models
-from simple_history.models import HistoricalRecords
 
-from .utils import make_name
+from .utils import ProxyAwareHistoricalRecords, make_name
 
 NOTE_SUPPORTER_BEGIN = "Splněny podmínky RegP (ověření a přijetí)."
 NOTE_SUPPORTER_END_UNVERIFIED = "Zrušen status RegP na základě storna ověření identity."
@@ -200,7 +199,9 @@ class Person(models.Model):
     # TODO tohle je z People, konsolidovat s údaji z nalodění
     knowledge = models.CharField("znalosti", max_length=255, null=True, blank=True)
 
-    history = HistoricalRecords()
+    history = ProxyAwareHistoricalRecords(
+        inherit=True, table_name="people_historicalperson"
+    )
 
     class Meta:
         verbose_name = "osoba"
