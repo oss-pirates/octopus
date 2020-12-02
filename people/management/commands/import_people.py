@@ -1,3 +1,4 @@
+import math
 from datetime import date
 
 from django.conf import settings
@@ -7,6 +8,8 @@ from sqlalchemy import create_engine, text
 from organization.models import Team, TeamMembership
 
 from ...models import Person, PersonEvent
+
+IMPORT_LIMIT = 0
 
 
 def create_regions():
@@ -37,7 +40,7 @@ def create_regions():
 
     out = {}
     for id, name in regions:
-        ks, _ = Team.objects.get_or_create(
+        ks, created = Team.objects.get_or_create(
             people_db_id=id,
             type=Team.KS,
             defaults={
@@ -47,22 +50,91 @@ def create_regions():
                 "parent": party,
             },
         )
+
+        if created:
+            print("+", ks)
+        else:
+            print(" ", ks)
+
         kf, _ = Team.objects.get_or_create(
             parent__people_db_id=id,
             type=Team.KF,
             defaults={
                 "type": Team.KF,
-                "name": f"členové {name}",
+                "name": f"{name} - členové",
                 "parent": ks,
             },
         )
+
+        if created:
+            print("+", kf)
+        else:
+            print(" ", kf)
+
         out[id] = kf
+
+    return out
+
+
+def create_districts(data, regions):
+    out = {}
+
+    for old in data:
+        name = old.name.strip()
+
+        if name.startswith("Zrušeno"):
+            name = f"Zrušeno - MS {name[10:]}"
+        else:
+            name = f"MS {name}"
+
+        if old.id > 99000000:
+            region_id = int(math.floor((old.id - 99000000) / 100) * 100)
+        else:
+            region_id = int(math.floor(old.id / 100) * 100)
+
+        ms, created = Team.objects.get_or_create(
+            people_db_id=old.id,
+            type=Team.MS,
+            defaults={
+                "name": name,
+                "people_db_id": old.id,
+                "type": Team.MS,
+                "parent": regions[region_id].parent,
+            },
+        )
+
+        if created:
+            print("+", ms)
+        else:
+            print(" ", ms)
+
+        mf, created = Team.objects.get_or_create(
+            parent__people_db_id=old.id,
+            type=Team.MF,
+            defaults={
+                "type": Team.MF,
+                "name": f"{name} - členové",
+                "parent": ms,
+            },
+        )
+
+        if created:
+            print("+", mf)
+        else:
+            print(" ", mf)
+
+        out[old.id] = mf
 
     return out
 
 
 def get_people(conn):
     results = conn.execute(text("SELECT * FROM people"))
+    return results.fetchall()
+
+
+def get_districts(conn):
+    results = conn.execute(text("SELECT * FROM ms"))
     return results.fetchall()
 
 
@@ -98,6 +170,12 @@ class Command(BaseCommand):
         regions = create_regions()
 
         engine = create_engine(settings.PEOPLE_DB_DSN)
+
+        with engine.connect() as conn:
+            districts_data = get_districts(conn)
+
+        districts = create_districts(districts_data, regions)
+
         with engine.connect() as conn:
             people_data = get_people(conn)
 
@@ -106,7 +184,7 @@ class Command(BaseCommand):
 
             if Person.objects.filter(people_db_id=old.id).exists():
                 self.stdout.write(
-                    f"- already imported {old.id} | {old.status} | {old.name} {old.surname}"
+                    f"  already imported {old.id} | {old.status} | {old.name} {old.surname}"
                 )
                 continue
 
@@ -118,7 +196,7 @@ class Command(BaseCommand):
                 continue
 
             n += 1
-            if n == 10:
+            if IMPORT_LIMIT and n == IMPORT_LIMIT:
                 break
 
             self.stdout.write(
@@ -130,7 +208,7 @@ class Command(BaseCommand):
             person.people_db_id = old.id
             person.forum_id = old.phpbb_id
             person.application_exists = get_application_status(old.application)
-            person.note = clean(old.note)
+            person.note = clean(old.note) or ""
 
             person.username = clean(old.username)
             person.official_first_name = clean(old.name)
@@ -153,8 +231,11 @@ class Command(BaseCommand):
             person.citizenship = clean(old.citizenship)
 
             jabber = clean(old.jabber)
-            if jabber != "OK":
-                person.note = f"{person.note}\njabber: {jabber}"
+            if jabber and jabber != "OK":
+                if person.note:
+                    person.note = f"{person.note}\n\njabber: {jabber}"
+                else:
+                    person.note = jabber
 
             person.save()
 
@@ -243,10 +324,6 @@ class Command(BaseCommand):
             # notification_sent
             # reminder_sent
 
-            # TODO týmy KS a MS
-            # area_id
-            # ms_id
-
             # TODO check status podle událostí
             # status
 
@@ -263,5 +340,10 @@ class Command(BaseCommand):
             TeamMembership.objects.create(
                 team=kf, person=person, role=TeamMembership.MEMBER
             )
+            if old.ms_id:
+                mf = districts[old.ms_id]
+                TeamMembership.objects.create(
+                    team=mf, person=person, role=TeamMembership.MEMBER
+                )
 
         self.stdout.write(self.style.SUCCESS("Hotovo!"))
