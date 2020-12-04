@@ -41,6 +41,8 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     "django_extensions",
     "simple_history",
+    "admin_interface",
+    "colorfield",
     "pirates",
     "octopus.apps.OctopusAdminConfig",
     "users",
@@ -102,6 +104,7 @@ TEMPLATES = [
         "DIRS": [str(PROJECT_DIR / "templates")],
         "OPTIONS": {
             "loaders": [
+                "apptemplates.Loader",
                 "django.template.loaders.filesystem.Loader",
                 "django.template.loaders.app_directories.Loader",
             ],
@@ -120,7 +123,7 @@ TEMPLATES = [
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 SECURE_BROWSER_XSS_FILTER = True
-X_FRAME_OPTIONS = "DENY"
+X_FRAME_OPTIONS = "SAMEORIGIN"
 
 # EMAIL
 # ------------------------------------------------------------------------------

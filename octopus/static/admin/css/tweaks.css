@@ -8,6 +8,13 @@ tbody th {
     display: none;
 }
 a[target="_blank"]::after {
-  content: url(../external-link.png);
-  margin: 0 3px 0 5px;
+    content: url(../external-link.png);
+    margin: 0 3px 0 5px;
+}
+fieldset.module {
+    overflow-x: visible !important;
+}
+.login #branding {
+    margin: 0 auto;
+    padding-right: 15px;
 }

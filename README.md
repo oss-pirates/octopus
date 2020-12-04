@@ -47,6 +47,16 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 
 * `clearsessions` - maže expirované sessions (denně až týdně)
 
+### Téma pro admin
+
+Téma využívající [django-admin-interface](https://github.com/fabiocaccamo/django-admin-interface)
+nahrajete příkazem:
+
+    python manage.py loaddata admin_interface_theme_pirati.json
+
+Logo chobotnice je umístěno v `octopus/admin/static/admin/octopus.png`. Je třeba
+ho uploadovat v nastavení tématu "Piráti".
+
 ## Vývoj
 
 Pro vývoj je definován pomocný `Makefile` pro časté akce. Pro nápovědu zavolej:
