@@ -2,15 +2,17 @@ from django.db import models
 
 from people.models import Person
 
+from . import config
+
 
 class Team(models.Model):
     """
     Model reprezentující Tým v organizační struktuře.
     """
 
-    ROOT = "root"
-    REGION = "region"
-    DISTRICT = "district"
+    ROOT = config.ROOT
+    REGION = config.REGION
+    DISTRICT = config.DISTRICT
 
     LEVEL_CHOICES = (
         (ROOT, "celostátní"),
@@ -19,91 +21,47 @@ class Team(models.Model):
     )
 
     # typy na celostátní úrovni
-    PARTY = "party"
-    CF = "cf"
-    RP = "rp"
-    RV = "rv"
-    JRV = "jrv"
-    KK = "kk"
-    RK = "rk"
-    DEPARTMENT = "department"
-    COMMISSION = "commission"
-    VS = "vs"
-    VV = "vv"
-    TEAM = "team"
-
-    ROOT_TYPES = (PARTY, CF, RP, RV, JRV, KK, RK, DEPARTMENT, COMMISSION, VS, VV, TEAM)
+    PARTY = config.PARTY
+    CF = config.CF
+    RP = config.RP
+    RV = config.RV
+    JRV = config.JRV
+    KK = config.KK
+    RK = config.RK
+    DEPARTMENT = config.DEPARTMENT
+    COMMISSION = config.COMMISSION
+    VS = config.VS
+    VV = config.VV
+    TEAM = config.TEAM
 
     # typy na krajské úrovni
-    KS = "ks"
-    KF = "kf"
-    PKS = "pks"
-    REGP = "regp"
-    KS_DEPARTMENT = "ks_department"
-    KS_COMMISSION = "ks_commission"
-    KS_VS = "ks_vs"
-    KS_VV = "ks_vv"
-    KS_VK = "ks_vk"
-    KS_TEAM = "ks_team"
-
-    REGION_TYPES = (
-        KS,
-        KF,
-        PKS,
-        REGP,
-        KS_DEPARTMENT,
-        KS_COMMISSION,
-        KS_VS,
-        KS_VV,
-        KS_VK,
-        KS_TEAM,
-    )
+    KS = config.KS
+    KF = config.KF
+    PKS = config.PKS
+    KS_REGP = config.KS_REGP
+    KOKS = config.KOKS
+    KS_DEPARTMENT = config.KS_DEPARTMENT
+    KS_COMMISSION = config.KS_COMMISSION
+    KS_VS = config.KS_VS
+    KS_VV = config.KS_VV
+    KS_VK = config.KS_VK
+    KS_TEAM = config.KS_TEAM
 
     # typy na místní úrovni
-    MS = "ms"
-    MF = "mf"
-    PMS = "pms"
-    MS_VS = "ms_vs"
-    MS_VV = "ms_vv"
-    MS_VK = "ms_vk"
-    MS_TEAM = "ms_team"
+    MS = config.MS
+    MF = config.MF
+    PMS = config.PMS
+    MS_REGP = config.MS_REGP
+    MS_VS = config.MS_VS
+    MS_VV = config.MS_VV
+    MS_VK = config.MS_VK
+    MS_TEAM = config.MS_TEAM
 
-    DISTRICT_TYPES = (MS, MF, PMS, MS_VS, MS_VV, MS_VK, MS_TEAM)
+    ROOT_TYPES = config.ROOT_TYPES
+    REGION_TYPES = config.REGION_TYPES
+    DISTRICT_TYPES = config.DISTRICT_TYPES
 
-    TYPE_CHOICES = (
-        # celostátní úroveň
-        (PARTY, "(ce) strana"),
-        (CF, "(ce) celostátní fórum"),
-        (RP, "(ce) republikové předsednictvo"),
-        (RV, "(ce) republikový výbor"),
-        (JRV, "(ce) jednatelé"),
-        (KK, "(ce) kontrolní komise"),
-        (RK, "(ce) rozhodčí komise"),
-        (DEPARTMENT, "(ce) odbor"),
-        (COMMISSION, "(ce) komise"),
-        (VS, "(ce) volební štáb"),
-        (VV, "(ce) volební výbor"),
-        (TEAM, "(ce) tým"),
-        # krajská úroveň
-        (KS, "(ks) krajské sdružení"),
-        (KF, "(ks) krajské fórum"),
-        (PKS, "(ks) předsednictvo"),
-        (REGP, "(ks) registrovaní příznivci"),
-        (KS_DEPARTMENT, "(ks) krajský odbor"),
-        (KS_COMMISSION, "(ks) krajská komise"),
-        (KS_VS, "(ks) volební štáb"),
-        (KS_VV, "(ks) volební výbor"),
-        (KS_VK, "(ks) volební komise"),
-        (KS_TEAM, "(ks) tým"),
-        # místní úroveň
-        (MS, "(ms) místní sdružení"),
-        (MF, "(ms) místní fórum"),
-        (PMS, "(ms) předsednictvo"),
-        (MS_VS, "(ms) volební štáb"),
-        (MS_VV, "(ms) volební výbor"),
-        (MS_VK, "(ms) volební komise"),
-        (MS_TEAM, "(ms) tým"),
-    )
+    TYPE_CHOICES = tuple((k, c.name) for k, c in config.TYPE_CONFIGS.items())
 
     parent = models.ForeignKey(
         "self",
@@ -132,12 +90,7 @@ class Team(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
-        if self.type in Team.ROOT_TYPES:
-            self.level = Team.ROOT
-        elif self.type in Team.REGION_TYPES:
-            self.level = Team.REGION
-        elif self.type in Team.DISTRICT_TYPES:
-            self.level = Team.DISTRICT
+        self.level = config.TYPE_CONFIGS[self.type].level
         super().save(*args, **kwargs)
 
 

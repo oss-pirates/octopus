@@ -276,8 +276,9 @@ class SupportersAdmin(PeopleAdmin):
         "registration_email",
         "forum_link",
         "region",
+        "district",
     )
-    list_filter = (SupporterStatusListFilter, RegionListFilter)
+    list_filter = (SupporterStatusListFilter, RegionListFilter, DistrictListFilter)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

@@ -5,7 +5,7 @@ from ..models import Team, TeamMembership
 pytestmark = pytest.mark.django_db
 
 
-@pytest.mark.parametrize("type", [Team.KF, Team.REGP])
+@pytest.mark.parametrize("type", [Team.KF, Team.KS_REGP])
 def test_denormalize_person_region__has_effect(
     person, team_factory, team_membership_factory, type
 ):
@@ -48,7 +48,7 @@ def test_denormalize_person_region__no_guest_members(
     assert person.region is None
 
 
-@pytest.mark.parametrize("type", [Team.KF, Team.REGP])
+@pytest.mark.parametrize("type", [Team.KF, Team.KS_REGP])
 def test_denormalize_person_region__clear(
     person, team_factory, team_membership_factory, type
 ):
@@ -62,11 +62,12 @@ def test_denormalize_person_region__clear(
     assert person.region is None
 
 
+@pytest.mark.parametrize("type", [Team.MF, Team.MS_REGP])
 def test_denormalize_person_district__has_effect(
-    person, team_factory, team_membership_factory
+    person, team_factory, team_membership_factory, type
 ):
     ms = team_factory(type=Team.MS)
-    team = team_factory(type=Team.MF, parent=ms)
+    team = team_factory(type=type, parent=ms)
     team_membership_factory(person=person, team=team, role=TeamMembership.MEMBER)
     person.refresh_from_db(fields=["district"])
     assert person.district == ms
@@ -96,11 +97,12 @@ def test_denormalize_person_district__no_guest_members(
     assert person.district is None
 
 
+@pytest.mark.parametrize("type", [Team.MF, Team.MS_REGP])
 def test_denormalize_person_district__clear(
-    person, team_factory, team_membership_factory
+    person, team_factory, team_membership_factory, type
 ):
     ms = team_factory(type=Team.MS)
-    team = team_factory(type=Team.MF, parent=ms)
+    team = team_factory(type=type, parent=ms)
     tm = team_membership_factory(person=person, team=team, role=TeamMembership.MEMBER)
     person.refresh_from_db(fields=["district"])
     assert person.district == ms
