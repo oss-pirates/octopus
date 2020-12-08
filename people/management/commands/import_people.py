@@ -1,6 +1,3 @@
-import math
-from datetime import date
-
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from sqlalchemy import create_engine, text
@@ -9,132 +6,11 @@ from organization.models import Team, TeamMembership
 
 from ...models import Person, PersonEvent
 
-IMPORT_LIMIT = 0
-
-
-def create_regions():
-    party, _ = Team.objects.get_or_create(
-        type=Team.PARTY,
-        defaults={
-            "team": Team.PARTY,
-            "name": "Piráti",
-        },
-    )
-
-    regions = [
-        (130100, "KS Praha"),
-        (130200, "KS Karlovarský kraj"),
-        (130300, "KS Olomoucký kraj"),
-        (130400, "KS Moravskoslezský kraj"),
-        (130500, "KS Zlínský kraj"),
-        (130600, "KS Jihomoravský kraj"),
-        (130700, "KS Vysočina"),
-        (130800, "KS Pardubický kraj"),
-        (130900, "KS Královéhradecký kraj"),
-        (131000, "KS Ústecký kraj"),
-        (131100, "KS Liberecký kraj"),
-        (131200, "KS Jihočeský kraj"),
-        (131300, "KS Plzeňský kraj"),
-        (131400, "KS Středočeský kraj"),
-    ]
-
-    out = {}
-    for id, name in regions:
-        ks, created = Team.objects.get_or_create(
-            people_db_id=id,
-            type=Team.KS,
-            defaults={
-                "type": Team.KS,
-                "people_db_id": id,
-                "name": name,
-                "parent": party,
-            },
-        )
-
-        if created:
-            print("+", ks)
-        else:
-            print(" ", ks)
-
-        kf, _ = Team.objects.get_or_create(
-            parent__people_db_id=id,
-            type=Team.KF,
-            defaults={
-                "type": Team.KF,
-                "name": f"{name} - fórum",
-                "parent": ks,
-            },
-        )
-
-        if created:
-            print("+", kf)
-        else:
-            print(" ", kf)
-
-        out[id] = kf
-
-    return out
-
-
-def create_districts(data, regions):
-    out = {}
-
-    for old in data:
-        name = old.name.strip()
-
-        if name.startswith("Zrušeno"):
-            name = f"Zrušeno - MS {name[10:]}"
-        else:
-            name = f"MS {name}"
-
-        if old.id > 99000000:
-            region_id = int(math.floor((old.id - 99000000) / 100) * 100)
-        else:
-            region_id = int(math.floor(old.id / 100) * 100)
-
-        ms, created = Team.objects.get_or_create(
-            people_db_id=old.id,
-            type=Team.MS,
-            defaults={
-                "name": name,
-                "people_db_id": old.id,
-                "type": Team.MS,
-                "parent": regions[region_id].parent,
-            },
-        )
-
-        if created:
-            print("+", ms)
-        else:
-            print(" ", ms)
-
-        mf, created = Team.objects.get_or_create(
-            parent__people_db_id=old.id,
-            type=Team.MF,
-            defaults={
-                "type": Team.MF,
-                "name": f"{name} - fórum",
-                "parent": ms,
-            },
-        )
-
-        if created:
-            print("+", mf)
-        else:
-            print(" ", mf)
-
-        out[old.id] = mf
-
-    return out
+IMPORT_LIMIT = 10
 
 
 def get_people(conn):
     results = conn.execute(text("SELECT * FROM people"))
-    return results.fetchall()
-
-
-def get_districts(conn):
-    results = conn.execute(text("SELECT * FROM ms"))
     return results.fetchall()
 
 
@@ -167,31 +43,33 @@ class Command(BaseCommand):
         if not settings.PEOPLE_DB_DSN:
             raise CommandError("V konfiguraci chybí PEOPLE_DB_DSN.")
 
-        regions = create_regions()
-
         engine = create_engine(settings.PEOPLE_DB_DSN)
 
         with engine.connect() as conn:
-            districts_data = get_districts(conn)
-
-        districts = create_districts(districts_data, regions)
-
-        with engine.connect() as conn:
             people_data = get_people(conn)
+
+        regions = {
+            t.parent.people_db_id: t
+            for t in Team.objects.filter(type=Team.KF).select_related("parent")
+        }
+        districts = {
+            t.parent.people_db_id: t
+            for t in Team.objects.filter(type=Team.MF).select_related("parent")
+        }
 
         n = 0
         for old in people_data:
 
             if Person.objects.filter(people_db_id=old.id).exists():
                 self.stdout.write(
-                    f"  already imported {old.id} | {old.status} | {old.name} {old.surname}"
+                    f"  exists {old.id} | {old.status} | {old.name} {old.surname}"
                 )
                 continue
 
             # TODO pořešit lidi a ostatními statusy
             if old.status != "clen":
                 self.stdout.write(
-                    f"- skip {old.id} | {old.status} | {old.name} {old.surname}"
+                    f"- skip   {old.id} | {old.status} | {old.name} {old.surname}"
                 )
                 continue
 
@@ -336,6 +214,7 @@ class Command(BaseCommand):
             #  - updated_at
 
             # členství v týmech
+            # TODO pořešit nečleny
             kf = regions[old.area_id]
             TeamMembership.objects.create(
                 team=kf, person=person, role=TeamMembership.MEMBER

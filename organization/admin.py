@@ -3,8 +3,7 @@ from django.contrib import admin
 from .models import Team, TeamMembership
 
 
-# TODO dočasně skryto
-# @admin.register(Team)
+@admin.register(Team)
 class TeamAdmin(admin.ModelAdmin):
     actions = None
     preserve_filters = True
@@ -25,8 +24,7 @@ class TeamAdmin(admin.ModelAdmin):
         return False
 
 
-# TODO dočasně skryto
-# @admin.register(TeamMembership)
+@admin.register(TeamMembership)
 class TeamMembershipAdmin(admin.ModelAdmin):
     actions = None
     preserve_filters = True

@@ -77,7 +77,9 @@ class Team(models.Model):
         "úroveň", max_length=10, choices=LEVEL_CHOICES, db_index=True
     )
     name = models.CharField("název", max_length=255)
-    shortcut = models.CharField("zkratka", max_length=20, null=True, blank=True)
+    shortcut = models.CharField(
+        "zkratka", max_length=20, unique=True, null=True, blank=True
+    )
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
     )
@@ -132,8 +134,8 @@ class TeamMembership(models.Model):
         (ASSISTANT, "asistent*ka"),
     )
 
-    person = models.ForeignKey(Person, on_delete=models.CASCADE)
-    team = models.ForeignKey(Team, on_delete=models.CASCADE)
+    person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.CASCADE)
+    team = models.ForeignKey(Team, verbose_name="tým", on_delete=models.CASCADE)
     role = models.CharField("role", max_length=30, choices=ROLE_CHOICES, db_index=True)
 
     class Meta:
