@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
@@ -75,6 +76,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "forum_link",
         "team_info",
         "registration_email_link",
+        "keycloak_id_link",
     )
 
     fieldsets = (
@@ -155,6 +157,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 "fields": (
                     "forum_id",
                     "forum_link",
+                    "keycloak_id",
+                    "keycloak_id_link",
                     "people_db_id",
                 ),
             },
@@ -214,7 +218,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def forum_link(self, obj):
         if obj.forum_id:
             return format_html(
-                '<a href="https://forum.pirati.cz/memberlist.php?mode=viewprofile&u={}" target="_blank">{}</a>',
+                '<a href="{}{}" target="_blank">{}</a>',
+                settings.FORUM_PROFILE_URL,
                 obj.forum_id,
                 obj.forum_id,
             )
@@ -241,6 +246,18 @@ class PeopleAdmin(SimpleHistoryAdmin):
         )
 
     registration_email_link.short_description = "Registrační email"
+
+    def keycloak_id_link(self, obj):
+        if obj.keycloak_id:
+            return format_html(
+                '<a href="{}{}" target="_blank">{}</a>',
+                settings.KEYCLOAK_PROFILE_URL,
+                obj.keycloak_id,
+                obj.keycloak_id,
+            )
+        return "-"
+
+    keycloak_id_link.short_description = "Keycloak ID"
 
 
 class MemberProxy(Person):

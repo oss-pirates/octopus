@@ -180,6 +180,9 @@ class Person(models.Model):
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
     )
+    keycloak_id = models.CharField(
+        "Keycloak ID", max_length=40, unique=True, null=True, blank=True
+    )
 
     # info týkající členství
 

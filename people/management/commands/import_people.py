@@ -6,7 +6,7 @@ from organization.models import Team, TeamMembership
 
 from ...models import Person, PersonEvent
 
-IMPORT_LIMIT = 10
+IMPORT_LIMIT = 0
 
 
 def get_people(conn):
