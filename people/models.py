@@ -112,9 +112,7 @@ class Person(models.Model):
 
     # kontaktní údaje
 
-    registration_email = models.EmailField(
-        "registrační email", unique=True, null=True, blank=True
-    )
+    registration_email = models.EmailField("registrační email", unique=True)
     # lowercase kopie kvůli unikátnosti
     registration_email_clean = models.EmailField(
         "čistý registrační email", unique=True, null=True, blank=True

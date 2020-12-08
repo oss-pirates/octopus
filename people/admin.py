@@ -74,6 +74,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "next_payment",
         "forum_link",
         "team_info",
+        "registration_email_link",
     )
 
     fieldsets = (
@@ -83,7 +84,9 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 "fields": (
                     "colored_status",
                     "team_info",
-                    ("username", "registration_email"),
+                    "username",
+                    "registration_email",
+                    "registration_email_link",
                 ),
             },
         ),
@@ -91,9 +94,12 @@ class PeopleAdmin(SimpleHistoryAdmin):
             "jméno",
             {
                 "fields": (
-                    ("official_first_name", "official_last_name"),
-                    ("display_first_name", "display_last_name"),
-                    ("degree_before_name", "degree_after_name"),
+                    "degree_before_name",
+                    "official_first_name",
+                    "official_last_name",
+                    "degree_after_name",
+                    "display_first_name",
+                    "display_last_name",
                     "is_verified",
                 )
             },
@@ -116,9 +122,12 @@ class PeopleAdmin(SimpleHistoryAdmin):
             {
                 "classes": ("collapse",),
                 "fields": (
-                    ("contact_email", "contact_email_visibility"),
-                    ("phone", "phone_visibility"),
-                    ("databox_id", "databox_id_visibility"),
+                    "contact_email",
+                    "contact_email_visibility",
+                    "phone",
+                    "phone_visibility",
+                    "databox_id",
+                    "databox_id_visibility",
                 ),
             },
         ),
@@ -127,10 +136,14 @@ class PeopleAdmin(SimpleHistoryAdmin):
             {
                 "classes": ("collapse",),
                 "fields": (
-                    ("permanent_address_name", "contact_address_name"),
-                    ("permanent_address_street", "contact_address_street"),
-                    ("permanent_address_city", "contact_address_city"),
-                    ("permanent_address_zip", "contact_address_zip"),
+                    "permanent_address_name",
+                    "permanent_address_street",
+                    "permanent_address_city",
+                    "permanent_address_zip",
+                    "contact_address_name",
+                    "contact_address_street",
+                    "contact_address_city",
+                    "contact_address_zip",
                     "contact_address_visibility",
                 ),
             },
@@ -140,7 +153,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
             {
                 "classes": ("collapse",),
                 "fields": (
-                    ("forum_id", "forum_link"),
+                    "forum_id",
+                    "forum_link",
                     "people_db_id",
                 ),
             },
@@ -218,6 +232,15 @@ class PeopleAdmin(SimpleHistoryAdmin):
         return " — ".join(info)
 
     team_info.short_description = "sdružení"
+
+    def registration_email_link(self, obj):
+        return format_html(
+            '<a href="mailto:{}" target="_blank">{}</a>',
+            obj.registration_email,
+            obj.registration_email,
+        )
+
+    registration_email_link.short_description = "Registrační email"
 
 
 class MemberProxy(Person):
