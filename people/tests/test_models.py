@@ -188,13 +188,6 @@ def test_person__registration_email_clean(person):
     assert person.registration_email_clean == "henry.morgan@pirate.sea"
 
 
-def test_person__registration_email_clean__remove(person_factory):
-    person = person_factory(registration_email="Thomas.Tew@Pirate.sea")
-    person.registration_email = None
-    person.save()
-    assert person.registration_email_clean is None
-
-
 def test_person__username__is_unique_case_insensitive(person_factory):
     person_factory(username="William.Kidd")
     with pytest.raises(IntegrityError):
