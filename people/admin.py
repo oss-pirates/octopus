@@ -76,6 +76,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "forum_link",
         "team_info",
         "registration_email_link",
+        "contact_email_link",
         "keycloak_id_link",
     )
 
@@ -125,6 +126,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 "classes": ("collapse",),
                 "fields": (
                     "contact_email",
+                    "contact_email_link",
                     "contact_email_visibility",
                     "phone",
                     "phone_visibility",
@@ -246,6 +248,17 @@ class PeopleAdmin(SimpleHistoryAdmin):
         )
 
     registration_email_link.short_description = "Registrační email"
+
+    def contact_email_link(self, obj):
+        if obj.contact_email:
+            return format_html(
+                '<a href="mailto:{}" target="_blank">{}</a>',
+                obj.contact_email,
+                obj.contact_email,
+            )
+        return "-"
+
+    contact_email_link.short_description = "Kontaktní email"
 
     def keycloak_id_link(self, obj):
         if obj.keycloak_id:
