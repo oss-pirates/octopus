@@ -87,14 +87,14 @@ class TeamTypeConfig:
     """
     Konfigurace typu týmu.
 
-    singleton = v rámci nadřazeného týmu může existovat jen jednou
+    is_singleton = v rámci nadřazeného týmu může existovat jen jednou
     """
 
     type: str
     name: str
     level: str
     subtypes: tuple = None
-    singleton: bool = False
+    is_singleton: bool = False
     roles: dict = None  # slovník {role: "pojmenování"}
 
 
@@ -109,7 +109,7 @@ TYPE_CONFIGS = {
             name="(ce) strana",
             level=ROOT,
             subtypes=(KS, CF, TEAM),
-            singleton=True,
+            is_singleton=True,
         ),
         TeamTypeConfig(
             type=CF,
@@ -124,7 +124,7 @@ TYPE_CONFIGS = {
                 COMMISSION,
                 TEAM,
             ),
-            singleton=True,
+            is_singleton=True,
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -132,7 +132,7 @@ TYPE_CONFIGS = {
             name="(ce) RP",
             level=ROOT,
             subtypes=(VS, VV, TEAM),
-            singleton=True,
+            is_singleton=True,
             roles=roles_presidium,
         ),
         TeamTypeConfig(
@@ -140,7 +140,7 @@ TYPE_CONFIGS = {
             name="(ce) RV",
             level=ROOT,
             subtypes=(JRV, TEAM),
-            singleton=True,
+            is_singleton=True,
             roles={
                 MEMBER: "člen*ka",
                 CF_REPRESENTATIVE: "zástupce celostátního fóra",
@@ -152,7 +152,7 @@ TYPE_CONFIGS = {
             type=JRV,
             name="(ce) JRV",
             level=ROOT,
-            singleton=True,
+            is_singleton=True,
             roles={MEMBER: "jednatel*ka", HEAD: "vedoucí jednatel*ka"},
         ),
         TeamTypeConfig(
@@ -160,7 +160,7 @@ TYPE_CONFIGS = {
             name="(ce) KK",
             level=ROOT,
             subtypes=(TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_commission,
         ),
         TeamTypeConfig(
@@ -168,7 +168,7 @@ TYPE_CONFIGS = {
             name="(ce) RK",
             level=ROOT,
             subtypes=(TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_commission,
         ),
         TeamTypeConfig(
@@ -190,7 +190,7 @@ TYPE_CONFIGS = {
             name="(ce) volební štáb",
             level=ROOT,
             subtypes=(TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_vs,
         ),
         TeamTypeConfig(
@@ -198,7 +198,7 @@ TYPE_CONFIGS = {
             name="(ce) volební výbor",
             level=ROOT,
             subtypes=(TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -222,7 +222,7 @@ TYPE_CONFIGS = {
             name="(ks) KF",
             level=REGION,
             subtypes=(PKS, KS_DEPARTMENT, KS_COMMISSION, KS_TEAM),
-            singleton=True,
+            is_singleton=True,
             roles=roles_forum,
         ),
         TeamTypeConfig(
@@ -230,14 +230,14 @@ TYPE_CONFIGS = {
             name="(ks) PKS",
             level=REGION,
             subtypes=(KS_VS, KS_VK, KS_VV, KS_TEAM),
-            singleton=True,
+            is_singleton=True,
             roles=roles_presidium,
         ),
         TeamTypeConfig(
             type=KS_REGP,
             name="(ks) registrovaní příznivci",
             level=REGION,
-            singleton=True,
+            is_singleton=True,
             roles=roles_regp,
         ),
         TeamTypeConfig(
@@ -245,7 +245,7 @@ TYPE_CONFIGS = {
             name="(ks) koordinátoři",
             level=REGION,
             subtypes=(KS_TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles={MEMBER: "koordinátor*ka"},
         ),
         TeamTypeConfig(
@@ -267,7 +267,7 @@ TYPE_CONFIGS = {
             name="(ks) volební štáb",
             level=REGION,
             subtypes=(KS_TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_vs,
         ),
         TeamTypeConfig(
@@ -275,7 +275,7 @@ TYPE_CONFIGS = {
             name="(ks) volební výbor",
             level=REGION,
             subtypes=(KS_TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -283,7 +283,7 @@ TYPE_CONFIGS = {
             name="(ks) volební komise",
             level=REGION,
             subtypes=(KS_TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -307,7 +307,7 @@ TYPE_CONFIGS = {
             name="(ms) MF",
             level=DISTRICT,
             subtypes=(PMS, MS_TEAM),
-            singleton=True,
+            is_singleton=True,
             roles=roles_forum,
         ),
         TeamTypeConfig(
@@ -315,14 +315,14 @@ TYPE_CONFIGS = {
             name="(ms) PMS",
             level=DISTRICT,
             subtypes=(MS_VS, MS_VV, MS_VK, MS_TEAM),
-            singleton=True,
+            is_singleton=True,
             roles=roles_presidium,
         ),
         TeamTypeConfig(
             type=MS_REGP,
             name="(ms) registrovaní příznivci",
             level=DISTRICT,
-            singleton=True,
+            is_singleton=True,
             roles=roles_regp,
         ),
         TeamTypeConfig(
@@ -330,7 +330,7 @@ TYPE_CONFIGS = {
             name="(ms) volební štáb",
             level=DISTRICT,
             subtypes=(MS_TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_vs,
         ),
         TeamTypeConfig(
@@ -338,7 +338,7 @@ TYPE_CONFIGS = {
             name="(ms) volební výbor",
             level=DISTRICT,
             subtypes=(MS_TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -346,7 +346,7 @@ TYPE_CONFIGS = {
             name="(ms) volební komise",
             level=DISTRICT,
             subtypes=(MS_TEAM,),
-            singleton=True,
+            is_singleton=True,
             roles=roles_member_only,
         ),
         TeamTypeConfig(

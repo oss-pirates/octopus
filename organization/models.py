@@ -90,12 +90,21 @@ class Team(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
-        self.level = config.TYPE_CONFIGS[self.type].level
+        self.level = self.type_config.level
+        if self.type_config.is_singleton:
+            if Team.objects.filter(type=self.type, parent=self.parent).exists():
+                raise ValueError(
+                    "Singleton Team type '{self.type}' of parent '{self.parent}' already exists."
+                )
         super().save(*args, **kwargs)
 
     @property
+    def type_config(self):
+        return config.TYPE_CONFIGS[self.type]
+
+    @property
     def available_roles(self):
-        return config.TYPE_CONFIGS[self.type].roles or {}
+        return self.type_config.roles or {}
 
 
 class TeamMembership(models.Model):

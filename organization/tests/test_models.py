@@ -36,6 +36,43 @@ def test_team__available_roles(team_factory, type, expected):
 
 
 @pytest.mark.parametrize(
+    "type, parent_type",
+    [
+        # namátkový check několika variant
+        (Team.CF, Team.PARTY),
+        (Team.RP, Team.CF),
+        (Team.KK, Team.CF),
+        (Team.PKS, Team.KS),
+        (Team.PMS, Team.MS),
+    ],
+)
+def test_team__is_singleton(team_factory, type, parent_type):
+    parent = team_factory(type=parent_type)
+    team_factory(type=type, parent=parent)
+    with pytest.raises(ValueError):
+        team_factory(type=type, parent=parent)
+
+
+@pytest.mark.parametrize(
+    "type, parent_type",
+    [
+        # namátkový check několika variant
+        (Team.KS, Team.PARTY),
+        (Team.MS, Team.KS),
+        (Team.TEAM, Team.CF),
+        (Team.KS_TEAM, Team.PKS),
+    ],
+)
+def test_team__is_not_singleton(team_factory, type, parent_type):
+    parent = team_factory(type=parent_type)
+    team_factory(type=type, parent=parent)
+    try:
+        team_factory(type=type, parent=parent)
+    except ValueError:
+        pytest.fail("Unexpected ValueError for Team save.")
+
+
+@pytest.mark.parametrize(
     "type, role",
     [
         # namátkový check několika variant
