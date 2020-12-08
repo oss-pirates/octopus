@@ -93,15 +93,33 @@ class Team(models.Model):
         self.level = config.TYPE_CONFIGS[self.type].level
         super().save(*args, **kwargs)
 
+    @property
+    def available_roles(self):
+        return config.TYPE_CONFIGS[self.type].roles or {}
+
 
 class TeamMembership(models.Model):
-    MEMBER = "member"
-    GUEST_MEMBER = "guest_member"
-    HEAD = "vedoucí"
+    MEMBER = config.MEMBER
+    GUEST_MEMBER = config.GUEST_MEMBER
+    HEAD = config.HEAD
+    DEPUTY_1 = config.DEPUTY_1
+    DEPUTY_2 = config.DEPUTY_2
+    DEPUTY_3 = config.DEPUTY_3
+    DEPUTY_4 = config.DEPUTY_4
+    ASSISTANT = config.ASSISTANT
+    CF_REPRESENTATIVE = config.CF_REPRESENTATIVE
+    KF_REPRESENTATIVE = config.KF_REPRESENTATIVE
+
+    # TODO dynamické role dle typu týmu
     ROLE_CHOICES = (
         (MEMBER, "člen*ka"),
         (GUEST_MEMBER, "hostující člen*ka"),
         (HEAD, "vedoucí"),
+        (DEPUTY_1, "zástupce vedoucího 1"),
+        (DEPUTY_2, "zástupce vedoucího 2"),
+        (DEPUTY_3, "zástupce vedoucího 3"),
+        (DEPUTY_4, "zástupce vedoucího 4"),
+        (ASSISTANT, "asistent*ka"),
     )
 
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
@@ -109,9 +127,16 @@ class TeamMembership(models.Model):
     role = models.CharField("role", max_length=30, choices=ROLE_CHOICES, db_index=True)
 
     class Meta:
-        verbose_name = "členství v tým"
+        verbose_name = "členství v týmu"
         verbose_name_plural = "členství v týmech"
         unique_together = (("person", "team", "role"),)
 
     def __str__(self):
         return f"TM {self.id}: {self.person} - {self.role} - {self.team}"
+
+    def save(self, *args, **kwargs):
+        if self.role not in self.team.available_roles:
+            raise ValueError(
+                f"Wrong role '{self.role}' for Team '{self.team}' of type '{self.team.type}'."
+            )
+        super().save(*args, **kwargs)

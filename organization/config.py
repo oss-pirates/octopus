@@ -42,6 +42,45 @@ MS_VV = "ms_vv"
 MS_VK = "ms_vk"
 MS_TEAM = "ms_team"
 
+# role v týmu
+MEMBER = "member"
+GUEST_MEMBER = "guest_member"
+HEAD = "head"
+DEPUTY_1 = "deputy_1"
+DEPUTY_2 = "deputy_2"
+DEPUTY_3 = "deputy_3"
+DEPUTY_4 = "deputy_4"
+ASSISTANT = "assistant"
+CF_REPRESENTATIVE = "cf_representative"
+KF_REPRESENTATIVE = "kf_representative"
+
+# role s tituly do konfigurace týmů
+roles_member_only = {MEMBER: "člen*ka"}
+roles_team = {MEMBER: "člen*ka", HEAD: "vedoucí", ASSISTANT: "asistent*ka"}
+roles_forum = {MEMBER: "člen*ka", GUEST_MEMBER: "hostující člen*ka"}
+roles_presidium = {
+    HEAD: "předseda*kyně",
+    DEPUTY_1: "1. místopředseda*kyně",
+    DEPUTY_2: "2. místopředseda*kyně",
+    DEPUTY_3: "3. místopředseda*kyně",
+    DEPUTY_4: "4. místopředseda*kyně",
+    ASSISTANT: "asistent*ka",
+}
+roles_commission = {
+    MEMBER: "člen*ka",
+    HEAD: "předseda*kyně",
+    DEPUTY_1: "místopředseda*kyně",
+    ASSISTANT: "asistent*ka",
+}
+roles_head = {
+    MEMBER: "člen*ka",
+    HEAD: "vedoucí",
+    DEPUTY_1: "zástupce*kyně vedoucí*ho",
+    ASSISTANT: "asistent*ka",
+}
+roles_regp = {MEMBER: "příznivec*kyně"}
+roles_vs = {MEMBER: "člen*ka", HEAD: "volební manažer*ka"}
+
 
 @dataclass
 class TeamTypeConfig:
@@ -54,8 +93,9 @@ class TeamTypeConfig:
     type: str
     name: str
     level: str
-    subtypes: tuple
+    subtypes: tuple = None
     singleton: bool = False
+    roles: dict = None  # slovník {role: "pojmenování"}
 
 
 TYPE_CONFIGS = {
@@ -85,6 +125,7 @@ TYPE_CONFIGS = {
                 TEAM,
             ),
             singleton=True,
+            roles=roles_member_only,
         ),
         TeamTypeConfig(
             type=RP,
@@ -92,6 +133,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(VS, VV, TEAM),
             singleton=True,
+            roles=roles_presidium,
         ),
         TeamTypeConfig(
             type=RV,
@@ -99,13 +141,19 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(JRV, TEAM),
             singleton=True,
+            roles={
+                MEMBER: "člen*ka",
+                CF_REPRESENTATIVE: "zástupce celostátního fóra",
+                KF_REPRESENTATIVE: "zástupce krajského fóra",
+                ASSISTANT: "asistent*ka",
+            },
         ),
         TeamTypeConfig(
             type=JRV,
             name="(ce) JRV",
             level=ROOT,
-            subtypes=tuple(),
             singleton=True,
+            roles={MEMBER: "jednatel*ka", HEAD: "vedoucí jednatel*ka"},
         ),
         TeamTypeConfig(
             type=KK,
@@ -113,6 +161,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             singleton=True,
+            roles=roles_commission,
         ),
         TeamTypeConfig(
             type=RK,
@@ -120,18 +169,21 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             singleton=True,
+            roles=roles_commission,
         ),
         TeamTypeConfig(
             type=DEPARTMENT,
             name="(ce) odbor",
             level=ROOT,
             subtypes=(TEAM,),
+            roles=roles_head,
         ),
         TeamTypeConfig(
             type=COMMISSION,
             name="(ce) komise",
             level=ROOT,
             subtypes=(TEAM,),
+            roles=roles_commission,
         ),
         TeamTypeConfig(
             type=VS,
@@ -139,6 +191,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             singleton=True,
+            roles=roles_vs,
         ),
         TeamTypeConfig(
             type=VV,
@@ -146,12 +199,14 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             singleton=True,
+            roles=roles_member_only,
         ),
         TeamTypeConfig(
             type=TEAM,
             name="(ce) tým",
             level=ROOT,
             subtypes=(TEAM,),
+            roles=roles_team,
         ),
         ####################################
         # krajská úroveň
@@ -168,6 +223,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(PKS, KS_DEPARTMENT, KS_COMMISSION, KS_TEAM),
             singleton=True,
+            roles=roles_forum,
         ),
         TeamTypeConfig(
             type=PKS,
@@ -175,13 +231,14 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_VS, KS_VK, KS_VV, KS_TEAM),
             singleton=True,
+            roles=roles_presidium,
         ),
         TeamTypeConfig(
             type=KS_REGP,
             name="(ks) registrovaní příznivci",
             level=REGION,
-            subtypes=tuple(),
             singleton=True,
+            roles=roles_regp,
         ),
         TeamTypeConfig(
             type=KOKS,
@@ -189,18 +246,21 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             singleton=True,
+            roles={MEMBER: "koordinátor*ka"},
         ),
         TeamTypeConfig(
             type=KS_DEPARTMENT,
             name="(ks) krajský odbor",
             level=REGION,
             subtypes=(KS_TEAM,),
+            roles=roles_head,
         ),
         TeamTypeConfig(
             type=KS_COMMISSION,
             name="(ks) krajská komise",
             level=REGION,
             subtypes=(KS_TEAM,),
+            roles=roles_commission,
         ),
         TeamTypeConfig(
             type=KS_VS,
@@ -208,6 +268,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             singleton=True,
+            roles=roles_vs,
         ),
         TeamTypeConfig(
             type=KS_VV,
@@ -215,6 +276,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             singleton=True,
+            roles=roles_member_only,
         ),
         TeamTypeConfig(
             type=KS_VK,
@@ -222,12 +284,14 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             singleton=True,
+            roles=roles_member_only,
         ),
         TeamTypeConfig(
             type=KS_TEAM,
             name="(ks) tým",
             level=REGION,
             subtypes=(KS_TEAM,),
+            roles=roles_team,
         ),
         ####################################
         # místní úroveň
@@ -244,6 +308,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(PMS, MS_TEAM),
             singleton=True,
+            roles=roles_forum,
         ),
         TeamTypeConfig(
             type=PMS,
@@ -251,13 +316,14 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_VS, MS_VV, MS_VK, MS_TEAM),
             singleton=True,
+            roles=roles_presidium,
         ),
         TeamTypeConfig(
             type=MS_REGP,
             name="(ms) registrovaní příznivci",
             level=DISTRICT,
-            subtypes=tuple(),
             singleton=True,
+            roles=roles_regp,
         ),
         TeamTypeConfig(
             type=MS_VS,
@@ -265,6 +331,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_TEAM,),
             singleton=True,
+            roles=roles_vs,
         ),
         TeamTypeConfig(
             type=MS_VV,
@@ -272,6 +339,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_TEAM,),
             singleton=True,
+            roles=roles_member_only,
         ),
         TeamTypeConfig(
             type=MS_VK,
@@ -279,12 +347,14 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_TEAM,),
             singleton=True,
+            roles=roles_member_only,
         ),
         TeamTypeConfig(
             type=MS_TEAM,
             name="(ms) tým",
             level=DISTRICT,
             subtypes=(MS_TEAM,),
+            roles=roles_team,
         ),
     )
 }

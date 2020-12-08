@@ -19,7 +19,6 @@ def test_denormalize_person_region__has_effect(
 @pytest.mark.parametrize(
     "type",
     [
-        Team.PKS,
         Team.KS_DEPARTMENT,
         Team.KS_COMMISSION,
         Team.KS_VS,
@@ -75,7 +74,7 @@ def test_denormalize_person_district__has_effect(
 
 @pytest.mark.parametrize(
     "type",
-    [Team.PMS, Team.MS_VS, Team.MS_VV, Team.MS_VK, Team.MS_TEAM],
+    [Team.MS_VS, Team.MS_VV, Team.MS_VK, Team.MS_TEAM],
 )
 def test_denormalize_person_district__no_effect(
     person, team_factory, team_membership_factory, type
