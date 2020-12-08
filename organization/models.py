@@ -77,6 +77,7 @@ class Team(models.Model):
         "úroveň", max_length=10, choices=LEVEL_CHOICES, db_index=True
     )
     name = models.CharField("název", max_length=255)
+    shortcut = models.CharField("zkratka", max_length=20, null=True, blank=True)
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
     )
