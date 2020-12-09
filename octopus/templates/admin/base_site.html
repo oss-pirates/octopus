@@ -1,7 +1,22 @@
 {% extends "admin_interface:admin/base_site.html" %}
-{% load static %}
+{% load static admin_interface_tags %}
 
 {% block extrastyle %}
 {{ block.super }}
 <link rel="stylesheet" type="text/css" href="{% static "admin/css/tweaks.css" %}">
+{% endblock %}
+
+{% block welcome-msg %}
+{% get_admin_interface_theme as theme %}
+{% if theme.env_visible_in_header %}<span class="environment-label {{ theme.env_name }}"></span><br>{% endif %}
+<strong>{{ user }}</strong><br>
+{% endblock %}
+
+{% block userlinks %}
+{% if user.has_multiple_groups %}
+  ( <a href="{% url "admin:user_groups_change" %}">{{ user.get_active_group }}</a> )<br>
+{% else %}
+  ( {{ user.get_active_group }} )<br>
+{% endif %}
+{{ block.super }}
 {% endblock %}
