@@ -6,5 +6,8 @@ set -e
 # migrate database
 python manage.py migrate
 
+# load user groups
+python manage.py load_groups
+
 # start webserver
 exec gunicorn -c gunicorn.conf.py octopus.wsgi

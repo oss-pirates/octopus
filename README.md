@@ -40,12 +40,26 @@ Různé:
 | proměnná | default | popis |
 | --- | --- | --- |
 | `SENTRY_DSN` | | pokud je zadáno, pády se reportují do Sentry |
+| `PEOPLE_DB_DSN` | | DSN k databázi people pro importy osob a týmů |
 
 ### Management commands
+
+Pro vytvoření nebo aktualizaci skupin oprávnění je třeba zavolat command:
+
+* `load_groups`
+
+Je součástí `run.sh` pro spuštění aplikace v Docker kontejneru.
+
+Pro import týmů a osob z People slouží commandy:
+
+* `import_teams`
+* `import_users`
 
 Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 
 * `clearsessions` - maže expirované sessions (denně až týdně)
+* `clean_duplicate_history --auto` - maže duplicitní záznamy v historii, viz
+  dokumentace [django-simple-history](https://django-simple-history.readthedocs.io/en/latest/utils.html)
 
 ### Téma pro admin
 
