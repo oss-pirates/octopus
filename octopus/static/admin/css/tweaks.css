@@ -18,3 +18,10 @@ fieldset.module {
     margin: 0 auto;
     padding-right: 15px;
 }
+.user-groups-change {
+    margin: 0 0 20px 0;
+}
+.user-groups-change li {
+    list-style-type: none;
+    margin: 5px 0;
+}
