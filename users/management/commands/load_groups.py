@@ -11,7 +11,7 @@ class Command(BaseCommand):
         self.stdout.write("Nahrávám skupiny pro oprávnění...")
 
         for config in GROUPS:
-            self.stdout.write(f"+ {config['name']}")
-            group, _ = Group.objects.get_or_create(name=config["name"])
-            permissions = Permission.objects.filter(codename__in=config["permissions"])
+            self.stdout.write(f"+ {config.name}")
+            group, _ = Group.objects.get_or_create(name=config.name)
+            permissions = Permission.objects.filter(codename__in=config.permissions)
             group.permissions.set(list(permissions))

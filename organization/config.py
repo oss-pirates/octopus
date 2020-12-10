@@ -82,7 +82,7 @@ roles_regp = {MEMBER: "příznivec*kyně"}
 roles_vs = {MEMBER: "člen*ka", HEAD: "volební manažer*ka"}
 
 
-@dataclass
+@dataclass(frozen=True)
 class TeamTypeConfig:
     """
     Konfigurace typu týmu.

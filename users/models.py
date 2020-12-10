@@ -4,6 +4,20 @@ from pirates.models import AbstractUser
 
 
 class User(AbstractUser):
+    """
+    Custom User model.
+
+    Django Group na oprávnění se používají tak, že v `User.groups` je právě
+    jedna aktivní Group. A v `User.available_groups` jsou jedna nebo více Group,
+    které má uživatel dostupné.
+
+    `User.available_groups` nastavuje receiver `signals.set_user_groups`
+    navěšený na signal `pirates.signals.post_login`.
+
+    Pokud má uživatel více `available_groups`, může si měnit aktivní Group přes
+    view `octopus.views.UserGroupsChangeView`.
+    """
+
     available_groups = models.ManyToManyField(
         Group,
         verbose_name="dostupné skupiny oprávnění",
