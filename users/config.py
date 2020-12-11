@@ -1,4 +1,8 @@
 from dataclasses import dataclass
+from functools import reduce
+from operator import or_
+
+from django.db.models import Q
 
 from organization.models import Team, TeamMembership
 from people.models import MemberProxy, Person, PersonEvent, SupporterProxy
@@ -28,6 +32,15 @@ class MembershipCondition:
             same_shortcut = self.shortcut == other.shortcut
 
         return all((same_role, same_type, same_shortcut))
+
+    def as_q(self):
+        # tohle je hrozně cool!
+        params = {"role": self.role}
+        if self.type:
+            params["team__type"] = self.type
+        if self.shortcut:
+            params["team__shortcut"] = self.shortcut
+        return Q(**params)
 
 
 default_permissions = [
@@ -145,6 +158,9 @@ class GroupConfig:
     Konfigurace Django Group pro oprávnění.
 
     Skupina se identifikuje podle `name`, tak je neměň!!!
+
+    limit_by_region = filtruje lidi atd. dle region
+    limit_by_district = filtruje lidi atd. dle distinct
     """
 
     name: str  # Group.name
@@ -154,6 +170,10 @@ class GroupConfig:
     limit_by_region: bool = False
     limit_by_district: bool = False
 
+    def __post_init__(self):
+        if self.limit_by_region and self.limit_by_district:
+            raise ValueError("Can't limit by both region and district.")
+
     def get_fields(self, model):
         return get_fields(MODEL_PERMISSIONS[model], self.table_column)
 
@@ -161,9 +181,15 @@ class GroupConfig:
         return get_readonly_fields(MODEL_PERMISSIONS[model], self.table_column)
 
     def filter_fields(self, model, fields):
+        """
+        Filtr na ModelAdmin.fields pro ModelAdmin.get_fields()
+        """
         return [f for f in fields if f in self.get_fields(model)]
 
     def filter_fieldsets(self, model, fieldsets):
+        """
+        Filtr na ModelAdmin.fieldsets pro ModelAdmin.get_fieldsets()
+        """
         out = []
         for name, fset in fieldsets:
             fields = tuple(f for f in fset["fields"] if f in self.get_fields(model))
@@ -175,7 +201,32 @@ class GroupConfig:
         return out
 
     def get_user_regions(self, user):
-        pass
+        """
+        Vrátí QuerySet uživatelových KS dle bound_roles a TeamMembership uživatele.
+        """
+        if not self.limit_by_region:
+            raise RuntimeError(
+                "GroupConfig.get_user_regions() available only when limit_by_region=True."
+            )
+        cond = reduce(or_, (r.as_q() for r in self.bound_roles))
+        memberships = user.person.teammembership_set.filter(cond)
+        return Team.objects.filter(
+            type=Team.KS, child__teammembership__in=memberships
+        ).distinct()
+
+    def get_user_districts(self, user):
+        """
+        Vrátí QuerySet uživatelových MS dle bound_roles a TeamMembership uživatele.
+        """
+        if not self.limit_by_district:
+            raise RuntimeError(
+                "GroupConfig.get_user_districts() available only when limit_by_district=True."
+            )
+        cond = reduce(or_, (r.as_q() for r in self.bound_roles))
+        memberships = user.person.teammembership_set.filter(cond)
+        return Team.objects.filter(
+            type=Team.MS, child__teammembership__in=memberships
+        ).distinct()
 
 
 # skupina se identifikuje podle `name`, tak je neměň!!!

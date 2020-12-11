@@ -69,6 +69,8 @@ class Team(models.Model):
         null=True,
         blank=True,
         on_delete=models.PROTECT,
+        related_name="children",
+        related_query_name="child",
     )
     type = models.CharField(
         "typ", max_length=20, choices=TYPE_CHOICES, default=TEAM, db_index=True

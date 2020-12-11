@@ -1,8 +1,12 @@
 import pytest
+from django.db.models import Q
 
+from organization.models import Team, TeamMembership
 from people.models import Person
 
-from ..config import GroupConfig, MembershipCondition
+from ..config import GROUPS, GroupConfig, MembershipCondition
+
+pytestmark = pytest.mark.django_db
 
 
 @pytest.mark.parametrize(
@@ -85,6 +89,22 @@ def test_membership_condition__not_equal(first, second):
     assert second != first
 
 
+@pytest.mark.parametrize(
+    "condition, expected",
+    [
+        (MembershipCondition(role="A"), Q(role="A")),
+        (MembershipCondition(role="B", type="X"), Q(role="B", team__type="X")),
+        (MembershipCondition(role="C", shortcut="Y"), Q(role="C", team__shortcut="Y")),
+        (
+            MembershipCondition(role="D", type="T", shortcut="Z"),
+            Q(role="D", team__type="T", team__shortcut="Z"),
+        ),
+    ],
+)
+def test_membership_condition__as_q(condition, expected):
+    assert condition.as_q() == expected
+
+
 def test_group_config__filter_fieldsets(mocker):
     config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
     mocker.patch(
@@ -100,3 +120,79 @@ def test_group_config__filter_fieldsets(mocker):
         ("name", {"fields": ("first_name", "last_name"), "classes": ("collapse",)}),
     ]
     assert config.filter_fieldsets(Person, fieldsets) == expected
+
+
+def test_group_config__cant_limit_by_both_region_and_district():
+    with pytest.raises(ValueError):
+        GroupConfig(
+            name="n",
+            permissions=[],
+            bound_roles=set(),
+            table_column=0,
+            limit_by_region=True,
+            limit_by_district=True,
+        )
+
+
+def test_group_config__get_user_regions(user, team_factory, team_membership_factory):
+    ks1 = team_factory(type=Team.KS)
+    koks1 = team_factory(type=Team.KOKS, parent=ks1)
+    team_membership_factory(person=user.person, team=koks1, role=TeamMembership.MEMBER)
+    ks2 = team_factory(type=Team.KS)
+    koks2 = team_factory(type=Team.KOKS, parent=ks2)
+    team_membership_factory(person=user.person, team=koks2, role=TeamMembership.MEMBER)
+    ks3 = team_factory(type=Team.KS)
+    pks3 = team_factory(type=Team.PKS, parent=ks3)
+    team_membership_factory(person=user.person, team=pks3, role=TeamMembership.HEAD)
+    ks4 = team_factory(type=Team.KS)
+    team4 = team_factory(type=Team.KS_TEAM, parent=ks4)
+    team_membership_factory(person=user.person, team=team4, role=TeamMembership.MEMBER)
+    config = GROUPS["KoKs"]
+    assert set(config.get_user_regions(user)) == {ks1, ks2}
+    config = GROUPS["Člen PKS"]
+    assert set(config.get_user_regions(user)) == {ks3}
+
+
+def test_group_config__get_user_regions__no_duplications_in_result(
+    user, team_factory, team_membership_factory
+):
+    ks = team_factory(type=Team.KS)
+    pks = team_factory(type=Team.PKS, parent=ks)
+    team_membership_factory(person=user.person, team=pks, role=TeamMembership.HEAD)
+    team_membership_factory(person=user.person, team=pks, role=TeamMembership.DEPUTY_1)
+    config = GROUPS["Člen PKS"]
+    assert list(config.get_user_regions(user)) == [ks]
+
+
+def test_group_config__get_user_regions__only_for_limit_by_region(user):
+    config = GROUPS["Člen PMS"]
+    with pytest.raises(RuntimeError):
+        config.get_user_regions(user)
+
+
+def test_group_config__get_user_districts(user, team_factory, team_membership_factory):
+    ms1 = team_factory(type=Team.MS)
+    pms1 = team_factory(type=Team.PMS, parent=ms1)
+    team_membership_factory(person=user.person, team=pms1, role=TeamMembership.HEAD)
+    ms2 = team_factory(type=Team.MS)
+    team2 = team_factory(type=Team.MS_TEAM, parent=ms2)
+    team_membership_factory(person=user.person, team=team2, role=TeamMembership.MEMBER)
+    config = GROUPS["Člen PMS"]
+    assert set(config.get_user_districts(user)) == {ms1}
+
+
+def test_group_config__get_user_districts__no_duplications_in_result(
+    user, team_factory, team_membership_factory
+):
+    ms = team_factory(type=Team.MS)
+    pms = team_factory(type=Team.PMS, parent=ms)
+    team_membership_factory(person=user.person, team=pms, role=TeamMembership.HEAD)
+    team_membership_factory(person=user.person, team=pms, role=TeamMembership.DEPUTY_1)
+    config = GROUPS["Člen PMS"]
+    assert list(config.get_user_districts(user)) == [ms]
+
+
+def test_group_config__get_user_districts__only_for_limit_by_district(user):
+    config = GROUPS["Člen PKS"]
+    with pytest.raises(RuntimeError):
+        config.get_user_districts(user)
