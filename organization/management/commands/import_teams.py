@@ -130,6 +130,19 @@ def create_root_teams():
         )
         print_log(dep, created)
 
+        if shortcut == "TO":
+            team, created = Team.objects.get_or_create(
+                type=Team.TEAM,
+                shortcut="TO admin",
+                defaults={
+                    "type": Team.TEAM,
+                    "name": "Administrátoři TO",
+                    "shortcut": "TO admin",
+                    "parent": dep,
+                },
+            )
+            print_log(team, created)
+
     return party
 
 

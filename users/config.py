@@ -184,6 +184,14 @@ GROUPS = {
             table_column=COL_TO,
         ),
         GroupConfig(
+            name="Admin TO",
+            bound_roles={
+                MembershipCondition(shortcut="TO admin", role=TeamMembership.MEMBER)
+            },
+            permissions=default_permissions,
+            table_column=COL_TO,
+        ),
+        GroupConfig(
             name="Vedoucí AO",
             bound_roles={MembershipCondition(shortcut="AO", role=TeamMembership.HEAD)},
             permissions=default_permissions + ["add_personevent"],
