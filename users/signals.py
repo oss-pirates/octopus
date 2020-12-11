@@ -57,7 +57,7 @@ def set_user_groups(sender, user, created, claims, **kwargs):
         active_group = user.get_active_group()
         if active_group not in available_groups:
             active_group = available_groups[0]
-        user.groups.set([active_group])
+        user.set_active_group(active_group)
     else:
         user.groups.clear()
 
@@ -65,9 +65,11 @@ def set_user_groups(sender, user, created, claims, **kwargs):
     if available_groups and not user.is_staff:
         user.is_staff = True
         user.save()
+
     if not available_groups and user.is_staff:
         user.is_staff = False
         user.save()
+
     if not person.has_nda and user.is_staff:
         logger.warning("Person without NDA tried to log in. %s", person)
         user.is_staff = False

@@ -32,7 +32,13 @@ class User(AbstractUser):
         return str(self)
 
     def get_active_group(self):
-        return self.groups.all().first()
+        if not hasattr(self, "_active_group"):
+            self._active_group = self.groups.all().first()
+        return self._active_group
+
+    def set_active_group(self, group):
+        self.groups.set([group])
+        self._active_group = group
 
     def has_multiple_groups(self):
         return self.available_groups.count() > 1
