@@ -18,117 +18,126 @@ def team_pks(team_factory):
     return team_factory(type=Team.PKS, shortcut="PKS OLK")
 
 
-def test_set_user_groups__mising_person(user, caplog):
-    set_user_groups(None, user, False, {"sub": user.sso_id})
+@pytest.fixture
+def user_nda(user_factory):
+    return user_factory(person__has_nda=True)
+
+
+def test_set_user_groups__mising_person(user_factory, caplog):
+    user = user_factory(person=None)
+    caplog.clear()
+    set_user_groups(None, user)
     if not caplog.records:
         pytest.fail("Missing expected logging message.")
     for record in caplog.records:
         assert record.levelname == "WARNING"
-        assert record.message == f"Missing Person with Keycloak ID '{user.sso_id}'."
+        msg = f"User without related Person tried to login. SSO ID: {user.sso_id}"
+        assert record.message == msg
 
 
 def test_set_user_groups__mising_person__clears_staff_flag(user_factory):
-    user = user_factory(is_staff=True)
-    set_user_groups(None, user, False, {"sub": user.sso_id})
+    user = user_factory(person=None, is_staff=True)
+    set_user_groups(None, user)
     user.refresh_from_db(fields=["is_staff"])
     assert not user.is_staff
 
 
-def test_set_user_groups__no_available_groups(user, person_factory):
-    person_factory(keycloak_id=user.sso_id, has_nda=True)
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    assert user.available_groups.count() == 0
+def test_set_user_groups__no_available_groups(user_nda):
+    set_user_groups(None, user_nda)
+    assert user_nda.available_groups.count() == 0
 
 
-def test_set_user_groups__has_bound_group(
-    user, person_factory, team_to, team_membership_factory
+def test_set_user_groups__no_available_groups__cleans_staff_flag(user_factory):
+    user = user_factory(is_staff=True, person__has_nda=True)
+    set_user_groups(None, user)
+    user.refresh_from_db(fields=["is_staff"])
+    assert not user.is_staff
+
+
+def test_set_user_groups__sets_staff_flag(user_nda, team_to, team_membership_factory):
+    team_membership_factory(
+        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+    )
+    set_user_groups(None, user_nda)
+    user_nda.refresh_from_db(fields=["is_staff"])
+    assert user_nda.is_staff
+
+
+def test_set_user_groups__does_not_have_nda__cleans_staff_flag(
+    user_factory, team_to, team_membership_factory
 ):
-    person = person_factory(keycloak_id=user.sso_id, has_nda=True)
-    team_membership_factory(person=person, team=team_to, role=TeamMembership.HEAD)
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    assert user.available_groups.count() == 1
-    assert user.available_groups.filter(name="Vedoucí TO").exists()
-    assert user.groups.count() == 1
-    assert user.groups.filter(name="Vedoucí TO").exists()
+    user = user_factory(is_staff=True)
+    team_membership_factory(person=user.person, team=team_to, role=TeamMembership.HEAD)
+    set_user_groups(None, user)
+    user.refresh_from_db(fields=["is_staff"])
+    assert not user.is_staff
+
+
+def test_set_user_groups__has_bound_group(user_nda, team_to, team_membership_factory):
+    team_membership_factory(
+        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+    )
+    set_user_groups(None, user_nda)
+    assert user_nda.available_groups.count() == 1
+    assert user_nda.available_groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.groups.count() == 1
+    assert user_nda.groups.filter(name="Vedoucí TO").exists()
 
 
 def test_set_user_groups__has_multiple_bound_groups(
-    user, person_factory, team_to, team_pks, team_membership_factory
+    user_nda, team_to, team_pks, team_membership_factory
 ):
-    person = person_factory(keycloak_id=user.sso_id, has_nda=True)
-    team_membership_factory(person=person, team=team_to, role=TeamMembership.HEAD)
-    team_membership_factory(person=person, team=team_pks, role=TeamMembership.DEPUTY_3)
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    assert user.available_groups.count() == 2
-    assert user.available_groups.filter(name="Vedoucí TO").exists()
-    assert user.available_groups.filter(name="Člen PKS").exists()
-    assert user.groups.count() == 1
-    assert user.groups.filter(name="Vedoucí TO").exists()
+    team_membership_factory(
+        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user_nda.person, team=team_pks, role=TeamMembership.DEPUTY_3
+    )
+    set_user_groups(None, user_nda)
+    assert user_nda.available_groups.count() == 2
+    assert user_nda.available_groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.available_groups.filter(name="Člen PKS").exists()
+    assert user_nda.groups.count() == 1
+    assert user_nda.groups.filter(name="Vedoucí TO").exists()
 
 
 def test_set_user_groups__sets_available_groups_and_active_group(
-    user, person_factory, team_to, team_membership_factory
+    user_nda, team_to, team_membership_factory
 ):
-    person = person_factory(keycloak_id=user.sso_id, has_nda=True)
-    team_membership_factory(person=person, team=team_to, role=TeamMembership.HEAD)
-    user.available_groups.set(Group.objects.all())
-    user.groups.set(Group.objects.filter(name="Člen PMS"))
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    assert user.available_groups.count() == 1
-    assert user.available_groups.filter(name="Vedoucí TO").exists()
-    assert user.groups.count() == 1
-    assert user.groups.filter(name="Vedoucí TO").exists()
+    team_membership_factory(
+        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+    )
+    user_nda.available_groups.set(Group.objects.all())
+    user_nda.set_active_group(Group.objects.get(name="Člen PMS"))
+    set_user_groups(None, user_nda)
+    assert user_nda.available_groups.count() == 1
+    assert user_nda.available_groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.groups.count() == 1
+    assert user_nda.groups.filter(name="Vedoucí TO").exists()
 
 
 def test_set_user_groups__keep_active_group_if_available(
-    user, person_factory, team_to, team_pks, team_membership_factory
+    user_nda, team_to, team_pks, team_membership_factory
 ):
-    person = person_factory(keycloak_id=user.sso_id, has_nda=True)
-    team_membership_factory(person=person, team=team_to, role=TeamMembership.HEAD)
-    team_membership_factory(person=person, team=team_pks, role=TeamMembership.DEPUTY_3)
-    user.available_groups.set(Group.objects.filter(name="Člen PKS"))
-    user.groups.set(Group.objects.filter(name="Člen PKS"))
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    assert user.available_groups.count() == 2
-    assert user.available_groups.filter(name="Vedoucí TO").exists()
-    assert user.available_groups.filter(name="Člen PKS").exists()
-    assert user.groups.count() == 1
-    assert user.groups.filter(name="Člen PKS").exists()
+    team_membership_factory(
+        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user_nda.person, team=team_pks, role=TeamMembership.DEPUTY_3
+    )
+    user_nda.available_groups.set(Group.objects.filter(name="Člen PKS"))
+    user_nda.set_active_group(Group.objects.get(name="Člen PKS"))
+    set_user_groups(None, user_nda)
+    assert user_nda.available_groups.count() == 2
+    assert user_nda.available_groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.available_groups.filter(name="Člen PKS").exists()
+    assert user_nda.groups.count() == 1
+    assert user_nda.groups.filter(name="Člen PKS").exists()
 
 
-def test_set_user_groups__clean_if_no_avaliable_groups(user, person_factory):
-    person_factory(keycloak_id=user.sso_id, has_nda=True)
-    user.available_groups.set(Group.objects.all())
-    user.groups.set(Group.objects.filter(name="Člen PMS"))
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    assert user.available_groups.count() == 0
-    assert user.groups.count() == 0
-
-
-def test_set_user_groups__sets_staff_flag(
-    user, person_factory, team_to, team_membership_factory
-):
-    person = person_factory(keycloak_id=user.sso_id, has_nda=True)
-    team_membership_factory(person=person, team=team_to, role=TeamMembership.HEAD)
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    user.refresh_from_db(fields=["is_staff"])
-    assert user.is_staff
-
-
-def test_set_user_groups__cleans_staff_flag(user_factory, person_factory):
-    user = user_factory(is_staff=True)
-    person_factory(keycloak_id=user.sso_id, has_nda=True)
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    user.refresh_from_db(fields=["is_staff"])
-    assert not user.is_staff
-
-
-def test_set_user_groups__cleans_staff_flag__does_not_have_nda(
-    user_factory, team_to, person_factory, team_membership_factory
-):
-    user = user_factory(is_staff=True)
-    person = person_factory(keycloak_id=user.sso_id, has_nda=False)
-    team_membership_factory(person=person, team=team_to, role=TeamMembership.HEAD)
-    set_user_groups(None, user, False, {"sub": user.sso_id})
-    user.refresh_from_db(fields=["is_staff"])
-    assert not user.is_staff
+def test_set_user_groups__clean_if_no_avaliable_groups(user_nda):
+    user_nda.available_groups.set(Group.objects.all())
+    user_nda.groups.set(Group.objects.filter(name="Člen PMS"))
+    set_user_groups(None, user_nda)
+    assert user_nda.available_groups.count() == 0
+    assert user_nda.groups.count() == 0

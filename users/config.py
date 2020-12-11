@@ -151,6 +151,8 @@ class GroupConfig:
     permissions: list  # Group.permissions
     bound_roles: set  # {MembershipCondition(), ...}
     table_column: int
+    limit_by_region: bool = False
+    limit_by_district: bool = False
 
     def get_fields(self, model):
         return get_fields(MODEL_PERMISSIONS[model], self.table_column)
@@ -171,6 +173,9 @@ class GroupConfig:
                 else:
                     out.append((name, {"fields": fields}))
         return out
+
+    def get_user_regions(self, user):
+        pass
 
 
 # skupina se identifikuje podle `name`, tak je neměň!!!
@@ -210,6 +215,7 @@ GROUPS = {
             },
             permissions=default_permissions,
             table_column=COL_PO,
+            limit_by_region=True,
         ),
         GroupConfig(
             name="Člen PKS",
@@ -222,6 +228,7 @@ GROUPS = {
             },
             permissions=default_permissions,
             table_column=COL_PKS_PMS,
+            limit_by_region=True,
         ),
         GroupConfig(
             name="Člen PMS",
@@ -234,6 +241,7 @@ GROUPS = {
             },
             permissions=default_permissions,
             table_column=COL_PKS_PMS,
+            limit_by_district=True,
         ),
     )
 }

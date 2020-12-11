@@ -1,8 +1,14 @@
+import logging
+
 from django.contrib.auth.models import Group
 from django.db import models
 from pirates.models import AbstractUser
 
+from people.models import Person
+
 from .config import GROUPS
+
+logger = logging.getLogger()
 
 
 class User(AbstractUser):
@@ -26,6 +32,8 @@ class User(AbstractUser):
         blank=True,
         related_name="+",
     )
+    # Person se stejným sso_id
+    person = models.ForeignKey(Person, on_delete=models.CASCADE, blank=True, null=True)
 
     # for admin interface
     def get_username(self):
@@ -46,3 +54,11 @@ class User(AbstractUser):
     def get_active_group_config(self):
         group = self.get_active_group()
         return GROUPS[group.name]
+
+    def save(self, *args, **kwargs):
+        if not self.person:
+            try:
+                self.person = Person.objects.get(keycloak_id=self.sso_id)
+            except Person.DoesNotExist:
+                logger.warning("Missing Person with Keycloak ID: %s", self.sso_id)
+        super().save(*args, **kwargs)

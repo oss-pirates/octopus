@@ -3,29 +3,27 @@ import logging
 from django.contrib.auth.models import Group
 from pirates.signals import post_login
 
-from people.models import Person
-
 from .config import GROUPS, MembershipCondition
 
 logger = logging.getLogger()
 
 
-def set_user_groups(sender, user, created, claims, **kwargs):
+def set_user_groups(sender, user, **kwargs):
     """
     Na základě členství v týmech související osoby nastavuje nebo maže uživateli
     is_staff flag, dostupné skupiny a případně aktivní skupinu.
     """
-    try:
-        person = Person.objects.get(keycloak_id=claims["sub"])
-    except Person.DoesNotExist:
-        logger.warning("Missing Person with Keycloak ID '%s'.", claims["sub"])
+    if not user.person:
+        logger.warning(
+            "User without related Person tried to login. SSO ID: %s", user.sso_id
+        )
         if user.is_staff:
             user.is_staff = False
             user.save()
         return
 
     # z týmů do kterých uživatel patří vygenerujeme podmínky členství
-    memberships = person.teammembership_set.values(
+    memberships = user.person.teammembership_set.values(
         "role", "team__type", "team__shortcut"
     )
     roles = {
@@ -70,8 +68,8 @@ def set_user_groups(sender, user, created, claims, **kwargs):
         user.is_staff = False
         user.save()
 
-    if not person.has_nda and user.is_staff:
-        logger.warning("Person without NDA tried to log in. %s", person)
+    if not user.person.has_nda and user.is_staff:
+        logger.warning("Person without NDA tried to log in. %s", user.person)
         user.is_staff = False
         user.save()
 
