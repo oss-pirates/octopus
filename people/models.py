@@ -79,6 +79,7 @@ class Person(models.Model):
     is_membership_banned = models.BooleanField("zákaz žádat o členství", default=False)
     is_supporter_banned = models.BooleanField("zákaz žádat o RegP", default=False)
     note = models.TextField("poznámka", null=True, blank=True)
+    has_nda = models.BooleanField("má podepsanou NDA", default=False)
 
     # osobní údaje
 

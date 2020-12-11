@@ -49,6 +49,8 @@ GROUPS = (
         permissions=[
             "view_person",
             "change_person",
+            "view_memberproxy",
+            "view_supporterproxy",
         ],
     ),
     GroupConfig(

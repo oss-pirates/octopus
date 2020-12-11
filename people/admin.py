@@ -48,7 +48,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "registration_email",
     )
 
-    list_filter = ("status", "is_verified")
+    list_filter = ("status", "is_verified", "has_nda")
 
     search_fields = (
         "official_first_name",
@@ -90,6 +90,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "username",
                     "registration_email",
                     "registration_email_link",
+                    "is_verified",
+                    "has_nda",
                 ),
             },
         ),
@@ -103,14 +105,12 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "degree_after_name",
                     "display_first_name",
                     "display_last_name",
-                    "is_verified",
                 )
             },
         ),
         (
             "osobní údaje",
             {
-                "classes": ("collapse",),
                 "fields": (
                     "birth_date",
                     "citizenship",
@@ -123,7 +123,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
         (
             "kontakty",
             {
-                "classes": ("collapse",),
                 "fields": (
                     "contact_email",
                     "contact_email_link",
@@ -136,14 +135,20 @@ class PeopleAdmin(SimpleHistoryAdmin):
             },
         ),
         (
-            "trvalá a kontaktní adresa",
+            "trvalá adresa",
             {
-                "classes": ("collapse",),
                 "fields": (
                     "permanent_address_name",
                     "permanent_address_street",
                     "permanent_address_city",
                     "permanent_address_zip",
+                ),
+            },
+        ),
+        (
+            "kontaktní adresa",
+            {
+                "fields": (
                     "contact_address_name",
                     "contact_address_street",
                     "contact_address_city",
@@ -155,7 +160,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
         (
             "systémové údaje",
             {
-                "classes": ("collapse",),
                 "fields": (
                     "forum_id",
                     "forum_link",
@@ -168,7 +172,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
         (
             "členství",
             {
-                "classes": ("collapse",),
                 "fields": (
                     "application_exists",
                     "last_payment",
@@ -301,9 +304,10 @@ class MembersAdmin(PeopleAdmin):
     )
     list_filter = (
         MemberStatusListFilter,
-        "is_verified",
         RegionListFilter,
         DistrictListFilter,
+        "is_verified",
+        "has_nda",
         "application_exists",
     )
 
@@ -331,7 +335,12 @@ class SupportersAdmin(PeopleAdmin):
         "region",
         "district",
     )
-    list_filter = (SupporterStatusListFilter, RegionListFilter, DistrictListFilter)
+    list_filter = (
+        SupporterStatusListFilter,
+        RegionListFilter,
+        DistrictListFilter,
+        "has_nda",
+    )
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
