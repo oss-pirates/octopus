@@ -2,6 +2,8 @@ from django.contrib.auth.models import Group
 from django.db import models
 from pirates.models import AbstractUser
 
+from .config import GROUPS
+
 
 class User(AbstractUser):
     """
@@ -34,3 +36,7 @@ class User(AbstractUser):
 
     def has_multiple_groups(self):
         return self.available_groups.count() > 1
+
+    def get_active_group_config(self):
+        group = self.get_active_group()
+        return GROUPS[group.name]

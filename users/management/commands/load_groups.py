@@ -10,7 +10,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write("Nahrávám skupiny pro oprávnění...")
 
-        for config in GROUPS:
+        for config in GROUPS.values():
             self.stdout.write(f"+ {config.name}")
             group, _ = Group.objects.get_or_create(name=config.name)
             permissions = Permission.objects.filter(codename__in=config.permissions)

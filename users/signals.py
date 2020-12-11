@@ -37,7 +37,7 @@ def set_user_groups(sender, user, created, claims, **kwargs):
 
     # zjistíme, které skupiny má mít uživatel přiřazeny
     available_groups_configs = []
-    for group in GROUPS:
+    for group in GROUPS.values():
         # kvůli speciální __eq__ metodě nelze použít průnik množin :-(
         for group_role in group.bound_roles:
             for role in roles:

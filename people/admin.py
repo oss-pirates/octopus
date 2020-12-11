@@ -65,21 +65,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "id",
     )
 
-    readonly_fields = (
-        "colored_status",
-        "is_verified",
-        "is_membership_banned",
-        "is_supporter_banned",
-        "people_db_id",
-        "last_payment",
-        "next_payment",
-        "forum_link",
-        "team_info",
-        "registration_email_link",
-        "contact_email_link",
-        "keycloak_id_link",
-    )
-
     fieldsets = (
         (
             None,
@@ -184,7 +169,10 @@ class PeopleAdmin(SimpleHistoryAdmin):
         (
             "poznámka",
             {
-                "fields": ("note", "history_change_reason"),
+                "fields": (
+                    "note",
+                    "history_change_reason",
+                ),
             },
         ),
     )
@@ -198,6 +186,15 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        config = request.user.get_active_group_config()
+        return config.filter_fieldsets(Person, fieldsets)
+
+    def get_readonly_fields(self, request, obj=None):
+        config = request.user.get_active_group_config()
+        return config.get_readonly_fields(Person)
 
     def save_formset(self, request, form, formset, change):
         instances = formset.save(commit=False)

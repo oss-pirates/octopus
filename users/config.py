@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from organization.models import Team, TeamMembership
+from people.models import Person
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,94 @@ class MembershipCondition:
         return all((same_role, same_type, same_shortcut))
 
 
+person_permissions = [
+    "view_person",
+    "change_person",
+    "view_memberproxy",
+    "change_memberproxy",
+    "view_supporterproxy",
+    "change_supporterproxy",
+]
+
+###############################################################################
+# Svaté tabulky oprávnění
+#
+# Fieldy jsou přímo z Model nebo z ModelAdmin (např. PeopleAdmin.forum_link)
+# Co se ve skutečnosti zobrazí záleží taky na ModelAdmin.fieldsets
+
+W = "write"
+R = "read"
+_ = "none"
+
+COL_TO = 1
+COL_AO = 2
+COL_PO = 3
+COL_PKS_PMS = 4
+
+# fmt: off
+PERSON_FIELDS = [
+    #                                       +KoKs
+    # field,                        TO, AO, PO, PKS/PMS
+    ("application_exists",          R,  W,  R,  _),
+    ("birth_date",                  R,  W,  R,  _),
+    ("citizenship",                 R,  W,  _,  _),
+    ("colored_status",              R,  R,  R,  R),
+    ("contact_address_city",        R,  W,  R,  R),
+    ("contact_address_name",        R,  W,  R,  R),
+    ("contact_address_street",      R,  W,  R,  R),
+    ("contact_address_visibility",  R,  W,  R,  R),
+    ("contact_address_zip",         R,  W,  R,  R),
+    ("contact_email",               _,  W,  _,  _),
+    ("contact_email_link",          R,  R,  R,  R),
+    ("contact_email_visibility",    R,  W,  R,  R),
+    ("databox_id",                  R,  W,  R,  R),
+    ("databox_id_visibility",       R,  W,  R,  R),
+    ("degree_after_name",           R,  W,  R,  R),
+    ("degree_before_name",          R,  W,  R,  R),
+    ("display_first_name",          R,  W,  R,  R),
+    ("display_last_name",           R,  W,  R,  R),
+    ("forum_id",                    W,  _,  _,  _),
+    ("forum_link",                  R,  R,  R,  R),
+    ("gender",                      R,  W,  _,  _),
+    ("has_nda",                     R,  W,  R,  R),
+    ("history_change_reason",       W,  W,  W,  W),
+    ("is_membership_banned",        R,  R,  R,  R),
+    ("is_supporter_banned",         R,  R,  R,  R),
+    ("is_verified",                 R,  R,  R,  R),
+    ("keycloak_id",                 W,  _,  _,  _),
+    ("keycloak_id_link",            R,  _,  _,  _),
+    ("last_payment",                R,  R,  R,  R),
+    ("next_payment",                R,  R,  R,  R),
+    ("note",                        W,  W,  W,  W),
+    ("occupation",                  R,  W,  R,  R),
+    ("official_first_name",         R,  W,  R,  R),
+    ("official_last_name",          R,  W,  R,  R),
+    ("official_sex",                R,  W,  _,  _),
+    ("people_db_id",                R,  R,  R,  _),
+    ("permanent_address_city",      R,  W,  _,  _),
+    ("permanent_address_name",      R,  W,  _,  _),
+    ("permanent_address_street",    R,  W,  _,  _),
+    ("permanent_address_zip",       R,  W,  _,  _),
+    ("phone",                       R,  W,  R,  R),
+    ("phone_visibility",            R,  W,  R,  R),
+    ("registration_email",          W,  W,  _,  _),
+    ("registration_email_link",     R,  R,  R,  R),
+    ("team_info",                   R,  R,  R,  R),
+    ("username",                    W,  W,  R,  R),
+]
+# fmt: on
+
+###############################################################################
+
+
+def get_fields(table, column):
+    return {t[0] for t in table if t[column] in (R, W)}
+
+
+def get_readonly_fields(table, column):
+    return {t[0] for t in table if t[column] == R}
+
+
 @dataclass(frozen=True)
 class GroupConfig:
     """
@@ -40,57 +129,83 @@ class GroupConfig:
     name: str  # Group.name
     permissions: list  # Group.permissions
     bound_roles: set  # {MembershipCondition(), ...}
+    table_column: int
+
+    def get_fields(self, model):
+        if model == Person:
+            return get_fields(PERSON_FIELDS, self.table_column)
+        return set()
+
+    def get_readonly_fields(self, model):
+        if model == Person:
+            return get_readonly_fields(PERSON_FIELDS, self.table_column)
+        return set()
+
+    def filter_fieldsets(self, model, fieldsets):
+        out = []
+        for name, fset in fieldsets:
+            fields = tuple(f for f in fset["fields"] if f in self.get_fields(model))
+            if fields:
+                if "classes" in fset:
+                    out.append((name, {"fields": fields, "classes": fset["classes"]}))
+                else:
+                    out.append((name, {"fields": fields}))
+        return out
 
 
-GROUPS = (
-    GroupConfig(
-        name="Vedoucí TO",
-        bound_roles={MembershipCondition(shortcut="TO", role=TeamMembership.HEAD)},
-        permissions=[
-            "view_person",
-            "change_person",
-            "view_memberproxy",
-            "view_supporterproxy",
-        ],
-    ),
-    GroupConfig(
-        name="Vedoucí AO",
-        bound_roles={MembershipCondition(shortcut="AO", role=TeamMembership.HEAD)},
-        permissions=[
-            "view_person",
-        ],
-    ),
-    GroupConfig(
-        name="KoKs",
-        bound_roles={MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)},
-        permissions=[
-            "view_person",
-        ],
-    ),
-    GroupConfig(
-        name="Člen PKS",
-        bound_roles={
-            MembershipCondition(type=Team.PKS, role=TeamMembership.HEAD),
-            MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_1),
-            MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_2),
-            MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_3),
-            MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_4),
-        },
-        permissions=[
-            "view_person",
-        ],
-    ),
-    GroupConfig(
-        name="Člen PMS",
-        bound_roles={
-            MembershipCondition(type=Team.PMS, role=TeamMembership.HEAD),
-            MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_1),
-            MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_2),
-            MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_3),
-            MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_4),
-        },
-        permissions=[
-            "view_person",
-        ],
-    ),
-)
+# skupina se identifikuje podle `name`, tak je neměň!!!
+GROUPS = {
+    group.name: group
+    for group in (
+        GroupConfig(
+            name="Vedoucí TO",
+            bound_roles={MembershipCondition(shortcut="TO", role=TeamMembership.HEAD)},
+            permissions=person_permissions,
+            table_column=COL_TO,
+        ),
+        GroupConfig(
+            name="Vedoucí AO",
+            bound_roles={MembershipCondition(shortcut="AO", role=TeamMembership.HEAD)},
+            permissions=person_permissions,
+            table_column=COL_AO,
+        ),
+        GroupConfig(
+            name="Vedoucí PO",
+            bound_roles={MembershipCondition(shortcut="PO", role=TeamMembership.HEAD)},
+            permissions=person_permissions,
+            table_column=COL_PO,
+        ),
+        GroupConfig(
+            name="KoKs",
+            bound_roles={
+                MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)
+            },
+            permissions=person_permissions,
+            table_column=COL_PO,
+        ),
+        GroupConfig(
+            name="Člen PKS",
+            bound_roles={
+                MembershipCondition(type=Team.PKS, role=TeamMembership.HEAD),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_1),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_2),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_3),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_4),
+            },
+            permissions=person_permissions,
+            table_column=COL_PKS_PMS,
+        ),
+        GroupConfig(
+            name="Člen PMS",
+            bound_roles={
+                MembershipCondition(type=Team.PMS, role=TeamMembership.HEAD),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_1),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_2),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_3),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_4),
+            },
+            permissions=person_permissions,
+            table_column=COL_PKS_PMS,
+        ),
+    )
+}

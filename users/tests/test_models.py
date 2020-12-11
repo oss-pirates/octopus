@@ -1,6 +1,8 @@
 import pytest
 from django.contrib.auth.models import Group
 
+from ..config import GROUPS
+
 pytestmark = pytest.mark.django_db
 
 
@@ -23,3 +25,9 @@ def test_user__has_multiple_groups__no(user):
     group = Group.objects.first()
     user.available_groups.set([group])
     assert not user.has_multiple_groups()
+
+
+def test_user__get_active_group_config(user):
+    group = Group.objects.last()
+    user.groups.set([group])
+    assert user.get_active_group_config() == GROUPS[group.name]
