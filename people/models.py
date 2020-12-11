@@ -290,6 +290,20 @@ class Person(models.Model):
         )
 
 
+class MemberProxy(Person):
+    class Meta:
+        proxy = True
+        verbose_name = "člen"
+        verbose_name_plural = "členové"
+
+
+class SupporterProxy(Person):
+    class Meta:
+        proxy = True
+        verbose_name = "RegP"
+        verbose_name_plural = "RegP"
+
+
 class PersonEvent(models.Model):
     """
     Záznamy událostí, které obvykle mají vliv na status osoby.

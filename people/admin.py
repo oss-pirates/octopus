@@ -9,9 +9,9 @@ from .filters import (
     RegionListFilter,
     SupporterStatusListFilter,
 )
-from .forms import HistoryPersonForm
+from .forms import HistoryPersonForm, MemberProxyForm, SupporterProxyForm
 from .inlines import PersonEventInline
-from .models import Person, PersonEvent
+from .models import MemberProxy, Person, PersonEvent, SupporterProxy
 
 STATUS_COLORS = {
     Person.PERSON: "333333",
@@ -190,11 +190,11 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         config = request.user.get_active_group_config()
-        return config.filter_fieldsets(Person, fieldsets)
+        return config.filter_fieldsets(self.model, fieldsets)
 
     def get_readonly_fields(self, request, obj=None):
         config = request.user.get_active_group_config()
-        return config.get_readonly_fields(Person)
+        return config.get_readonly_fields(self.model)
 
     def save_formset(self, request, form, formset, change):
         instances = formset.save(commit=False)
@@ -273,18 +273,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
     keycloak_id_link.short_description = "Keycloak ID"
 
 
-class MemberProxy(Person):
-    class Meta:
-        proxy = True
-        verbose_name = "člen"
-        verbose_name_plural = "členové"
-
-
-class MemberProxyForm(HistoryPersonForm):
-    class Meta(HistoryPersonForm.Meta):
-        model = MemberProxy
-
-
 @admin.register(MemberProxy)
 class MembersAdmin(PeopleAdmin):
     form = MemberProxyForm
@@ -313,15 +301,10 @@ class MembersAdmin(PeopleAdmin):
         return qs.filter(status__in=[Person.MEMBER, Person.SUSPENDED_MEMBER])
 
 
-class SupporterProxy(Person):
-    class Meta:
-        proxy = True
-        verbose_name = "RegP"
-        verbose_name_plural = "RegP"
-
-
 @admin.register(SupporterProxy)
 class SupportersAdmin(PeopleAdmin):
+    form = SupporterProxyForm
+
     list_display = (
         "colored_status",
         "official_first_name",

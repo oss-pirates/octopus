@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 from organization.models import Team, TeamMembership
-from people.models import Person
+from people.models import MemberProxy, Person, PersonEvent, SupporterProxy
 
 
 @dataclass(frozen=True)
@@ -30,13 +30,14 @@ class MembershipCondition:
         return all((same_role, same_type, same_shortcut))
 
 
-person_permissions = [
+default_permissions = [
     "view_person",
     "change_person",
     "view_memberproxy",
     "change_memberproxy",
     "view_supporterproxy",
     "change_supporterproxy",
+    "view_personevent",
 ]
 
 ###############################################################################
@@ -55,7 +56,8 @@ COL_PO = 3
 COL_PKS_PMS = 4
 
 # fmt: off
-PERSON_FIELDS = [
+
+person_permissions = (
     #                                       +KoKs
     # field,                        TO, AO, PO, PKS/PMS
     ("application_exists",          R,  W,  R,  _),
@@ -104,8 +106,27 @@ PERSON_FIELDS = [
     ("registration_email_link",     R,  R,  R,  R),
     ("team_info",                   R,  R,  R,  R),
     ("username",                    W,  W,  R,  R),
-]
+)
+
+person_event_persmissions = (
+    #                                       +KoKs
+    # field,                        TO, AO, PO, PKS/PMS
+    ("created_at",                  R,  R,  R,  R),
+    ("date",                        R,  W,  R,  R),
+    ("event",                       R,  W,  R,  R),
+    ("is_auto",                     R,  R,  R,  R),
+    ("note",                        R,  W,  R,  R),
+    ("set_by",                      R,  R,  R,  R),
+)
+
 # fmt: on
+
+MODEL_PERMISSIONS = {
+    Person: person_permissions,
+    MemberProxy: person_permissions,
+    SupporterProxy: person_permissions,
+    PersonEvent: person_event_persmissions,
+}
 
 ###############################################################################
 
@@ -132,14 +153,13 @@ class GroupConfig:
     table_column: int
 
     def get_fields(self, model):
-        if model == Person:
-            return get_fields(PERSON_FIELDS, self.table_column)
-        return set()
+        return get_fields(MODEL_PERMISSIONS[model], self.table_column)
 
     def get_readonly_fields(self, model):
-        if model == Person:
-            return get_readonly_fields(PERSON_FIELDS, self.table_column)
-        return set()
+        return get_readonly_fields(MODEL_PERMISSIONS[model], self.table_column)
+
+    def filter_fields(self, model, fields):
+        return [f for f in fields if f in self.get_fields(model)]
 
     def filter_fieldsets(self, model, fieldsets):
         out = []
@@ -160,19 +180,19 @@ GROUPS = {
         GroupConfig(
             name="Vedoucí TO",
             bound_roles={MembershipCondition(shortcut="TO", role=TeamMembership.HEAD)},
-            permissions=person_permissions,
+            permissions=default_permissions,
             table_column=COL_TO,
         ),
         GroupConfig(
             name="Vedoucí AO",
             bound_roles={MembershipCondition(shortcut="AO", role=TeamMembership.HEAD)},
-            permissions=person_permissions,
+            permissions=default_permissions + ["add_personevent"],
             table_column=COL_AO,
         ),
         GroupConfig(
             name="Vedoucí PO",
             bound_roles={MembershipCondition(shortcut="PO", role=TeamMembership.HEAD)},
-            permissions=person_permissions,
+            permissions=default_permissions,
             table_column=COL_PO,
         ),
         GroupConfig(
@@ -180,7 +200,7 @@ GROUPS = {
             bound_roles={
                 MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)
             },
-            permissions=person_permissions,
+            permissions=default_permissions,
             table_column=COL_PO,
         ),
         GroupConfig(
@@ -192,7 +212,7 @@ GROUPS = {
                 MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_3),
                 MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_4),
             },
-            permissions=person_permissions,
+            permissions=default_permissions,
             table_column=COL_PKS_PMS,
         ),
         GroupConfig(
@@ -204,7 +224,7 @@ GROUPS = {
                 MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_3),
                 MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_4),
             },
-            permissions=person_permissions,
+            permissions=default_permissions,
             table_column=COL_PKS_PMS,
         ),
     )

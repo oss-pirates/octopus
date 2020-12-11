@@ -1,7 +1,7 @@
 from django import forms
 from django.core.validators import MaxLengthValidator
 
-from .models import Person
+from .models import MemberProxy, Person, SupporterProxy
 
 
 class HistoryPersonForm(forms.ModelForm):
@@ -22,3 +22,13 @@ class HistoryPersonForm(forms.ModelForm):
     class Meta:
         model = Person
         fields = "__all__"
+
+
+class MemberProxyForm(HistoryPersonForm):
+    class Meta(HistoryPersonForm.Meta):
+        model = MemberProxy
+
+
+class SupporterProxyForm(HistoryPersonForm):
+    class Meta(HistoryPersonForm.Meta):
+        model = SupporterProxy
