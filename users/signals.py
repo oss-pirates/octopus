@@ -68,6 +68,10 @@ def set_user_groups(sender, user, created, claims, **kwargs):
     if not available_groups and user.is_staff:
         user.is_staff = False
         user.save()
+    if not person.has_nda and user.is_staff:
+        logger.warning("Person without NDA tried to log in. %s", person)
+        user.is_staff = False
+        user.save()
 
 
 post_login.connect(set_user_groups)
