@@ -17,12 +17,6 @@ class TeamAdmin(admin.ModelAdmin):
 
     list_filter = ("level", "type")
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
 
 @admin.register(TeamMembership)
 class TeamMembershipAdmin(admin.ModelAdmin):
@@ -34,9 +28,3 @@ class TeamMembershipAdmin(admin.ModelAdmin):
         "role",
         "person",
     )
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False

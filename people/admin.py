@@ -181,12 +181,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     inlines = (PersonEventInline,)
 
-    def has_add_permission(self, request):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         config = request.user.get_active_group_config()
