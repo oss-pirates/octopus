@@ -239,27 +239,22 @@ GROUPS = {
     group.name: group
     for group in (
         GroupConfig(
-            name="Vedoucí TO",
-            bound_roles={MembershipCondition(shortcut="TO", role=TeamMembership.HEAD)},
-            permissions=default_permissions,
-            table_column=COL_TO,
-        ),
-        GroupConfig(
             name="Admin TO",
             bound_roles={
-                MembershipCondition(shortcut="TO admin", role=TeamMembership.MEMBER)
+                MembershipCondition(shortcut="TO", role=TeamMembership.HEAD),
+                MembershipCondition(shortcut="TO admin", role=TeamMembership.MEMBER),
             },
             permissions=default_permissions,
             table_column=COL_TO,
         ),
         GroupConfig(
-            name="Vedoucí AO",
+            name="Správce AO",
             bound_roles={MembershipCondition(shortcut="AO", role=TeamMembership.HEAD)},
             permissions=default_permissions + ["add_personevent"],
             table_column=COL_AO,
         ),
         GroupConfig(
-            name="Vedoucí PO",
+            name="Správce PO",
             bound_roles={MembershipCondition(shortcut="PO", role=TeamMembership.HEAD)},
             permissions=default_permissions,
             table_column=COL_PO,

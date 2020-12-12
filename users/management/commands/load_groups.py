@@ -15,3 +15,7 @@ class Command(BaseCommand):
             group, _ = Group.objects.get_or_create(name=config.name)
             permissions = Permission.objects.filter(codename__in=config.permissions)
             group.permissions.set(list(permissions))
+
+        for group in Group.objects.exclude(name__in=GROUPS.keys()):
+            self.stdout.write(f"- {group.name}")
+            group.delete()
