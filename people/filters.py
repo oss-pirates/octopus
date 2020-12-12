@@ -13,6 +13,15 @@ class RegionListFilter(admin.SimpleListFilter):
     parameter_name = "region"
 
     def lookups(self, request, model_admin):
+        config = request.user.get_active_group_config()
+
+        if config.limit_by_region:
+            choices = [(t.id, t.name) for t in config.get_user_regions(request.user)]
+            return choices if len(choices) > 1 else []
+
+        if config.limit_by_district:
+            return []
+
         choices = Team.objects.filter(type=Team.KS).values_list("id", "name")
         return list(choices) + [(NONE, NO_TEAM_LABEL)]
 
@@ -29,6 +38,10 @@ class DistrictListFilter(admin.SimpleListFilter):
     parameter_name = "district"
 
     def lookups(self, request, model_admin):
+        config = request.user.get_active_group_config()
+        if config.limit_by_district:
+            return []
+
         if "region" in request.GET:
             region_id = request.GET["region"]
             if region_id != NONE:
@@ -36,12 +49,23 @@ class DistrictListFilter(admin.SimpleListFilter):
                     type=Team.MS, parent_id=region_id
                 ).values_list("id", "name")
                 return list(choices) + [(NONE, NO_TEAM_LABEL)]
+
+        elif config.limit_by_region:
+            regions = config.get_user_regions(request.user)
+            if len(regions) == 1:
+                return list(
+                    Team.objects.filter(type=Team.MS, parent=regions[0]).values_list(
+                        "id", "name"
+                    )
+                )
+
         return []
 
     def queryset(self, request, queryset):
         if self.value():
             if self.value() == NONE:
                 return queryset.filter(district_id__isnull=True)
+            # při přepínání region tu zůstane ID district z jiného kraje
             available = [str(ch[0]) for ch in self.lookups(request, None)]
             if self.value() in available:
                 return queryset.filter(district_id=self.value())

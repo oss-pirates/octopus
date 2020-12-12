@@ -181,6 +181,15 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     inlines = (PersonEventInline,)
 
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        config = request.user.get_active_group_config()
+        if config.limit_by_region:
+            qs = qs.filter(region__in=config.get_user_regions(request.user))
+        if config.limit_by_district:
+            qs = qs.filter(district__in=config.get_user_districts(request.user))
+        return qs
+
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         config = request.user.get_active_group_config()

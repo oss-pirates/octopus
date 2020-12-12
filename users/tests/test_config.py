@@ -142,10 +142,12 @@ def test_group_config__get_user_regions(user, team_factory, team_membership_fact
     koks2 = team_factory(type=Team.KOKS, parent=ks2)
     team_membership_factory(person=user.person, team=koks2, role=TeamMembership.MEMBER)
     ks3 = team_factory(type=Team.KS)
-    pks3 = team_factory(type=Team.PKS, parent=ks3)
+    kf3 = team_factory(type=Team.KF, parent=ks3)
+    pks3 = team_factory(type=Team.PKS, parent=kf3)
     team_membership_factory(person=user.person, team=pks3, role=TeamMembership.HEAD)
     ks4 = team_factory(type=Team.KS)
-    team4 = team_factory(type=Team.KS_TEAM, parent=ks4)
+    kf4 = team_factory(type=Team.KF, parent=ks4)
+    team4 = team_factory(type=Team.KS_TEAM, parent=kf4)
     team_membership_factory(person=user.person, team=team4, role=TeamMembership.MEMBER)
     config = GROUPS["KoKs"]
     assert set(config.get_user_regions(user)) == {ks1, ks2}
@@ -157,7 +159,8 @@ def test_group_config__get_user_regions__no_duplications_in_result(
     user, team_factory, team_membership_factory
 ):
     ks = team_factory(type=Team.KS)
-    pks = team_factory(type=Team.PKS, parent=ks)
+    kf = team_factory(type=Team.KF, parent=ks)
+    pks = team_factory(type=Team.PKS, parent=kf)
     team_membership_factory(person=user.person, team=pks, role=TeamMembership.HEAD)
     team_membership_factory(person=user.person, team=pks, role=TeamMembership.DEPUTY_1)
     config = GROUPS["Člen PKS"]
@@ -172,10 +175,12 @@ def test_group_config__get_user_regions__only_for_limit_by_region(user):
 
 def test_group_config__get_user_districts(user, team_factory, team_membership_factory):
     ms1 = team_factory(type=Team.MS)
-    pms1 = team_factory(type=Team.PMS, parent=ms1)
+    mf1 = team_factory(type=Team.MF, parent=ms1)
+    pms1 = team_factory(type=Team.PMS, parent=mf1)
     team_membership_factory(person=user.person, team=pms1, role=TeamMembership.HEAD)
     ms2 = team_factory(type=Team.MS)
-    team2 = team_factory(type=Team.MS_TEAM, parent=ms2)
+    mf2 = team_factory(type=Team.MF, parent=ms2)
+    team2 = team_factory(type=Team.MS_TEAM, parent=mf2)
     team_membership_factory(person=user.person, team=team2, role=TeamMembership.MEMBER)
     config = GROUPS["Člen PMS"]
     assert set(config.get_user_districts(user)) == {ms1}
@@ -185,7 +190,8 @@ def test_group_config__get_user_districts__no_duplications_in_result(
     user, team_factory, team_membership_factory
 ):
     ms = team_factory(type=Team.MS)
-    pms = team_factory(type=Team.PMS, parent=ms)
+    mf = team_factory(type=Team.MF, parent=ms)
+    pms = team_factory(type=Team.PMS, parent=mf)
     team_membership_factory(person=user.person, team=pms, role=TeamMembership.HEAD)
     team_membership_factory(person=user.person, team=pms, role=TeamMembership.DEPUTY_1)
     config = GROUPS["Člen PMS"]

@@ -211,7 +211,10 @@ class GroupConfig:
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
         memberships = user.person.teammembership_set.filter(cond)
         return Team.objects.filter(
-            type=Team.KS, child__teammembership__in=memberships
+            # podmínka pro KS -> KOKS
+            Q(type=Team.KS, child__teammembership__in=memberships)
+            # podmínka pro KS -> KF -> PKS
+            | Q(type=Team.KS, child__child__teammembership__in=memberships)
         ).distinct()
 
     def get_user_districts(self, user):
@@ -225,7 +228,9 @@ class GroupConfig:
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
         memberships = user.person.teammembership_set.filter(cond)
         return Team.objects.filter(
-            type=Team.MS, child__teammembership__in=memberships
+            # podmínka pro MS -> MF -> PMS
+            type=Team.MS,
+            child__child__teammembership__in=memberships,
         ).distinct()
 
 
