@@ -143,6 +143,19 @@ def create_root_teams():
             )
             print_log(team, created)
 
+        if shortcut == "AO":
+            team, created = Team.objects.get_or_create(
+                type=Team.TEAM,
+                shortcut="AO admin",
+                defaults={
+                    "type": Team.TEAM,
+                    "name": "Správci AO",
+                    "shortcut": "AO admin",
+                    "parent": dep,
+                },
+            )
+            print_log(team, created)
+
     return party
 
 

@@ -70,7 +70,7 @@ COL_PKS_PMS = 4
 
 # fmt: off
 
-person_permissions = (
+person_row_permissions = (
     #                                       +KoKs
     # field,                        TO, AO, PO, PKS/PMS
     ("application_exists",          R,  W,  R,  _),
@@ -121,7 +121,7 @@ person_permissions = (
     ("username",                    W,  W,  R,  R),
 )
 
-person_event_persmissions = (
+person_event_row_persmissions = (
     #                                       +KoKs
     # field,                        TO, AO, PO, PKS/PMS
     ("created_at",                  R,  R,  R,  R),
@@ -135,10 +135,10 @@ person_event_persmissions = (
 # fmt: on
 
 MODEL_PERMISSIONS = {
-    Person: person_permissions,
-    MemberProxy: person_permissions,
-    SupporterProxy: person_permissions,
-    PersonEvent: person_event_persmissions,
+    Person: person_row_permissions,
+    MemberProxy: person_row_permissions,
+    SupporterProxy: person_row_permissions,
+    PersonEvent: person_event_row_persmissions,
 }
 
 ###############################################################################
@@ -244,12 +244,16 @@ GROUPS = {
                 MembershipCondition(shortcut="TO", role=TeamMembership.HEAD),
                 MembershipCondition(shortcut="TO admin", role=TeamMembership.MEMBER),
             },
-            permissions=default_permissions,
+            permissions=default_permissions
+            + ["add_theme", "view_theme", "change_theme", "delete_theme"],
             table_column=COL_TO,
         ),
         GroupConfig(
             name="Správce AO",
-            bound_roles={MembershipCondition(shortcut="AO", role=TeamMembership.HEAD)},
+            bound_roles={
+                MembershipCondition(shortcut="AO", role=TeamMembership.HEAD),
+                MembershipCondition(shortcut="AO admin", role=TeamMembership.MEMBER),
+            },
             permissions=default_permissions + ["add_personevent"],
             table_column=COL_AO,
         ),
