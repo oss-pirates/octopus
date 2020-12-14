@@ -79,9 +79,9 @@ def test_set_user_groups__has_bound_group(user_nda, team_to, team_membership_fac
     )
     set_user_groups(None, user_nda)
     assert user_nda.available_groups.count() == 1
-    assert user_nda.available_groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.available_groups.filter(name="Admin TO").exists()
     assert user_nda.groups.count() == 1
-    assert user_nda.groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.groups.filter(name="Admin TO").exists()
 
 
 def test_set_user_groups__has_multiple_bound_groups(
@@ -95,10 +95,10 @@ def test_set_user_groups__has_multiple_bound_groups(
     )
     set_user_groups(None, user_nda)
     assert user_nda.available_groups.count() == 2
-    assert user_nda.available_groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.available_groups.filter(name="Admin TO").exists()
     assert user_nda.available_groups.filter(name="Člen PKS").exists()
     assert user_nda.groups.count() == 1
-    assert user_nda.groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.groups.filter(name="Admin TO").exists()
 
 
 def test_set_user_groups__sets_available_groups_and_active_group(
@@ -111,9 +111,9 @@ def test_set_user_groups__sets_available_groups_and_active_group(
     user_nda.set_active_group(Group.objects.get(name="Člen PMS"))
     set_user_groups(None, user_nda)
     assert user_nda.available_groups.count() == 1
-    assert user_nda.available_groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.available_groups.filter(name="Admin TO").exists()
     assert user_nda.groups.count() == 1
-    assert user_nda.groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.groups.filter(name="Admin TO").exists()
 
 
 def test_set_user_groups__keep_active_group_if_available(
@@ -129,7 +129,7 @@ def test_set_user_groups__keep_active_group_if_available(
     user_nda.set_active_group(Group.objects.get(name="Člen PKS"))
     set_user_groups(None, user_nda)
     assert user_nda.available_groups.count() == 2
-    assert user_nda.available_groups.filter(name="Vedoucí TO").exists()
+    assert user_nda.available_groups.filter(name="Admin TO").exists()
     assert user_nda.available_groups.filter(name="Člen PKS").exists()
     assert user_nda.groups.count() == 1
     assert user_nda.groups.filter(name="Člen PKS").exists()
