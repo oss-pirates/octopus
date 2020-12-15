@@ -1,18 +1,24 @@
 from django.contrib import admin
 from django.db.models import Count
+from simple_history.admin import SimpleHistoryAdmin
 
+from .forms import HistoryTeamForm
 from .inlines import TeamMembershipInline
 from .models import Team
 
 
 @admin.register(Team)
-class TeamAdmin(admin.ModelAdmin):
+class TeamAdmin(SimpleHistoryAdmin):
+    form = HistoryTeamForm
+
     actions = None
     preserve_filters = True
+
     list_display = ("name", "type", "members_count")
     list_display_links = ("name",)
     list_filter = ("level", "type")
     search_fields = ("name",)
+
     readonly_fields = ("members_count", "level", "people_db_id")
     autocomplete_fields = ("parent",)
     fields = (
@@ -38,7 +44,7 @@ class TeamAdmin(admin.ModelAdmin):
             fields += ["people_db_id"]
         if obj and obj.available_roles:
             fields += ["members_count"]
-        return fields
+        return fields + ["history_change_reason"]
 
     def members_count(self, obj):
         if obj.available_roles:

@@ -1,6 +1,7 @@
 import logging
 
 from django.db import models
+from simple_history.models import HistoricalRecords
 
 from people.models import Person
 
@@ -89,6 +90,7 @@ class Team(models.Model):
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
     )
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "tým"
