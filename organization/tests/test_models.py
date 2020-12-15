@@ -1,8 +1,35 @@
 import pytest
+from django.db import IntegrityError
 
 from ..models import Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def teams_set(team_factory):
+    party = team_factory(type=Team.PARTY, name="Party")
+    cf = team_factory(type=Team.CF, parent=party, name="CF")
+    ks_a = team_factory(type=Team.KS, parent=party, name="KS A")
+    ks_b = team_factory(type=Team.KS, parent=party, name="KS B")
+    kf_a = team_factory(type=Team.KF, parent=ks_a, name="KF A")
+    kf_b = team_factory(type=Team.KF, parent=ks_b, name="KF B")
+    ms_a = team_factory(type=Team.MS, parent=ks_a, name="MS A")
+    ms_b = team_factory(type=Team.MS, parent=ks_b, name="MS B")
+    mf_a = team_factory(type=Team.MF, parent=ms_a, name="MF A")
+    mf_b = team_factory(type=Team.MF, parent=ms_b, name="MF B")
+    return {
+        "party": party,
+        "cf": cf,
+        "ks_a": ks_a,
+        "ks_b": ks_b,
+        "kf_a": kf_a,
+        "kf_b": kf_b,
+        "ms_a": ms_a,
+        "ms_b": ms_b,
+        "mf_a": mf_a,
+        "mf_b": mf_b,
+    }
 
 
 @pytest.mark.parametrize(
@@ -135,3 +162,67 @@ def test_team_membership__wrong_roles(
     team = team_factory(type=type)
     with pytest.raises(ValueError):
         team_membership_factory(team=team, role=role)
+
+
+def test_team_membership__process_auto_membership__forums(
+    teams_set, team_membership_factory, person
+):
+    team_membership_factory(
+        person=person, team=teams_set["mf_a"], role=TeamMembership.MEMBER
+    )
+    assert TeamMembership.objects.filter(
+        team=teams_set["kf_a"], person=person, role=TeamMembership.MEMBER
+    ).exists()
+    assert not TeamMembership.objects.filter(
+        team=teams_set["kf_b"], person=person, role=TeamMembership.MEMBER
+    ).exists()
+    assert TeamMembership.objects.filter(
+        team=teams_set["cf"], person=person, role=TeamMembership.MEMBER
+    ).exists()
+
+
+def test_team_membership__process_auto_membership__forums__already_member(
+    teams_set, team_membership_factory, person
+):
+    team_membership_factory(
+        person=person, team=teams_set["cf"], role=TeamMembership.MEMBER
+    )
+    try:
+        team_membership_factory(
+            person=person, team=teams_set["kf_a"], role=TeamMembership.MEMBER
+        )
+    except IntegrityError:
+        pytest.fail("Unexpected IntegrityError.")
+    try:
+        team_membership_factory(
+            person=person, team=teams_set["mf_a"], role=TeamMembership.MEMBER
+        )
+    except IntegrityError:
+        pytest.fail("Unexpected IntegrityError.")
+
+
+@pytest.mark.parametrize(
+    "role", [TeamMembership.CF_REPRESENTATIVE, TeamMembership.KF_REPRESENTATIVE]
+)
+def test_team_membership__process_auto_membership__rv(
+    team_factory, team_membership_factory, person, role
+):
+    rv = team_factory(type=Team.RV)
+    team_membership_factory(person=person, team=rv, role=role)
+    assert TeamMembership.objects.filter(
+        team=rv, person=person, role=TeamMembership.MEMBER
+    ).exists()
+
+
+@pytest.mark.parametrize(
+    "role", [TeamMembership.CF_REPRESENTATIVE, TeamMembership.KF_REPRESENTATIVE]
+)
+def test_team_membership__process_auto_membership__rv__already_member(
+    team_factory, team_membership_factory, person, role
+):
+    rv = team_factory(type=Team.RV)
+    team_membership_factory(person=person, team=rv, role=TeamMembership.MEMBER)
+    try:
+        team_membership_factory(person=person, team=rv, role=role)
+    except IntegrityError:
+        pytest.fail("Unexpected IntegrityError.")

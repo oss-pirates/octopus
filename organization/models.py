@@ -1,8 +1,12 @@
+import logging
+
 from django.db import models
 
 from people.models import Person
 
 from . import config
+
+logger = logging.getLogger()
 
 
 class Team(models.Model):
@@ -158,3 +162,35 @@ class TeamMembership(models.Model):
                 f"Wrong role '{self.role}' for Team '{self.team}' of type '{self.team.type}'."
             )
         super().save(*args, **kwargs)
+        self.process_auto_membership()
+
+    def process_auto_membership(self):
+        # MF -> KF
+        if self.team.type == Team.MF and self.role == TeamMembership.MEMBER:
+            try:
+                team = Team.objects.get(type=Team.KF, parent=self.team.parent.parent)
+                TeamMembership.objects.get_or_create(
+                    team=team, role=TeamMembership.MEMBER, person=self.person
+                )
+            except Team.DoesNotExist:
+                logger.error("Missing KF for MF ID %s: %s", self.team.id, self.team)
+
+        # KF -> CF
+        if self.team.type == Team.KF and self.role == TeamMembership.MEMBER:
+            try:
+                team = Team.objects.get(type=Team.CF)
+                TeamMembership.objects.get_or_create(
+                    team=team, role=TeamMembership.MEMBER, person=self.person
+                )
+            except Team.DoesNotExist:
+                logger.error("Missing CF!")
+
+        # RV.CF_REPRESENTATIVE -> RV.MEMBER
+        # RV.KF_REPRESENTATIVE -> RV.MEMBER
+        if self.team.type == Team.RV and self.role in [
+            TeamMembership.CF_REPRESENTATIVE,
+            TeamMembership.KF_REPRESENTATIVE,
+        ]:
+            TeamMembership.objects.get_or_create(
+                team=self.team, role=TeamMembership.MEMBER, person=self.person
+            )
