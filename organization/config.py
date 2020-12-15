@@ -96,6 +96,7 @@ class TeamTypeConfig:
     subtypes: tuple = None
     is_singleton: bool = False
     roles: dict = None  # slovník {role: "pojmenování"}
+    hide_members: bool = False
 
 
 TYPE_CONFIGS = {
@@ -126,6 +127,7 @@ TYPE_CONFIGS = {
             ),
             is_singleton=True,
             roles=roles_member_only,
+            hide_members=True,
         ),
         TeamTypeConfig(
             type=RP,

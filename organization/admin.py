@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.db.models import Count
 
 from .inlines import TeamMembershipInline
-from .models import Team, TeamMembership
+from .models import Team
 
 
 @admin.register(Team)
@@ -13,24 +13,37 @@ class TeamAdmin(admin.ModelAdmin):
     list_display_links = ("name",)
     list_filter = ("level", "type")
     search_fields = ("name",)
-    readonly_fields = ("members_count", "level")
+    readonly_fields = ("members_count", "level", "people_db_id")
+    autocomplete_fields = ("parent",)
     fields = (
         "name",
         "shortcut",
         "type",
         "parent",
         "level",
-        "people_db_id",
-        "members_count",
     )
-    inlines = (TeamMembershipInline,)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.annotate(members_count=Count("teammembership__person", distinct=True))
 
+    def get_inlines(self, request, obj=None):
+        if obj and obj.available_roles and not obj.type_config.hide_members:
+            return (TeamMembershipInline,)
+        return []
+
+    def get_fields(self, request, obj=None):
+        fields = list(super().get_fields(request, obj))
+        if obj and obj.type in [Team.KS, Team.MS]:
+            fields += ["people_db_id"]
+        if obj and obj.available_roles:
+            fields += ["members_count"]
+        return fields
+
     def members_count(self, obj):
-        return obj.members_count
+        if obj.available_roles:
+            return obj.members_count
+        return "-"
 
     members_count.short_description = "osob v týmu"
     members_count.admin_order_field = "members_count"
