@@ -43,107 +43,6 @@ class MembershipCondition:
         return Q(**params)
 
 
-default_permissions = [
-    "view_person",
-    "change_person",
-    "view_memberproxy",
-    "change_memberproxy",
-    "view_supporterproxy",
-    "change_supporterproxy",
-    "view_personevent",
-]
-
-###############################################################################
-# Svaté tabulky oprávnění
-#
-# Fieldy jsou přímo z Model nebo z ModelAdmin (např. PeopleAdmin.forum_link)
-# Co se ve skutečnosti zobrazí záleží taky na ModelAdmin.fieldsets
-
-W = "write"
-R = "read"
-_ = "none"
-
-COL_TO = 1
-COL_AO = 2
-COL_PO = 3
-COL_PKS_PMS = 4
-
-# fmt: off
-
-person_row_permissions = (
-    #                                       +KoKs
-    # field,                        TO, AO, PO, PKS/PMS
-    ("application_exists",          R,  W,  R,  _),
-    ("birth_date",                  R,  W,  R,  _),
-    ("citizenship",                 R,  W,  _,  _),
-    ("colored_status",              R,  R,  R,  R),
-    ("contact_address_city",        R,  W,  R,  R),
-    ("contact_address_name",        R,  W,  R,  R),
-    ("contact_address_street",      R,  W,  R,  R),
-    ("contact_address_visibility",  R,  W,  R,  R),
-    ("contact_address_zip",         R,  W,  R,  R),
-    ("contact_email",               _,  W,  _,  _),
-    ("contact_email_link",          R,  R,  R,  R),
-    ("contact_email_visibility",    R,  W,  R,  R),
-    ("databox_id",                  R,  W,  R,  R),
-    ("databox_id_visibility",       R,  W,  R,  R),
-    ("degree_after_name",           R,  W,  R,  R),
-    ("degree_before_name",          R,  W,  R,  R),
-    ("display_first_name",          R,  W,  R,  R),
-    ("display_last_name",           R,  W,  R,  R),
-    ("forum_id",                    W,  _,  _,  _),
-    ("forum_link",                  R,  R,  R,  R),
-    ("gender",                      R,  W,  _,  _),
-    ("has_nda",                     R,  W,  R,  R),
-    ("history_change_reason",       W,  W,  W,  W),
-    ("is_membership_banned",        R,  R,  R,  R),
-    ("is_supporter_banned",         R,  R,  R,  R),
-    ("is_verified",                 R,  R,  R,  R),
-    ("keycloak_id",                 W,  _,  _,  _),
-    ("keycloak_id_link",            R,  _,  _,  _),
-    ("last_payment",                R,  R,  R,  R),
-    ("next_payment",                R,  R,  R,  R),
-    ("note",                        W,  W,  W,  W),
-    ("occupation",                  R,  W,  R,  R),
-    ("official_first_name",         R,  W,  R,  R),
-    ("official_last_name",          R,  W,  R,  R),
-    ("official_sex",                R,  W,  _,  _),
-    ("people_db_id",                R,  R,  R,  _),
-    ("permanent_address_city",      R,  W,  _,  _),
-    ("permanent_address_name",      R,  W,  _,  _),
-    ("permanent_address_street",    R,  W,  _,  _),
-    ("permanent_address_zip",       R,  W,  _,  _),
-    ("phone",                       R,  W,  R,  R),
-    ("phone_visibility",            R,  W,  R,  R),
-    ("registration_email",          W,  W,  _,  _),
-    ("registration_email_link",     R,  R,  R,  R),
-    ("team_info",                   R,  R,  R,  R),
-    ("username",                    W,  W,  R,  R),
-)
-
-person_event_row_persmissions = (
-    #                                       +KoKs
-    # field,                        TO, AO, PO, PKS/PMS
-    ("created_at",                  R,  R,  R,  R),
-    ("date",                        R,  W,  R,  R),
-    ("event",                       R,  W,  R,  R),
-    ("is_auto",                     R,  R,  R,  R),
-    ("note",                        R,  W,  R,  R),
-    ("set_by",                      R,  R,  R,  R),
-)
-
-# fmt: on
-
-MODEL_PERMISSIONS = {
-    Person: person_row_permissions,
-    MemberProxy: person_row_permissions,
-    SupporterProxy: person_row_permissions,
-    PersonEvent: person_event_row_persmissions,
-}
-
-###############################################################################
-
-
 def get_fields(table, column):
     return {t[0] for t in table if t[column] in (R, W)}
 
@@ -234,6 +133,120 @@ class GroupConfig:
         ).distinct()
 
 
+###############################################################################
+# Svaté tabulky oprávnění pro fieldy v modelech
+#
+# Fieldy jsou přímo z Model nebo z ModelAdmin (např. PeopleAdmin.forum_link)
+# Co se ve skutečnosti zobrazí záleží taky na ModelAdmin.fieldsets
+
+W = "write"
+R = "read"
+_ = "none"
+
+COL_TO = 1
+COL_AO = 2
+COL_PO = 3
+COL_PKS_PMS = 4
+
+# fmt: off
+
+person_row_permissions = (
+    #                                       +KoKs
+    # field,                        TO, AO, PO, PKS/PMS
+    ("application_exists",          R,  W,  R,  _),
+    ("birth_date",                  R,  W,  R,  _),
+    ("citizenship",                 R,  W,  _,  _),
+    ("colored_status",              R,  R,  R,  R),
+    ("contact_address_city",        R,  W,  R,  R),
+    ("contact_address_name",        R,  W,  R,  R),
+    ("contact_address_street",      R,  W,  R,  R),
+    ("contact_address_visibility",  R,  W,  R,  R),
+    ("contact_address_zip",         R,  W,  R,  R),
+    ("contact_email",               _,  W,  _,  _),
+    ("contact_email_link",          R,  R,  R,  R),
+    ("contact_email_visibility",    R,  W,  R,  R),
+    ("databox_id",                  R,  W,  R,  R),
+    ("databox_id_visibility",       R,  W,  R,  R),
+    ("degree_after_name",           R,  W,  R,  R),
+    ("degree_before_name",          R,  W,  R,  R),
+    ("display_first_name",          R,  W,  R,  R),
+    ("display_last_name",           R,  W,  R,  R),
+    ("forum_id",                    W,  _,  _,  _),
+    ("forum_link",                  R,  R,  R,  R),
+    ("gender",                      R,  W,  _,  _),
+    ("has_nda",                     R,  W,  R,  R),
+    ("history_change_reason",       W,  W,  W,  W),
+    ("is_membership_banned",        R,  R,  R,  R),
+    ("is_supporter_banned",         R,  R,  R,  R),
+    ("is_verified",                 R,  R,  R,  R),
+    ("keycloak_id",                 W,  _,  _,  _),
+    ("keycloak_id_link",            R,  _,  _,  _),
+    ("last_payment",                R,  R,  R,  R),
+    ("next_payment",                R,  R,  R,  R),
+    ("note",                        W,  W,  W,  W),
+    ("occupation",                  R,  W,  R,  R),
+    ("official_first_name",         R,  W,  R,  R),
+    ("official_last_name",          R,  W,  R,  R),
+    ("official_sex",                R,  W,  _,  _),
+    ("people_db_id",                R,  R,  R,  _),
+    ("permanent_address_city",      R,  W,  _,  _),
+    ("permanent_address_name",      R,  W,  _,  _),
+    ("permanent_address_street",    R,  W,  _,  _),
+    ("permanent_address_zip",       R,  W,  _,  _),
+    ("phone",                       R,  W,  R,  R),
+    ("phone_visibility",            R,  W,  R,  R),
+    ("registration_email",          W,  W,  _,  _),
+    ("registration_email_link",     R,  R,  R,  R),
+    ("team_info",                   R,  R,  R,  R),
+    ("username",                    W,  W,  R,  R),
+)
+
+person_event_row_persmissions = (
+    #                                       +KoKs
+    # field,                        TO, AO, PO, PKS/PMS
+    ("created_at",                  R,  R,  R,  R),
+    ("date",                        R,  W,  R,  R),
+    ("event",                       R,  W,  R,  R),
+    ("is_auto",                     R,  R,  R,  R),
+    ("note",                        R,  W,  R,  R),
+    ("set_by",                      R,  R,  R,  R),
+)
+
+# fmt: on
+
+MODEL_PERMISSIONS = {
+    Person: person_row_permissions,
+    MemberProxy: person_row_permissions,
+    SupporterProxy: person_row_permissions,
+    PersonEvent: person_event_row_persmissions,
+}
+
+
+###############################################################################
+# Standardní Django auth permissions
+
+default_permissions = [
+    "view_person",
+    "change_person",
+    "view_memberproxy",
+    "change_memberproxy",
+    "view_supporterproxy",
+    "change_supporterproxy",
+    "view_personevent",
+    "view_team",
+    "view_teammembership",
+]
+
+teams_persmissions = [
+    "change_team",
+    "add_teammembership",
+    "delete_teammembership",
+]
+
+
+###############################################################################
+# Konfigurace Django Group pro oprávnění
+
 # skupina se identifikuje podle `name`, tak je neměň!!!
 GROUPS = {
     group.name: group
@@ -244,8 +257,11 @@ GROUPS = {
                 MembershipCondition(shortcut="TO", role=TeamMembership.HEAD),
                 MembershipCondition(shortcut="TO admin", role=TeamMembership.MEMBER),
             },
-            permissions=default_permissions
-            + ["add_theme", "view_theme", "change_theme", "delete_theme"],
+            permissions=(
+                default_permissions
+                + teams_persmissions
+                + ["add_theme", "view_theme", "change_theme", "delete_theme"]
+            ),
             table_column=COL_TO,
         ),
         GroupConfig(
@@ -254,7 +270,9 @@ GROUPS = {
                 MembershipCondition(shortcut="AO", role=TeamMembership.HEAD),
                 MembershipCondition(shortcut="AO admin", role=TeamMembership.MEMBER),
             },
-            permissions=default_permissions + ["add_personevent"],
+            permissions=(
+                default_permissions + teams_persmissions + ["add_personevent"]
+            ),
             table_column=COL_AO,
         ),
         GroupConfig(

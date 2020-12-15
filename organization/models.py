@@ -97,9 +97,13 @@ class Team(models.Model):
     def save(self, *args, **kwargs):
         self.level = self.type_config.level
         if self.type_config.is_singleton:
-            if Team.objects.filter(type=self.type, parent=self.parent).exists():
+            if (
+                Team.objects.filter(type=self.type, parent=self.parent)
+                .exclude(id=self.id)
+                .exists()
+            ):
                 raise ValueError(
-                    "Singleton Team type '{self.type}' of parent '{self.parent}' already exists."
+                    f"Singleton Team type '{self.type}' of parent '{self.parent}' already exists."
                 )
         super().save(*args, **kwargs)
 

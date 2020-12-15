@@ -57,6 +57,26 @@ def test_team__is_singleton(team_factory, type, parent_type):
     "type, parent_type",
     [
         # namátkový check několika variant
+        (Team.CF, Team.PARTY),
+        (Team.RP, Team.CF),
+        (Team.KK, Team.CF),
+        (Team.PKS, Team.KS),
+        (Team.PMS, Team.MS),
+    ],
+)
+def test_team__is_singleton__can_be_saved(team_factory, type, parent_type):
+    parent = team_factory(type=parent_type)
+    team = team_factory(type=type, parent=parent)
+    try:
+        team.save()
+    except:
+        pytest.fail("Should not raise!")
+
+
+@pytest.mark.parametrize(
+    "type, parent_type",
+    [
+        # namátkový check několika variant
         (Team.KS, Team.PARTY),
         (Team.MS, Team.KS),
         (Team.TEAM, Team.CF),

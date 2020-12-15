@@ -226,9 +226,17 @@ class Person(models.Model):
     class Meta:
         verbose_name = "osoba"
         verbose_name_plural = "lidé"
+        ordering = (
+            "display_last_name",
+            "display_first_name",
+            "official_last_name",
+            "official_first_name",
+            "id",
+        )
 
     def __str__(self):
-        return f"Person {self.id}: {self.display_name}"
+        identifier = self.username or self.registration_email
+        return f"{self.display_name} ({identifier})"
 
     def save(self, *args, **kwargs):
         if self.registration_email:

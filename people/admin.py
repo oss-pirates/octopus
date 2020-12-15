@@ -59,12 +59,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "username",
     )
 
-    ordering = (
-        "official_last_name",
-        "official_first_name",
-        "id",
-    )
-
     fieldsets = (
         (
             None,
@@ -301,6 +295,7 @@ class MembersAdmin(PeopleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
+        qs = qs.select_related("region", "district")
         return qs.filter(status__in=[Person.MEMBER, Person.SUSPENDED_MEMBER])
 
 
@@ -327,4 +322,5 @@ class SupportersAdmin(PeopleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
+        qs = qs.select_related("region", "district")
         return qs.filter(status__in=[Person.SUPPORTER, Person.SUSPENDED_SUPPORTER])
