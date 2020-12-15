@@ -200,6 +200,14 @@ def test_person__registration_email__is_unique_case_insensitive(person_factory):
         person_factory(registration_email="william.kidd@pirate.sea")
 
 
+@pytest.mark.parametrize("email", ["Henry.Morgan@Pirati.CZ", "william.kidd@pirati.cz"])
+def test_person__registration_email__banned(person, email):
+    person.registration_email = email
+    with pytest.raises(ValueError) as excinfo:
+        person.save()
+    assert str(excinfo.value) == "Email @pirati.cz nelze použít jako registrační."
+
+
 @pytest.mark.parametrize(
     "status, event",
     [

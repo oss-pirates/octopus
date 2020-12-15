@@ -183,3 +183,7 @@ FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 KEYCLOAK_PROFILE_URL = (
     "https://10.42.1.6/auth/admin/master/console/#/realms/pirati/users/"
 )
+
+BANNED_REGISTRATION_EMAILS = env.list(
+    "BANNED_REGISTRATION_EMAILS", default=["pirati.cz"]
+)

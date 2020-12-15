@@ -249,6 +249,10 @@ class Person(models.Model):
         else:
             self.username_clean = None
 
+        for ending in settings.BANNED_REGISTRATION_EMAILS:
+            if self.registration_email_clean.endswith(ending):
+                raise ValueError(f"Email @{ending} nelze použít jako registrační.")
+
         super().save(*args, **kwargs)
 
     def save_without_historical_record(self, *args, **kwargs):

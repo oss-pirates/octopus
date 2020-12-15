@@ -41,6 +41,7 @@ Různé:
 | --- | --- | --- |
 | `SENTRY_DSN` | | pokud je zadáno, pády se reportují do Sentry |
 | `PEOPLE_DB_DSN` | | DSN k databázi people pro importy osob a týmů |
+| `BANNED_REGISTRATION_EMAILS`| pirati.cz | zakázané domény pro registrační emaily (více hodnot oddělených čárkami) |
 
 ### Management commands
 
