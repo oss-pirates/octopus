@@ -178,6 +178,7 @@ SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
 SIMPLE_HISTORY_REVERT_DISABLED = True
 
 PEOPLE_DB_DSN = env.str("PEOPLE_DB_DSN", default="")
+FORUM_DB_DSN = env.str("FORUM_DB_DSN", default="")
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 KEYCLOAK_PROFILE_URL = (

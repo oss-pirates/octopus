@@ -1,3 +1,6 @@
+from datetime import datetime
+from types import SimpleNamespace
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from sqlalchemy import create_engine, text
@@ -6,12 +9,26 @@ from organization.models import Team, TeamMembership
 
 from ...models import Person, PersonEvent
 
-IMPORT_LIMIT = 0
-
 
 def get_people(conn):
-    results = conn.execute(text("SELECT * FROM people"))
+    results = conn.execute(text("SELECT * FROM people;"))
     return results.fetchall()
+
+
+def get_forum_data(conn):
+    results = conn.execute(
+        text(
+            "SELECT user_id, user_email, username_clean, user_regdate FROM phpbb_users"
+        ),
+    )
+    out = {}
+    for row in results.fetchall():
+        out[row.user_id] = row
+        if row.user_email:
+            out[row.user_email] = row
+        if row.username_clean:
+            out[row.username_clean] = row
+    return out
 
 
 def get_application_status(application):
@@ -32,6 +49,102 @@ def get_sex(gender):
     raise RuntimeError(f"chybná hodnota gender: {gender}")
 
 
+def fix_old_user_info(forum_data, old_user):
+    if old_user.username:
+        username = old_user.username.lower()
+    else:
+        username = None
+
+    if not old_user.phpbb_id:
+        print("\n# mssing phpbb_id for", old_user.id, old_user.username, old_user.email)
+        if old_user.email in forum_data:
+            print("  > found matching email", old_user.email)
+            old_user.phpbb_id = forum_data[old_user.email].user_id
+        elif username in forum_data:
+            print("  > found matching username", username)
+            old_user.phpbb_id = forum_data[username].user_id
+        else:
+            print(
+                "  # NOT FOUND phpbb_ida for",
+                old_user.id,
+                old_user.username,
+                old_user.email,
+            )
+        print("")
+
+    if not old_user.username:
+        print("\n# mssing username for", old_user.id, old_user.username, old_user.email)
+        if old_user.phpbb_id in forum_data:
+            print("  > found matching forum ID", old_user.phpbb_id)
+            old_user.username = forum_data[old_user.phpbb_id].username_clean
+        elif old_user.email in forum_data:
+            print("  > found matching email", old_user.email)
+            old_user.username = forum_data[old_user.email].username_clean
+        else:
+            print(
+                "  # NOT FOUND username for",
+                old_user.id,
+                old_user.username,
+                old_user.email,
+            )
+        print("")
+
+    if not old_user.email:
+        print("\n# mssing email for", old_user.id, old_user.username, old_user.email)
+        if old_user.phpbb_id in forum_data:
+            print("  > found matching forum ID", old_user.phpbb_id)
+            old_user.email = forum_data[old_user.phpbb_id].user_email
+        elif username in forum_data:
+            print("  > found matching username", username)
+            old_user.email = forum_data[username].user_email
+        else:
+            print(
+                "  # NOT FOUND email for",
+                old_user.id,
+                old_user.username,
+                old_user.email,
+            )
+        print("")
+
+    if old_user.email and clean(old_user.email).endswith("@pirati.cz"):
+        print("\n# pirati.cz email for", old_user.id, old_user.username, old_user.email)
+        old_user.email = forum_data[old_user.phpbb_id].user_email
+        print("")
+
+
+def get_registration_info(forum_data, old, note_default):
+    if old.phpbb_id in forum_data:
+        date = datetime.fromtimestamp(forum_data[old.phpbb_id].user_regdate)
+        note = f"{note_default} (datum je z databáze fóra)"
+    else:
+        date = old.date_applied or old.date_voted or old.date_begin
+        note = note_default
+    return (date, note)
+
+
+def get_applied_info(old, note_default):
+    if old.date_applied:
+        date = old.date_applied
+        note = note_default
+    elif old.date_voted:
+        date = old.date_voted
+        note = f"{note_default} (datum neznámé, použito datum přijetí)"
+    else:
+        date = old.date_begin
+        note = f"{note_default} (datum neznámé, použito datum začátku členství)"
+    return (date, note)
+
+
+def get_voted_info(old, note_default):
+    if old.date_voted:
+        date = old.date_voted
+        note = note_default
+    else:
+        date = old.date_begin
+        note = f"{note_default} (datum neznámé, použito datum začátku členství)"
+    return (date, note)
+
+
 def clean(value):
     return value.strip() if value else None
 
@@ -39,14 +152,29 @@ def clean(value):
 class Command(BaseCommand):
     help = "Naimportuje do databáze uživatele z databáze People"
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "-n",
+            type=int,
+            default=0,
+            help="počet importovaných osob (0 = bez limitu)",
+        )
+
     def handle(self, *args, **options):
         if not settings.PEOPLE_DB_DSN:
             raise CommandError("V konfiguraci chybí PEOPLE_DB_DSN.")
 
-        engine = create_engine(settings.PEOPLE_DB_DSN)
+        if not settings.FORUM_DB_DSN:
+            raise CommandError("V konfiguraci chybí FORUM_DB_DSN.")
 
-        with engine.connect() as conn:
+        engine_people = create_engine(settings.PEOPLE_DB_DSN)
+        engine_forum = create_engine(settings.FORUM_DB_DSN)
+
+        with engine_people.connect() as conn:
             people_data = get_people(conn)
+
+        with engine_forum.connect() as conn:
+            forum_data = get_forum_data(conn)
 
         regions = {
             t.parent.people_db_id: t
@@ -59,22 +187,25 @@ class Command(BaseCommand):
 
         n = 0
         for old in people_data:
+            old = SimpleNamespace(**old)
 
             if Person.objects.filter(people_db_id=old.id).exists():
                 self.stdout.write(
-                    f"  exists {old.id} | {old.status} | {old.name} {old.surname}"
+                    f". exists {old.id} | {old.status} | {old.name} {old.surname}"
                 )
                 continue
 
+            fix_old_user_info(forum_data, old)
+
             # TODO pořešit lidi a ostatními statusy
-            if old.status != "clen":
+            if old.status not in ["clen", "pozast-neplatic", "pozast-zadost"]:
                 self.stdout.write(
                     f"- skip   {old.id} | {old.status} | {old.name} {old.surname}"
                 )
                 continue
 
             n += 1
-            if IMPORT_LIMIT and n == IMPORT_LIMIT:
+            if options["n"] and n == options["n"]:
                 break
 
             self.stdout.write(
@@ -115,90 +246,140 @@ class Command(BaseCommand):
                 else:
                     person.note = jabber
 
+            person.last_payment = old.date_paid
+            person.next_payment = old.date_next
+
             person.save()
 
             # zpracování eventů
 
             note_default = "import z databáze people"
 
-            # TODO zjistit datum registrace z fóra
-            date_registered = old.date_applied or old.date_voted or old.date_begin
+            date_registered, note_registered = get_registration_info(
+                forum_data, old, note_default
+            )
+
             PersonEvent.objects.create(
                 person=person,
                 event=PersonEvent.REGISTRATION,
                 date=date_registered,
-                note=f"{note_default} (datum je z fóra)",
+                note=note_registered,
                 is_auto=True,
             )
 
-            if old.date_applied:
-                date_applied = old.date_applied
-                note_applied = note_default
-            elif old.date_voted:
-                date_applied = old.date_voted
-                note_applied = f"{note_default} (datum neznámé, použito datum přijetí)"
-            else:
-                date_applied = old.date_begin
-                note_applied = (
-                    f"{note_default} (datum neznámé, použito datum začátku členství)"
+            if old.status in ["clen", "pozast-neplatic", "pozast-zadost"]:
+
+                date_applied, note_applied = get_applied_info(old, note_default)
+                PersonEvent.objects.create(
+                    person=person,
+                    event=PersonEvent.MEMBERSHIP_APPLIED,
+                    date=date_applied,
+                    note=note_applied,
+                    is_auto=True,
                 )
 
-            PersonEvent.objects.create(
-                person=person,
-                event=PersonEvent.MEMBERSHIP_APPLIED,
-                date=date_applied,
-                note=note_applied,
-                is_auto=True,
-            )
-
-            if old.date_voted:
-                date_voted = old.date_voted
-                note_voted = note_default
-            else:
-                date_voted = old.date_begin
-                note_voted = (
-                    f"{note_default} (datum neznámé, použito datum začátku členství)"
+                date_voted, note_voted = get_voted_info(old, note_default)
+                PersonEvent.objects.create(
+                    person=person,
+                    event=PersonEvent.MEMBERSHIP_ACCEPTED,
+                    date=date_voted,
+                    note=note_voted,
+                    is_auto=True,
                 )
 
-            PersonEvent.objects.create(
-                person=person,
-                event=PersonEvent.MEMBERSHIP_ACCEPTED,
-                date=date_voted,
-                note=note_voted,
-                is_auto=True,
-            )
+                PersonEvent.objects.create(
+                    person=person,
+                    event=PersonEvent.MEMBERSHIP_APPLICATION,
+                    date=old.date_begin,
+                    note=note_default,
+                    is_auto=True,
+                )
 
-            PersonEvent.objects.create(
-                person=person,
-                event=PersonEvent.MEMBERSHIP_APPLICATION,
-                date=old.date_begin,
-                note=note_default,
-                is_auto=True,
-            )
+                if old.date_begin != old.date_paid:
+                    # datum první platby je neznáme, proto použijeme date_begin
+                    PersonEvent.objects.create(
+                        person=person,
+                        event=PersonEvent.PAYMENT_DONE,
+                        date=old.date_begin,
+                        note=note_default,
+                        is_auto=True,
+                    )
 
-            # TODO potřebujem reálné datum platby
-            PersonEvent.objects.create(
-                person=person,
-                event=PersonEvent.PAYMENT_DONE,
-                date=old.date_begin,
-                note="FAKE! z nehotového importu",
-                is_auto=True,
-            )
+                    # úprava auto eventu dle informací v people
+                    begin_event = PersonEvent.objects.get(
+                        person=person, event=PersonEvent.MEMBERSHIP_BEGIN
+                    )
+                    begin_event.date = old.date_begin
+                    begin_event.note = note_default
+                    begin_event.save()
 
-            # úprava auto eventu dle informací v people
-            begin_event = PersonEvent.objects.get(
-                person=person, event=PersonEvent.MEMBERSHIP_BEGIN
-            )
-            begin_event.date = old.date_begin
-            begin_event.note = note_default
-            begin_event.save()
+                    PersonEvent.objects.create(
+                        person=person,
+                        event=PersonEvent.PAYMENT_DONE,
+                        date=old.date_paid,
+                        note=note_default,
+                        is_auto=True,
+                    )
+
+                else:
+                    PersonEvent.objects.create(
+                        person=person,
+                        event=PersonEvent.PAYMENT_DONE,
+                        date=old.date_paid,
+                        note=note_default,
+                        is_auto=True,
+                    )
+
+                    # úprava auto eventu dle informací v people
+                    begin_event = PersonEvent.objects.get(
+                        person=person, event=PersonEvent.MEMBERSHIP_BEGIN
+                    )
+                    begin_event.date = old.date_paid
+                    begin_event.note = note_default
+                    begin_event.save()
+
+                if old.status == "pozast-zadost":
+                    if old.date_suspension:
+                        PersonEvent.objects.create(
+                            person=person,
+                            event=PersonEvent.SUSPENSION_BEGIN,
+                            date=old.date_suspension,
+                            note=f"{note_default} (pozastaveno na žádost)",
+                            is_auto=True,
+                        )
+                else:
+                    if old.date_suspension:
+                        PersonEvent.objects.create(
+                            person=person,
+                            event=PersonEvent.SUSPENSION_PAYMENT,
+                            date=old.date_suspension,
+                            note=note_default,
+                            is_auto=True,
+                        )
+                        if old.date_renewal:
+                            PersonEvent.objects.create(
+                                person=person,
+                                event=PersonEvent.SUSPENSION_PAYMENT_END,
+                                date=old.date_renewal,
+                                note=note_default,
+                                is_auto=True,
+                            )
+
+                # členství v týmech
+                kf = regions[old.area_id]
+                TeamMembership.objects.create(
+                    team=kf, person=person, role=TeamMembership.MEMBER
+                )
+                if old.ms_id:
+                    mf = districts[old.ms_id]
+                    TeamMembership.objects.create(
+                        team=mf, person=person, role=TeamMembership.MEMBER
+                    )
+
+            # TODO doplnit historické platby
 
             # TODO
-            # date_paid
-            # date_next
             # date_end
-            # date_suspension
-            # date_renewal
             # notification_sent
             # reminder_sent
 
@@ -212,17 +393,5 @@ class Command(BaseCommand):
             #  - district_id
             #  - contact_district_id
             #  - updated_at
-
-            # členství v týmech
-            # TODO pořešit nečleny
-            kf = regions[old.area_id]
-            TeamMembership.objects.create(
-                team=kf, person=person, role=TeamMembership.MEMBER
-            )
-            if old.ms_id:
-                mf = districts[old.ms_id]
-                TeamMembership.objects.create(
-                    team=mf, person=person, role=TeamMembership.MEMBER
-                )
 
         self.stdout.write(self.style.SUCCESS("Hotovo!"))
