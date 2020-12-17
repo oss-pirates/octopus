@@ -25,3 +25,6 @@ fieldset.module {
     list-style-type: none;
     margin: 5px 0;
 }
+.aligned .form-row input[type="checkbox"] {
+    margin-top: 8px;
+}
