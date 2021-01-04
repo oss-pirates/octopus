@@ -80,6 +80,7 @@ class Person(models.Model):
     is_supporter_banned = models.BooleanField("zákaz žádat o RegP", default=False)
     note = models.TextField("poznámka", null=True, blank=True)
     has_nda = models.BooleanField("má podepsanou NDA", default=False)
+    can_be_contacted = models.BooleanField("možno kontaktovat", default=True)
 
     # osobní údaje
 
@@ -424,6 +425,10 @@ class PersonEvent(models.Model):
             self.person.is_supporter_banned = state["is_supporter_banned"]
             changed = True
 
+        if self.person.can_be_contacted and not state["can_be_contacted"]:
+            self.person.can_be_contacted = state["can_be_contacted"]
+            changed = True
+
         if changed:
             self.person._change_reason = f"Událost: {self.get_event_display()}"
             self.person.save()
@@ -578,6 +583,7 @@ class PersonEvent(models.Model):
             "is_former_supporter": False,
             "active_suspension_payment": False,
             "active_suspension_other": False,
+            "can_be_contacted": Person.can_be_contacted,
         }
 
         for event in events:
@@ -662,6 +668,7 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.DEATH:
                 state["status"] = Person.DEAD
+                state["can_be_contacted"] = False
 
             elif event == PersonEvent.PAYMENT_DONE:
                 state["valid_payment"] = True

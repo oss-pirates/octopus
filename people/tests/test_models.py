@@ -23,6 +23,7 @@ def state():
         "is_former_supporter": False,
         "active_suspension_payment": False,
         "active_suspension_other": False,
+        "can_be_contacted": True,
     }
 
 
@@ -575,7 +576,7 @@ def test_person_event__determine_state__supporter_suspension(events, effect, sta
 @pytest.mark.parametrize(
     "events, effect",
     [
-        ([PersonEvent.DEATH], {"status": Person.DEAD}),
+        ([PersonEvent.DEATH], {"status": Person.DEAD, "can_be_contacted": False}),
     ],
 )
 def test_person_event__determine_state__death(events, effect, state):
@@ -914,5 +915,6 @@ def test_person_event__person_changes__membership_expulsed(
 def test_person_event__person_changes__death(person_factory, person_event_factory):
     person = person_factory(status=Person.PERSON)
     person_event_factory(person=person, event=PersonEvent.DEATH)
-    person.refresh_from_db(fields=["status"])
+    person.refresh_from_db(fields=["status", "can_be_contacted"])
     assert person.status == Person.DEAD
+    assert person.can_be_contacted is False

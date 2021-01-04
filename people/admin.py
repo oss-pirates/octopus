@@ -48,7 +48,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "registration_email",
     )
 
-    list_filter = ("status", "is_verified", "has_nda")
+    list_filter = ("status", "is_verified", "has_nda", "can_be_contacted")
 
     search_fields = (
         "official_first_name",
@@ -71,6 +71,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "registration_email_link",
                     "is_verified",
                     "has_nda",
+                    "can_be_contacted",
                 ),
             },
         ),

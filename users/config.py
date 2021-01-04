@@ -155,6 +155,7 @@ person_row_permissions = (
     # field,                        TO, AO, PO, PKS/PMS
     ("application_exists",          R,  W,  R,  _),
     ("birth_date",                  R,  W,  R,  _),
+    ("can_be_contacted",            R,  W,  R,  R),
     ("citizenship",                 R,  W,  _,  _),
     ("colored_status",              R,  R,  R,  R),
     ("contact_address_city",        R,  W,  R,  R),
