@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db.utils import IntegrityError
 from sqlalchemy import create_engine, text
 
 from organization.models import Team, TeamMembership
@@ -46,7 +47,8 @@ def get_sex(gender):
         return Person.MALE
     elif gender == "F":
         return Person.FEMALE
-    raise RuntimeError(f"chybná hodnota gender: {gender}")
+    else:
+        return None
 
 
 def fix_old_user_info(forum_data, old_user):
@@ -145,6 +147,22 @@ def get_voted_info(old, note_default):
     return (date, note)
 
 
+def get_death_info(old, note_default):
+    if old.date_end:
+        date = old.date_end
+        note = note_default
+    elif old.date_next:
+        date = old.date_next
+        note = f"{note_default} (datum záznamu neznámé, použito datum příští platby)"
+    elif old.date_paid:
+        date = old.date_paid
+        note = f"{note_default} (datum záznamu neznámé, použito datum poslední platby)"
+    else:
+        date = old.date_begin
+        note = f"{note_default} (datum záznamu neznámé, použito datum začátku členství)"
+    return (date, note)
+
+
 def clean(value):
     return value.strip() if value else None
 
@@ -198,15 +216,21 @@ class Command(BaseCommand):
             fix_old_user_info(forum_data, old)
 
             # TODO pořešit lidi a ostatními statusy
-            if old.status not in ["clen", "pozast-neplatic", "pozast-zadost"]:
+            if old.status not in [
+                "clen",
+                "pozast-neplatic",
+                "pozast-zadost",
+                "nekontaktovat",
+                "nezije",
+            ]:
                 self.stdout.write(
                     f"- skip   {old.id} | {old.status} | {old.name} {old.surname}"
                 )
                 continue
 
-            n += 1
             if options["n"] and n == options["n"]:
                 break
+            n += 1
 
             self.stdout.write(
                 f"+ import {old.id} | {old.status} | {old.name} {old.surname}"
@@ -218,6 +242,7 @@ class Command(BaseCommand):
             person.forum_id = old.phpbb_id
             person.application_exists = get_application_status(old.application)
             person.note = clean(old.note) or ""
+            person.can_be_contacted = old.status != "nekontaktovat"
 
             person.username = clean(old.username)
             person.official_first_name = clean(old.name)
@@ -249,7 +274,12 @@ class Command(BaseCommand):
             person.last_payment = old.date_paid
             person.next_payment = old.date_next
 
-            person.save()
+            try:
+                person.save()
+            except IntegrityError as e:
+                self.stderr.write(f"ERROR: {e}")
+                n -= 1
+                continue
 
             # zpracování eventů
 
@@ -267,8 +297,8 @@ class Command(BaseCommand):
                 is_auto=True,
             )
 
-            if old.status in ["clen", "pozast-neplatic", "pozast-zadost"]:
-
+            # eventy související s členstvím
+            if old.date_begin:
                 date_applied, note_applied = get_applied_info(old, note_default)
                 PersonEvent.objects.create(
                     person=person,
@@ -313,13 +343,15 @@ class Command(BaseCommand):
                     begin_event.note = note_default
                     begin_event.save()
 
-                    PersonEvent.objects.create(
-                        person=person,
-                        event=PersonEvent.PAYMENT_DONE,
-                        date=old.date_paid,
-                        note=note_default,
-                        is_auto=True,
-                    )
+                    if old.date_paid:
+                        # poslední platba
+                        PersonEvent.objects.create(
+                            person=person,
+                            event=PersonEvent.PAYMENT_DONE,
+                            date=old.date_paid,
+                            note=note_default,
+                            is_auto=True,
+                        )
 
                 else:
                     PersonEvent.objects.create(
@@ -365,7 +397,39 @@ class Command(BaseCommand):
                                 is_auto=True,
                             )
 
-                # členství v týmech
+                if old.date_end and old.date_end > old.date_begin:
+                    if "vyloučen" in person.note:
+                        PersonEvent.objects.create(
+                            person=person,
+                            event=PersonEvent.MEMBERSHIP_EXPULSED,
+                            date=old.date_end,
+                            note=note_default,
+                            is_auto=True,
+                        )
+                    else:
+                        PersonEvent.objects.create(
+                            person=person,
+                            event=PersonEvent.MEMBERSHIP_END,
+                            date=old.date_end,
+                            note=note_default,
+                            is_auto=True,
+                        )
+
+            # zemřelí
+            if old.status == "nezije":
+                date_death, note_death = get_death_info(old, note_default)
+                PersonEvent.objects.create(
+                    person=person,
+                    event=PersonEvent.DEATH,
+                    date=date_death,
+                    note=note_death,
+                    is_auto=True,
+                )
+
+            person.refresh_from_db()
+
+            # členství v týmech
+            if person.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]:
                 kf = regions[old.area_id]
                 TeamMembership.objects.create(
                     team=kf, person=person, role=TeamMembership.MEMBER
@@ -379,7 +443,6 @@ class Command(BaseCommand):
             # TODO doplnit historické platby
 
             # TODO
-            # date_end
             # notification_sent
             # reminder_sent
 
