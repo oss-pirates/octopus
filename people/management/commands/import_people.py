@@ -51,67 +51,66 @@ def get_sex(gender):
         return None
 
 
-def fix_old_user_info(forum_data, old_user):
+def fix_old_user_info(forum_data, old_user, stdout, stderr):
     if old_user.username:
         username = old_user.username.lower()
     else:
         username = None
 
     if not old_user.phpbb_id:
-        print("\n# mssing phpbb_id for", old_user.id, old_user.username, old_user.email)
+        stdout.write(
+            f"\n# mssing phpbb_id for {old_user.id} {old_user.username} {old_user.email}"
+        )
         if old_user.email in forum_data:
-            print("  > found matching email", old_user.email)
+            stdout.write(f"  > found matching email {old_user.email}")
             old_user.phpbb_id = forum_data[old_user.email].user_id
         elif username in forum_data:
-            print("  > found matching username", username)
+            stdout.write(f"  > found matching username {username}")
             old_user.phpbb_id = forum_data[username].user_id
         else:
-            print(
-                "  # NOT FOUND phpbb_ida for",
-                old_user.id,
-                old_user.username,
-                old_user.email,
+            stderr.write(
+                f"  # NOT FOUND phpbb_id for {old_user.id} {old_user.username} {old_user.email}"
             )
-        print("")
+        stdout.write("")
 
     if not old_user.username:
-        print("\n# mssing username for", old_user.id, old_user.username, old_user.email)
+        stdout.write(
+            f"\n# mssing username for {old_user.id} {old_user.username} {old_user.email}"
+        )
         if old_user.phpbb_id in forum_data:
-            print("  > found matching forum ID", old_user.phpbb_id)
+            stdout.write(f"  > found matching forum ID {old_user.phpbb_id}")
             old_user.username = forum_data[old_user.phpbb_id].username_clean
         elif old_user.email in forum_data:
-            print("  > found matching email", old_user.email)
+            stdout.write(f"  > found matching email {old_user.email}")
             old_user.username = forum_data[old_user.email].username_clean
         else:
-            print(
-                "  # NOT FOUND username for",
-                old_user.id,
-                old_user.username,
-                old_user.email,
+            stderr.write(
+                f"  # NOT FOUND username for {old_user.id} {old_user.username} {old_user.email}"
             )
-        print("")
+        stdout.write("")
 
     if not old_user.email:
-        print("\n# mssing email for", old_user.id, old_user.username, old_user.email)
+        stdout.write(
+            f"\n# mssing email for {old_user.id} {old_user.username} {old_user.email}"
+        )
         if old_user.phpbb_id in forum_data:
-            print("  > found matching forum ID", old_user.phpbb_id)
+            stdout.write(f"  > found matching forum ID {old_user.phpbb_id}")
             old_user.email = forum_data[old_user.phpbb_id].user_email
         elif username in forum_data:
-            print("  > found matching username", username)
+            stdout.write(f"  > found matching username {username}")
             old_user.email = forum_data[username].user_email
         else:
-            print(
-                "  # NOT FOUND email for",
-                old_user.id,
-                old_user.username,
-                old_user.email,
+            stderr.write(
+                f"  # NOT FOUND email for {old_user.id} {old_user.username} {old_user.email}"
             )
-        print("")
+        stdout.write("")
 
     if old_user.email and clean(old_user.email).endswith("@pirati.cz"):
-        print("\n# pirati.cz email for", old_user.id, old_user.username, old_user.email)
+        stderr.write(
+            f"\n# pirati.cz email for {old_user.id} {old_user.username} {old_user.email}"
+        )
         old_user.email = forum_data[old_user.phpbb_id].user_email
-        print("")
+        stdout.write("")
 
 
 def get_registration_info(forum_data, old, note_default):
@@ -167,6 +166,10 @@ def clean(value):
     return value.strip() if value else None
 
 
+def info(old):
+    return f"{old.id} | {old.status} | {old.name} {old.surname}"
+
+
 class Command(BaseCommand):
     help = "Naimportuje do databáze uživatele z databáze People"
 
@@ -179,6 +182,13 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        issues = {
+            "no_mail": [],
+            "unknown_reg_date": [],
+            "wrong_status": [],
+            "error": [],
+        }
+
         if not settings.PEOPLE_DB_DSN:
             raise CommandError("V konfiguraci chybí PEOPLE_DB_DSN.")
 
@@ -208,26 +218,20 @@ class Command(BaseCommand):
             old = SimpleNamespace(**old)
 
             if Person.objects.filter(people_db_id=old.id).exists():
-                self.stdout.write(
-                    f". exists {old.id} | {old.status} | {old.name} {old.surname}"
-                )
+                self.stdout.write(f". exists {info(old)}")
                 continue
 
-            fix_old_user_info(forum_data, old)
+            fix_old_user_info(forum_data, old, self.stdout, self.stderr)
 
             if not clean(old.email):
-                self.stderr.write(
-                    f"- skip missing registration email {old.id} | {old.status} | {old.name} {old.surname}"
-                )
+                issues["no_mail"].append(info(old))
+                self.stderr.write(f"- skip missing registration email {info(old)}")
                 continue
 
             if options["n"] and n == options["n"]:
                 break
-            n += 1
 
-            self.stdout.write(
-                f"+ import {old.id} | {old.status} | {old.name} {old.surname}"
-            )
+            self.stdout.write(f"+ import {info(old)}")
 
             person = Person()
 
@@ -274,18 +278,17 @@ class Command(BaseCommand):
             )
 
             if not date_registered:
-                self.stderr.write(
-                    f"- skip unknown registration date {old.id} | {old.status} | {old.name} {old.surname}"
-                )
-                n -= 1
+                issues["unknown_reg_date"].append(info(old))
+                self.stderr.write(f"- skip unknown reg date {info(old)}")
                 continue
 
             try:
                 person.save()
             except IntegrityError as e:
                 self.stderr.write(f"ERROR: {e}")
-                n -= 1
                 continue
+
+            n += 1
 
             # zpracování eventů
 
@@ -440,16 +443,29 @@ class Command(BaseCommand):
                         team=mf, person=person, role=TeamMembership.MEMBER
                     )
 
-            # TODO doplnit historické platby
+            # check status podle událostí
+            if person.status == Person.MEMBER and old.status != "clen":
+                issues["wrong_status"].append(f"unexpected member: {info(old)}")
+
+            if person.status == Person.SUSPENDED_MEMBER and old.status not in [
+                "pozast-zadost",
+                "pozast-neplatic",
+            ]:
+                issues["wrong_status"].append(f"unexpected suspension: {info(old)}")
+
+            if person.status == Person.DEAD and old.status != "nezije":
+                issues["wrong_status"].append(f"unexpected death: {info(old)}")
+
+            if person.status == Person.SUPPORTER and old.status != "regp":
+                issues["wrong_status"].append(f"unexpected supporter: {info(old)}")
 
             # TODO nastavit RegP dle fóra
+
+            # TODO doplnit historické platby
 
             # TODO
             # notification_sent
             # reminder_sent
-
-            # TODO check status podle událostí
-            # status
 
             # ingnorovat (bordel):
             #  - active
@@ -458,5 +474,13 @@ class Command(BaseCommand):
             #  - district_id
             #  - contact_district_id
             #  - updated_at
+
+        self.stdout.write("\n\n" + "=" * 80)
+        for key, values in issues.items():
+            if values:
+                self.stdout.write(f"\n{key}:\n\n")
+                for v in values:
+                    self.stdout.write(f"{v}\n")
+        self.stdout.write("\n" + "=" * 80 + "\n\n")
 
         self.stdout.write(self.style.SUCCESS("Hotovo!"))
