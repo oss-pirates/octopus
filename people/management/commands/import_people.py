@@ -215,16 +215,9 @@ class Command(BaseCommand):
 
             fix_old_user_info(forum_data, old)
 
-            # TODO pořešit lidi a ostatními statusy
-            if old.status not in [
-                "clen",
-                "pozast-neplatic",
-                "pozast-zadost",
-                "nekontaktovat",
-                "nezije",
-            ]:
-                self.stdout.write(
-                    f"- skip   {old.id} | {old.status} | {old.name} {old.surname}"
+            if not clean(old.email):
+                self.stderr.write(
+                    f"- skip missing registration email {old.id} | {old.status} | {old.name} {old.surname}"
                 )
                 continue
 
@@ -274,6 +267,19 @@ class Command(BaseCommand):
             person.last_payment = old.date_paid
             person.next_payment = old.date_next
 
+            note_default = "import z databáze people"
+
+            date_registered, note_registered = get_registration_info(
+                forum_data, old, note_default
+            )
+
+            if not date_registered:
+                self.stderr.write(
+                    f"- skip unknown registration date {old.id} | {old.status} | {old.name} {old.surname}"
+                )
+                n -= 1
+                continue
+
             try:
                 person.save()
             except IntegrityError as e:
@@ -282,12 +288,6 @@ class Command(BaseCommand):
                 continue
 
             # zpracování eventů
-
-            note_default = "import z databáze people"
-
-            date_registered, note_registered = get_registration_info(
-                forum_data, old, note_default
-            )
 
             PersonEvent.objects.create(
                 person=person,
@@ -298,7 +298,7 @@ class Command(BaseCommand):
             )
 
             # eventy související s členstvím
-            if old.date_begin:
+            if old.date_begin and not (old.status == "regp" and not old.date_end):
                 date_applied, note_applied = get_applied_info(old, note_default)
                 PersonEvent.objects.create(
                     person=person,
@@ -441,6 +441,8 @@ class Command(BaseCommand):
                     )
 
             # TODO doplnit historické platby
+
+            # TODO nastavit RegP dle fóra
 
             # TODO
             # notification_sent
