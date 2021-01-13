@@ -583,7 +583,7 @@ class PersonEvent(models.Model):
             "is_former_supporter": False,
             "active_suspension_payment": False,
             "active_suspension_other": False,
-            "can_be_contacted": Person.can_be_contacted,
+            "can_be_contacted": True,
         }
 
         for event in events:

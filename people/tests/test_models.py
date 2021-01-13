@@ -918,3 +918,14 @@ def test_person_event__person_changes__death(person_factory, person_event_factor
     person.refresh_from_db(fields=["status", "can_be_contacted"])
     assert person.status == Person.DEAD
     assert person.can_be_contacted is False
+
+
+def test_person_event__person_changes__can_be_contacted__persists_false(
+    person_factory, person_event_factory
+):
+    person = person_factory(status=Person.PERSON, can_be_contacted=False)
+    assert person.can_be_contacted is False
+    # test with any but DEATH event
+    person_event_factory(person=person, event=PersonEvent.REGISTRATION)
+    person.refresh_from_db(fields=["can_be_contacted"])
+    assert person.can_be_contacted is False
