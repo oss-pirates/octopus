@@ -44,7 +44,7 @@ def create_root_teams():
     party, created = Team.objects.get_or_create(
         type=Team.PARTY,
         defaults={
-            "team": Team.PARTY,
+            "type": Team.PARTY,
             "name": "Piráti",
             "shortcut": "Piráti",
         },
