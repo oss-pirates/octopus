@@ -1,7 +1,7 @@
 from django.contrib.admin import AdminSite
 from django.urls import path
 
-from .views import UserGroupsChangeView
+from .views import HelpView, LDAPGroupsView, UserGroupsChangeView
 
 
 class OctopusAdminSite(AdminSite):
@@ -18,6 +18,22 @@ class OctopusAdminSite(AdminSite):
                 self.admin_view(UserGroupsChangeView.as_view()),
                 {"admin_site": self},
                 name="user_groups_change",
+            )
+        )
+        urls.append(
+            path(
+                "help/",
+                self.admin_view(HelpView.as_view()),
+                {"admin_site": self},
+                name="help",
+            )
+        )
+        urls.append(
+            path(
+                "ldap_groups/",
+                self.admin_view(LDAPGroupsView.as_view()),
+                {"admin_site": self},
+                name="ldap_groups",
             )
         )
         return urls

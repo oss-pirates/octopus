@@ -14,9 +14,10 @@
 
 {% block userlinks %}
 {% if user.has_multiple_groups %}
-  ( <a href="{% url "admin:user_groups_change" %}">{{ user.get_active_group }}</a> )<br>
+  ( <a href="{% url "admin:user_groups_change" %}">{{ user.get_active_group }}</a> ) ●<br>
 {% else %}
-  ( {{ user.get_active_group }} )<br>
+  ( {{ user.get_active_group }} ) ●<br>
 {% endif %}
+<a href="{% url "admin:help" %}">nápověda</a> ●<br>
 {{ block.super }}
 {% endblock %}

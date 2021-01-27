@@ -1,0 +1,20 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+
+<h1>Nápověda</h1>
+
+<p><i>Jestli tady pudeš, dostaneš flákanec!</i></p>
+
+<p>
+  <br>
+  <br>
+  <br>
+  <br>
+  <br>
+  <br>
+  <hr>
+  <br>
+  <a href="{% url "admin:ldap_groups" %}">seznam skupin z LDAP</a>
+</p>
+
+{% endblock %}
