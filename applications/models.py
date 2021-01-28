@@ -1,0 +1,130 @@
+from django.conf import settings
+from django.db import models
+from simple_history.models import HistoricalRecords
+
+from people.models import Person, PersonEvent
+
+from .utils import generate_secret_key
+
+
+class Verification(models.Model):
+    """
+    Žádost o ověření.
+
+    Nehraj si s modelem přímo, ale použij metody `create`, `cancel` a `approve`.
+    """
+
+    NEW = "new"
+    APPROVED = "approved"
+    CANCELLED = "cancelled"
+
+    STATUS_CHOICES = (
+        (NEW, "nová"),
+        (APPROVED, "schválená"),
+        (CANCELLED, "zrušená"),
+    )
+
+    status = models.CharField(
+        "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
+    )
+    person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
+    secret_key = models.IntegerField("ověřovací kód", default=generate_secret_key)
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+    changed_at = models.DateTimeField("změněno", auto_now=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="vytvořil*a",
+        on_delete=models.PROTECT,
+        related_name="created_verifications",
+        related_query_name="created_verification",
+    )
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="ověřil*a",
+        on_delete=models.PROTECT,
+        related_name="approved_verifications",
+        related_query_name="approved_verification",
+        null=True,
+        blank=True,
+    )
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "žádost o ověření"
+        verbose_name_plural = "žádosti o ověření"
+        ordering = ("-status", "created_at")
+
+    def __str__(self):
+        return f"Ověření {self.person}"
+
+    def save(self, *args, **kwargs):
+        if self._state.adding is True:
+            if "_using_correct_create" not in kwargs:
+                raise RuntimeError("Nesahej na to ručně a použij Verification.create()")
+            else:
+                del kwargs["_using_correct_create"]
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def create(cls, person, user, note=None):
+        """
+        Vytvoří novou žádost o ověření.
+        """
+        # storno starých žádostí
+        for old in cls.objects.filter(person=person, status=Verification.NEW):
+            old.status = Verification.CANCELLED
+            old._history_user = user
+            old._change_reason = "Vytvoření nové žádosti."
+            old.save()
+
+        # vytvoření žádosti
+        verification = cls(person=person, created_by=user)
+        verification._history_user = user
+        verification.save(_using_correct_create=True)
+
+        # vytvoříme event
+        PersonEvent.objects.create(
+            person=person,
+            set_by=user,
+            date=verification.created_at.date(),
+            event=PersonEvent.VERIFICATION_APPLIED,
+            note=note,
+            is_auto=False,
+        )
+
+        return verification
+
+    def cancel(self, user):
+        """
+        Zruší žádost o ověření.
+        """
+        if self.status != Verification.NEW:
+            raise ValueError("Zrušit lze pouze nová žádost.")
+
+        self.status = Verification.CANCELLED
+        self._history_user = user
+        self.save()
+
+    def approve(self, user):
+        """
+        Schválí žádost o ověření.
+        """
+        if self.status != Verification.NEW:
+            raise ValueError("Schválit lze pouze nová žádost.")
+
+        if self.person == user.person:
+            raise ValueError("Nelze ověřit sama sebe.")
+
+        self.status = Verification.APPROVED
+        self.approved_by = user
+        self._history_user = user
+        self.save()
+
+        # vytvoříme event
+        PersonEvent.objects.create(
+            person=self.person,
+            set_by=user,
+            date=self.changed_at.date(),
+            event=PersonEvent.VERIFICATION_DONE,
+            is_auto=False,
+        )
