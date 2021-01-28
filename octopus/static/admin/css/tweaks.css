@@ -28,3 +28,12 @@ fieldset.module {
 .aligned .form-row input[type="checkbox"] {
     margin-top: 8px;
 }
+.left {
+    text-align: left !important;
+}
+.button-grey {
+    background: #777777 !important;
+}
+.button-grey:hover {
+    background: #333333 !important;
+}
