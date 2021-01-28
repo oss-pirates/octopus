@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "users",
     "people",
     "organization",
+    "applications",
 ]
 
 # AUTHENTICATION
