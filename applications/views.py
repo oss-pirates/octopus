@@ -1,0 +1,74 @@
+from django.conf import settings
+from django.contrib import messages
+from django.urls import reverse
+from django.views.generic import FormView
+
+from .forms import VerificationProcessForm
+from .models import Verification
+
+
+class VerificationProcessView(FormView):
+    template_name = "admin/verification_process.html"
+    form_class = VerificationProcessForm
+
+    def get_success_url(self):
+        return reverse("admin:applications_verification_changelist")
+
+    def get_verification(self):
+        return Verification.objects.select_related("person").get(id=self.kwargs["id"])
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["verification"] = self.get_verification()
+
+        if settings.OCTOPUS_ENV in ["dev", "test"]:
+            context["form"].fields[
+                "provided_secret_key"
+            ].help_text = "AUTOMATICKY VYPLNĚN POUZE V TESTOVACÍ CHOBOTNICI!"
+
+        return context
+
+    def get_initial(self):
+        verification = self.get_verification()
+        person = verification.person
+
+        initial = super().get_initial()
+        initial["official_first_name"] = person.official_first_name
+        initial["official_last_name"] = person.official_last_name
+        initial["degree_before_name"] = person.degree_before_name
+        initial["degree_after_name"] = person.degree_after_name
+        initial["birth_date"] = person.birth_date
+
+        if settings.OCTOPUS_ENV in ["dev", "test"]:
+            initial["provided_secret_key"] = verification.secret_key
+
+        return initial
+
+    def form_valid(self, form):
+        verification = self.get_verification()
+
+        provided_secret_key = form.cleaned_data["provided_secret_key"]
+        if provided_secret_key != verification.secret_key:
+            form.add_error("provided_secret_key", "Ověřovací kód nesouhlasí.")
+            return self.form_invalid(form)
+
+        try:
+            verification.approve(self.request.user)
+        except ValueError as err:
+            form.add_error(None, str(err))
+            return self.form_invalid(form)
+
+        person = verification.person
+        person.degree_before_name = form.cleaned_data["degree_before_name"]
+        person.degree_after_name = form.cleaned_data["degree_after_name"]
+        person.official_first_name = form.cleaned_data["official_first_name"]
+        person.official_last_name = form.cleaned_data["official_last_name"]
+        person.birth_date = form.cleaned_data["birth_date"]
+        person._change_reason = "Ověření identity."
+        person.save()
+
+        messages.success(
+            self.request, f"Ověření identity {verification.person} proběhlo úspěšně"
+        )
+        return super().form_valid(form)

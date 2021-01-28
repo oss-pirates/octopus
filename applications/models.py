@@ -113,7 +113,7 @@ class Verification(models.Model):
             raise ValueError("Schválit lze pouze nová žádost.")
 
         if self.person == user.person:
-            raise ValueError("Nelze ověřit sama sebe.")
+            raise ValueError("Nelze ověřit sebe. Požádejte o ověření někoho jiného.")
 
         self.status = Verification.APPROVED
         self.approved_by = user

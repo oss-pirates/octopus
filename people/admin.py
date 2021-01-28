@@ -212,7 +212,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     def response_change(self, request, obj):
         if "_create_verification" in request.POST:
-            Verification.create(obj, request.user, "vytvořena správcem v Chobotnici")
+            Verification.create(obj, request.user, "vytvořena v Chobotnici")
             self.message_user(request, f"Žádost o ověření osoby {obj} byla vytvořena.")
             return HttpResponseRedirect(
                 reverse("admin:applications_verification_changelist")
@@ -243,12 +243,21 @@ class PeopleAdmin(SimpleHistoryAdmin):
     forum_link.admin_order_field = "forum_id"
 
     def team_info(self, obj):
-        info = []
+        links = []
+        params = []
         if obj.region:
-            info.append(obj.region.name)
+            links.append('<a href="{}">{}</a>')
+            params.append(
+                reverse("admin:organization_team_change", args=(obj.region.id,))
+            )
+            params.append(obj.region.name)
         if obj.district:
-            info.append(obj.district.name)
-        return " — ".join(info)
+            links.append('<a href="{}">{}</a>')
+            params.append(
+                reverse("admin:organization_team_change", args=(obj.district.id,))
+            )
+            params.append(obj.district.name)
+        return format_html(" — ".join(links), *params)
 
     team_info.short_description = "sdružení"
 

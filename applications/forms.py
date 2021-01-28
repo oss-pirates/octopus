@@ -1,0 +1,17 @@
+from django import forms
+
+
+class VerificationProcessForm(forms.Form):
+    degree_before_name = forms.CharField(label="tituly před jménem", required=False)
+    official_first_name = forms.CharField(label="úřední jména", required=True)
+    official_last_name = forms.CharField(label="úřední příjmení", required=True)
+    degree_after_name = forms.CharField(label="tituly za jménem", required=False)
+    birth_date = forms.DateField(label="datum narození", required=True)
+    # k ničemu se nepoužívá, jen snižuje riziko podvodu
+    identity_code = forms.CharField(
+        label="první a poslední číslo občanského průkazu", required=True
+    )
+    values_are_correct = forms.BooleanField(
+        label="údaje souhlasí s občanským průkazem", initial=False, required=True
+    )
+    provided_secret_key = forms.IntegerField(label="ověřovací kód", required=True)

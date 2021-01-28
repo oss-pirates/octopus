@@ -4,6 +4,7 @@ from operator import or_
 
 from django.db.models import Q
 
+from applications.models import Verification
 from organization.models import Team, TeamMembership
 from people.models import MemberProxy, Person, PersonEvent, SupporterProxy
 
@@ -213,6 +214,18 @@ person_event_row_persmissions = (
     ("set_by",                      R,  R,  R,  R),
 )
 
+verification_row_permissions = (
+    #                                       +KoKs
+    # field,                        TO, AO, PO, PKS/PMS
+    ("approved_by",                 R,  R,  R,  R),
+    ("changed_at",                  R,  R,  R,  R),
+    ("colored_status",              R,  R,  R,  R),
+    ("created_at",                  R,  R,  R,  R),
+    ("created_by",                  R,  R,  R,  R),
+    ("person",                      R,  R,  R,  R),
+    ("secret_key",                  _,  _,  _,  _),
+)
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -220,6 +233,7 @@ MODEL_PERMISSIONS = {
     MemberProxy: person_row_permissions,
     SupporterProxy: person_row_permissions,
     PersonEvent: person_event_row_persmissions,
+    Verification: verification_row_permissions,
 }
 
 
@@ -236,6 +250,7 @@ default_permissions = [
     "view_personevent",
     "view_team",
     "view_teammembership",
+    "view_verification",
 ]
 
 teams_persmissions = [
@@ -243,6 +258,8 @@ teams_persmissions = [
     "add_teammembership",
     "delete_teammembership",
 ]
+
+verification_permissions = ["change_verification"]
 
 
 ###############################################################################
@@ -272,7 +289,10 @@ GROUPS = {
                 MembershipCondition(shortcut="AO admin", role=TeamMembership.MEMBER),
             },
             permissions=(
-                default_permissions + teams_persmissions + ["add_personevent"]
+                default_permissions
+                + teams_persmissions
+                + verification_permissions
+                + ["add_personevent"]
             ),
             table_column=COL_AO,
         ),
@@ -300,7 +320,7 @@ GROUPS = {
                 MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_3),
                 MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_4),
             },
-            permissions=default_permissions,
+            permissions=default_permissions + verification_permissions,
             table_column=COL_PKS_PMS,
             limit_by_region=True,
         ),
@@ -313,7 +333,7 @@ GROUPS = {
                 MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_3),
                 MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_4),
             },
-            permissions=default_permissions,
+            permissions=default_permissions + verification_permissions,
             table_column=COL_PKS_PMS,
             limit_by_district=True,
         ),
