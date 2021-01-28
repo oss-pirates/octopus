@@ -40,6 +40,7 @@ Různé:
 
 | proměnná | default | popis |
 | --- | --- | --- |
+| `OCTOPUS_ENV` | prod | `prod`/`test`/`dev` prostředí kde Chobotnice běží |
 | `SENTRY_DSN` | | pokud je zadáno, pády se reportují do Sentry |
 | `PEOPLE_DB_DSN` | | DSN k databázi people pro importy osob a týmů |
 | `FORUM_DB_DSN` | | DSN k databázi fóra |

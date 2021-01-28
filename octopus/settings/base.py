@@ -178,6 +178,8 @@ if SENTRY_DSN:
 SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
 SIMPLE_HISTORY_REVERT_DISABLED = True
 
+OCTOPUS_ENV = env.str("OCTOPUS_ENV", default="prod")
+
 PEOPLE_DB_DSN = env.str("PEOPLE_DB_DSN", default="")
 FORUM_DB_DSN = env.str("FORUM_DB_DSN", default="")
 
