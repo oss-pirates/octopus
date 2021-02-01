@@ -9,9 +9,9 @@ class VerificationProcessForm(forms.Form):
     birth_date = forms.DateField(label="datum narození", required=True)
     # k ničemu se nepoužívá, jen snižuje riziko podvodu
     identity_code = forms.CharField(
-        label="první a poslední číslo občanského průkazu", required=True
+        label="první a poslední číslo či znak z dokladu totožnosti", required=True
     )
     values_are_correct = forms.BooleanField(
-        label="údaje souhlasí s občanským průkazem", initial=False, required=True
+        label="údaje souhlasí s dokladem totožnosti", initial=False, required=True
     )
     provided_secret_key = forms.IntegerField(label="ověřovací kód", required=True)
