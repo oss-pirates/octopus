@@ -4,9 +4,22 @@ import pytest
 from django.core.management import call_command
 from pytest_factoryboy import register
 
+from organization.models import Team
 from organization.tests.factories import TeamFactory, TeamMembershipFactory
 from people.tests.factories import PersonEventFactory, PersonFactory
 from users.tests.factories import UserFactory
+
+register(UserFactory)
+register(PersonFactory)
+register(PersonEventFactory)
+register(TeamFactory)
+register(TeamMembershipFactory)
+
+
+@pytest.fixture(scope="session")
+def django_db_setup(django_db_setup, django_db_blocker):
+    with django_db_blocker.unblock():
+        call_command("load_groups")
 
 
 @pytest.fixture
@@ -21,14 +34,27 @@ def date_gen():
     return gen()
 
 
-register(UserFactory)
-register(PersonFactory)
-register(PersonEventFactory)
-register(TeamFactory)
-register(TeamMembershipFactory)
-
-
-@pytest.fixture(scope="session")
-def django_db_setup(django_db_setup, django_db_blocker):
-    with django_db_blocker.unblock():
-        call_command("load_groups")
+@pytest.fixture
+def teams_set(team_factory):
+    party = team_factory(type=Team.PARTY, name="Party")
+    cf = team_factory(type=Team.CF, parent=party, name="CF")
+    ks_a = team_factory(type=Team.KS, parent=party, name="KS A")
+    ks_b = team_factory(type=Team.KS, parent=party, name="KS B")
+    kf_a = team_factory(type=Team.KF, parent=ks_a, name="KF A")
+    kf_b = team_factory(type=Team.KF, parent=ks_b, name="KF B")
+    ms_a = team_factory(type=Team.MS, parent=ks_a, name="MS A")
+    ms_b = team_factory(type=Team.MS, parent=ks_b, name="MS B")
+    mf_a = team_factory(type=Team.MF, parent=ms_a, name="MF A")
+    mf_b = team_factory(type=Team.MF, parent=ms_b, name="MF B")
+    return {
+        "party": party,
+        "cf": cf,
+        "ks_a": ks_a,
+        "ks_b": ks_b,
+        "kf_a": kf_a,
+        "kf_b": kf_b,
+        "ms_a": ms_a,
+        "ms_b": ms_b,
+        "mf_a": mf_a,
+        "mf_b": mf_b,
+    }
