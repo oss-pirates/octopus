@@ -5,7 +5,7 @@ django-simple-history
 django-admin-interface
 django-apptemplates
 psycopg2-binary
-pirates<=0.5
+pirates<=0.6
 whitenoise
 sentry-sdk
 ipython
