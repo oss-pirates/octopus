@@ -1,10 +1,15 @@
+import logging
+
 from django.conf import settings
 from django.contrib import messages
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import FormView
 
 from .forms import VerificationProcessForm
 from .models import Verification
+
+logger = logging.getLogger()
 
 
 class VerificationProcessView(FormView):
@@ -17,10 +22,33 @@ class VerificationProcessView(FormView):
     def get_verification(self):
         return Verification.objects.select_related("person").get(id=self.kwargs["id"])
 
+    def get(self, request, *args, **kwargs):
+        try:
+            self.verification = self.get_verification()
+        except Verification.DoesNotExist:
+            logger.exception("Verification does not exists.")
+            messages.warning(self.request, "Žádost neexistuje.")
+            return redirect(self.get_success_url())
+
+        if not self.verification.can_process(self.request.user):
+            logger.warning(
+                "Missing permissions for processing verifications.",
+                extra={
+                    "user_id": self.request.user.id,
+                    "verification_id": self.kwargs["id"],
+                },
+            )
+            messages.warning(
+                self.request, "Nemáte oprávnění ke zpracování této žádosti."
+            )
+            return redirect(self.get_success_url())
+
+        return super().get(request, *args, **kwargs)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
-        context["verification"] = self.get_verification()
+        context["verification"] = self.verification
 
         if settings.OCTOPUS_ENV in ["dev", "test"]:
             context["form"].fields[
@@ -30,8 +58,7 @@ class VerificationProcessView(FormView):
         return context
 
     def get_initial(self):
-        verification = self.get_verification()
-        person = verification.person
+        person = self.verification.person
 
         initial = super().get_initial()
         initial["official_first_name"] = person.official_first_name
@@ -41,7 +68,7 @@ class VerificationProcessView(FormView):
         initial["birth_date"] = person.birth_date
 
         if settings.OCTOPUS_ENV in ["dev", "test"]:
-            initial["provided_secret_key"] = verification.secret_key
+            initial["provided_secret_key"] = self.verification.secret_key
 
         return initial
 

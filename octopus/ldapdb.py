@@ -5,7 +5,7 @@ import ldap
 import ldap.asyncsearch
 from django.conf import settings
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger()
 
 GROUPS_DN = "ou=groups,dc=pirati,dc=cz"
 

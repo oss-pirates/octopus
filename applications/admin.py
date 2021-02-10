@@ -18,7 +18,6 @@ class VerificationAdmin(SimpleHistoryAdmin):
     preserve_filters = True
     history_list_display = ("colored_status",)
     list_display = (
-        "process_link",
         "colored_status",
         "person",
         "created_by",
@@ -26,7 +25,7 @@ class VerificationAdmin(SimpleHistoryAdmin):
         "created_at",
         "changed_at",
     )
-    list_display_links = None
+    list_display_links = ("person",)
     list_filter = ("status",)
     fields = (
         "colored_status",
@@ -36,6 +35,7 @@ class VerificationAdmin(SimpleHistoryAdmin):
         "approved_by",
         "changed_at",
     )
+    readonly_fields = fields
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -43,17 +43,23 @@ class VerificationAdmin(SimpleHistoryAdmin):
         if config.limit_by_region:
             qs = qs.filter(person__region__in=config.get_user_regions(request.user))
         if config.limit_by_district:
-            qs = qs.filter(person__district__in=config.get_user_districts(request.user))
+            # pro limit_by_district omezujeme dle regionu, protože PMS může
+            # ověřovat identitu pro celý kraj
+            regions = [t.parent for t in config.get_user_districts(request.user)]
+            qs = qs.filter(person__region__in=regions)
         return qs
 
-    def get_fields(self, request, obj=None):
-        fields = super().get_fields(request, obj)
-        config = request.user.get_active_group_config()
-        return config.filter_fields(self.model, fields)
+    def get_list_display(self, request):
+        list_display = super().get_list_display(request)
+        if request.user.has_perm("applications.process_verification"):
+            return ["process_link"] + list(list_display)
+        return list_display
 
-    def get_readonly_fields(self, request, obj=None):
-        config = request.user.get_active_group_config()
-        return config.get_readonly_fields(self.model)
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request)
+        if request.user.has_perm("applications.process_verification"):
+            return list(fields) + ["process_link"]
+        return fields
 
     def colored_status(self, obj):
         return format_html(
