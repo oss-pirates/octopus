@@ -4,6 +4,7 @@ import pytest
 from django.core.management import call_command
 from pytest_factoryboy import register
 
+from applications.tests.factories import VerificationFactory
 from organization.models import Team
 from organization.tests.factories import TeamFactory, TeamMembershipFactory
 from people.tests.factories import PersonEventFactory, PersonFactory
@@ -14,6 +15,7 @@ register(PersonFactory)
 register(PersonEventFactory)
 register(TeamFactory)
 register(TeamMembershipFactory)
+register(VerificationFactory)
 
 
 @pytest.fixture(scope="session")
