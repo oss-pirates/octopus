@@ -44,10 +44,14 @@ def teams_set(team_factory):
     ks_b = team_factory(type=Team.KS, parent=party, name="KS B")
     kf_a = team_factory(type=Team.KF, parent=ks_a, name="KF A")
     kf_b = team_factory(type=Team.KF, parent=ks_b, name="KF B")
+    pks_a = team_factory(type=Team.PKS, parent=kf_a, name="PKS A")
+    pks_b = team_factory(type=Team.PKS, parent=kf_b, name="PKS B")
     ms_a = team_factory(type=Team.MS, parent=ks_a, name="MS A")
     ms_b = team_factory(type=Team.MS, parent=ks_b, name="MS B")
     mf_a = team_factory(type=Team.MF, parent=ms_a, name="MF A")
     mf_b = team_factory(type=Team.MF, parent=ms_b, name="MF B")
+    pms_a = team_factory(type=Team.PMS, parent=mf_a, name="PMS A")
+    pms_b = team_factory(type=Team.PMS, parent=mf_b, name="PMS B")
     return {
         "party": party,
         "cf": cf,
@@ -55,8 +59,12 @@ def teams_set(team_factory):
         "ks_b": ks_b,
         "kf_a": kf_a,
         "kf_b": kf_b,
+        "pks_a": pks_a,
+        "pks_b": pks_b,
         "ms_a": ms_a,
         "ms_b": ms_b,
         "mf_a": mf_a,
         "mf_b": mf_b,
+        "pms_a": pms_a,
+        "pms_b": pms_b,
     }

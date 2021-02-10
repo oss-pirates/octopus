@@ -53,6 +53,7 @@ class Verification(models.Model):
         verbose_name = "žádost o ověření"
         verbose_name_plural = "žádosti o ověření"
         ordering = ("-status", "created_at")
+        permissions = [("process_verification", "Může provést ověření totožnosti")]
 
     def __str__(self):
         return f"Ověření {self.person}"
@@ -128,3 +129,24 @@ class Verification(models.Model):
             event=PersonEvent.VERIFICATION_DONE,
             is_auto=False,
         )
+
+    def can_process(self, user):
+        """
+        Může uživatel zpracovat tuto žádost?
+        """
+        if not user.has_perm("applications.process_verification"):
+            return False
+
+        config = user.get_active_group_config()
+
+        if config.limit_by_region:
+            regions = config.get_user_regions(user)
+            return self.person.region in regions
+
+        if config.limit_by_district:
+            # pro limit_by_district omezujeme dle regionu, protože PMS může
+            # ověřovat identitu pro celý kraj
+            regions = [t.parent for t in config.get_user_districts(user)]
+            return self.person.region in regions
+
+        return True

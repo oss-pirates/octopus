@@ -1,10 +1,17 @@
 import pytest
+from django.contrib.auth.models import Group
 
 pytestmark = pytest.mark.django_db
 
+from organization.models import TeamMembership
 from people.models import PersonEvent
 
 from ..models import Verification
+
+
+@pytest.fixture
+def approver(user_factory):
+    return user_factory()
 
 
 def test_verification__create_incorrectly(person):
@@ -108,3 +115,57 @@ def test_verification__cancel__already_cancelled(person, user):
     verification.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
         verification.cancel(user)
+
+
+def test_verification__can_process__no_permisson(verification, approver):
+    assert verification.can_process(approver) is False
+
+
+def test_verification__can_process__ao_admin(verification, approver):
+    approver.set_active_group(Group.objects.get(name="Správce AO"))
+    assert verification.can_process(approver) is True
+
+
+def test_verification__can_process__to_admin(verification, approver):
+    approver.set_active_group(Group.objects.get(name="Admin TO"))
+    assert verification.can_process(approver) is False
+
+
+@pytest.mark.parametrize(
+    "person_team, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_verification__can_process__region_by_pks(
+    verification, approver, teams_set, team_membership_factory, person_team, expected
+):
+    approver.set_active_group(Group.objects.get(name="Člen PKS"))
+    team_membership_factory(
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(person=verification.person, team=teams_set[person_team])
+    assert verification.can_process(approver) is expected
+
+
+@pytest.mark.parametrize(
+    "person_team, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_verification__can_process__region_by_pms(
+    verification, approver, teams_set, team_membership_factory, person_team, expected
+):
+    approver.set_active_group(Group.objects.get(name="Člen PMS"))
+    team_membership_factory(
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(person=verification.person, team=teams_set[person_team])
+    assert verification.can_process(approver) is expected

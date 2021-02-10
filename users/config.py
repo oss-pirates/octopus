@@ -214,18 +214,6 @@ person_event_row_persmissions = (
     ("set_by",                      R,  R,  R,  R),
 )
 
-verification_row_permissions = (
-    #                                       +KoKs
-    # field,                        TO, AO, PO, PKS/PMS
-    ("approved_by",                 R,  R,  R,  R),
-    ("changed_at",                  R,  R,  R,  R),
-    ("colored_status",              R,  R,  R,  R),
-    ("created_at",                  R,  R,  R,  R),
-    ("created_by",                  R,  R,  R,  R),
-    ("person",                      R,  R,  R,  R),
-    ("secret_key",                  _,  _,  _,  _),
-)
-
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -233,7 +221,6 @@ MODEL_PERMISSIONS = {
     MemberProxy: person_row_permissions,
     SupporterProxy: person_row_permissions,
     PersonEvent: person_event_row_persmissions,
-    Verification: verification_row_permissions,
 }
 
 
@@ -259,7 +246,7 @@ teams_persmissions = [
     "delete_teammembership",
 ]
 
-verification_permissions = ["change_verification"]
+verification_permissions = ["process_verification"]
 
 
 ###############################################################################
