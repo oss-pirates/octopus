@@ -46,14 +46,11 @@ def test_verification__create__cancels_previous(person, user):
     assert old.status == Verification.CANCELLED
 
 
-def test_verification__approve(person, user_factory):
-    creator = user_factory()
-    approver = user_factory()
-    verification = Verification.create(person, creator)
+def test_verification__approve(verification, user, person, approver):
     verification.approve(approver)
     verification.refresh_from_db()
     assert verification.status == Verification.APPROVED
-    assert verification.created_by == creator
+    assert verification.created_by == user
     assert verification.approved_by == approver
     assert PersonEvent.objects.filter(
         person=person,
@@ -65,52 +62,39 @@ def test_verification__approve(person, user_factory):
     ).exists()
 
 
-def test_verification__approve__already_approved(person, user_factory):
-    creator = user_factory()
-    approver = user_factory()
-    verification = Verification.create(person, creator)
+def test_verification__approve__already_approved(verification, approver):
     verification.approve(approver)
     verification.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
         verification.approve(approver)
 
 
-def test_verification__approve__already_cancelled(person, user_factory):
-    creator = user_factory()
-    approver = user_factory()
-    verification = Verification.create(person, creator)
-    verification.cancel(creator)
+def test_verification__approve__already_cancelled(verification, user, approver):
+    verification.cancel(user)
     verification.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
         verification.approve(approver)
 
 
-def test_verification__approve__no_self_approvals(person, user_factory):
-    user = user_factory(person=person)
-    verification = Verification.create(person, user)
+def test_verification__approve__no_self_approvals(verification, user):
     with pytest.raises(ValueError):
         verification.approve(user)
 
 
-def test_verification__cancel(person, user):
-    verification = Verification.create(person, user)
+def test_verification__cancel(verification, user):
     verification.cancel(user)
     verification.refresh_from_db(fields=["status"])
     assert verification.status == Verification.CANCELLED
 
 
-def test_verification__cancel__already_approved(person, user_factory):
-    creator = user_factory()
-    approver = user_factory()
-    verification = Verification.create(person, creator)
+def test_verification__cancel__already_approved(verification, approver, user):
     verification.approve(approver)
     verification.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
-        verification.cancel(creator)
+        verification.cancel(user)
 
 
-def test_verification__cancel__already_cancelled(person, user):
-    verification = Verification.create(person, user)
+def test_verification__cancel__already_cancelled(verification, user):
     verification.cancel(user)
     verification.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
