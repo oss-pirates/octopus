@@ -1,10 +1,11 @@
 import logging
 
-from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import FormView
+
+from octopus.utils import running_in_test_env
 
 from .forms import VerificationProcessForm
 from .models import Verification
@@ -50,7 +51,7 @@ class VerificationProcessView(FormView):
         context.update(self.kwargs["admin_site"].each_context(self.request))
         context["verification"] = self.verification
 
-        if settings.OCTOPUS_ENV in ["dev", "test"]:
+        if running_in_test_env():
             context["form"].fields[
                 "provided_secret_key"
             ].help_text = "AUTOMATICKY VYPLNĚN POUZE V TESTOVACÍ CHOBOTNICI!"
@@ -58,7 +59,8 @@ class VerificationProcessView(FormView):
         return context
 
     def get_initial(self):
-        person = self.verification.person
+        verification = self.get_verification()
+        person = verification.person
 
         initial = super().get_initial()
         initial["official_first_name"] = person.official_first_name
@@ -67,8 +69,8 @@ class VerificationProcessView(FormView):
         initial["degree_after_name"] = person.degree_after_name
         initial["birth_date"] = person.birth_date
 
-        if settings.OCTOPUS_ENV in ["dev", "test"]:
-            initial["provided_secret_key"] = self.verification.secret_key
+        if running_in_test_env():
+            initial["provided_secret_key"] = verification.secret_key
 
         return initial
 

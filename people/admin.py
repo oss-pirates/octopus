@@ -1,11 +1,8 @@
 from django.conf import settings
 from django.contrib import admin
-from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
-
-from applications.models import Verification
 
 from .filters import (
     DistrictListFilter,
@@ -209,15 +206,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 instance.set_by = request.user
             instance.save()
         formset.save_m2m()
-
-    def response_change(self, request, obj):
-        if "_create_verification" in request.POST:
-            Verification.create(obj, request.user, "vytvořena v Chobotnici")
-            self.message_user(request, f"Žádost o ověření osoby {obj} byla vytvořena.")
-            return HttpResponseRedirect(
-                reverse("admin:applications_verification_changelist")
-            )
-        return super().response_change(request, obj)
 
     def colored_status(self, obj):
         return format_html(

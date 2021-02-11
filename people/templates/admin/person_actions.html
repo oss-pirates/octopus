@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
+  &rsaquo; <a href="{% url "admin:app_list" "people" %}">lidé</a>
+  &rsaquo; <a href="{% url "admin:people_person_changelist" %}">Lidé</a>
+  &rsaquo; <a href="{% url "admin:people_person_change" object_id=person.id %}">{{ person }}</a>
+  &rsaquo; Akce
+</div>
+{% endblock %}
+
+{% block content %}
+
+<h1>osoba: akce</h1>
+
+<form method="post">
+  {% csrf_token %}
+  <input type="submit" value="vytvořit žádost o ověření" name="_create_verification">
+</form>
+<br>
+
+{% if running_in_test_env %}
+  <br>
+  <hr>
+  <br>
+  <h2>Testovací akce</h2>
+  <p>Dostupné jen v testovací Chobotnici!</p>
+  <br>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="submit" value="vytvořit žádost stát se RegP" name="_create_supporter_application">
+  </form>
+{% endif %}
+
+{% endblock %}

@@ -1,7 +1,8 @@
 from django.contrib.admin import AdminSite
 from django.urls import path
 
-from applications.views import VerificationProcessView
+from applications.views import SupporterApplicationProcessView, VerificationProcessView
+from people.views import PersonActionsView
 
 from .views import HelpView, LDAPGroupsView, UserGroupsChangeView
 
@@ -44,6 +45,22 @@ class OctopusAdminSite(AdminSite):
                 self.admin_view(VerificationProcessView.as_view()),
                 {"admin_site": self},
                 name="verification_process",
+            )
+        )
+        urls.append(
+            path(
+                "supporter_application_process/<int:id>/",
+                self.admin_view(SupporterApplicationProcessView.as_view()),
+                {"admin_site": self},
+                name="supporter_application_process",
+            )
+        )
+        urls.append(
+            path(
+                "person_actions/<int:pk>/",
+                self.admin_view(PersonActionsView.as_view()),
+                {"admin_site": self},
+                name="person_actions",
             )
         )
         return urls
