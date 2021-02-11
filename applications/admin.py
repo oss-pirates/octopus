@@ -3,29 +3,66 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
-from .models import Verification
+from .models import SupporterApplication, Verification
 
-STATUS_COLORS = {
-    Verification.NEW: "EE8800",
-    Verification.APPROVED: "008800",
-    Verification.CANCELLED: "888888",
-}
+COLOR_NEW = "EE8800"
+COLOR_APPROVED = "008800"
+COLOR_CANCELLED = "888888"
+
+
+class ExtraFieldsMixin:
+    def detail_link(self, obj):
+        return "detail"
+
+    detail_link.short_description = "detail"
+
+    def person_link(self, obj):
+        return format_html(
+            '<a href="{}">{}</a>',
+            reverse("admin:people_person_change", args=(obj.person.id,)),
+            obj.person,
+        )
+
+    person_link.short_description = "Osoba"
+
+    def is_verified(self, obj):
+        return obj.person.is_verified
+
+    is_verified.short_description = "ověřena"
+    is_verified.boolean = True
+
+    def colored_status(self, obj):
+        return format_html(
+            '<span style="color: #{};">{}</span>',
+            self.STATUS_COLORS[obj.status],
+            obj.get_status_display(),
+        )
+
+    colored_status.short_description = "status"
+    colored_status.admin_order_field = "status"
 
 
 @admin.register(Verification)
-class VerificationAdmin(SimpleHistoryAdmin):
+class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
+    STATUS_COLORS = {
+        Verification.NEW: COLOR_NEW,
+        Verification.APPROVED: COLOR_APPROVED,
+        Verification.CANCELLED: COLOR_CANCELLED,
+    }
+
     actions = None
     preserve_filters = True
     history_list_display = ("colored_status",)
     list_display = (
         "colored_status",
-        "person",
+        "person_link",
         "created_by",
         "approved_by",
         "created_at",
         "changed_at",
+        "detail_link",
     )
-    list_display_links = ("person",)
+    list_display_links = ("detail_link",)
     list_filter = ("status",)
     fields = (
         "colored_status",
@@ -61,16 +98,6 @@ class VerificationAdmin(SimpleHistoryAdmin):
             return list(fields) + ["process_link"]
         return fields
 
-    def colored_status(self, obj):
-        return format_html(
-            '<span style="color: #{};">{}</span>',
-            STATUS_COLORS[obj.status],
-            obj.get_status_display(),
-        )
-
-    colored_status.short_description = "status"
-    colored_status.admin_order_field = "status"
-
     def process_link(self, obj):
         if obj.status == Verification.NEW:
             return format_html(
@@ -81,11 +108,70 @@ class VerificationAdmin(SimpleHistoryAdmin):
 
     process_link.short_description = "akce"
 
-    def person_link(self, obj):
-        return format_html(
-            '<a href="{}">{}</a>',
-            reverse("admin:people_person_change", args=(obj.person.id,)),
-            obj.person,
-        )
 
-    person_link.short_description = "Osoba"
+@admin.register(SupporterApplication)
+class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
+    STATUS_COLORS = {
+        SupporterApplication.NEW: COLOR_NEW,
+        SupporterApplication.APPROVED: COLOR_APPROVED,
+        SupporterApplication.CANCELLED: COLOR_CANCELLED,
+    }
+
+    actions = None
+    preserve_filters = True
+    history_list_display = ("colored_status",)
+    list_display = (
+        "colored_status",
+        "person_link",
+        "is_verified",
+        "team",
+        "created_by",
+        "approved_by",
+        "created_at",
+        "changed_at",
+        "detail_link",
+    )
+    list_display_links = ("detail_link",)
+    list_filter = ("status",)
+    fields = (
+        "colored_status",
+        "created_by",
+        "created_at",
+        "person_link",
+        "is_verified",
+        "team",
+        "approved_by",
+        "changed_at",
+    )
+    readonly_fields = fields
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        config = request.user.get_active_group_config()
+        if config.limit_by_region:
+            qs = qs.filter(team__in=config.get_user_regions(request.user))
+        if config.limit_by_district:
+            qs = qs.filter(team__in=config.get_user_districts(request.user))
+        return qs
+
+    def get_list_display(self, request):
+        list_display = super().get_list_display(request)
+        if request.user.has_perm("applications.process_supporter"):
+            return ["process_link"] + list(list_display)
+        return list_display
+
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request)
+        if request.user.has_perm("applications.process_supporter"):
+            return list(fields) + ["process_link"]
+        return fields
+
+    def process_link(self, obj):
+        if obj.status == SupporterApplication.NEW:
+            return format_html(
+                '<a href="{}">zpracovat</a>',
+                reverse("admin:supporter_application_process", args=(obj.id,)),
+            )
+        return "-"
+
+    process_link.short_description = "akce"
