@@ -4,14 +4,10 @@ from .models import Person, PersonEvent
 
 MANUAL_EVENTS = [
     PersonEvent.VERIFICATION_CANCELLED,
-    PersonEvent.VERIFICATION_DONE,  # TODO tohle je tu jen dočasně na hraní
-    PersonEvent.SUPPORTER_ACCEPTED,
     PersonEvent.SUPPORTER_END,
     PersonEvent.SUPPORTER_BAN,
     PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
     PersonEvent.SUPPORTER_SUSPENSION_END,
-    PersonEvent.MEMBERSHIP_ACCEPTED,
-    PersonEvent.MEMBERSHIP_APPLICATION,
     PersonEvent.MEMBERSHIP_END,
     PersonEvent.MEMBERSHIP_EXPULSED,
     PersonEvent.MEMBERSHIP_BAN,
