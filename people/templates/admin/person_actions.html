@@ -38,6 +38,18 @@
         {% endfor %}
       </select>
       <input type="submit" value="vytvořit žádost stát se RegP" name="_create_supporter_application">
+      <br>
+    {% endif %}
+
+    {% if supporter_application_available %}
+      <br>
+      <br>
+      <select name="team_id">
+        {% for team in teams %}
+          <option value="{{ team.id }}">{{ team }}</option>
+        {% endfor %}
+      </select>
+      <input type="submit" value="vytvořit žádost stát se členem" name="_create_supporter_application" disabled="disabled">
     {% endif %}
   </form>
 {% endif %}
