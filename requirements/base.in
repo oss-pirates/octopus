@@ -11,3 +11,4 @@ sentry-sdk
 ipython
 mysqlclient
 SQLAlchemy
+python-ldap
