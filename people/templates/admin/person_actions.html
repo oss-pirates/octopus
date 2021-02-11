@@ -32,7 +32,7 @@
     {% csrf_token %}
 
     {% if supporter_application_available %}
-      <select name="team_id">
+      <select name="supporter_team_id">
         {% for team in teams %}
           <option value="{{ team.id }}">{{ team }}</option>
         {% endfor %}
@@ -44,12 +44,12 @@
     {% if supporter_application_available %}
       <br>
       <br>
-      <select name="team_id">
+      <select name="member_team_id">
         {% for team in teams %}
           <option value="{{ team.id }}">{{ team }}</option>
         {% endfor %}
       </select>
-      <input type="submit" value="vytvořit žádost stát se členem" name="_create_supporter_application" disabled="disabled">
+      <input type="submit" value="vytvořit žádost stát se členem" name="_create_member_application" disabled="disabled">
     {% endif %}
   </form>
 {% endif %}

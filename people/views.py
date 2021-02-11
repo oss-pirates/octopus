@@ -42,7 +42,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             return redirect("admin:applications_verification_changelist")
 
         if "_create_supporter_application" in request.POST:
-            team = Team.objects.get(id=int(request.POST.get("team_id")))
+            team = Team.objects.get(id=int(request.POST.get("supporter_team_id")))
             SupporterApplication.create(
                 person, team, request.user, "vytvořena v Chobotnici"
             )
