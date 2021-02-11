@@ -238,6 +238,7 @@ default_permissions = [
     "view_team",
     "view_teammembership",
     "view_verification",
+    "view_supporterapplication",
 ]
 
 teams_persmissions = [
@@ -245,8 +246,6 @@ teams_persmissions = [
     "add_teammembership",
     "delete_teammembership",
 ]
-
-verification_permissions = ["process_verification"]
 
 
 ###############################################################################
@@ -278,8 +277,7 @@ GROUPS = {
             permissions=(
                 default_permissions
                 + teams_persmissions
-                + verification_permissions
-                + ["add_personevent"]
+                + ["add_personevent", "process_verification", "process_supporter"]
             ),
             table_column=COL_AO,
         ),
@@ -307,7 +305,9 @@ GROUPS = {
                 MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_3),
                 MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_4),
             },
-            permissions=default_permissions + verification_permissions,
+            permissions=(
+                default_permissions + ["process_verification", "process_supporter"]
+            ),
             table_column=COL_PKS_PMS,
             limit_by_region=True,
         ),
@@ -320,7 +320,9 @@ GROUPS = {
                 MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_3),
                 MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_4),
             },
-            permissions=default_permissions + verification_permissions,
+            permissions=(
+                default_permissions + ["process_verification", "process_supporter"]
+            ),
             table_column=COL_PKS_PMS,
             limit_by_district=True,
         ),

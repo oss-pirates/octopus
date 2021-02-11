@@ -4,9 +4,9 @@ from django.contrib.auth.models import Group
 pytestmark = pytest.mark.django_db
 
 from organization.models import TeamMembership
-from people.models import PersonEvent
+from people.models import Person, PersonEvent
 
-from ..models import Verification
+from ..models import SupporterApplication, Verification
 
 
 @pytest.fixture
@@ -153,3 +153,214 @@ def test_verification__can_process__region_by_pms(
     )
     team_membership_factory(person=verification.person, team=teams_set[person_team])
     assert verification.can_process(approver) is expected
+
+
+def test_supporter_application__create_incorrectly(person):
+    with pytest.raises(RuntimeError):
+        SupporterApplication.objects.create(person=person)
+
+
+def test_supporter_application__create(person, teams_set, user):
+    application = SupporterApplication.create(person, teams_set["ks_a"], user)
+    assert application.status == SupporterApplication.NEW
+    assert application.person == person
+    assert application.team == teams_set["ks_a"]
+    assert application.created_by == user
+    assert PersonEvent.objects.filter(
+        person=person,
+        set_by=user,
+        date=application.created_at.date(),
+        event=PersonEvent.SUPPORTER_APPLIED,
+        note=None,
+        is_auto=False,
+    ).exists()
+
+
+def test_supporter_application__create__with_note(person, teams_set, user):
+    SupporterApplication.create(person, teams_set["ks_a"], user, note="best in tests")
+    assert PersonEvent.objects.filter(person=person, note="best in tests").exists()
+
+
+@pytest.mark.parametrize("team_key", ["ks_a", "ms_b"])
+def test_supporter_application__create__allowed_team_type(
+    person, teams_set, user, team_key
+):
+    try:
+        SupporterApplication.create(person, teams_set[team_key], user)
+    except:
+        pytest.fail()
+
+
+# namátkový test pár možností
+@pytest.mark.parametrize("team_key", ["kf_a", "mf_b", "cf", "pks_b"])
+def test_supporter_application__create__wrong_team_type(
+    person, teams_set, user, team_key
+):
+    with pytest.raises(ValueError):
+        SupporterApplication.create(person, teams_set[team_key], user)
+
+
+def test_supporter_application__create__has_new_application(person, teams_set, user):
+    SupporterApplication.create(person, teams_set["ks_a"], user)
+    with pytest.raises(ValueError) as excinfo:
+        SupporterApplication.create(person, teams_set["ks_a"], user)
+    assert str(excinfo.value) == "Žádost stát se RegP pro danou osobu již existuje."
+
+
+@pytest.mark.parametrize(
+    "old_status", [SupporterApplication.APPROVED, SupporterApplication.CANCELLED]
+)
+def test_supporter_application__create__has_old_application(
+    person, teams_set, user, old_status
+):
+    application = SupporterApplication.create(person, teams_set["ks_a"], user)
+    application.status = old_status
+    application.save()
+    try:
+        SupporterApplication.create(person, teams_set["ks_a"], user)
+    except:
+        pytest.fail()
+
+
+@pytest.mark.parametrize(
+    "person_status",
+    [
+        Person.SUPPORTER,
+        Person.MEMBER,
+        Person.SUSPENDED_SUPPORTER,
+        Person.SUSPENDED_MEMBER,
+        Person.DEAD,
+    ],
+)
+def test_supporter_application__create__wrong_person_status(
+    person_factory, user, teams_set, person_status
+):
+    person = person_factory(status=person_status)
+    with pytest.raises(ValueError) as excinfo:
+        SupporterApplication.create(person, teams_set["ks_a"], user)
+    assert (
+        str(excinfo.value)
+        == "Žádost stát se RegP je omezena pouze na osoby se statusem 'osoba'."
+    )
+
+
+def test_supporter_application__cancel(supporter_application, user):
+    supporter_application.cancel(user)
+    supporter_application.refresh_from_db(fields=["status"])
+    assert supporter_application.status == SupporterApplication.CANCELLED
+
+
+def test_supporter_application__cancel__already_approved(
+    supporter_application, user, approver
+):
+    supporter_application.approve(approver)
+    supporter_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        supporter_application.cancel(user)
+
+
+def test_supporter_application__cancel__already_cancelled(supporter_application, user):
+    supporter_application.cancel(user)
+    supporter_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        supporter_application.cancel(user)
+
+
+def test_supporter_application__approve(supporter_application, person, user, approver):
+    supporter_application.approve(approver)
+    supporter_application.refresh_from_db()
+    assert supporter_application.status == SupporterApplication.APPROVED
+    assert supporter_application.created_by == user
+    assert supporter_application.approved_by == approver
+    assert PersonEvent.objects.filter(
+        person=person,
+        set_by=approver,
+        date=supporter_application.changed_at.date(),
+        event=PersonEvent.SUPPORTER_ACCEPTED,
+        note=None,
+        is_auto=False,
+    ).exists()
+
+
+def test_supporter_application__approve__already_approved(
+    supporter_application, approver
+):
+    supporter_application.approve(approver)
+    supporter_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        supporter_application.approve(approver)
+
+
+def test_supporter_application__approve__already_cancelled(
+    supporter_application, approver, user
+):
+    supporter_application.cancel(user)
+    supporter_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        supporter_application.approve(approver)
+
+
+def test_supporter_application__can_process__no_permission(
+    supporter_application, approver
+):
+    assert supporter_application.can_process(approver) is False
+
+
+def test_supporter_application__can_process__ao_admin(supporter_application, approver):
+    approver.set_active_group(Group.objects.get(name="Správce AO"))
+    assert supporter_application.can_process(approver) is True
+
+
+def test_supporter_application__can_process__to_admin(supporter_application, approver):
+    approver.set_active_group(Group.objects.get(name="Admin TO"))
+    assert supporter_application.can_process(approver) is False
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("ks_a", True),
+        ("ks_b", False),
+        ("ms_a", False),
+        ("ms_b", False),
+    ],
+)
+def test_supporter_application__can_process__pks(
+    supporter_application_factory,
+    approver,
+    team_membership_factory,
+    teams_set,
+    team_key,
+    expected,
+):
+    approver.set_active_group(Group.objects.get(name="Člen PKS"))
+    team_membership_factory(
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+    )
+    supporter_application = supporter_application_factory(team=teams_set[team_key])
+    assert supporter_application.can_process(approver) is expected
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("ks_a", False),
+        ("ks_b", False),
+        ("ms_a", True),
+        ("ms_b", False),
+    ],
+)
+def test_supporter_application__can_process__pms(
+    supporter_application_factory,
+    approver,
+    team_membership_factory,
+    teams_set,
+    team_key,
+    expected,
+):
+    approver.set_active_group(Group.objects.get(name="Člen PMS"))
+    team_membership_factory(
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+    )
+    supporter_application = supporter_application_factory(team=teams_set[team_key])
+    assert supporter_application.can_process(approver) is expected
