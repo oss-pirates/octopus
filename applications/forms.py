@@ -15,3 +15,11 @@ class VerificationProcessForm(forms.Form):
         label="údaje souhlasí s dokladem totožnosti", initial=False, required=True
     )
     provided_secret_key = forms.IntegerField(label="ověřovací kód", required=True)
+
+
+class SupporterApplicationProcessForm(forms.Form):
+    values_are_correct = forms.BooleanField(
+        label="ověřil*a jsem že osoba zná a podporuje ideové cíle strany",
+        initial=False,
+        required=True,
+    )

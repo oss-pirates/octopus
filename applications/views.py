@@ -7,8 +7,8 @@ from django.views.generic import FormView
 
 from octopus.utils import running_in_test_env
 
-from .forms import VerificationProcessForm
-from .models import Verification
+from .forms import SupporterApplicationProcessForm, VerificationProcessForm
+from .models import SupporterApplication, Verification
 
 logger = logging.getLogger()
 
@@ -99,5 +99,61 @@ class VerificationProcessView(FormView):
 
         messages.success(
             self.request, f"Ověření identity {verification.person} proběhlo úspěšně"
+        )
+        return super().form_valid(form)
+
+
+class SupporterApplicationProcessView(FormView):
+    template_name = "admin/supporter_application_process.html"
+    form_class = SupporterApplicationProcessForm
+
+    def get_success_url(self):
+        return reverse("admin:applications_supporterapplication_changelist")
+
+    def get_supporter_application(self):
+        return SupporterApplication.objects.select_related("person", "team").get(
+            id=self.kwargs["id"]
+        )
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.application = self.get_supporter_application()
+        except SupporterApplication.DoesNotExist:
+            logger.exception("SupporterApplication does not exists.")
+            messages.warning(self.request, "Žádost neexistuje.")
+            return redirect(self.get_success_url())
+
+        if not self.application.can_process(self.request.user):
+            logger.warning(
+                "Missing permissions for processing supporter application.",
+                extra={
+                    "user_id": self.request.user.id,
+                    "supporter_application_id": self.kwargs["id"],
+                },
+            )
+            messages.warning(
+                self.request, "Nemáte oprávnění ke zpracování této žádosti."
+            )
+            return redirect(self.get_success_url())
+
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["application"] = self.application
+        return context
+
+    def form_valid(self, form):
+        application = self.get_supporter_application()
+
+        try:
+            application.approve(self.request.user)
+        except ValueError as err:
+            form.add_error(None, str(err))
+            return self.form_invalid(form)
+
+        messages.success(
+            self.request, f"Registrace příznivce {application.person} proběhla úspěšně"
         )
         return super().form_valid(form)
