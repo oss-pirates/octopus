@@ -296,3 +296,8 @@ class SupporterApplication(models.Model):
             return self.team in config.get_user_districts(user)
 
         return True
+
+    def full_team_name(self):
+        if self.team.type == Team.MS:
+            return f"{self.team.parent} - {self.team}"
+        return f"{self.team}"

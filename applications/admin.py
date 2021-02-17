@@ -3,6 +3,8 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
+from organization.models import Team
+
 from .models import SupporterApplication, Verification
 
 COLOR_NEW = "EE8800"
@@ -124,7 +126,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "colored_status",
         "person_link",
         "is_verified",
-        "team",
+        "team_with_region",
         "created_by",
         "approved_by",
         "created_at",
@@ -139,7 +141,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "created_at",
         "person_link",
         "is_verified",
-        "team",
+        "team_with_region",
         "approved_by",
         "changed_at",
     )
@@ -175,3 +177,8 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         return "-"
 
     process_link.short_description = "akce"
+
+    def team_with_region(self, obj):
+        return obj.full_team_name()
+
+    team_with_region.short_description = "oblastní sdružení"
