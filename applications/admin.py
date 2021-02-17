@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.db.models import Q
 from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
@@ -150,10 +151,27 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         config = request.user.get_active_group_config()
+
+        # poznačíme si teamy které může uživatel procesovat (pokud má nějaké
+        # omezení) kvůli vypsání `process_link`
+        self._process_teams = None
+
+        # uživatelé s omezením na KS či MS mohou vidět žádosti pro celé KS a
+        # podřízená MS
+        regions = None
+
         if config.limit_by_region:
-            qs = qs.filter(team__in=config.get_user_regions(request.user))
+            regions = config.get_user_regions(request.user)
+            self._process_teams = regions
+
         if config.limit_by_district:
-            qs = qs.filter(team__in=config.get_user_districts(request.user))
+            districts = config.get_user_districts(request.user)
+            regions = [d.parent for d in districts]
+            self._process_teams = districts
+
+        if regions is not None:
+            qs = qs.filter(Q(team__in=regions) | Q(team__parent__in=regions))
+
         return qs
 
     def get_list_display(self, request):
@@ -170,10 +188,11 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
 
     def process_link(self, obj):
         if obj.status == SupporterApplication.NEW:
-            return format_html(
-                '<a href="{}">zpracovat</a>',
-                reverse("admin:supporter_application_process", args=(obj.id,)),
-            )
+            if self._process_teams is None or obj.team in self._process_teams:
+                return format_html(
+                    '<a href="{}">zpracovat</a>',
+                    reverse("admin:supporter_application_process", args=(obj.id,)),
+                )
         return "-"
 
     process_link.short_description = "akce"

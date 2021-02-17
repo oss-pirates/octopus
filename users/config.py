@@ -4,7 +4,6 @@ from operator import or_
 
 from django.db.models import Q
 
-from applications.models import Verification
 from organization.models import Team, TeamMembership
 from people.models import MemberProxy, Person, PersonEvent, SupporterProxy
 
