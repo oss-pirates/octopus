@@ -196,3 +196,17 @@ class TeamMembership(models.Model):
             TeamMembership.objects.get_or_create(
                 team=self.team, role=TeamMembership.MEMBER, person=self.person
             )
+
+        # MS_REGP -> KS_REGP
+        if self.team.type == Team.MS_REGP and self.role == TeamMembership.MEMBER:
+            try:
+                team = Team.objects.get(
+                    type=Team.KS_REGP, parent=self.team.parent.parent
+                )
+                TeamMembership.objects.get_or_create(
+                    team=team, role=TeamMembership.MEMBER, person=self.person
+                )
+            except Team.DoesNotExist:
+                logger.error(
+                    "Missing KS_REGP for MS_REGP ID %s: %s", self.team.id, self.team
+                )
