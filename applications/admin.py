@@ -6,6 +6,7 @@ from simple_history.admin import SimpleHistoryAdmin
 
 from organization.models import Team
 
+from .filters import SupporterApplicationRegionListFilter, VerificationRegionListFilter
 from .models import SupporterApplication, Verification
 
 COLOR_NEW = "EE8800"
@@ -26,7 +27,7 @@ class ExtraFieldsMixin:
             obj.person,
         )
 
-    person_link.short_description = "Osoba"
+    person_link.short_description = "osoba"
 
     def is_verified(self, obj):
         return obj.person.is_verified
@@ -59,6 +60,7 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     list_display = (
         "colored_status",
         "person_link",
+        "person_region",
         "created_by",
         "approved_by",
         "created_at",
@@ -66,12 +68,13 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "detail_link",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status",)
+    list_filter = ("status", VerificationRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
         "created_at",
         "person_link",
+        "person_region",
         "approved_by",
         "changed_at",
     )
@@ -111,6 +114,14 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
 
     process_link.short_description = "akce"
 
+    def person_region(self, obj):
+        if obj.person.region:
+            return f"{obj.person.region}"
+        return format_html('<span style="color: #888888;">bez zařazení</span>')
+
+    person_region.short_description = "oblastní sdružení"
+    person_region.admin_order_field = "person__region"
+
 
 @admin.register(SupporterApplication)
 class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
@@ -135,7 +146,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "detail_link",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status",)
+    list_filter = ("status", SupporterApplicationRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
