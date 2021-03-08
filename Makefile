@@ -55,6 +55,11 @@ test:
 coverage:
 	${VENV}/bin/pytest --cov --cov-report term-missing
 
+upgrade-requirements:
+	(cd requirements && pip-compile -U base.in)
+	(cd requirements && pip-compile -U prod.in)
+	(cd requirements && pip-compile -U dev.in)
+
 .PHONY: help venv install install-hooks hooks run shell
 .PHONY: migrations migrate test coverage
 
