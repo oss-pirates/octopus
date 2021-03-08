@@ -72,8 +72,11 @@ nahrajete příkazem:
 
     python manage.py loaddata admin_interface_theme_pirati.json
 
-Logo chobotnice je umístěno v `octopus/admin/static/admin/octopus.png`. Je třeba
-ho uploadovat v nastavení tématu "Piráti".
+Logo chobotnice je umístěno v `octopus/admin/static/admin/chobotnice.png`. Je
+třeba ho uploadovat v nastavení tématu "Piráti".
+
+Je tam i `chobotnice-test.png` pro odlišení testovací instalace a
+`chobotnice-dev.png` pro lokální vývojovou verzi.
 
 ## Vývoj
 
