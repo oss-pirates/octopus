@@ -5,6 +5,7 @@ from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
 from organization.models import Team
+from people.models import Person
 
 from .filters import SupporterApplicationRegionListFilter, VerificationRegionListFilter
 from .models import SupporterApplication, Verification
@@ -60,6 +61,7 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     list_display = (
         "colored_status",
         "person_link",
+        "forum_link",
         "person_region",
         "created_by",
         "approved_by",
@@ -74,6 +76,7 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "created_by",
         "created_at",
         "person_link",
+        "forum_link",
         "person_region",
         "approved_by",
         "changed_at",
@@ -122,6 +125,11 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     person_region.short_description = "oblastní sdružení"
     person_region.admin_order_field = "person__region"
 
+    def forum_link(self, obj):
+        return obj.person.forum_link()
+
+    forum_link.short_description = Person.forum_link.short_description
+
 
 @admin.register(SupporterApplication)
 class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
@@ -138,6 +146,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "colored_status",
         "person_link",
         "is_verified",
+        "forum_link",
         "team_with_region",
         "created_by",
         "approved_by",
@@ -153,6 +162,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "created_at",
         "person_link",
         "is_verified",
+        "forum_link",
         "team_with_region",
         "approved_by",
         "changed_at",
@@ -212,3 +222,8 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         return obj.full_team_name()
 
     team_with_region.short_description = "oblastní sdružení"
+
+    def forum_link(self, obj):
+        return obj.person.forum_link()
+
+    forum_link.short_description = Person.forum_link.short_description
