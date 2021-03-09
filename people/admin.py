@@ -14,15 +14,6 @@ from .forms import HistoryPersonForm, MemberProxyForm, SupporterProxyForm
 from .inlines import PersonEventInline
 from .models import MemberProxy, Person, PersonEvent, SupporterProxy
 
-STATUS_COLORS = {
-    Person.PERSON: "333333",
-    Person.SUPPORTER: "0000AA",
-    Person.MEMBER: "008800",
-    Person.SUSPENDED_MEMBER: "EE8800",
-    Person.SUSPENDED_SUPPORTER: "FF0088",
-    Person.DEAD: "888888",
-}
-
 
 @admin.register(Person)
 class PeopleAdmin(SimpleHistoryAdmin):
@@ -206,29 +197,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 instance.set_by = request.user
             instance.save()
         formset.save_m2m()
-
-    def colored_status(self, obj):
-        return format_html(
-            '<span style="color: #{};">{}</span>',
-            STATUS_COLORS[obj.status],
-            obj.get_status_display(),
-        )
-
-    colored_status.short_description = "status"
-    colored_status.admin_order_field = "status"
-
-    def forum_link(self, obj):
-        if obj.forum_id:
-            return format_html(
-                '<a href="{}{}" target="_blank">{}</a>',
-                settings.FORUM_PROFILE_URL,
-                obj.forum_id,
-                obj.forum_id,
-            )
-        return "-"
-
-    forum_link.short_description = "ID ve fóru"
-    forum_link.admin_order_field = "forum_id"
 
     def team_info(self, obj):
         links = []

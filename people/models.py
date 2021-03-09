@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils.html import format_html
 
 from .utils import ProxyAwareHistoricalRecords, make_name
 
@@ -30,6 +31,15 @@ class Person(models.Model):
         (SUSPENDED_SUPPORTER, "PozRegP"),
         (DEAD, "nežije"),
     )
+
+    STATUS_COLORS = {
+        PERSON: "333333",
+        SUPPORTER: "0000AA",
+        MEMBER: "008800",
+        SUSPENDED_MEMBER: "EE8800",
+        SUSPENDED_SUPPORTER: "FF0088",
+        DEAD: "888888",
+    }
 
     NO = "no"
     YES = "yes"
@@ -301,6 +311,31 @@ class Person(models.Model):
             self.can_event_happen(PersonEvent.MEMBERSHIP_APPLIED)
             and not self.is_membership_banned
         )
+
+    # pomocné funkce pro admin
+
+    def colored_status(self):
+        return format_html(
+            '<span style="color: #{};">{}</span>',
+            self.STATUS_COLORS[self.status],
+            self.get_status_display(),
+        )
+
+    colored_status.short_description = "status"
+    colored_status.admin_order_field = "status"
+
+    def forum_link(self):
+        if self.forum_id:
+            return format_html(
+                '<a href="{}{}" target="_blank">{}</a>',
+                settings.FORUM_PROFILE_URL,
+                self.forum_id,
+                self.forum_id,
+            )
+        return "-"
+
+    forum_link.short_description = "ID ve fóru"
+    forum_link.admin_order_field = "forum_id"
 
 
 class MemberProxy(Person):
