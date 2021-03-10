@@ -15,6 +15,7 @@
 
 <h1>osoba: akce</h1>
 
+<h3>Žádost o ověření</h3>
 <form method="post">
   {% csrf_token %}
   <input type="submit" value="vytvořit žádost o ověření" name="_create_verification">
@@ -31,6 +32,7 @@
   <form method="post">
     {% csrf_token %}
 
+    <h3>Žádost stát se RegP</h3>
     {% if supporter_application_available %}
       <select name="supporter_team_id">
         {% for team in teams %}
@@ -39,17 +41,21 @@
       </select>
       <input type="submit" value="vytvořit žádost stát se RegP" name="_create_supporter_application">
       <br>
+    {% else %}
+      <p>Dostupné jen pro "osoby".</p>
     {% endif %}
 
-    {% if supporter_application_available %}
-      <br>
-      <br>
-      <select name="member_team_id">
+    <br>
+    <h3>Žádost stát se členem</h3>
+    {% if membership_application_available %}
+      <select name="membership_team_id">
         {% for team in teams %}
           <option value="{{ team.id }}">{{ team }}</option>
         {% endfor %}
       </select>
-      <input type="submit" value="vytvořit žádost stát se členem" name="_create_member_application" disabled="disabled">
+      <input type="submit" value="vytvořit žádost stát se členem" name="_create_membership_application">
+    {% else %}
+      <p>Dostupné jen pro "osoby" a "RegP".</p>
     {% endif %}
   </form>
 {% endif %}
