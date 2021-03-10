@@ -12,7 +12,7 @@ class VerificationRegionListFilter(RegionListFilter):
         return queryset
 
 
-class SupporterApplicationRegionListFilter(RegionListFilter):
+class ApplicationRegionListFilter(RegionListFilter):
     def queryset(self, request, queryset):
         if self.value():
             if self.value() == NONE:

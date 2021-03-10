@@ -4,11 +4,10 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
-from organization.models import Team
 from people.models import Person
 
-from .filters import SupporterApplicationRegionListFilter, VerificationRegionListFilter
-from .models import SupporterApplication, Verification
+from .filters import ApplicationRegionListFilter, VerificationRegionListFilter
+from .models import MembershipApplication, SupporterApplication, Verification
 
 COLOR_NEW = "EE8800"
 COLOR_APPROVED = "008800"
@@ -45,6 +44,16 @@ class ExtraFieldsMixin:
 
     colored_status.short_description = "status"
     colored_status.admin_order_field = "status"
+
+    def team_with_region(self, obj):
+        return obj.full_team_name()
+
+    team_with_region.short_description = "oblastní sdružení"
+
+    def forum_link(self, obj):
+        return obj.person.forum_link()
+
+    forum_link.short_description = Person.forum_link.short_description
 
 
 @admin.register(Verification)
@@ -125,11 +134,6 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     person_region.short_description = "oblastní sdružení"
     person_region.admin_order_field = "person__region"
 
-    def forum_link(self, obj):
-        return obj.person.forum_link()
-
-    forum_link.short_description = Person.forum_link.short_description
-
 
 @admin.register(SupporterApplication)
 class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
@@ -155,7 +159,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "detail_link",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status", SupporterApplicationRegionListFilter)
+    list_filter = ("status", ApplicationRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
@@ -218,12 +222,98 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
 
     process_link.short_description = "akce"
 
-    def team_with_region(self, obj):
-        return obj.full_team_name()
 
-    team_with_region.short_description = "oblastní sdružení"
+@admin.register(MembershipApplication)
+class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
+    STATUS_COLORS = {
+        MembershipApplication.NEW: COLOR_NEW,
+        MembershipApplication.APPROVED: COLOR_APPROVED,
+        MembershipApplication.CANCELLED: COLOR_CANCELLED,
+    }
 
-    def forum_link(self, obj):
-        return obj.person.forum_link()
+    actions = None
+    preserve_filters = True
+    history_list_display = ("colored_status",)
+    list_display = (
+        "colored_status",
+        "person_link",
+        "is_verified",
+        "application_exists",
+        "forum_link",
+        "team_with_region",
+        "created_by",
+        "approved_by",
+        "created_at",
+        "changed_at",
+        "detail_link",
+    )
+    list_display_links = ("detail_link",)
+    list_filter = ("status", ApplicationRegionListFilter)
+    fields = (
+        "colored_status",
+        "created_by",
+        "created_at",
+        "person_link",
+        "is_verified",
+        "application_exists",
+        "forum_link",
+        "team_with_region",
+        "approved_by",
+        "changed_at",
+    )
+    readonly_fields = fields
 
-    forum_link.short_description = Person.forum_link.short_description
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        config = request.user.get_active_group_config()
+
+        # poznačíme si teamy které může uživatel procesovat (pokud má nějaké
+        # omezení) kvůli vypsání `process_link`
+        self._process_teams = None
+
+        # uživatelé s omezením na KS či MS mohou vidět žádosti pro celé KS a
+        # podřízená MS
+        regions = None
+
+        if config.limit_by_region:
+            regions = config.get_user_regions(request.user)
+            self._process_teams = regions
+
+        if config.limit_by_district:
+            districts = config.get_user_districts(request.user)
+            regions = [d.parent for d in districts]
+            self._process_teams = districts
+
+        if regions is not None:
+            qs = qs.filter(Q(team__in=regions) | Q(team__parent__in=regions))
+
+        return qs
+
+    def get_list_display(self, request):
+        list_display = super().get_list_display(request)
+        if request.user.has_perm("applications.process_membership"):
+            return ["process_link"] + list(list_display)
+        return list_display
+
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request)
+        if request.user.has_perm("applications.process_membership"):
+            return list(fields) + ["process_link"]
+        return fields
+
+    def process_link(self, obj):
+        if obj.status == MembershipApplication.NEW:
+            if self._process_teams is None or obj.team in self._process_teams:
+                return format_html(
+                    '<a href="{}">zpracovat</a>',
+                    reverse("admin:membership_application_process", args=(obj.id,)),
+                )
+        return "-"
+
+    process_link.short_description = "akce"
+
+    def application_exists(self, obj):
+        return obj.person.application_exists in [Person.YES, Person.SCAN]
+
+    application_exists.short_description = "přihláška"
+    application_exists.boolean = True

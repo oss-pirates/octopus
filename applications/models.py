@@ -187,7 +187,7 @@ class SupporterApplication(models.Model):
     )
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="ověřil*a",
+        verbose_name="schválil*a",
         on_delete=models.PROTECT,
         related_name="approved_supporter_applications",
         related_query_name="approved_supporter_application",
@@ -338,7 +338,7 @@ class MembershipApplication(models.Model):
     )
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="ověřil*a",
+        verbose_name="schválil*a",
         on_delete=models.PROTECT,
         related_name="approved_membership_applications",
         related_query_name="approved_membership_application",
