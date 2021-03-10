@@ -6,7 +6,7 @@ pytestmark = pytest.mark.django_db
 from organization.models import TeamMembership
 from people.models import Person, PersonEvent
 
-from ..models import SupporterApplication, Verification
+from ..models import MembershipApplication, SupporterApplication, Verification
 
 
 @pytest.fixture
@@ -364,3 +364,221 @@ def test_supporter_application__can_process__pms(
     )
     supporter_application = supporter_application_factory(team=teams_set[team_key])
     assert supporter_application.can_process(approver) is expected
+
+
+def test_membership_application__create_incorrectly(person):
+    with pytest.raises(RuntimeError):
+        MembershipApplication.objects.create(person=person)
+
+
+def test_membership_application__create(person, teams_set, user):
+    application = MembershipApplication.create(person, teams_set["ks_a"], user)
+    assert application.status == MembershipApplication.NEW
+    assert application.person == person
+    assert application.team == teams_set["ks_a"]
+    assert application.created_by == user
+    assert PersonEvent.objects.filter(
+        person=person,
+        set_by=user,
+        date=application.created_at.date(),
+        event=PersonEvent.MEMBERSHIP_APPLIED,
+        note=None,
+        is_auto=False,
+    ).exists()
+
+
+def test_membership_application__create__with_note(person, teams_set, user):
+    MembershipApplication.create(person, teams_set["ks_a"], user, note="testing it")
+    assert PersonEvent.objects.filter(person=person, note="testing it").exists()
+
+
+@pytest.mark.parametrize("team_key", ["ks_a", "ms_b"])
+def test_membership_application__create__allowed_team_type(
+    person, teams_set, user, team_key
+):
+    try:
+        MembershipApplication.create(person, teams_set[team_key], user)
+    except:
+        pytest.fail()
+
+
+# namátkový test pár možností
+@pytest.mark.parametrize("team_key", ["kf_a", "mf_b", "cf", "pks_b"])
+def test_membership_application__create__wrong_team_type(
+    person, teams_set, user, team_key
+):
+    with pytest.raises(ValueError):
+        MembershipApplication.create(person, teams_set[team_key], user)
+
+
+def test_membership_application__create__has_new_application(person, teams_set, user):
+    MembershipApplication.create(person, teams_set["ks_a"], user)
+    with pytest.raises(ValueError) as excinfo:
+        MembershipApplication.create(person, teams_set["ks_a"], user)
+    assert str(excinfo.value) == "Žádost stát se členem pro danou osobu již existuje."
+
+
+@pytest.mark.parametrize(
+    "old_status", [MembershipApplication.APPROVED, MembershipApplication.CANCELLED]
+)
+def test_membership_application__create__has_old_application(
+    person, teams_set, user, old_status
+):
+    application = MembershipApplication.create(person, teams_set["ks_a"], user)
+    application.status = old_status
+    application.save()
+    try:
+        MembershipApplication.create(person, teams_set["ks_a"], user)
+    except:
+        pytest.fail()
+
+
+@pytest.mark.parametrize(
+    "person_status",
+    [
+        Person.MEMBER,
+        Person.SUSPENDED_SUPPORTER,
+        Person.SUSPENDED_MEMBER,
+        Person.DEAD,
+    ],
+)
+def test_membership_application__create__wrong_person_status(
+    person_factory, user, teams_set, person_status
+):
+    person = person_factory(status=person_status)
+    with pytest.raises(ValueError) as excinfo:
+        MembershipApplication.create(person, teams_set["ks_a"], user)
+    assert (
+        str(excinfo.value)
+        == "Žádost stát se členem je omezena pouze na osoby se statusem 'osoba' nebo 'RegP'."
+    )
+
+
+def test_membership_application__cancel(membership_application, user):
+    membership_application.cancel(user)
+    membership_application.refresh_from_db(fields=["status"])
+    assert membership_application.status == MembershipApplication.CANCELLED
+
+
+def test_membership_application__cancel__already_approved(
+    membership_application, user, approver
+):
+    membership_application.approve(approver)
+    membership_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        membership_application.cancel(user)
+
+
+def test_membership_application__cancel__already_cancelled(
+    membership_application, user
+):
+    membership_application.cancel(user)
+    membership_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        membership_application.cancel(user)
+
+
+def test_membership_application__approve(
+    membership_application, person, user, approver
+):
+    membership_application.approve(approver)
+    membership_application.refresh_from_db()
+    assert membership_application.status == MembershipApplication.APPROVED
+    assert membership_application.created_by == user
+    assert membership_application.approved_by == approver
+    assert PersonEvent.objects.filter(
+        person=person,
+        set_by=approver,
+        date=membership_application.changed_at.date(),
+        event=PersonEvent.MEMBERSHIP_ACCEPTED,
+        note=None,
+        is_auto=False,
+    ).exists()
+
+
+def test_membership_application__approve__already_approved(
+    membership_application, approver
+):
+    membership_application.approve(approver)
+    membership_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        membership_application.approve(approver)
+
+
+def test_membership_application__approve__already_cancelled(
+    membership_application, approver, user
+):
+    membership_application.cancel(user)
+    membership_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        membership_application.approve(approver)
+
+
+def test_membership_application__can_process__no_permission(
+    membership_application, approver
+):
+    assert membership_application.can_process(approver) is False
+
+
+def test_membership_application__can_process__ao_admin(
+    membership_application, approver
+):
+    approver.set_active_group(Group.objects.get(name="Správce AO"))
+    assert membership_application.can_process(approver) is True
+
+
+def test_membership_application__can_process__to_admin(
+    membership_application, approver
+):
+    approver.set_active_group(Group.objects.get(name="Admin TO"))
+    assert membership_application.can_process(approver) is False
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("ks_a", True),
+        ("ks_b", False),
+        ("ms_a", False),
+        ("ms_b", False),
+    ],
+)
+def test_membership_application__can_process__pks(
+    membership_application_factory,
+    approver,
+    team_membership_factory,
+    teams_set,
+    team_key,
+    expected,
+):
+    approver.set_active_group(Group.objects.get(name="Člen PKS"))
+    team_membership_factory(
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+    )
+    membership_application = membership_application_factory(team=teams_set[team_key])
+    assert membership_application.can_process(approver) is expected
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("ks_a", False),
+        ("ks_b", False),
+        ("ms_a", True),
+        ("ms_b", False),
+    ],
+)
+def test_membership_application__can_process__pms(
+    membership_application_factory,
+    approver,
+    team_membership_factory,
+    teams_set,
+    team_key,
+    expected,
+):
+    approver.set_active_group(Group.objects.get(name="Člen PMS"))
+    team_membership_factory(
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+    )
+    membership_application = membership_application_factory(team=teams_set[team_key])
+    assert membership_application.can_process(approver) is expected

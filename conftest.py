@@ -5,6 +5,7 @@ from django.core.management import call_command
 from pytest_factoryboy import register
 
 from applications.tests.factories import (
+    MembershipApplicationFactory,
     SupporterApplicationFactory,
     VerificationFactory,
 )
@@ -13,12 +14,13 @@ from organization.tests.factories import TeamFactory, TeamMembershipFactory
 from people.tests.factories import PersonEventFactory, PersonFactory
 from users.tests.factories import UserFactory
 
-register(UserFactory)
-register(PersonFactory)
+register(MembershipApplicationFactory)
 register(PersonEventFactory)
+register(PersonFactory)
 register(SupporterApplicationFactory)
 register(TeamFactory)
 register(TeamMembershipFactory)
+register(UserFactory)
 register(VerificationFactory)
 
 
