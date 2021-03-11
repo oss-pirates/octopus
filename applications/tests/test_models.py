@@ -463,7 +463,7 @@ def test_membership_application__cancel(membership_application, user):
 def test_membership_application__cancel__already_approved(
     membership_application, user, approver
 ):
-    membership_application.approve(approver)
+    membership_application.approve(approver, None)
     membership_application.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
         membership_application.cancel(user)
@@ -481,17 +481,18 @@ def test_membership_application__cancel__already_cancelled(
 def test_membership_application__approve(
     membership_application, person, user, approver
 ):
-    membership_application.approve(approver)
+    membership_application.approve(approver, "https://foo.bar")
     membership_application.refresh_from_db()
     assert membership_application.status == MembershipApplication.APPROVED
     assert membership_application.created_by == user
     assert membership_application.approved_by == approver
+    assert membership_application.acceptation_url == "https://foo.bar"
     assert PersonEvent.objects.filter(
         person=person,
         set_by=approver,
         date=membership_application.changed_at.date(),
         event=PersonEvent.MEMBERSHIP_ACCEPTED,
-        note=None,
+        note="https://foo.bar",
         is_auto=False,
     ).exists()
 
@@ -499,10 +500,10 @@ def test_membership_application__approve(
 def test_membership_application__approve__already_approved(
     membership_application, approver
 ):
-    membership_application.approve(approver)
+    membership_application.approve(approver, None)
     membership_application.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
-        membership_application.approve(approver)
+        membership_application.approve(approver, None)
 
 
 def test_membership_application__approve__already_cancelled(
@@ -511,7 +512,7 @@ def test_membership_application__approve__already_cancelled(
     membership_application.cancel(user)
     membership_application.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
-        membership_application.approve(approver)
+        membership_application.approve(approver, None)
 
 
 def test_membership_application__can_process__no_permission(

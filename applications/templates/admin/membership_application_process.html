@@ -1,0 +1,93 @@
+{% extends "admin/base_site.html" %}
+{% load static i18n %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
+  &rsaquo; <a href="{% url "admin:app_list" "applications" %}">žádosti</a>
+  &rsaquo; <a href="{% url "admin:applications_membershipapplication_changelist" %}">Žádosti stát se členy</a>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<h1>Přijetí člena</h1>
+
+<div id="content-main">
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="errornote">
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div>
+      <fieldset class="module aligned">
+
+        <div class="form-row">
+          <div>
+            <label for="">Osoba</label>
+            <div class="readonly"><a href="{% url "admin:people_person_change" object_id=application.person.id %}">{{ application.person }}</a></div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Identita ověřena</label>
+            <div class="readonly">
+              {% if application.person.is_verified %}
+                <img src="{% static "admin/img/icon-yes.svg" %}" alt="True">
+              {% else %}
+                <img src="{% static "admin/img/icon-no.svg" %}" alt="False">
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Přihláška</label>
+            <div class="readonly">
+              {% if application.application_exists %}
+                <img src="{% static "admin/img/icon-yes.svg" %}" alt="True">
+              {% else %}
+                <img src="{% static "admin/img/icon-no.svg" %}" alt="False">
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">ID ve fóru</label>
+            <div class="readonly">{{ application.person.forum_link }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Oblastní sdružení</label>
+            <div class="readonly">{{ application.full_team_name }}</div>
+          </div>
+        </div>
+
+        {% for field in form %}
+          {% include "admin/includes/field.html" %}
+        {% endfor %}
+      </fieldset>
+
+      <div class="submit-row">
+        <input type="submit" value="zaznamenat přijetí" class="default" name="_save">
+      </div>
+    </div>
+
+  </form>
+</div>
+{% endblock %}

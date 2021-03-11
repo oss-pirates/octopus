@@ -23,3 +23,14 @@ class SupporterApplicationProcessForm(forms.Form):
         initial=False,
         required=True,
     )
+
+
+class MembershipApplicationProcessForm(forms.Form):
+    values_are_correct = forms.BooleanField(
+        label="potvrzuji že osoba splňuje podmínky členství dle stanov",
+        initial=False,
+        required=True,
+    )
+    acceptation_url = forms.URLField(
+        label="odkaz na zápis či jednání o přijetí", required=True
+    )

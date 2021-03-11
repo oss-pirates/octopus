@@ -7,8 +7,12 @@ from django.views.generic import FormView
 
 from octopus.utils import running_in_test_env
 
-from .forms import SupporterApplicationProcessForm, VerificationProcessForm
-from .models import SupporterApplication, Verification
+from .forms import (
+    MembershipApplicationProcessForm,
+    SupporterApplicationProcessForm,
+    VerificationProcessForm,
+)
+from .models import MembershipApplication, SupporterApplication, Verification
 
 logger = logging.getLogger()
 
@@ -155,5 +159,62 @@ class SupporterApplicationProcessView(FormView):
 
         messages.success(
             self.request, f"Registrace příznivce {application.person} proběhla úspěšně"
+        )
+        return super().form_valid(form)
+
+
+class MembershipApplicationProcessView(FormView):
+    template_name = "admin/membership_application_process.html"
+    form_class = MembershipApplicationProcessForm
+
+    def get_success_url(self):
+        return reverse("admin:applications_membershipapplication_changelist")
+
+    def get_membership_application(self):
+        return MembershipApplication.objects.select_related("person", "team").get(
+            id=self.kwargs["id"]
+        )
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.application = self.get_membership_application()
+        except MembershipApplication.DoesNotExist:
+            logger.exception("MembershipApplication does not exists.")
+            messages.warning(self.request, "Žádost neexistuje.")
+            return redirect(self.get_success_url())
+
+        if not self.application.can_process(self.request.user):
+            logger.warning(
+                "Missing permissions for processing membership application.",
+                extra={
+                    "user_id": self.request.user.id,
+                    "membership_application_id": self.kwargs["id"],
+                },
+            )
+            messages.warning(
+                self.request, "Nemáte oprávnění ke zpracování této žádosti."
+            )
+            return redirect(self.get_success_url())
+
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["application"] = self.application
+        return context
+
+    def form_valid(self, form):
+        application = self.get_membership_application()
+
+        try:
+            application.approve(self.request.user, form.cleaned_data["acceptation_url"])
+        except ValueError as err:
+            form.add_error(None, str(err))
+            return self.form_invalid(form)
+
+        messages.success(
+            self.request,
+            f"Zpracování žádosti o členství {application.person} proběhlo úspěšně",
         )
         return super().form_valid(form)

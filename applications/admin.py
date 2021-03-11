@@ -259,6 +259,7 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "forum_link",
         "team_with_region",
         "approved_by",
+        "acceptation_link",
         "changed_at",
     )
     readonly_fields = fields
@@ -312,8 +313,13 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
 
     process_link.short_description = "akce"
 
-    def application_exists(self, obj):
-        return obj.person.application_exists in [Person.YES, Person.SCAN]
+    def acceptation_link(self, obj):
+        if obj.acceptation_url:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                obj.acceptation_url,
+                obj.acceptation_url,
+            )
+        return "-"
 
-    application_exists.short_description = "přihláška"
-    application_exists.boolean = True
+    acceptation_link.short_description = "odkaz na zápis či jednání o přijetí"

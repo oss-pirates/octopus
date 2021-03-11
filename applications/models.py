@@ -345,6 +345,9 @@ class MembershipApplication(models.Model):
         null=True,
         blank=True,
     )
+    acceptation_url = models.URLField(
+        "odkaz na zápis či jednání o přijetí", max_length=255, null=True, blank=True
+    )
     history = HistoricalRecords()
 
     class Meta:
@@ -410,7 +413,7 @@ class MembershipApplication(models.Model):
         self._history_user = user
         self.save()
 
-    def approve(self, user):
+    def approve(self, user, acceptation_url):
         """
         Schválí žádost stát se členem.
         """
@@ -418,6 +421,7 @@ class MembershipApplication(models.Model):
             raise ValueError("Schválit lze pouze nová žádost.")
 
         self.status = MembershipApplication.APPROVED
+        self.acceptation_url = acceptation_url
         self.approved_by = user
         self._history_user = user
         self.save()
@@ -429,6 +433,7 @@ class MembershipApplication(models.Model):
             date=self.changed_at.date(),
             event=PersonEvent.MEMBERSHIP_ACCEPTED,
             is_auto=False,
+            note=acceptation_url,
         )
 
     def can_process(self, user):
@@ -452,3 +457,9 @@ class MembershipApplication(models.Model):
         if self.team.type == Team.MS:
             return f"{self.team.parent} - {self.team}"
         return f"{self.team}"
+
+    def application_exists(self):
+        return self.person.application_exists in [Person.YES, Person.SCAN]
+
+    application_exists.short_description = "přihláška"
+    application_exists.boolean = True
