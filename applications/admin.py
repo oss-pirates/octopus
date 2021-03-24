@@ -4,10 +4,16 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
+from octopus.utils import PersonLinkMixin
 from people.models import Person
 
-from .filters import ApplicationRegionListFilter, VerificationRegionListFilter
-from .models import MembershipApplication, SupporterApplication, Verification
+from .filters import PersonRegionListFilter, TeamRegionListFilter
+from .models import (
+    MembershipApplication,
+    PaperApplication,
+    SupporterApplication,
+    Verification,
+)
 
 COLOR_NEW = "EE8800"
 COLOR_APPROVED = "008800"
@@ -20,30 +26,11 @@ class ExtraFieldsMixin:
 
     detail_link.short_description = "detail"
 
-    def person_link(self, obj):
-        return format_html(
-            '<a href="{}">{}</a>',
-            reverse("admin:people_person_change", args=(obj.person.id,)),
-            obj.person,
-        )
-
-    person_link.short_description = "osoba"
-
     def is_verified(self, obj):
         return obj.person.is_verified
 
     is_verified.short_description = "ověřena"
     is_verified.boolean = True
-
-    def colored_status(self, obj):
-        return format_html(
-            '<span style="color: #{};">{}</span>',
-            self.STATUS_COLORS[obj.status],
-            obj.get_status_display(),
-        )
-
-    colored_status.short_description = "status"
-    colored_status.admin_order_field = "status"
 
     def team_with_region(self, obj):
         return obj.full_team_name()
@@ -55,9 +42,19 @@ class ExtraFieldsMixin:
 
     forum_link.short_description = Person.forum_link.short_description
 
+    def colored_status(self, obj):
+        return format_html(
+            '<span style="color: #{};">{}</span>',
+            self.STATUS_COLORS[obj.status],
+            obj.get_status_display(),
+        )
+
+    colored_status.short_description = "status"
+    colored_status.admin_order_field = "status"
+
 
 @admin.register(Verification)
-class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
+class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
     STATUS_COLORS = {
         Verification.NEW: COLOR_NEW,
         Verification.APPROVED: COLOR_APPROVED,
@@ -68,6 +65,7 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     preserve_filters = True
     history_list_display = ("colored_status",)
     list_display = (
+        "detail_link",
         "colored_status",
         "person_link",
         "forum_link",
@@ -76,10 +74,9 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "approved_by",
         "created_at",
         "changed_at",
-        "detail_link",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status", VerificationRegionListFilter)
+    list_filter = ("status", PersonRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
@@ -107,7 +104,7 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     def get_list_display(self, request):
         list_display = super().get_list_display(request)
         if request.user.has_perm("applications.process_verification"):
-            return ["process_link"] + list(list_display)
+            return list(list_display) + ["process_link"]
         return list_display
 
     def get_fields(self, request, obj=None):
@@ -136,7 +133,7 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
 
 
 @admin.register(SupporterApplication)
-class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
+class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
     STATUS_COLORS = {
         SupporterApplication.NEW: COLOR_NEW,
         SupporterApplication.APPROVED: COLOR_APPROVED,
@@ -147,6 +144,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     preserve_filters = True
     history_list_display = ("colored_status",)
     list_display = (
+        "detail_link",
         "colored_status",
         "person_link",
         "is_verified",
@@ -156,10 +154,9 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         "approved_by",
         "created_at",
         "changed_at",
-        "detail_link",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status", ApplicationRegionListFilter)
+    list_filter = ("status", TeamRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
@@ -202,7 +199,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     def get_list_display(self, request):
         list_display = super().get_list_display(request)
         if request.user.has_perm("applications.process_supporter"):
-            return ["process_link"] + list(list_display)
+            return list(list_display) + ["process_link"]
         return list_display
 
     def get_fields(self, request, obj=None):
@@ -224,7 +221,7 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
 
 
 @admin.register(MembershipApplication)
-class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
+class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
     STATUS_COLORS = {
         MembershipApplication.NEW: COLOR_NEW,
         MembershipApplication.APPROVED: COLOR_APPROVED,
@@ -235,27 +232,27 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     preserve_filters = True
     history_list_display = ("colored_status",)
     list_display = (
+        "detail_link",
         "colored_status",
         "person_link",
         "is_verified",
-        "application_exists",
+        "paper_application_status",
         "forum_link",
         "team_with_region",
         "created_by",
         "approved_by",
         "created_at",
         "changed_at",
-        "detail_link",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status", ApplicationRegionListFilter)
+    list_filter = ("status", TeamRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
         "created_at",
         "person_link",
         "is_verified",
-        "application_exists",
+        "paper_application_status",
         "forum_link",
         "team_with_region",
         "approved_by",
@@ -293,7 +290,7 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
     def get_list_display(self, request):
         list_display = super().get_list_display(request)
         if request.user.has_perm("applications.process_membership"):
-            return ["process_link"] + list(list_display)
+            return list(list_display) + ["process_link"]
         return list_display
 
     def get_fields(self, request, obj=None):
@@ -323,3 +320,53 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin):
         return "-"
 
     acceptation_link.short_description = "odkaz na zápis či jednání o přijetí"
+
+
+@admin.register(PaperApplication)
+class PaperApplicationAdmin(SimpleHistoryAdmin, PersonLinkMixin, ExtraFieldsMixin):
+    STATUS_COLORS = {
+        PaperApplication.NEW: COLOR_NEW,
+        PaperApplication.VALID: COLOR_APPROVED,
+        PaperApplication.OUTDATED: COLOR_CANCELLED,
+    }
+
+    actions = None
+    preserve_filters = True
+    fields = (
+        "status",
+        "person",
+        "scan_file",
+        "is_in_archive",
+        "created_at",
+    )
+    list_display = (
+        "detail_link",
+        "colored_status",
+        "person_link",
+        "has_scan",
+        "is_in_archive",
+        "created_at",
+    )
+    autocomplete_fields = ("person",)
+    list_filter = ("status", PersonRegionListFilter)
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        config = request.user.get_active_group_config()
+        if config.limit_by_region:
+            qs = qs.filter(person__region__in=config.get_user_regions(request.user))
+        if config.limit_by_district:
+            # pro limit_by_district omezujeme dle regionu, protože PMS může
+            # vidět přihlášky pro kraj
+            regions = [t.parent for t in config.get_user_districts(request.user)]
+            qs = qs.filter(person__region__in=regions)
+        return qs
+
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request, obj)
+        config = request.user.get_active_group_config()
+        return config.filter_fields(self.model, fields)
+
+    def get_readonly_fields(self, request, obj=None):
+        config = request.user.get_active_group_config()
+        return config.get_readonly_fields(self.model)

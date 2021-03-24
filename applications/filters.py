@@ -3,7 +3,7 @@ from django.db.models import Q
 from people.filters import NONE, RegionListFilter
 
 
-class VerificationRegionListFilter(RegionListFilter):
+class PersonRegionListFilter(RegionListFilter):
     def queryset(self, request, queryset):
         if self.value():
             if self.value() == NONE:
@@ -12,7 +12,7 @@ class VerificationRegionListFilter(RegionListFilter):
         return queryset
 
 
-class ApplicationRegionListFilter(RegionListFilter):
+class TeamRegionListFilter(RegionListFilter):
     def queryset(self, request, queryset):
         if self.value():
             if self.value() == NONE:

@@ -1,11 +1,13 @@
 from django.conf import settings
 from django.db import models
+from django.urls import reverse
+from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
 from organization.models import Team
 from people.models import Person, PersonEvent
 
-from .utils import generate_secret_key
+from .utils import application_scan_path, generate_secret_key
 
 
 class Verification(models.Model):
@@ -458,8 +460,77 @@ class MembershipApplication(models.Model):
             return f"{self.team.parent} - {self.team}"
         return f"{self.team}"
 
-    def application_exists(self):
-        return self.person.application_exists in [Person.YES, Person.SCAN]
+    def paper_application_status(self):
+        paper = PaperApplication.get_for_person(self.person)
 
-    application_exists.short_description = "přihláška"
-    application_exists.boolean = True
+        if paper and paper.status == PaperApplication.NEW:
+            return format_html(
+                '<img src="/static/admin/img/icon-maybe.svg"> <a href="{}">nová</a>',
+                reverse("admin:applications_paperapplication_change", args=[paper.id]),
+            )
+
+        if paper and paper.status == PaperApplication.VALID:
+            return format_html(
+                '<img src="/static/admin/img/icon-yes.svg"> <a href="{}">platná</a>',
+                reverse("admin:applications_paperapplication_change", args=[paper.id]),
+            )
+
+        return format_html(
+            '<img src="/static/admin/img/icon-no.svg"> <a href="{}?person={}">nahrát</a>',
+            reverse("admin:applications_paperapplication_add"),
+            self.person.id,
+        )
+
+    paper_application_status.short_description = "přihláška"
+
+
+class PaperApplication(models.Model):
+    """
+    Papírová přihláška člena.
+    """
+
+    NEW = "new"
+    VALID = "valid"
+    OUTDATED = "outdated"
+
+    STATUS_CHOICES = (
+        (NEW, "nová"),
+        (VALID, "platná"),
+        (OUTDATED, "vyřazená"),
+    )
+
+    status = models.CharField(
+        "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
+    )
+    person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
+    scan_file = models.FileField(
+        "scan přihlášky", upload_to=application_scan_path, null=True, blank=True
+    )
+    is_in_archive = models.BooleanField("originál je v archivu", default=False)
+    created_at = models.DateTimeField("přidána", auto_now_add=True)
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "Přihláška"
+        verbose_name_plural = "Přihlášky"
+        ordering = ("status", "created_at")
+
+    def __str__(self):
+        return f"Přihláška {self.id} pro {self.person}"
+
+    @classmethod
+    def get_for_person(cls, person):
+        return (
+            cls.objects.filter(
+                person=person,
+                status__in=[PaperApplication.NEW, PaperApplication.VALID],
+            )
+            .order_by("created_at")
+            .first()
+        )
+
+    def has_scan(self):
+        return bool(self.scan_file)
+
+    has_scan.short_description = "scan v příloze"
+    has_scan.boolean = True

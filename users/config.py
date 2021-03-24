@@ -4,6 +4,7 @@ from operator import or_
 
 from django.db.models import Q
 
+from applications.models import PaperApplication
 from organization.models import Team, TeamMembership
 from people.models import MemberProxy, Person, PersonEvent, SupporterProxy
 
@@ -213,6 +214,16 @@ person_event_row_persmissions = (
     ("set_by",                      R,  R,  R,  R),
 )
 
+paper_application_row_persmissions = (
+    #                                       +KoKs
+    # field,                        TO, AO, PO, PKS/PMS
+    ("created_at",                  R,  R,  R,  R),
+    ("scan_file",                   R,  W,  W,  W),
+    ("is_in_archive",               R,  W,  R,  R),
+    ("status",                      R,  W,  R,  R),
+    ("person",                      R,  W,  W,  W),
+)
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -220,6 +231,7 @@ MODEL_PERMISSIONS = {
     MemberProxy: person_row_permissions,
     SupporterProxy: person_row_permissions,
     PersonEvent: person_event_row_persmissions,
+    PaperApplication: paper_application_row_persmissions,
 }
 
 
@@ -239,6 +251,8 @@ default_permissions = [
     "view_verification",
     "view_supporterapplication",
     "view_membershipapplication",
+    "view_paperapplication",
+    "change_paperapplication",
 ]
 
 teams_persmissions = [
@@ -282,6 +296,8 @@ GROUPS = {
                     "process_verification",
                     "process_supporter",
                     "process_membership",
+                    "add_paperapplication",
+                    "remove_paperapplication",
                 ]
             ),
             table_column=COL_AO,
@@ -297,7 +313,7 @@ GROUPS = {
             bound_roles={
                 MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)
             },
-            permissions=default_permissions,
+            permissions=default_permissions + ["add_paperapplication"],
             table_column=COL_PO,
             limit_by_region=True,
         ),
@@ -312,7 +328,12 @@ GROUPS = {
             },
             permissions=(
                 default_permissions
-                + ["process_verification", "process_supporter", "process_membership"]
+                + [
+                    "process_verification",
+                    "process_supporter",
+                    "process_membership",
+                    "add_paperapplication",
+                ]
             ),
             table_column=COL_PKS_PMS,
             limit_by_region=True,
@@ -328,7 +349,12 @@ GROUPS = {
             },
             permissions=(
                 default_permissions
-                + ["process_verification", "process_supporter", "process_membership"]
+                + [
+                    "process_verification",
+                    "process_supporter",
+                    "process_membership",
+                    "add_paperapplication",
+                ]
             ),
             table_column=COL_PKS_PMS,
             limit_by_district=True,
