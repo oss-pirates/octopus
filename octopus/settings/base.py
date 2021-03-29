@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "people",
     "organization",
     "applications",
+    "sync",
 ]
 
 # AUTHENTICATION
@@ -182,6 +183,7 @@ OCTOPUS_ENV = env.str("OCTOPUS_ENV", default="prod")
 
 PEOPLE_DB_DSN = env.str("PEOPLE_DB_DSN", default="")
 FORUM_DB_DSN = env.str("FORUM_DB_DSN", default="")
+KEYCLOAK_DB_DSN = env.str("KEYCLOAK_DB_DSN", default="")
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 KEYCLOAK_PROFILE_URL = (

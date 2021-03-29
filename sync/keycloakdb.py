@@ -1,0 +1,31 @@
+from django.conf import settings
+from sqlalchemy import MetaData, create_engine
+from sqlalchemy.sql import select
+
+from .utils import ExecuteMixin
+
+
+class KeycloakDB(ExecuteMixin):
+    """
+    Pomocná třída pro práci s databází Keycloak.
+    """
+
+    def __init__(self, realm_id="Pirati"):
+        if not settings.KEYCLOAK_DB_DSN:
+            raise RuntimeError("V konfiguraci chybí KEYCLOAK_DB_DSN.")
+        self.engine = create_engine(settings.KEYCLOAK_DB_DSN)
+        self.metadata = MetaData()
+        self.metadata.reflect(bind=self.engine)
+        self.realm_id = realm_id
+
+    @property
+    def user_entity(self):
+        return self.metadata.tables["user_entity"]
+
+    def get_user_by_username(self, username):
+        statement = (
+            select(self.user_entity)
+            .where(self.user_entity.c.realm_id == self.realm_id)
+            .where(self.user_entity.c.username == username)
+        )
+        return self.fetchone(statement)
