@@ -10,7 +10,7 @@ coverage==5.5             # via pytest-cov
 django-debug-toolbar==3.2  # via -r dev.in
 django==3.1.7             # via django-debug-toolbar
 factory-boy==3.2.0        # via pytest-factoryboy
-faker==6.5.0              # via factory-boy
+faker==7.0.1              # via factory-boy
 inflection==0.5.1         # via pytest-factoryboy
 iniconfig==1.1.1          # via pytest
 packaging==20.9           # via pytest, pytest-sugar

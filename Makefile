@@ -10,6 +10,7 @@ help:
 	@echo "  install        Install dependencies to venv"
 	@echo "  install-hooks  Install pre-commit hooks"
 	@echo "  hooks          Run pre-commit hooks manually"
+	@echo "  upgrade        Upgrade requirements"
 	@echo ""
 	@echo "Application:"
 	@echo "  run            Run the application on port ${PORT}"
@@ -55,12 +56,12 @@ test:
 coverage:
 	${VENV}/bin/pytest --cov --cov-report term-missing
 
-upgrade-requirements:
+upgrade:
 	(cd requirements && pip-compile -U base.in)
 	(cd requirements && pip-compile -U prod.in)
 	(cd requirements && pip-compile -U dev.in)
 
-.PHONY: help venv install install-hooks hooks run shell
+.PHONY: help venv install install-hooks hooks run shell upgrade
 .PHONY: migrations migrate test coverage
 
 # EOF
