@@ -22,7 +22,7 @@ RUN bash -c 'adduser --disabled-login --quiet --gecos app app &&  \
              chmod o+x /app/run.sh'
 USER app
 
-ENV DJANGO_SETTINGS_MODULE "octopus.settings.prod"
+ENV DJANGO_SETTINGS_MODULE "pj_octopus.settings.prod"
 
 # fake values for required env variables used to run collectstatic during build
 RUN DJANGO_SECRET_KEY=x DATABASE_URL=postgres://x/x DJANGO_ALLOWED_HOSTS=x \

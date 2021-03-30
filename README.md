@@ -10,16 +10,33 @@ Aplikace na správu lidí a organizační struktury Pirátské strany.
 ### Struktura projektu
 
     .
-    ├── applications    = appka na žádosti o ověření, členství, atd.
-    ├── organization    = appka na týmy a skupiny
-    ├── octopus         = Django projekt s konfigurací a tuningem admin rozhraní
-    ├── people          = appka na lidi
-    ├── sync            = appka na synchronizace a importy
-    └── users           = app s custom user modelem a SSO, apod.
+    ├── applications    = app na žádosti o ověření, členství, atd.
+    ├── directory       = app na web adresáře
+    ├── octopus         = app na admin rozhraní chobotnice
+    ├── onboarding      = app na web nalodění
+    ├── organization    = app na týmy a skupiny
+    ├── people          = app na lidi
+    ├── sync            = app na synchronizace a importy
+    ├── users           = app s custom user modelem a SSO, apod.
+    ├── pj_octopus      = Django projekt s konfigurací admin rozhraní chobotnice
+    ├── pj_onboarding   = Django projekt s konfigurací webu nalodění
+    └── pj_directory    = Django projekt s konfigurací webu adresáře
+
+*Django weby se skládají z aplikací a projektů. Aplikace jsou funkční moduly,
+které plní roli od knihovny až po webové rozhraní. Ideálně jsou znovupoužitelné.
+Projekty jsou sada instalačních konfigurací pro sadu aplikací. A zde tedy máme
+tři projekty, pro tři webová rozhraní, které sdílejí stejné aplikace.*
 
 ## Deployment
 
 ### Konfigurace
+
+Protože máme tři Django projekty s konfigurací, může být potřeba zvolit který se
+má použít. A to přes proměnnou `DJANGO_SETTINGS_MODULE`, která má všude default
+vedoucí na `pj_octopus`. Chceme-li ale spustit např. `manage.py` pro jiný
+projekt, můžeme to udělat jako:
+
+    $ DJANGO_SETTINGS_MODULE="pj_onboarding.settings.dev" python manage.py runserver
 
 Je třeba nastavit environment proměnné:
 
@@ -36,6 +53,7 @@ V produkci musí být navíc nastaveno:
 | --- | --- | --- |
 | `DJANGO_SECRET_KEY` | | tajný šifrovací klíč |
 | `DJANGO_ALLOWED_HOSTS` | | allowed hosts (více hodnot odděleno čárkami) |
+| `DJANGO_SETTINGS_MODULE` | `pj_octopus.settings.prod` | produkční settings |
 
 Různé:
 

@@ -6,7 +6,7 @@ import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
 
 ROOT_DIR = Path(__file__).parents[2]
-PROJECT_DIR = ROOT_DIR / "octopus"
+PROJECT_DIR = ROOT_DIR / "pj_octopus"
 
 env = environ.Env()
 environ.Env.read_env(str(ROOT_DIR / ".env"))
@@ -14,8 +14,8 @@ environ.Env.read_env(str(ROOT_DIR / ".env"))
 # GENERAL
 # ------------------------------------------------------------------------------
 DEBUG = env.bool("DJANGO_DEBUG", False)
-ROOT_URLCONF = "octopus.urls"
-WSGI_APPLICATION = "octopus.wsgi.application"
+ROOT_URLCONF = "pj_octopus.urls"
+WSGI_APPLICATION = "pj_octopus.wsgi.application"
 
 # I18N and L10N
 # ------------------------------------------------------------------------------
@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "admin_interface",
     "colorfield",
     "pirates",
+    "octopus",
     "octopus.apps.OctopusAdminConfig",
     "users",
     "people",
@@ -86,7 +87,6 @@ MIDDLEWARE = [
 # ------------------------------------------------------------------------------
 STATIC_ROOT = str(ROOT_DIR / "static_files")
 STATIC_URL = "/static/"
-STATICFILES_DIRS = [str(PROJECT_DIR / "static")]
 STATICFILES_FINDERS = [
     "django.contrib.staticfiles.finders.FileSystemFinder",
     "django.contrib.staticfiles.finders.AppDirectoriesFinder",
