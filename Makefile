@@ -2,7 +2,9 @@
 
 PYTHON = python
 VENV   = .venv
-PORT   = 8008
+PORT_OCT = 8008
+PORT_ONB = 8009
+PORT_DIR = 8010
 
 help:
 	@echo "Setup:"
@@ -13,7 +15,9 @@ help:
 	@echo "  upgrade        Upgrade requirements"
 	@echo ""
 	@echo "Application:"
-	@echo "  run            Run the application on port ${PORT}"
+	@echo "  run            Run the octopus web on port ${PORT_OCT}"
+	@echo "  onrun          Run the onboarding web on port ${PORT_ONB}"
+	@echo "  dirun          Run the directory web on port ${PORT_DIR}"
 	@echo "  shell          Run Django shell"
 	@echo ""
 	@echo "Database:"
@@ -39,7 +43,13 @@ hooks:
 	pre-commit run -a
 
 run: venv
-	${VENV}/bin/python manage.py runserver ${PORT}
+	${VENV}/bin/python manage.py runserver ${PORT_OCT}
+
+onrun: venv
+	DJANGO_SETTINGS_MODULE=pj_onboarding.settings.dev ${VENV}/bin/python manage.py runserver ${PORT_ONB}
+
+dirun: venv
+	DJANGO_SETTINGS_MODULE=pj_directory.settings.dev ${VENV}/bin/python manage.py runserver ${PORT_DIR}
 
 shell: venv
 	${VENV}/bin/python manage.py shell_plus

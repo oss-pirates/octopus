@@ -1,6 +1,11 @@
 from .base import *
 from .base import env
 
+"""
+This file COPY & PASTED into projects pj_octopus, pj_onboarding and pj_directory.
+Make changes also there!
+"""
+
 # DATABASES
 # ------------------------------------------------------------------------------
 DATABASES["default"]["CONN_MAX_AGE"] = env.int("CONN_MAX_AGE", default=60)

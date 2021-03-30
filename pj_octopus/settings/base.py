@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     "organization",
     "applications",
     "sync",
+    "onboarding",
+    "directory",
 ]
 
 # AUTHENTICATION

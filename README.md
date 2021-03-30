@@ -180,11 +180,20 @@ Při změně modelů vygeneruj migrace pomocí:
 
 #### Spuštění development serveru
 
-Django development server na portu `8008` se spustí příkazem:
+Django development server s admin rozhraním chobotnice na portu `8008` se spustí
+příkazem:
 
     $ make run
 
 Poté můžete otevřít web na adrese [http://localhost:8008](http://localhost:8008)
+
+Obdobně lze spustit web nalodění (onborading) na portu `8009`:
+
+    $ make onrun
+
+Nebo web adresáře (directory) na portu `8010`:
+
+    $ make dirun
 
 #### Django shell
 
