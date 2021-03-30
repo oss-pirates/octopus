@@ -10,4 +10,4 @@ python manage.py migrate
 python manage.py load_groups
 
 # start webserver
-exec gunicorn -c gunicorn.conf.py octopus.wsgi
+exec gunicorn -c gunicorn.conf.py pj_octopus.wsgi
