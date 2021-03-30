@@ -10,10 +10,11 @@ Aplikace na správu lidí a organizační struktury Pirátské strany.
 ### Struktura projektu
 
     .
-    ├── people          = appka na lidi
-    ├── organization    = appka na týmy a skupiny
     ├── applications    = appka na žádosti o ověření, členství, atd.
+    ├── organization    = appka na týmy a skupiny
     ├── octopus         = Django projekt s konfigurací a tuningem admin rozhraní
+    ├── people          = appka na lidi
+    ├── sync            = appka na synchronizace a importy
     └── users           = app s custom user modelem a SSO, apod.
 
 ## Deployment
@@ -44,6 +45,7 @@ Různé:
 | `SENTRY_DSN` | | pokud je zadáno, pády se reportují do Sentry |
 | `PEOPLE_DB_DSN` | | DSN k databázi people pro importy osob a týmů |
 | `FORUM_DB_DSN` | | DSN k databázi fóra |
+| `KEYCLOAK_DB_DSN` | | DSN k databázi Keycloak |
 | `BANNED_REGISTRATION_EMAILS`| pirati.cz | zakázané domény pro registrační emaily (více hodnot oddělených čárkami) |
 
 ### Management commands
@@ -57,7 +59,11 @@ Je součástí `run.sh` pro spuštění aplikace v Docker kontejneru.
 Pro import týmů a osob z People slouží commandy:
 
 * `import_teams`
-* `import_users`
+* `import_people`
+
+Pro import jednotlivců, kteří nebyli v People, slouží command:
+
+* `import_person`
 
 Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 
@@ -219,3 +225,7 @@ K upgrade se používají [pip-tools](https://github.com/jazzband/pip-tools) (`p
     $ pip-compile -U dev.in
 
 Tím se vygenerují `base.txt`, `prod.txt` a `dev.txt`.
+
+Nebo to stejné lze provést příkazem:
+
+    $ make upgrade

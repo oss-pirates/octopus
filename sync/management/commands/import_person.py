@@ -77,8 +77,6 @@ class Command(BaseCommand):
 
             person.save()
 
-            self.stderr.write(" + person")
-
             # zpracování eventů
 
             date_registered, note_registered = get_registration_info(
@@ -93,6 +91,6 @@ class Command(BaseCommand):
                 is_auto=True,
             )
 
-            self.stderr.write(" + registration event")
+            self.stdout.write(" + imported")
 
         self.stdout.write(self.style.SUCCESS("\nHotovo!"))
