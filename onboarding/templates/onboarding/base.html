@@ -1,0 +1,125 @@
+{% load static %}
+<!doctype html>
+<html lang="cs">
+<head>
+  <!-- Meta -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width" />
+  {% if settings.OCTOPUS_ENV == "test" %}
+    <meta name="robots" content="noindex, nofollow">
+  {% endif %}
+
+  <!-- Favicon -->
+  {% include "shared/favicon_snippet.html" %}
+
+  <!-- Styles -->
+  <link href="https://styleguide.pir-test.eu/2.3.x/css/styles.css" rel="stylesheet" media="all" />
+  <link href="https://styleguide.pir-test.eu/2.3.x/css/pattern-scaffolding.css" rel="stylesheet" media="all" />
+
+  <style type="text/css">
+    .head-alt-md, .head-alt-lg {
+      line-height: 1.25;
+    }
+    .content-block a {
+      color: #004958;
+    }
+    .text-white a {
+      color: #FFFFFF;
+    }
+  </style>
+
+  {% if settings.OCTOPUS_ENV == "prod" and settings.ONBOARDING_MATOMO_ID %}
+    {% include "shared/matomo_snippet.html" with matomo_id=settings.ONBOARDING_MATOMO_ID %}
+  {% endif %}
+</head>
+
+<body>
+
+  <nav class="navbar navbar--simple __js-root">
+    <ui-app inline-template>
+      <ui-navbar inline-template>
+        <div>
+          <div class="container container--default navbar__content" :class="{'navbar__content--initialized': true}">
+            <div class="navbar__brand my-4 flex items-center lg:pr-8 lg:my-0">
+              <a href="/">
+                <img src="https://styleguide.pir-test.eu/2.3.x/images/logo-round-white.svg" class="w-8" />
+              </a>
+              <a href="/" class="pl-4 font-bold text-xl lg:border-r lg:border-grey-300 lg:pr-8">Nalodění (nové)</a>
+            </div>
+            <div class="navbar__menutoggle my-4 flex justify-end lg:hidden">
+              <a href="#" @click="show = !show" class="no-underline hover:no-underline">
+                <i class="ico--menu text-3xl"></i>
+              </a>
+            </div>
+            <div v-if="show || isLgScreenSize" class="navbar__main navbar__section navbar__section--expandable container-padding--zero lg:container-padding--auto">
+              <ul class="navbar-menu text-white">
+                {% comment %}
+                {% for item in page.root_page.top_menu %}
+                  <li class="navbar-menu__item">
+                    <a href="{% pageurl item.value.page %}" data-href="{% pageurl item.value.page %}" class="navbar-menu__link">{{ item.value.name }}</a>
+                  </li>
+                {% endfor %}
+                {% endcomment %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </ui-navbar>
+    </ui-app>
+  </nav>
+
+  <div class="container container--default py-8 lg:py-24 max-w-screen-lg">
+  {% block content %}{% endblock %}
+  </div>
+
+  <footer class="footer bg-grey-700 text-white __js-root">
+    <ui-app inline-template>
+      <div>
+        <div class="footer__main py-4 lg:py-16 container container--default">
+          <section class="footer__brand">
+            <a href="https://www.pirati.cz">
+              <img src="https://styleguide.pir-test.eu/2.3.x/images/logo-full-white.svg" alt="logo pirátské strany" class="w-32 md:w-40 pb-6" />
+            </a>
+            <p class="para hidden md:block md:mb-4 lg:mb-0 text-grey-200">
+              <span class="copyleft inline-block">&copy;</span> {% now "Y" %} Piráti. Všechna práva vyhlazena. Sdílejte a nechte ostatní sdílet za stejných podmínek.
+            </p>
+          </section>
+          <section class="footer__social lg:text-right">
+            <div class="mb-4">
+              <div class="social-icon-group space-x-2 text-white pb-4">
+                <a href="https://www.pirati.cz" class="social-icon "><i class="ico--home"></i></a>
+                <a href="https://www.facebook.com/ceska.piratska.strana/" class="social-icon "><i class="ico--facebook"></i></a>
+                <a href="https://twitter.com/PiratskaStrana" class="social-icon "><i class="ico--twitter"></i></a>
+                <a href="https://www.youtube.com/user/CeskaPiratskaStrana" class="social-icon "><i class="ico--youtube"></i></a>
+                <a href="https://www.instagram.com/pirati.cz/" class="social-icon "><i class="ico--instagram"></i></a>
+                <a href="https://www.flickr.com/photos/pirati/" class="social-icon "><i class="ico--flickr"></i></a>
+              </div>
+            </div>
+            <div class="flex flex-col md:flex-row lg:flex-col lg:items-end space-y-2 md:space-y-0 md:space-x-2 lg:space-x-0 lg:space-y-2">
+              <a href="https://dary.pirati.cz" class="btn btn--icon btn--cyan-200 btn--hoveractive text-lg btn--fullwidth sm:btn--autowidth">
+                <div class="btn__body-wrap">
+                  <div class="btn__body ">Přispěj</div>
+                  <div class="btn__icon ">
+                    <i class="ico--pig"></i>
+                  </div>
+                </div>
+              </a>
+              <a href="https://nalodeni.pirati.cz" class="btn btn--icon btn--blue-300 btn--hoveractive text-lg btn--fullwidth sm:btn--autowidth">
+                <div class="btn__body-wrap">
+                  <div class="btn__body ">Naloď se</div>
+                  <div class="btn__icon ">
+                    <i class="ico--anchor"></i>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </ui-app>
+  </footer>
+
+  <script src="{% static "shared/vendor/vue/vue.2.6.11.js" %}"></script>
+  <script src="https://styleguide.pir-test.eu/2.3.x/js/main.bundle.js"></script>
+</body>
+</html>

@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "admin_interface",
     "colorfield",
     "pirates",
+    "shared",
     "octopus",
     "octopus.apps.OctopusAdminConfig",
     "users",
@@ -117,6 +118,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "django_settings_export.settings_export",
             ],
         },
     },
@@ -199,3 +201,8 @@ BANNED_REGISTRATION_EMAILS = env.list(
 LDAP_URL = env.str("LDAP_URL", default="")
 LDAP_LOGIN = env.str("LDAP_LOGIN", default="")
 LDAP_PASSWORD = env.str("LDAP_PASSWORD", default="")
+
+ONBOARDING_MATOMO_ID = env.str("ONBOARDING_MATOMO_ID", default="")
+DIRECTORY_MATOMO_ID = env.str("DIRECTORY_MATOMO_ID", default="")
+
+SETTINGS_EXPORT = ["OCTOPUS_ENV", "ONBOARDING_MATOMO_ID", "DIRECTORY_MATOMO_ID"]
