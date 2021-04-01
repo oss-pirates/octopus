@@ -1,7 +1,7 @@
 from django import forms
 
 
-class VerificationProcessForm(forms.Form):
+class VerificationApplicationProcessForm(forms.Form):
     degree_before_name = forms.CharField(label="tituly před jménem", required=False)
     official_first_name = forms.CharField(label="úřední jména", required=True)
     official_last_name = forms.CharField(label="úřední příjmení", required=True)

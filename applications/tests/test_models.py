@@ -6,7 +6,11 @@ pytestmark = pytest.mark.django_db
 from organization.models import TeamMembership
 from people.models import Person, PersonEvent
 
-from ..models import MembershipApplication, SupporterApplication, Verification
+from ..models import (
+    MembershipApplication,
+    SupporterApplication,
+    VerificationApplication,
+)
 
 
 @pytest.fixture
@@ -14,105 +18,123 @@ def approver(user_factory):
     return user_factory()
 
 
-def test_verification__create_incorrectly(person):
+def test_verification_application__create_incorrectly(person):
     with pytest.raises(RuntimeError):
-        Verification.objects.create(person=person)
+        VerificationApplication.objects.create(person=person)
 
 
-def test_verification__create(person, user):
-    verification = Verification.create(person, user)
-    assert verification.status == Verification.NEW
-    assert verification.person == person
-    assert verification.created_by == user
+def test_verification_application__create(person, user):
+    verification_application = VerificationApplication.create(person, user)
+    assert verification_application.status == VerificationApplication.NEW
+    assert verification_application.person == person
+    assert verification_application.created_by == user
     assert PersonEvent.objects.filter(
         person=person,
         set_by=user,
-        date=verification.created_at.date(),
+        date=verification_application.created_at.date(),
         event=PersonEvent.VERIFICATION_APPLIED,
         note=None,
         is_auto=False,
     ).exists()
 
 
-def test_verification__create__with_note(person, user):
-    Verification.create(person, user, note="just a test")
+def test_verification_application__create__with_note(person, user):
+    VerificationApplication.create(person, user, note="just a test")
     assert PersonEvent.objects.filter(person=person, note="just a test").exists()
 
 
-def test_verification__create__cancels_previous(person, user):
-    old = Verification.create(person, user)
-    Verification.create(person, user)
+def test_verification_application__create__cancels_previous(person, user):
+    old = VerificationApplication.create(person, user)
+    VerificationApplication.create(person, user)
     old.refresh_from_db(fields=["status"])
-    assert old.status == Verification.CANCELLED
+    assert old.status == VerificationApplication.CANCELLED
 
 
-def test_verification__approve(verification, user, person, approver):
-    verification.approve(approver)
-    verification.refresh_from_db()
-    assert verification.status == Verification.APPROVED
-    assert verification.created_by == user
-    assert verification.approved_by == approver
+def test_verification_application__approve(
+    verification_application, user, person, approver
+):
+    verification_application.approve(approver)
+    verification_application.refresh_from_db()
+    assert verification_application.status == VerificationApplication.APPROVED
+    assert verification_application.created_by == user
+    assert verification_application.approved_by == approver
     assert PersonEvent.objects.filter(
         person=person,
         set_by=approver,
-        date=verification.changed_at.date(),
+        date=verification_application.changed_at.date(),
         event=PersonEvent.VERIFICATION_DONE,
         note=None,
         is_auto=False,
     ).exists()
 
 
-def test_verification__approve__already_approved(verification, approver):
-    verification.approve(approver)
-    verification.refresh_from_db(fields=["status"])
+def test_verification_application__approve__already_approved(
+    verification_application, approver
+):
+    verification_application.approve(approver)
+    verification_application.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
-        verification.approve(approver)
+        verification_application.approve(approver)
 
 
-def test_verification__approve__already_cancelled(verification, user, approver):
-    verification.cancel(user)
-    verification.refresh_from_db(fields=["status"])
+def test_verification_application__approve__already_cancelled(
+    verification_application, user, approver
+):
+    verification_application.cancel(user)
+    verification_application.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
-        verification.approve(approver)
+        verification_application.approve(approver)
 
 
-def test_verification__approve__no_self_approvals(verification, user):
+def test_verification_application__approve__no_self_approvals(
+    verification_application, user
+):
     with pytest.raises(ValueError):
-        verification.approve(user)
+        verification_application.approve(user)
 
 
-def test_verification__cancel(verification, user):
-    verification.cancel(user)
-    verification.refresh_from_db(fields=["status"])
-    assert verification.status == Verification.CANCELLED
+def test_verification_application__cancel(verification_application, user):
+    verification_application.cancel(user)
+    verification_application.refresh_from_db(fields=["status"])
+    assert verification_application.status == VerificationApplication.CANCELLED
 
 
-def test_verification__cancel__already_approved(verification, approver, user):
-    verification.approve(approver)
-    verification.refresh_from_db(fields=["status"])
+def test_verification_application__cancel__already_approved(
+    verification_application, approver, user
+):
+    verification_application.approve(approver)
+    verification_application.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
-        verification.cancel(user)
+        verification_application.cancel(user)
 
 
-def test_verification__cancel__already_cancelled(verification, user):
-    verification.cancel(user)
-    verification.refresh_from_db(fields=["status"])
+def test_verification_application__cancel__already_cancelled(
+    verification_application, user
+):
+    verification_application.cancel(user)
+    verification_application.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
-        verification.cancel(user)
+        verification_application.cancel(user)
 
 
-def test_verification__can_process__no_permisson(verification, approver):
-    assert verification.can_process(approver) is False
+def test_verification_application__can_process__no_permisson(
+    verification_application, approver
+):
+    assert verification_application.can_process(approver) is False
 
 
-def test_verification__can_process__ao_admin(verification, approver):
+def test_verification_application__can_process__ao_admin(
+    verification_application, approver
+):
     approver.set_active_group(Group.objects.get(name="Správce AO"))
-    assert verification.can_process(approver) is True
+    assert verification_application.can_process(approver) is True
 
 
-def test_verification__can_process__to_admin(verification, approver):
+def test_verification_application__can_process__to_admin(
+    verification_application, approver
+):
     approver.set_active_group(Group.objects.get(name="Admin TO"))
-    assert verification.can_process(approver) is False
+    assert verification_application.can_process(approver) is False
 
 
 @pytest.mark.parametrize(
@@ -124,15 +146,22 @@ def test_verification__can_process__to_admin(verification, approver):
         ("mf_b", False),
     ],
 )
-def test_verification__can_process__region_by_pks(
-    verification, approver, teams_set, team_membership_factory, person_team, expected
+def test_verification_application__can_process__region_by_pks(
+    verification_application,
+    approver,
+    teams_set,
+    team_membership_factory,
+    person_team,
+    expected,
 ):
     approver.set_active_group(Group.objects.get(name="Člen PKS"))
     team_membership_factory(
         person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
     )
-    team_membership_factory(person=verification.person, team=teams_set[person_team])
-    assert verification.can_process(approver) is expected
+    team_membership_factory(
+        person=verification_application.person, team=teams_set[person_team]
+    )
+    assert verification_application.can_process(approver) is expected
 
 
 @pytest.mark.parametrize(
@@ -144,15 +173,22 @@ def test_verification__can_process__region_by_pks(
         ("mf_b", False),
     ],
 )
-def test_verification__can_process__region_by_pms(
-    verification, approver, teams_set, team_membership_factory, person_team, expected
+def test_verification_application__can_process__region_by_pms(
+    verification_application,
+    approver,
+    teams_set,
+    team_membership_factory,
+    person_team,
+    expected,
 ):
     approver.set_active_group(Group.objects.get(name="Člen PMS"))
     team_membership_factory(
         person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
     )
-    team_membership_factory(person=verification.person, team=teams_set[person_team])
-    assert verification.can_process(approver) is expected
+    team_membership_factory(
+        person=verification_application.person, team=teams_set[person_team]
+    )
+    assert verification_application.can_process(approver) is expected
 
 
 def test_supporter_application__create_incorrectly(person):

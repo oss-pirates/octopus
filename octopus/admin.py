@@ -4,7 +4,7 @@ from django.urls import path
 from applications.views import (
     MembershipApplicationProcessView,
     SupporterApplicationProcessView,
-    VerificationProcessView,
+    VerificationApplicationProcessView,
 )
 from people.views import PersonActionsView
 
@@ -46,7 +46,7 @@ class OctopusAdminSite(AdminSite):
         urls.append(
             path(
                 "verification_process/<int:id>/",
-                self.admin_view(VerificationProcessView.as_view()),
+                self.admin_view(VerificationApplicationProcessView.as_view()),
                 {"admin_site": self},
                 name="verification_process",
             )

@@ -248,7 +248,7 @@ default_permissions = [
     "view_personevent",
     "view_team",
     "view_teammembership",
-    "view_verification",
+    "view_verificationapplication",
     "view_supporterapplication",
     "view_membershipapplication",
     "view_paperapplication",

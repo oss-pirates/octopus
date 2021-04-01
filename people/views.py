@@ -6,7 +6,7 @@ from django.views.generic.detail import SingleObjectMixin
 from applications.models import (
     MembershipApplication,
     SupporterApplication,
-    Verification,
+    VerificationApplication,
 )
 from octopus.utils import running_in_test_env
 from organization.models import Team
@@ -50,7 +50,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         person = self.get_object()
 
         if "_create_verification" in request.POST:
-            Verification.create(person, request.user, "vytvořena v Chobotnici")
+            VerificationApplication.create(
+                person, request.user, "vytvořena v Chobotnici"
+            )
             messages.success(
                 request, f"Žádost o ověření osoby {person} byla vytvořena."
             )

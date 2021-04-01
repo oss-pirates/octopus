@@ -2,7 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
 
-from applications.models import Verification
+from applications.models import VerificationApplication
 
 from .forms import VerificationAppliactionForm
 
@@ -24,15 +24,15 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
         context["verification_form"] = VerificationAppliactionForm()
 
         try:
-            context["verification_application"] = Verification.objects.get(
-                status=Verification.NEW, person=self.request.user.person
+            context["verification_application"] = VerificationApplication.objects.get(
+                status=VerificationApplication.NEW, person=self.request.user.person
             )
-        except Verification.DoesNotExist:
+        except VerificationApplication.DoesNotExist:
             context["verification_application"] = None
 
         return context
 
     def post(self, request, *args, **kwargs):
         if "verification" in request.POST:
-            Verification.create(request.user.person, request.user)
+            VerificationApplication.create(request.user.person, request.user)
         return redirect("onboarding:applications")

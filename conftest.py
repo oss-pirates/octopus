@@ -7,7 +7,7 @@ from pytest_factoryboy import register
 from applications.tests.factories import (
     MembershipApplicationFactory,
     SupporterApplicationFactory,
-    VerificationFactory,
+    VerificationApplicationFactory,
 )
 from organization.models import Team
 from organization.tests.factories import TeamFactory, TeamMembershipFactory
@@ -21,7 +21,7 @@ register(SupporterApplicationFactory)
 register(TeamFactory)
 register(TeamMembershipFactory)
 register(UserFactory)
-register(VerificationFactory)
+register(VerificationApplicationFactory)
 
 
 @pytest.fixture(scope="session")

@@ -10,7 +10,7 @@ from people.models import Person, PersonEvent
 from .utils import application_scan_path, generate_secret_key
 
 
-class Verification(models.Model):
+class VerificationApplication(models.Model):
     """
     Žádost o ověření.
 
@@ -55,7 +55,7 @@ class Verification(models.Model):
     class Meta:
         verbose_name = "žádost o ověření"
         verbose_name_plural = "žádosti o ověření"
-        ordering = ("-status", "created_at")
+        ordering = ("-status", "-created_at")
         permissions = [("process_verification", "Může provést ověření totožnosti")]
 
     def __str__(self):
@@ -64,7 +64,9 @@ class Verification(models.Model):
     def save(self, *args, **kwargs):
         if self._state.adding is True:
             if "_using_correct_create" not in kwargs:
-                raise RuntimeError("Nesahej na to ručně a použij Verification.create()")
+                raise RuntimeError(
+                    "Nesahej na to ručně a použij VerificationApplication.create()"
+                )
             else:
                 del kwargs["_using_correct_create"]
         super().save(*args, **kwargs)
@@ -75,8 +77,10 @@ class Verification(models.Model):
         Vytvoří novou žádost o ověření.
         """
         # storno starých žádostí
-        for old in cls.objects.filter(person=person, status=Verification.NEW):
-            old.status = Verification.CANCELLED
+        for old in cls.objects.filter(
+            person=person, status=VerificationApplication.NEW
+        ):
+            old.status = VerificationApplication.CANCELLED
             old._history_user = user
             old._change_reason = "Vytvoření nové žádosti."
             old.save()
@@ -102,10 +106,10 @@ class Verification(models.Model):
         """
         Zruší žádost o ověření.
         """
-        if self.status != Verification.NEW:
+        if self.status != VerificationApplication.NEW:
             raise ValueError("Zrušit lze pouze nová žádost.")
 
-        self.status = Verification.CANCELLED
+        self.status = VerificationApplication.CANCELLED
         self._history_user = user
         self.save()
 
@@ -113,13 +117,13 @@ class Verification(models.Model):
         """
         Schválí žádost o ověření.
         """
-        if self.status != Verification.NEW:
+        if self.status != VerificationApplication.NEW:
             raise ValueError("Schválit lze pouze nová žádost.")
 
         if self.person == user.person:
             raise ValueError("Nelze ověřit sebe. Požádejte o ověření někoho jiného.")
 
-        self.status = Verification.APPROVED
+        self.status = VerificationApplication.APPROVED
         self.approved_by = user
         self._history_user = user
         self.save()

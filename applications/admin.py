@@ -12,7 +12,7 @@ from .models import (
     MembershipApplication,
     PaperApplication,
     SupporterApplication,
-    Verification,
+    VerificationApplication,
 )
 
 COLOR_NEW = "EE8800"
@@ -53,12 +53,14 @@ class ExtraFieldsMixin:
     colored_status.admin_order_field = "status"
 
 
-@admin.register(Verification)
-class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
+@admin.register(VerificationApplication)
+class VerificationApplicationAdmin(
+    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin
+):
     STATUS_COLORS = {
-        Verification.NEW: COLOR_NEW,
-        Verification.APPROVED: COLOR_APPROVED,
-        Verification.CANCELLED: COLOR_CANCELLED,
+        VerificationApplication.NEW: COLOR_NEW,
+        VerificationApplication.APPROVED: COLOR_APPROVED,
+        VerificationApplication.CANCELLED: COLOR_CANCELLED,
     }
 
     actions = None
@@ -117,7 +119,7 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
         return fields
 
     def process_link(self, obj):
-        if obj.status == Verification.NEW:
+        if obj.status == VerificationApplication.NEW:
             if obj.person == self.request.user.person:
                 return format_html('<abbr title="nemůžete ověřit sebe">nelze</abbr>')
             return format_html(

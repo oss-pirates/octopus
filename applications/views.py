@@ -10,28 +10,30 @@ from octopus.utils import running_in_test_env
 from .forms import (
     MembershipApplicationProcessForm,
     SupporterApplicationProcessForm,
-    VerificationProcessForm,
+    VerificationApplicationProcessForm,
 )
-from .models import MembershipApplication, SupporterApplication, Verification
+from .models import MembershipApplication, SupporterApplication, VerificationApplication
 
 logger = logging.getLogger()
 
 
-class VerificationProcessView(FormView):
+class VerificationApplicationProcessView(FormView):
     template_name = "admin/verification_process.html"
-    form_class = VerificationProcessForm
+    form_class = VerificationApplicationProcessForm
 
     def get_success_url(self):
         return reverse("admin:applications_verification_changelist")
 
     def get_verification(self):
-        return Verification.objects.select_related("person").get(id=self.kwargs["id"])
+        return VerificationApplication.objects.select_related("person").get(
+            id=self.kwargs["id"]
+        )
 
     def get(self, request, *args, **kwargs):
         try:
             self.verification = self.get_verification()
-        except Verification.DoesNotExist:
-            logger.exception("Verification does not exists.")
+        except VerificationApplication.DoesNotExist:
+            logger.exception("VerificationApplication does not exists.")
             messages.warning(self.request, "Žádost neexistuje.")
             return redirect(self.get_success_url())
 

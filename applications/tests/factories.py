@@ -6,15 +6,19 @@ from organization.tests.factories import TeamFactory
 from people.tests.factories import PersonFactory
 from users.tests.factories import UserFactory
 
-from ..models import MembershipApplication, SupporterApplication, Verification
+from ..models import (
+    MembershipApplication,
+    SupporterApplication,
+    VerificationApplication,
+)
 
 
-class VerificationFactory(DjangoModelFactory):
+class VerificationApplicationFactory(DjangoModelFactory):
     person = SubFactory(PersonFactory)
     created_by = SubFactory(UserFactory)
 
     class Meta:
-        model = Verification
+        model = VerificationApplication
         inline_args = ("person", "created_by")
 
     @classmethod
