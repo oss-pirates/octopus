@@ -14,7 +14,6 @@
 
   <!-- Styles -->
   <link href="https://styleguide.pir-test.eu/2.3.x/css/styles.css" rel="stylesheet" media="all" />
-  <link href="https://styleguide.pir-test.eu/2.3.x/css/pattern-scaffolding.css" rel="stylesheet" media="all" />
 
   <style type="text/css">
     .head-alt-md, .head-alt-lg {
@@ -38,12 +37,20 @@
 
 <body>
 
+  {% if settings.OCTOPUS_ENV == "test" %}
+    <div class="bg-yellow-200 p-2 text-center flex-grow font-bold">TESTOVACÍ VERZE!</div>
+  {% endif %}
   <nav class="navbar navbar--simple __js-root">
     <div>
       <div class="container container--wide navbar__content navbar__content--initialized">
         <div class="navbar__brand my-4 flex items-center lg:pr-8 lg:my-0">
           <a href="/"><img src="https://styleguide.pir-test.eu/2.3.x/images/logo-round-white.svg" class="w-8"></a>
-          <span class="pl-4 font-bold text-xl lg:border-r lg:border-grey-300 lg:pr-8">Nalodění <sup>(nové) (beta)</sup></span>
+          <span class="pl-4 font-bold text-xl lg:border-r lg:border-grey-300 lg:pr-8">
+            Nalodění <sup><span class="text-blue-200">(nové)</span> <span class="text-violet-200">(beta)</span></sup>
+            {% if settings.OCTOPUS_ENV == "dev" %}
+              <sup class="text-cyan-100">(DEV)</sup>
+            {% endif %}
+          </span>
         </div>
         <div class="navbar__menutoggle my-4 flex justify-end lg:hidden">
           <a href="#" class="no-underline hover:no-underline"><i class="ico--menu text-3xl"></i></a>
