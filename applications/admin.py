@@ -90,6 +90,9 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
     readonly_fields = fields
 
     def get_queryset(self, request):
+        # poznačíme si request kvůli generování process_link
+        self.request = request
+
         qs = super().get_queryset(request)
         config = request.user.get_active_group_config()
         if config.limit_by_region:
@@ -115,6 +118,8 @@ class VerificationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
 
     def process_link(self, obj):
         if obj.status == Verification.NEW:
+            if obj.person == self.request.user.person:
+                return format_html('<abbr title="nemůžete ověřit sebe">nelze</abbr>')
             return format_html(
                 '<a href="{}">ověřit</a>',
                 reverse("admin:verification_process", args=(obj.id,)),
