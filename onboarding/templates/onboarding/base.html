@@ -26,6 +26,9 @@
     .text-white a {
       color: #FFFFFF;
     }
+    a.btn {
+      text-decoration: none !important;
+    }
   </style>
 
   {% if settings.OCTOPUS_ENV == "prod" and settings.ONBOARDING_MATOMO_ID %}
@@ -36,40 +39,45 @@
 <body>
 
   <nav class="navbar navbar--simple __js-root">
-    <ui-app inline-template>
-      <ui-navbar inline-template>
-        <div>
-          <div class="container container--default navbar__content" :class="{'navbar__content--initialized': true}">
-            <div class="navbar__brand my-4 flex items-center lg:pr-8 lg:my-0">
-              <a href="/">
-                <img src="https://styleguide.pir-test.eu/2.3.x/images/logo-round-white.svg" class="w-8" />
+    <div>
+      <div class="container container--wide navbar__content navbar__content--initialized">
+        <div class="navbar__brand my-4 flex items-center lg:pr-8 lg:my-0">
+          <a href="/"><img src="https://styleguide.pir-test.eu/2.3.x/images/logo-round-white.svg" class="w-8"></a>
+          <span class="pl-4 font-bold text-xl lg:border-r lg:border-grey-300 lg:pr-8">Nalodění <sup>(nové) (beta)</sup></span>
+        </div>
+        <div class="navbar__menutoggle my-4 flex justify-end lg:hidden">
+          <a href="#" class="no-underline hover:no-underline"><i class="ico--menu text-3xl"></i></a>
+        </div>
+        <div class="navbar__main navbar__section navbar__section--expandable container-padding--zero lg:container-padding--auto flex items-center">
+          <div class="flex-grow">
+            <ul class="navbar-menu text-white">
+              <li class="navbar-menu__item">
+                <!--<a href="#" data-href="#" class="navbar-menu__link">Hlavní strana</a>-->
+              </li>
+            </ul>
+          </div>
+          <div class="flex items-center space-x-4">
+            {% if user.is_authenticated %}
+              <span class="head-heavy-2xs">{{ user }}</span>
+              <form action="{% url "oidc_logout" %}" method="post">
+                {% csrf_token %}
+                <button class="text-grey-200 hover:text-white" title="Odhlásit se"><i class="ico--log-out"></i></button>
+              </form>
+            {% else %}
+              <a class="btn btn--grey-125 btn--hoveractive btn--to-white" href="{% url "oidc_authentication_init" %}">
+                <div class="btn__body ">Přihlášení</div>
               </a>
-              <a href="/" class="pl-4 font-bold text-xl lg:border-r lg:border-grey-300 lg:pr-8">Nalodění (nové)</a>
-            </div>
-            <div class="navbar__menutoggle my-4 flex justify-end lg:hidden">
-              <a href="#" @click="show = !show" class="no-underline hover:no-underline">
-                <i class="ico--menu text-3xl"></i>
-              </a>
-            </div>
-            <div v-if="show || isLgScreenSize" class="navbar__main navbar__section navbar__section--expandable container-padding--zero lg:container-padding--auto">
-              <ul class="navbar-menu text-white">
-                {% comment %}
-                {% for item in page.root_page.top_menu %}
-                  <li class="navbar-menu__item">
-                    <a href="{% pageurl item.value.page %}" data-href="{% pageurl item.value.page %}" class="navbar-menu__link">{{ item.value.name }}</a>
-                  </li>
-                {% endfor %}
-                {% endcomment %}
-              </ul>
-            </div>
+            {% endif %}
           </div>
         </div>
-      </ui-navbar>
-    </ui-app>
+      </div>
+    </div>
   </nav>
 
-  <div class="container container--default py-8 lg:py-24 max-w-screen-lg">
-  {% block content %}{% endblock %}
+  <div class="container container--default py-8 lg:py-24">
+    <div class="content-block">
+      {% block content %}{% endblock %}
+    </div>
   </div>
 
   <footer class="footer bg-grey-700 text-white __js-root">

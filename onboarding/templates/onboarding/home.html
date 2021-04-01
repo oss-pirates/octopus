@@ -2,6 +2,14 @@
 
 {% block content %}
 
-<h1>Vítej v nalodění!</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4">Vítej v novém nalodění!</h1>
+
+<p>Rozpracovaná, ale funkční verze. Můžete zde zažádat o ověření identity nebo podat žádost stát se registrovaným příznivcem či členem Pirátů.</p>
+
+<p class="py-8">
+<a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}"><span class="btn__body">Přihlásit se Pirátskou identitou</span></a>
+</p>
+
+<p>Pokud nemáte Pirátskou identitu, můžete si ji registrovat na <a href="https://auth.pirati.cz">auth.pirati.cz</a> Umožní vám přihlášení do různých Pirátských systémů.</p>
 
 {% endblock %}
