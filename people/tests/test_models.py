@@ -70,6 +70,54 @@ def test_person__can_apply_for_membership__banned(person_factory):
 
 
 @pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, True),
+        (Person.SUPPORTER, False),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_person__can_change_region_and_district(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.can_change_region_and_district is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, False),
+        (Person.SUPPORTER, True),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, True),
+        (Person.DEAD, False),
+    ],
+)
+def test_person__is_supporter(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.is_supporter is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, False),
+        (Person.SUPPORTER, False),
+        (Person.MEMBER, True),
+        (Person.SUSPENDED_MEMBER, True),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_person__is_member(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.is_member is expected
+
+
+@pytest.mark.parametrize(
     "display_first_name, display_last_name, expected",
     [
         ("Henry", "Morgan", "Henry Morgan"),
@@ -207,6 +255,36 @@ def test_person__registration_email__banned(person, email):
     with pytest.raises(ValueError) as excinfo:
         person.save()
     assert str(excinfo.value) == "Email @pirati.cz nelze použít jako registrační."
+
+
+def test_person__has_home_team__no(person_factory):
+    person = person_factory()
+    assert person.has_home_team is False
+
+
+def test_person__has_home_team__has_region(person_factory, teams_set):
+    person = person_factory(region=teams_set["ks_a"])
+    assert person.has_home_team is True
+
+
+def test_person__has_home_team__has_district(person_factory, teams_set):
+    person = person_factory(region=teams_set["ks_a"], district=teams_set["ms_a"])
+    assert person.has_home_team is True
+
+
+def test_person__home_team_full_name__none(person_factory):
+    person = person_factory()
+    assert person.home_team_full_name() == ""
+
+
+def test_person__home_team_full_name__has_region(person_factory, teams_set):
+    person = person_factory(region=teams_set["ks_a"])
+    assert person.home_team_full_name() == "KS A"
+
+
+def test_person__home_team_full_name__has_district(person_factory, teams_set):
+    person = person_factory(region=teams_set["ks_a"], district=teams_set["ms_a"])
+    assert person.home_team_full_name() == "KS A - MS A"
 
 
 @pytest.mark.parametrize(

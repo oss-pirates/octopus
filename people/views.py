@@ -56,7 +56,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             messages.success(
                 request, f"Žádost o ověření osoby {person} byla vytvořena."
             )
-            return redirect("admin:applications_verification_changelist")
+            return redirect("admin:applications_verificationapplication_changelist")
 
         if "_create_supporter_application" in request.POST:
             team = Team.objects.get(id=int(request.POST.get("supporter_team_id")))

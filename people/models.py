@@ -312,6 +312,29 @@ class Person(models.Model):
             and not self.is_membership_banned
         )
 
+    @property
+    def can_change_region_and_district(self):
+        return self.status == Person.PERSON
+
+    @property
+    def has_home_team(self):
+        return any((self.region_id, self.district_id))
+
+    def home_team_full_name(self):
+        if self.region and self.district:
+            return f"{self.region} - {self.district}"
+        if self.region:
+            return f"{self.region}"
+        return ""
+
+    @property
+    def is_supporter(self):
+        return self.status in [Person.SUPPORTER, Person.SUSPENDED_SUPPORTER]
+
+    @property
+    def is_member(self):
+        return self.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]
+
     # pomocné funkce pro admin
 
     def colored_status(self):
