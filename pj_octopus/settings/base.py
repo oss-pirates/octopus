@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "simple_history",
     "admin_interface",
     "colorfield",
+    "widget_tweaks",
     "pirates",
     "shared",
     "octopus",

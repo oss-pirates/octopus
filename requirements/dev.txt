@@ -22,7 +22,7 @@ pytest-django==4.1.0      # via -r dev.in
 pytest-factoryboy==2.1.0  # via -r dev.in
 pytest-mock==3.5.1        # via -r dev.in
 pytest-sugar==0.9.4       # via -r dev.in
-pytest==6.2.2             # via -r dev.in, pytest-cov, pytest-django, pytest-factoryboy, pytest-mock, pytest-sugar
+pytest==6.2.3             # via -r dev.in, pytest-cov, pytest-django, pytest-factoryboy, pytest-mock, pytest-sugar
 python-dateutil==2.8.1    # via faker
 pytz==2021.1              # via django
 six==1.15.0               # via python-dateutil
