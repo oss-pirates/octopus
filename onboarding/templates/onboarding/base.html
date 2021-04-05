@@ -40,6 +40,7 @@
   {% if settings.OCTOPUS_ENV == "test" %}
     <div class="bg-yellow-200 p-2 text-center flex-grow font-bold">TESTOVACÍ VERZE!</div>
   {% endif %}
+
   <nav class="navbar navbar--simple __js-root">
     <div>
       <div class="container container--wide navbar__content navbar__content--initialized">
@@ -47,9 +48,7 @@
           <a href="/"><img src="https://styleguide.pir-test.eu/2.3.x/images/logo-round-white.svg" class="w-8"></a>
           <span class="pl-4 font-bold text-xl lg:border-r lg:border-grey-300 lg:pr-8">
             Nalodění <sup><span class="text-blue-200">(nové)</span> <span class="text-violet-200">(beta)</span></sup>
-            {% if settings.OCTOPUS_ENV == "dev" %}
-              <sup class="text-cyan-100">(DEV)</sup>
-            {% endif %}
+            {% if settings.OCTOPUS_ENV == "dev" %}<sup class="text-cyan-100">(DEV)</sup>{% endif %}
           </span>
         </div>
         <div class="navbar__menutoggle my-4 flex justify-end lg:hidden">
@@ -72,7 +71,7 @@
               </form>
             {% else %}
               <a class="btn btn--grey-125 btn--hoveractive btn--to-white" href="{% url "oidc_authentication_init" %}">
-                <div class="btn__body ">Přihlášení</div>
+                <div class="btn__body ">přihlášení</div>
               </a>
             {% endif %}
           </div>
@@ -80,6 +79,14 @@
       </div>
     </div>
   </nav>
+
+  {% if messages %}
+    <div class="container container--default pt-3">
+      {% for message in messages %}
+        <div class="alert alert--{{ message.level_tag }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
 
   <div class="container container--default py-8 lg:py-24">
     <div class="content-block">
@@ -136,5 +143,7 @@
 
   <script src="{% static "shared/vendor/vue/vue.2.6.11.js" %}"></script>
   <script src="https://styleguide.pir-test.eu/2.3.x/js/main.bundle.js"></script>
+  <script src="{% static "shared/vendor/jquery/jquery-3.4.1.min.js" %}"></script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>
