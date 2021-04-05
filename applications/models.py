@@ -205,7 +205,7 @@ class SupporterApplication(models.Model):
     class Meta:
         verbose_name = "žádost registrace příznivce"
         verbose_name_plural = "žádosti registrace příznivců"
-        ordering = ("-status", "created_at")
+        ordering = ("-status", "-created_at")
         permissions = [("process_supporter", "Může provést registraci příznivce")]
 
     def __str__(self):
@@ -359,7 +359,7 @@ class MembershipApplication(models.Model):
     class Meta:
         verbose_name = "žádost stát se členem"
         verbose_name_plural = "žádosti stát se členy"
-        ordering = ("-status", "created_at")
+        ordering = ("-status", "-created_at")
         permissions = [("process_membership", "Může provést přijetí člena")]
 
     def __str__(self):
@@ -517,7 +517,7 @@ class PaperApplication(models.Model):
     class Meta:
         verbose_name = "Přihláška"
         verbose_name_plural = "Přihlášky"
-        ordering = ("status", "created_at")
+        ordering = ("status", "-created_at")
 
     def __str__(self):
         return f"Přihláška {self.id} pro {self.person}"

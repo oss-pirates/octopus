@@ -22,7 +22,7 @@ class VerificationApplicationProcessView(FormView):
     form_class = VerificationApplicationProcessForm
 
     def get_success_url(self):
-        return reverse("admin:applications_verification_changelist")
+        return reverse("admin:applications_verificationapplication_changelist")
 
     def get_verification(self):
         return VerificationApplication.objects.select_related("person").get(
