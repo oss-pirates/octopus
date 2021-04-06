@@ -14,7 +14,7 @@ from applications.models import (
 )
 from organization.models import Team
 
-from .forms import RegionDistrictForm
+from .forms import HomeTeamForm
 
 logger = logging.getLogger()
 
@@ -69,7 +69,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
 
         district_initial_option = (None, "--- vyberte místní sdružení ---")
         district_none_option = (
-            RegionDistrictForm.NO_DISTRICT,
+            HomeTeamForm.NO_DISTRICT,
             "nebydlím v oblasti kde působí místní sdružení",
         )
 
@@ -85,17 +85,17 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
             ]
             district_choices.append(district_none_option)
 
-            context["region_district_form"] = RegionDistrictForm(
+            context["home_team_form"] = HomeTeamForm(
                 initial={
                     "region": person.region.id,
                     "district": person.district.id
                     if person.district
-                    else RegionDistrictForm.NO_DISTRICT,
+                    else HomeTeamForm.NO_DISTRICT,
                 },
                 district_choices=district_choices,
             )
         else:
-            context["region_district_form"] = RegionDistrictForm()
+            context["home_team_form"] = HomeTeamForm()
 
         context["verification_application"] = self.get_active_verification_application()
         context["supporter_application"] = self.get_active_supporter_application()
@@ -104,12 +104,12 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
         return context
 
     def post(self, request, *args, **kwargs):
-        if "change_region_district" in request.POST:
-            form = RegionDistrictForm(request.POST)
+        if "change_home_team" in request.POST:
+            form = HomeTeamForm(request.POST)
             if form.is_valid():
                 region = form.cleaned_data.get("region")
                 district_id = form.cleaned_data.get("district")
-                if district_id == RegionDistrictForm.NO_DISTRICT:
+                if district_id == HomeTeamForm.NO_DISTRICT:
                     district = None
                 else:
                     try:
@@ -130,8 +130,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
 
                 person = request.user.person
                 if person.region != region or person.district != district:
-                    person.region = region
-                    person.district = district
+                    person.home_team = district or region
                     person._change_reason = "Změna oblastního sdružení v nalodění."
                     person.save()
 

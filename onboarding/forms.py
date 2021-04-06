@@ -3,7 +3,7 @@ from django import forms
 from organization.models import Team
 
 
-class RegionDistrictForm(forms.Form):
+class HomeTeamForm(forms.Form):
     NO_DISTRICT = -1
 
     region = forms.ModelChoiceField(
