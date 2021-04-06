@@ -131,6 +131,17 @@ class PeopleAdmin(SimpleHistoryAdmin):
             },
         ),
         (
+            "členství",
+            {
+                "fields": (
+                    "last_payment",
+                    "next_payment",
+                    "is_membership_banned",
+                    "is_supporter_banned",
+                ),
+            },
+        ),
+        (
             "systémové údaje",
             {
                 "fields": (
@@ -138,19 +149,16 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "forum_link",
                     "keycloak_id",
                     "keycloak_id_link",
-                    "people_db_id",
                 ),
             },
         ),
         (
-            "členství",
+            "dočasné údaje z importů apod.",
             {
                 "fields": (
+                    "people_db_id",
                     "application_exists",
-                    "last_payment",
-                    "next_payment",
-                    "is_membership_banned",
-                    "is_supporter_banned",
+                    "knowledge",
                 ),
             },
         ),
@@ -164,8 +172,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
             },
         ),
     )
-
-    radio_fields = {"application_exists": admin.HORIZONTAL}
 
     inlines = (PersonEventInline,)
 
@@ -270,7 +276,6 @@ class MembersAdmin(PeopleAdmin):
         DistrictListFilter,
         "is_verified",
         "has_nda",
-        "application_exists",
     )
 
     def get_queryset(self, request):

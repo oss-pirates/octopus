@@ -154,7 +154,7 @@ COL_PKS_PMS = 4
 person_row_permissions = (
     #                                       +KoKs
     # field,                        TO, AO, PO, PKS/PMS
-    ("application_exists",          R,  W,  R,  _),
+    ("application_exists",          R,  R,  _,  _),
     ("birth_date",                  R,  W,  R,  _),
     ("can_be_contacted",            R,  W,  R,  R),
     ("citizenship",                 R,  W,  _,  _),
@@ -183,6 +183,7 @@ person_row_permissions = (
     ("is_verified",                 R,  R,  R,  R),
     ("keycloak_id",                 W,  _,  _,  _),
     ("keycloak_id_link",            R,  _,  _,  _),
+    ("knowledge",                   R,  R,  R,  R),
     ("last_payment",                R,  R,  R,  R),
     ("next_payment",                R,  R,  R,  R),
     ("note",                        W,  W,  W,  W),
