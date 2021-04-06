@@ -57,7 +57,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
 
     def get_districts(self):
         districts = defaultdict(list)
-        for district in Team.objects.filter(type=Team.MS):
+        for district in Team.objects.filter(type=Team.MS, is_terminated=False):
             districts[district.parent_id].append(
                 {"id": district.id, "name": district.name}
             )
@@ -114,7 +114,10 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
                 else:
                     try:
                         district = Team.objects.get(
-                            id=district_id, parent=region, type=Team.MS
+                            id=district_id,
+                            parent=region,
+                            type=Team.MS,
+                            is_terminated=False,
                         )
                     except Team.DoesNotExist:
                         logger.warning(

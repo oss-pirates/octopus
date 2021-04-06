@@ -8,7 +8,7 @@ class RegionDistrictForm(forms.Form):
 
     region = forms.ModelChoiceField(
         label="krajské sdružení",
-        queryset=Team.objects.filter(type=Team.KS),
+        queryset=Team.objects.filter(type=Team.KS, is_terminated=False),
         empty_label="--- vyberte krajské sdružení ---",
     )
     district = forms.IntegerField(
@@ -19,5 +19,4 @@ class RegionDistrictForm(forms.Form):
     def __init__(self, *args, district_choices=None, **kwargs):
         super().__init__(*args, **kwargs)
         if district_choices:
-            print("CHOICES")
             self.fields["district"].widget.choices = district_choices
