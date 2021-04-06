@@ -43,7 +43,7 @@ trvalého bydliště. V odůvodněných případech jinému (například pokud �
   <div class="card__body py-5">
     <p>
       Vaše oblastní sdružení:
-      {% if user.person.has_home_team %}
+      {% if user.person.home_team %}
         <b>{{ user.person.home_team_full_name }}</b>
       {% else %}
         <b class="text-red-600">není nastaveno</b>
@@ -55,14 +55,14 @@ trvalého bydliště. V odůvodněných případech jinému (například pokud �
         oblastnímu sdružení protože jste jeho
         {% if user.person.is_member %}člen{% elif user.person.is_supporter %}registrovaný příznivec{% endif %}.</em>
       </p>
-    {% elif user.person.has_home_team %}
+    {% elif user.person.home_team %}
       <a href="#" id="region_district_change_button">změnit oblastní sdružení</a>
     {% endif %}
   </div>
 </div>
 
 {% if user.person.can_change_region_and_district %}
-  <div class="card elevation-6 bg-grey-100 my-6 {% if user.person.has_home_team %}hidden{% endif %}" id="region_district_change">
+  <div class="card elevation-6 bg-grey-100 my-6 {% if user.person.home_team %}hidden{% endif %}" id="region_district_change">
     <div class="card__body py-5">
       <h3>Výběr oblastního sdružení</h3>
       {% if verification_application or supporter_application or membership_application %}
@@ -134,7 +134,7 @@ Ověření identity provádí člen předsednictva příslušného oblastního s
       {% endif %}
     {% else %}
       <h3>Žádost o ověření identity</h3>
-      {% if user.person.has_home_team %}
+      {% if user.person.home_team %}
         <form class="mt-6" method="post">
           {% csrf_token %}
           <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
@@ -179,7 +179,7 @@ registrovaným příznivcem nadřazeného krajského sdružení a celé Pirátsk
     {% else %}
       <h3>Žádost stát se registrovaným příznivcem</h3>
       {% if user.person.can_apply_for_supporter %}
-        {% if user.person.has_home_team %}
+        {% if user.person.home_team %}
           {% if not user.person.is_verified and not verification_application %}
             <p>Nemáte ověřenou identitu. Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
           {% endif %}
@@ -245,7 +245,7 @@ a celostátního fóra Pirátské strany.
     {% else %}
       <h3>Žádost stát se členem</h3>
       {% if user.person.can_apply_for_membership %}
-        {% if user.person.has_home_team %}
+        {% if user.person.home_team %}
           {% if not user.person.is_verified and not verification_application %}
             <p>Nemáte ověřenou identitu. Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
           {% endif %}

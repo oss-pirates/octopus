@@ -207,7 +207,16 @@ class Person(models.Model):
     last_payment = models.DateField("datum platby", null=True, blank=True)
     next_payment = models.DateField("příští platba", null=True, blank=True)
 
-    # denormalizované KS a MS pro efektivní filtrování, viz TeamMembership.save()
+    # oblastní sdružení ke kterému osoba nejblíže náleží (MS či KS)
+    home_team = models.ForeignKey(
+        "organization.Team",
+        verbose_name="domácí sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    # denormalizované KS a MS z home_team pro efektivní filtrování
     region = models.ForeignKey(
         "organization.Team",
         verbose_name="krajské sdružení",
@@ -264,6 +273,19 @@ class Person(models.Model):
             if self.registration_email_clean.endswith(ending):
                 raise ValueError(f"Email @{ending} nelze použít jako registrační.")
 
+        if self.home_team:
+            if self.home_team.type == self.home_team.MS:
+                self.region = self.home_team.parent
+                self.district = self.home_team
+            elif self.home_team.type == self.home_team.KS:
+                self.region = self.home_team
+                self.district = None
+            else:
+                raise ValueError("Wrong type of home_team.")
+        else:
+            self.region = None
+            self.district = None
+
         super().save(*args, **kwargs)
 
     def save_without_historical_record(self, *args, **kwargs):
@@ -315,10 +337,6 @@ class Person(models.Model):
     @property
     def can_change_region_and_district(self):
         return self.status == Person.PERSON
-
-    @property
-    def has_home_team(self):
-        return any((self.region_id, self.district_id))
 
     def home_team_full_name(self):
         if self.region and self.district:

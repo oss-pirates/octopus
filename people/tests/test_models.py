@@ -257,19 +257,45 @@ def test_person__registration_email__banned(person, email):
     assert str(excinfo.value) == "Email @pirati.cz nelze použít jako registrační."
 
 
-def test_person__has_home_team__no(person_factory):
-    person = person_factory()
-    assert person.has_home_team is False
+def test_person__home_team__region(person, teams_set):
+    person.home_team = teams_set["ks_a"]
+    person.save()
+    assert person.region == teams_set["ks_a"]
+    assert person.district is None
 
 
-def test_person__has_home_team__has_region(person_factory, teams_set):
-    person = person_factory(region=teams_set["ks_a"])
-    assert person.has_home_team is True
+def test_person__home_team__district(person, teams_set):
+    person.home_team = teams_set["ms_b"]
+    person.save()
+    assert person.region == teams_set["ks_b"]
+    assert person.district == teams_set["ms_b"]
 
 
-def test_person__has_home_team__has_district(person_factory, teams_set):
-    person = person_factory(region=teams_set["ks_a"], district=teams_set["ms_a"])
-    assert person.has_home_team is True
+def test_person__home_team__wrong_type(person, teams_set):
+    person.home_team = teams_set["kf_a"]
+    with pytest.raises(ValueError) as excinfo:
+        person.save()
+    assert str(excinfo.value) == "Wrong type of home_team."
+
+
+def test_person__home_team__clean(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ms_b"])
+    assert person.region == teams_set["ks_b"]
+    assert person.district == teams_set["ms_b"]
+    person.home_team = None
+    person.save()
+    assert person.region is None
+    assert person.district is None
+
+
+def test_person__home_team__change_district_to_region(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ms_b"])
+    assert person.region == teams_set["ks_b"]
+    assert person.district == teams_set["ms_b"]
+    person.home_team = teams_set["ks_b"]
+    person.save()
+    assert person.region == teams_set["ks_b"]
+    assert person.district is None
 
 
 def test_person__home_team_full_name__none(person_factory):
@@ -277,13 +303,13 @@ def test_person__home_team_full_name__none(person_factory):
     assert person.home_team_full_name() == ""
 
 
-def test_person__home_team_full_name__has_region(person_factory, teams_set):
-    person = person_factory(region=teams_set["ks_a"])
+def test_person__home_team_full_name__region(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ks_a"])
     assert person.home_team_full_name() == "KS A"
 
 
-def test_person__home_team_full_name__has_district(person_factory, teams_set):
-    person = person_factory(region=teams_set["ks_a"], district=teams_set["ms_a"])
+def test_person__home_team_full_name__district(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ms_a"])
     assert person.home_team_full_name() == "KS A - MS A"
 
 
