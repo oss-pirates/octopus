@@ -101,7 +101,7 @@ def test_team__full_name__region(team_factory):
 def test_team__full_name__district(team_factory):
     parent = team_factory(type=Team.KS, name="KS Boat")
     team = team_factory(type=Team.MS, name="MS Below Deck", parent=parent)
-    assert team.full_name() == "KS Boat - MS Below Deck"
+    assert team.full_name() == "KS Boat – MS Below Deck"
 
 
 def test_team__full_name__wrong_type(team_factory):

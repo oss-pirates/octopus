@@ -32,10 +32,10 @@ class ExtraFieldsMixin:
     is_verified.short_description = "ověřena"
     is_verified.boolean = True
 
-    def team_with_region(self, obj):
-        return obj.full_team_name()
+    def team_name(self, obj):
+        return obj.team.full_name()
 
-    team_with_region.short_description = "oblastní sdružení"
+    team_name.short_description = "oblastní sdružení"
 
     def forum_link(self, obj):
         return obj.person.forum_link()
@@ -71,21 +71,21 @@ class VerificationApplicationAdmin(
         "colored_status",
         "person_link",
         "forum_link",
-        "person_region",
+        "team_name",
         "created_by",
         "approved_by",
         "created_at",
         "changed_at",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status", PersonRegionListFilter)
+    list_filter = ("status", TeamRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
         "created_at",
         "person_link",
         "forum_link",
-        "person_region",
+        "team_name",
         "approved_by",
         "changed_at",
     )
@@ -130,14 +130,6 @@ class VerificationApplicationAdmin(
 
     process_link.short_description = "akce"
 
-    def person_region(self, obj):
-        if obj.person.region:
-            return f"{obj.person.region}"
-        return format_html('<span style="color: #888888;">bez zařazení</span>')
-
-    person_region.short_description = "oblastní sdružení"
-    person_region.admin_order_field = "person__region"
-
 
 @admin.register(SupporterApplication)
 class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
@@ -154,9 +146,9 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLink
         "detail_link",
         "colored_status",
         "person_link",
-        "is_verified",
         "forum_link",
-        "team_with_region",
+        "is_verified",
+        "team_name",
         "created_by",
         "approved_by",
         "created_at",
@@ -169,9 +161,9 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLink
         "created_by",
         "created_at",
         "person_link",
-        "is_verified",
         "forum_link",
-        "team_with_region",
+        "is_verified",
+        "team_name",
         "approved_by",
         "changed_at",
     )
@@ -242,10 +234,10 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLin
         "detail_link",
         "colored_status",
         "person_link",
+        "forum_link",
         "is_verified",
         "paper_application_status",
-        "forum_link",
-        "team_with_region",
+        "team_name",
         "created_by",
         "approved_by",
         "created_at",
@@ -258,10 +250,10 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLin
         "created_by",
         "created_at",
         "person_link",
+        "forum_link",
         "is_verified",
         "paper_application_status",
-        "forum_link",
-        "team_with_region",
+        "team_name",
         "approved_by",
         "acceptation_link",
         "changed_at",

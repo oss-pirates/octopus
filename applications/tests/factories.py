@@ -14,7 +14,7 @@ from ..models import (
 
 
 class VerificationApplicationFactory(DjangoModelFactory):
-    person = SubFactory(PersonFactory)
+    person = None
     created_by = SubFactory(UserFactory)
 
     class Meta:
@@ -23,42 +23,42 @@ class VerificationApplicationFactory(DjangoModelFactory):
 
     @classmethod
     def _create(cls, model_class, *args, **kwargs):
+        if args[0] is None:
+            team = TeamFactory(type=Team.KS)
+            person = PersonFactory(home_team=team)
+            args = (person, args[1])
         return model_class.create(*args, **kwargs)
 
 
 class SupporterApplicationFactory(DjangoModelFactory):
-    person = SubFactory(PersonFactory)
+    person = None
     created_by = SubFactory(UserFactory)
-    team = None
 
     class Meta:
         model = SupporterApplication
-        inline_args = ("person", "team", "created_by")
+        inline_args = ("person", "created_by")
 
     @classmethod
     def _create(cls, model_class, *args, **kwargs):
-        # je to nějaký zabugovaný a nejde vytvořit KS jako SubFactory, tak ho
-        # tady přidávám ručně
-        if args[1] is None:
+        if args[0] is None:
             team = TeamFactory(type=Team.KS)
-            args = (args[0], team, args[2])
+            person = PersonFactory(home_team=team)
+            args = (person, args[1])
         return model_class.create(*args, **kwargs)
 
 
 class MembershipApplicationFactory(DjangoModelFactory):
-    person = SubFactory(PersonFactory)
+    person = None
     created_by = SubFactory(UserFactory)
-    team = None
 
     class Meta:
         model = MembershipApplication
-        inline_args = ("person", "team", "created_by")
+        inline_args = ("person", "created_by")
 
     @classmethod
     def _create(cls, model_class, *args, **kwargs):
-        # je to nějaký zabugovaný a nejde vytvořit KS jako SubFactory, tak ho
-        # tady přidávám ručně
-        if args[1] is None:
+        if args[0] is None:
             team = TeamFactory(type=Team.KS)
-            args = (args[0], team, args[2])
+            person = PersonFactory(home_team=team)
+            args = (person, args[1])
         return model_class.create(*args, **kwargs)

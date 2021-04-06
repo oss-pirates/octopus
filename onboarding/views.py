@@ -146,8 +146,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
                 messages.success(request, "Žádost o ověření identity byla zrušena.")
 
         if "supporter_apply" in request.POST:
-            team = request.user.person.district or request.user.person.region
-            SupporterApplication.create(request.user.person, team, request.user)
+            SupporterApplication.create(request.user.person, request.user)
             messages.success(
                 request, "Žádost stát se registrovaným příznivcem byla vytvořena."
             )
@@ -165,8 +164,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
                 )
 
         if "membership_apply" in request.POST:
-            team = request.user.person.district or request.user.person.region
-            MembershipApplication.create(request.user.person, team, request.user)
+            MembershipApplication.create(request.user.person, request.user)
             messages.success(request, "Žádost stát se členem byla vytvořena.")
 
             if not request.user.person.is_verified:

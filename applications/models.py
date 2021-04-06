@@ -31,6 +31,9 @@ class VerificationApplication(models.Model):
         "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
     )
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
+    team = models.ForeignKey(
+        Team, verbose_name="oblastní sdružení", on_delete=models.PROTECT
+    )
     secret_key = models.IntegerField("ověřovací kód", default=generate_secret_key)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     changed_at = models.DateTimeField("změněno", auto_now=True)
@@ -77,26 +80,27 @@ class VerificationApplication(models.Model):
         Vytvoří novou žádost o ověření.
         """
         # storno starých žádostí
-        for old in cls.objects.filter(
+        if cls.objects.filter(
             person=person, status=VerificationApplication.NEW
-        ):
-            old.status = VerificationApplication.CANCELLED
-            old._history_user = user
-            old._change_reason = "Vytvoření nové žádosti."
-            old.save()
+        ).exists():
+            raise ValueError("Žádost o ověření identity pro danou osobu již existuje.")
 
         # vytvoření žádosti
-        verification = cls(person=person, created_by=user)
+        verification = cls(person=person, created_by=user, team=person.home_team)
         verification._history_user = user
         verification.save(_using_correct_create=True)
 
         # vytvoříme event
+        event_note = verification.team.full_name()
+        if note:
+            event_note += f" | {note}"
+
         PersonEvent.objects.create(
             person=person,
             set_by=user,
             date=verification.created_at.date(),
             event=PersonEvent.VERIFICATION_APPLIED,
-            note=note,
+            note=event_note,
             is_auto=False,
         )
 
@@ -147,13 +151,16 @@ class VerificationApplication(models.Model):
         config = user.get_active_group_config()
 
         if config.limit_by_region:
-            return self.person.region in config.get_user_regions(user)
+            regions = config.get_user_regions(user)
+            # porovnáváme self.team pro KS a self.team.parent pro MS
+            return self.team in regions or self.team.parent in regions
 
         if config.limit_by_district:
-            # pro limit_by_district omezujeme dle regionu, protože PMS může
-            # ověřovat identitu pro celý kraj
+            # testujeme dle regionu, protože PMS může ověřovat identitu pro celý
+            # kraj
             regions = [t.parent for t in config.get_user_districts(user)]
-            return self.person.region in regions
+            # porovnáváme self.team pro KS a self.team.parent pro MS
+            return self.team in regions or self.team.parent in regions
 
         return True
 
@@ -222,7 +229,7 @@ class SupporterApplication(models.Model):
         super().save(*args, **kwargs)
 
     @classmethod
-    def create(cls, person, team, user, note=None):
+    def create(cls, person, user, note=None):
         """
         Vytvoří novou žádost o ověření.
         """
@@ -234,21 +241,22 @@ class SupporterApplication(models.Model):
         if cls.objects.filter(person=person, status=SupporterApplication.NEW).exists():
             raise ValueError("Žádost stát se RegP pro danou osobu již existuje.")
 
-        if team.type not in (Team.KS, Team.MS):
-            raise ValueError("Do žádosti stát se RegP se uvádí KS nebo MS.")
-
         # vytvoření žádosti
-        application = cls(person=person, created_by=user, team=team)
+        application = cls(person=person, created_by=user, team=person.home_team)
         application._history_user = user
         application.save(_using_correct_create=True)
 
         # vytvoříme event
+        event_note = application.team.full_name()
+        if note:
+            event_note += f" | {note}"
+
         PersonEvent.objects.create(
             person=person,
             set_by=user,
             date=application.created_at.date(),
             event=PersonEvent.SUPPORTER_APPLIED,
-            note=note,
+            note=event_note,
             is_auto=False,
         )
 
@@ -302,11 +310,6 @@ class SupporterApplication(models.Model):
             return self.team in config.get_user_districts(user)
 
         return True
-
-    def full_team_name(self):
-        if self.team.type == Team.MS:
-            return f"{self.team.parent} - {self.team}"
-        return f"{self.team}"
 
 
 class MembershipApplication(models.Model):
@@ -376,7 +379,7 @@ class MembershipApplication(models.Model):
         super().save(*args, **kwargs)
 
     @classmethod
-    def create(cls, person, team, user, note=None):
+    def create(cls, person, user, note=None):
         """
         Vytvoří novou žádost stát se členem.
         """
@@ -388,21 +391,22 @@ class MembershipApplication(models.Model):
         if cls.objects.filter(person=person, status=MembershipApplication.NEW).exists():
             raise ValueError("Žádost stát se členem pro danou osobu již existuje.")
 
-        if team.type not in (Team.KS, Team.MS):
-            raise ValueError("Do žádosti stát se členem se uvádí KS nebo MS.")
-
         # vytvoření žádosti
-        application = cls(person=person, created_by=user, team=team)
+        application = cls(person=person, created_by=user, team=person.home_team)
         application._history_user = user
         application.save(_using_correct_create=True)
 
         # vytvoříme event
+        event_note = application.team.full_name()
+        if note:
+            event_note += f" | {note}"
+
         PersonEvent.objects.create(
             person=person,
             set_by=user,
             date=application.created_at.date(),
             event=PersonEvent.MEMBERSHIP_APPLIED,
-            note=note,
+            note=event_note,
             is_auto=False,
         )
 
@@ -458,11 +462,6 @@ class MembershipApplication(models.Model):
             return self.team in config.get_user_districts(user)
 
         return True
-
-    def full_team_name(self):
-        if self.team.type == Team.MS:
-            return f"{self.team.parent} - {self.team}"
-        return f"{self.team}"
 
     def paper_application_status(self):
         paper = PaperApplication.get_for_person(self.person)

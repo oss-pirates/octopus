@@ -310,7 +310,7 @@ def test_person__home_team_full_name__region(person_factory, teams_set):
 
 def test_person__home_team_full_name__district(person_factory, teams_set):
     person = person_factory(home_team=teams_set["ms_a"])
-    assert person.home_team_full_name() == "KS A - MS A"
+    assert person.home_team_full_name() == "KS A – MS A"
 
 
 @pytest.mark.parametrize(

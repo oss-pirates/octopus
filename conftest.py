@@ -82,3 +82,13 @@ def teams_set(team_factory):
         "regp_ms_a": regp_ms_a,
         "regp_ms_b": regp_ms_b,
     }
+
+
+@pytest.fixture
+def person_wht(person_factory, team_factory):
+    """
+    Person with home_team
+    """
+    ks = team_factory(type=Team.KS, name="KS T")
+    ms = team_factory(type=Team.MS, parent=ks, name="MS T")
+    return person_factory(home_team=ms)
