@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.db.models import Count
 from simple_history.admin import SimpleHistoryAdmin
 
+from .filters import TerminatedFilter
 from .forms import HistoryTeamForm
 from .inlines import TeamMembershipInline
 from .models import Team
@@ -14,9 +15,9 @@ class TeamAdmin(SimpleHistoryAdmin):
     actions = None
     preserve_filters = True
 
-    list_display = ("name", "type", "members_count")
+    list_display = ("name", "type", "members_count", "is_terminated")
     list_display_links = ("name",)
-    list_filter = ("level", "type")
+    list_filter = (TerminatedFilter, "level", "type")
     search_fields = ("name",)
 
     readonly_fields = ("members_count", "level", "people_db_id")
@@ -27,6 +28,7 @@ class TeamAdmin(SimpleHistoryAdmin):
         "type",
         "parent",
         "level",
+        "is_terminated",
     )
 
     def get_queryset(self, request):
