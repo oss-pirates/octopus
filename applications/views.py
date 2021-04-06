@@ -18,7 +18,7 @@ logger = logging.getLogger()
 
 
 class VerificationApplicationProcessView(FormView):
-    template_name = "admin/verification_process.html"
+    template_name = "admin/verification_application_process.html"
     form_class = VerificationApplicationProcessForm
 
     def get_success_url(self):
