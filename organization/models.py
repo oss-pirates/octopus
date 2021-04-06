@@ -122,6 +122,13 @@ class Team(models.Model):
     def available_roles(self):
         return self.type_config.roles or {}
 
+    def full_name(self):
+        if self.type == Team.MS:
+            return f"{self.parent.name} - {self.name}"
+        if self.type == Team.KS:
+            return self.name
+        raise NotImplementedError("Team.full_name works now only for type KS or MS.")
+
 
 class TeamMembership(models.Model):
     MEMBER = config.MEMBER

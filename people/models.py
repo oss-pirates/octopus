@@ -339,11 +339,7 @@ class Person(models.Model):
         return self.status == Person.PERSON
 
     def home_team_full_name(self):
-        if self.region and self.district:
-            return f"{self.region} - {self.district}"
-        if self.region:
-            return f"{self.region}"
-        return ""
+        return self.home_team.full_name() if self.home_team else ""
 
     @property
     def is_supporter(self):
