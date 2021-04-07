@@ -22,6 +22,13 @@ class MembershipCondition:
     def __eq__(self, other):
         same_role = self.role == other.role
 
+        if (self.type is self.ANY and other.shortcut is self.ANY) or (
+            self.shortcut is self.ANY and other.type is self.ANY
+        ):
+            raise ValueError(
+                f"I'm not a wizard! Type and shortcut conditions mismatch for {self} and {other}"
+            )
+
         if self.type is self.ANY or other.type is self.ANY:
             same_type = True
         else:

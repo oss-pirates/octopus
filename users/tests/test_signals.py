@@ -141,3 +141,23 @@ def test_set_user_groups__clean_if_no_avaliable_groups(user_nda):
     set_user_groups(None, user_nda)
     assert user_nda.available_groups.count() == 0
     assert user_nda.groups.count() == 0
+
+
+def test_set_user_groups__condition_mismatch(
+    user_nda, team_factory, team_membership_factory
+):
+    # vytvoříme tým TO s `shortcut`
+    team_factory(type=Team.DEPARTMENT, shortcut="TO")
+    # vytvoříme tým bez `shortcut`
+    team = team_factory(type=Team.TEAM, shortcut=None)
+    team_membership_factory(person=user_nda.person, team=team, role=TeamMembership.HEAD)
+    # tohle by mělo padnout na `ValueError` kvůli mixu podmínek pro `type` a `shortcut`:
+    #  - MembershipCondition(role='head', type='team', shortcut=None)
+    #  - MembershipCondition(role='head', type=None, shortcut='TO')
+    # ale je to ošetřeno, tak by to padnout nemělo!
+    try:
+        set_user_groups(None, user_nda)
+    except ValueError:
+        pytest.fail()
+    assert user_nda.available_groups.count() == 0
+    assert user_nda.groups.count() == 0

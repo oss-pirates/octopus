@@ -28,7 +28,12 @@ def set_user_groups(sender, user, **kwargs):
     )
     roles = {
         MembershipCondition(
-            role=m["role"], type=m["team__type"], shortcut=m["team__shortcut"]
+            role=m["role"],
+            type=m["team__type"],
+            # Týmy bez shortcut dělají bordel při porovnání s MembershipCondition
+            # s shortcut=ANY definovaných v GroupConfig.bound_roles. Proto jim
+            # nastavíme fejkový shortcut.
+            shortcut=m["team__shortcut"] or "__no_shortcut__",
         )
         for m in memberships
     }

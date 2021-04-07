@@ -32,10 +32,6 @@ pytestmark = pytest.mark.django_db
             MembershipCondition(role="R", type="T", shortcut="S"),
             MembershipCondition(role="R", shortcut="S"),
         ),
-        (
-            MembershipCondition(role="R", type="T"),
-            MembershipCondition(role="R", shortcut="S"),
-        ),
     ],
 )
 def test_membership_condition__equal(first, second):
@@ -87,6 +83,15 @@ def test_membership_condition__equal(first, second):
 def test_membership_condition__not_equal(first, second):
     assert first != second
     assert second != first
+
+
+def test_membership_condition__mismatch():
+    first = (MembershipCondition(role="R", type="T"),)
+    second = (MembershipCondition(role="R", shortcut="S"),)
+    with pytest.raises(ValueError):
+        assert first == second
+    with pytest.raises(ValueError):
+        assert second == first
 
 
 @pytest.mark.parametrize(
