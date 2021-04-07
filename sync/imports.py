@@ -39,6 +39,9 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
 
     key_user = SimpleNamespace(**key_user._mapping)
 
+    if username is None:
+        username = key_user.username
+
     forum_user = forum.get_user_by_username(username)
     if forum_user is None:
         logger.warning("Username '%s' not found in Forum.", username)
