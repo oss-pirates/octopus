@@ -32,6 +32,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "username",
         "registration_email",
         "forum_link",
+        "region",
+        "district",
     )
 
     list_display_links = (
@@ -41,7 +43,14 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "registration_email",
     )
 
-    list_filter = ("status", "is_verified", "has_nda", "can_be_contacted")
+    list_filter = (
+        "status",
+        RegionListFilter,
+        DistrictListFilter,
+        "is_verified",
+        "has_nda",
+        "can_be_contacted",
+    )
 
     search_fields = (
         "official_first_name",
