@@ -9,6 +9,8 @@ from sqlalchemy import create_engine, text
 from organization.models import Team, TeamMembership
 from people.models import Person, PersonEvent
 
+from ...keycloakdb import KeycloakDB
+
 
 def get_people(conn):
     results = conn.execute(text("SELECT * FROM people;"))
@@ -218,6 +220,8 @@ class Command(BaseCommand):
         engine_people = create_engine(settings.PEOPLE_DB_DSN)
         engine_forum = create_engine(settings.FORUM_DB_DSN)
 
+        keycloak = KeycloakDB()
+
         with engine_people.connect() as conn:
             people_data = get_people(conn)
 
@@ -242,6 +246,7 @@ class Command(BaseCommand):
                 continue
 
             fix_old_user_info(forum_data, old, self.stdout, self.stderr)
+
             registration_email = get_registration_email(
                 forum_data, old, self.stdout, self.stderr
             )
@@ -254,12 +259,20 @@ class Command(BaseCommand):
             if options["n"] and n == options["n"]:
                 break
 
+            username = clean(old.username)
+            keycloak_id = None
+            if username:
+                key_user = keycloak.get_user_by_username(username.lower())
+                if key_user:
+                    keycloak_id = key_user._mapping["id"]
+
             self.stdout.write(f"+ import {info(old)}")
 
             person = Person()
 
             person.people_db_id = old.id
             person.forum_id = old.phpbb_id
+            person.keycloak_id = keycloak_id
             person.registration_email = registration_email
             person.application_exists = get_application_status(old.application)
             person.note = clean(old.note) or ""

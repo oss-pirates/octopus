@@ -194,7 +194,7 @@ KEYCLOAK_DB_DSN = env.str("KEYCLOAK_DB_DSN", default="")
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 KEYCLOAK_PROFILE_URL = (
-    "https://10.42.1.6/auth/admin/master/console/#/realms/pirati/users/"
+    "https://10.42.0.6/auth/admin/master/console/#/realms/pirati/users/"
 )
 
 BANNED_REGISTRATION_EMAILS = env.list(
