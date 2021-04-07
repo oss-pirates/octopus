@@ -27,23 +27,6 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         context.update(self.kwargs["admin_site"].each_context(self.request))
         context["person"] = self.object
         context["running_in_test_env"] = running_in_test_env()
-
-        if running_in_test_env():
-            context["supporter_application_available"] = False
-            context["membership_application_available"] = False
-
-            if self.object.can_apply_for_supporter:
-                context["supporter_application_available"] = True
-
-            if self.object.can_apply_for_membership:
-                context["membership_application_available"] = True
-
-            if (
-                context["membership_application_available"]
-                or context["supporter_application_available"]
-            ):
-                context["teams"] = Team.objects.filter(type__in=[Team.KS, Team.MS])
-
         return context
 
     def post(self, request, *args, **kwargs):
@@ -59,11 +42,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             return redirect("admin:applications_verificationapplication_changelist")
 
         if "_create_supporter_application" in request.POST:
-            team = Team.objects.get(id=int(request.POST.get("supporter_team_id")))
-
             try:
                 SupporterApplication.create(
-                    person, team, request.user, "vytvořena v Chobotnici"
+                    person, request.user, "vytvořena v Chobotnici"
                 )
             except Exception as exc:
                 messages.error(request, exc)
@@ -75,11 +56,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             return redirect("admin:applications_supporterapplication_changelist")
 
         if "_create_membership_application" in request.POST:
-            team = Team.objects.get(id=int(request.POST.get("membership_team_id")))
-
             try:
                 MembershipApplication.create(
-                    person, team, request.user, "vytvořena v Chobotnici"
+                    person, request.user, "vytvořena v Chobotnici"
                 )
             except Exception as exc:
                 messages.error(request, exc)
