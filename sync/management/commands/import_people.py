@@ -7,8 +7,7 @@ from django.db.utils import IntegrityError
 from sqlalchemy import create_engine, text
 
 from organization.models import Team, TeamMembership
-
-from ...models import Person, PersonEvent
+from people.models import Person, PersonEvent
 
 
 def get_people(conn):
@@ -105,12 +104,33 @@ def fix_old_user_info(forum_data, old_user, stdout, stderr):
             )
         stdout.write("")
 
-    if old_user.email and clean(old_user.email).endswith("@pirati.cz"):
-        stderr.write(
-            f"\n# pirati.cz email for {old_user.id} {old_user.username} {old_user.email}"
-        )
-        old_user.email = forum_data[old_user.phpbb_id].user_email
-        stdout.write("")
+
+def get_registration_email(forum_data, old_user, stdout, stderr):
+    if old_user.phpbb_id in forum_data:
+        forum_email = forum_data[old_user.phpbb_id].user_email
+    elif old_user.username in forum_data:
+        forum_email = forum_data[old_user.username].user_email
+    else:
+        forum_email = None
+
+    if forum_email:
+        if forum_email.endswith("@pirati.cz"):
+            stderr.write(
+                f"\n# pirati.cz forum email for {old_user.id} {old_user.username} {old_user.email} {forum_email}"
+            )
+        else:
+            return forum_email
+
+    if old_user.email:
+        old_mail = clean(old_user.email)
+        if old_mail.endswith("@pirati.cz"):
+            stderr.write(
+                f"\n# pirati.cz people email for {old_user.id} {old_user.username} {old_user.email} {forum_email}"
+            )
+        else:
+            return old_mail
+
+    return None
 
 
 def get_registration_info(forum_data, old, note_default):
@@ -222,8 +242,11 @@ class Command(BaseCommand):
                 continue
 
             fix_old_user_info(forum_data, old, self.stdout, self.stderr)
+            registration_email = get_registration_email(
+                forum_data, old, self.stdout, self.stderr
+            )
 
-            if not clean(old.email):
+            if not registration_email:
                 issues["no_mail"].append(info(old))
                 self.stderr.write(f"- skip missing registration email {info(old)}")
                 continue
@@ -237,6 +260,7 @@ class Command(BaseCommand):
 
             person.people_db_id = old.id
             person.forum_id = old.phpbb_id
+            person.registration_email = registration_email
             person.application_exists = get_application_status(old.application)
             person.note = clean(old.note) or ""
             person.can_be_contacted = old.status != "nekontaktovat"
@@ -246,7 +270,6 @@ class Command(BaseCommand):
             person.official_last_name = clean(old.surname)
             person.degree_before_name = clean(old.degree)
             person.degree_after_name = clean(old.degree2)
-            person.registration_email = clean(old.email)
             person.phone = clean(old.phone)
             person.permanent_address_street = clean(old.street)
             person.permanent_address_city = clean(old.town)
@@ -432,16 +455,22 @@ class Command(BaseCommand):
             person.refresh_from_db()
 
             # členství v týmech
-            if person.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]:
+            if (
+                person.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]
+                and old.area_id != 130000
+            ):
                 kf = regions[old.area_id]
                 TeamMembership.objects.create(
                     team=kf, person=person, role=TeamMembership.MEMBER
                 )
+                person.home_team = kf.parent
                 if old.ms_id:
                     mf = districts[old.ms_id]
                     TeamMembership.objects.create(
                         team=mf, person=person, role=TeamMembership.MEMBER
                     )
+                    person.home_team = mf.parent
+                person.save()
 
             # check status podle událostí
             if person.status == Person.MEMBER and old.status != "clen":
