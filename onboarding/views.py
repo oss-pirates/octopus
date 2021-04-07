@@ -3,6 +3,7 @@ import logging
 from collections import defaultdict
 
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
@@ -24,7 +25,14 @@ class HomeView(TemplateView):
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect("onboarding:applications")
+            if request.user.person is None:
+                messages.warning(
+                    request,
+                    "Došlo k nečekané chybě při vytváření uživatele. Pokud problémy přetrvají, obraťte se na technický odbor.",
+                )
+                logout(request)
+            else:
+                return redirect("onboarding:applications")
         return super().dispatch(request, *args, **kwargs)
 
 

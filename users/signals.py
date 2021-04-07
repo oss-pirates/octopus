@@ -1,11 +1,31 @@
 import logging
 
+from django.conf import settings
 from django.contrib.auth.models import Group
 from pirates.signals import post_login
+
+from sync.forumdb import ForumDB
+from sync.imports import import_person
+from sync.keycloakdb import KeycloakDB
 
 from .config import GROUPS, MembershipCondition
 
 logger = logging.getLogger()
+
+
+def import_new_person(sender, user, **kwargs):
+    """
+    Importuje Person pro nově přihlášeného uživatele.
+    """
+    if not user.person:
+        keycloak = KeycloakDB()
+        forum = ForumDB()
+        person = import_person(keycloak, forum, sso_id=user.sso_id)
+        if person:
+            user.person = person
+            user.save()
+        else:
+            logger.warning("Import new person failed for SSO ID: %s", user.sso_id)
 
 
 def set_user_groups(sender, user, **kwargs):
@@ -79,4 +99,7 @@ def set_user_groups(sender, user, **kwargs):
         user.save()
 
 
-post_login.connect(set_user_groups)
+post_login.connect(import_new_person)
+
+if settings.PROJECT_NAME == "pj_octopus":
+    post_login.connect(set_user_groups)

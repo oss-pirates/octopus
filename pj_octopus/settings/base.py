@@ -6,7 +6,7 @@ import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
 
 ROOT_DIR = Path(__file__).parents[2]
-PROJECT_DIR = ROOT_DIR / "pj_octopus"
+PROJECT_DIR = Path(__file__).parents[1]
 
 env = environ.Env()
 environ.Env.read_env(str(ROOT_DIR / ".env"))
@@ -14,6 +14,7 @@ environ.Env.read_env(str(ROOT_DIR / ".env"))
 # GENERAL
 # ------------------------------------------------------------------------------
 DEBUG = env.bool("DJANGO_DEBUG", False)
+PROJECT_NAME = "pj_octopus"
 ROOT_URLCONF = "pj_octopus.urls"
 WSGI_APPLICATION = "pj_octopus.wsgi.application"
 
