@@ -29,3 +29,11 @@ class KeycloakDB(ExecuteMixin):
             .where(self.user_entity.c.username == username)
         )
         return self.fetchone(statement)
+
+    def get_user_by_id(self, id):
+        statement = (
+            select(self.user_entity)
+            .where(self.user_entity.c.realm_id == self.realm_id)
+            .where(self.user_entity.c.id == id)
+        )
+        return self.fetchone(statement)
