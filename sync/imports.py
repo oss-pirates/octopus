@@ -1,6 +1,5 @@
 import logging
 from datetime import datetime
-from types import SimpleNamespace
 
 from people.models import Person, PersonEvent
 
@@ -37,8 +36,6 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
             logger.warning("SSO ID '%s' not found in Keycloak.", sso_id)
             return None
 
-    key_user = SimpleNamespace(**key_user._mapping)
-
     if username is None:
         username = key_user.username
 
@@ -46,7 +43,6 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
     if forum_user is None:
         logger.warning("Username '%s' not found in Forum.", username)
         return None
-    forum_user = SimpleNamespace(**forum_user._mapping)
 
     # verifikace dat
 

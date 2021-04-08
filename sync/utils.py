@@ -1,3 +1,6 @@
+from types import SimpleNamespace
+
+
 class ExecuteMixin:
     """
     Mixin do tříd pracujících s databázemi pomocí SQLAlchemy.
@@ -10,3 +13,7 @@ class ExecuteMixin:
     def fetchone(self, statement):
         with self.engine.connect() as conn:
             return conn.execute(statement).fetchone()
+
+    @staticmethod
+    def to_namespace(row):
+        return SimpleNamespace(**row._mapping) if row is not None else None

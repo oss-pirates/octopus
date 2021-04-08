@@ -1,0 +1,45 @@
+from django.conf import settings
+from sqlalchemy import MetaData, create_engine
+from sqlalchemy.sql import select
+
+from .utils import ExecuteMixin
+
+
+class LideDB(ExecuteMixin):
+    """
+    Pomocná třída pro práci s databází lidé.
+    """
+
+    def __init__(self):
+        if not settings.LIDE_DB_DSN:
+            raise RuntimeError("V konfiguraci chybí LIDE_DB_DSN.")
+        self.engine = create_engine(settings.LIDE_DB_DSN)
+        self.metadata = MetaData()
+        self.metadata.reflect(bind=self.engine)
+
+    @staticmethod
+    def is_verified(person):
+        return person.ident_hash is not None
+
+    @property
+    def person(self):
+        return self.metadata.tables["people_person"]
+
+    @property
+    def appuser(self):
+        return self.metadata.tables["main_appuser"]
+
+    def get_appuser_by_id(self, id):
+        statement = select(self.appuser).where(self.appuser.c.id == id)
+        return self.to_namespace(self.fetchone(statement))
+
+    def get_person_by_sso_id(self, sso_id):
+        statement = select(self.person).where(self.person.c.ssoUid == sso_id)
+        return self.to_namespace(self.fetchone(statement))
+
+    def get_verified_people(self):
+        statement = select(self.person).where(
+            self.person.c.ident_hash.is_not(None),
+            self.person.c.ident_hash_rsa.is_not(None),
+        )
+        return [self.to_namespace(p) for p in self.fetchall(statement)]

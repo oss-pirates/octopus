@@ -264,7 +264,7 @@ class Command(BaseCommand):
             if username:
                 key_user = keycloak.get_user_by_username(username.lower())
                 if key_user:
-                    keycloak_id = key_user._mapping["id"]
+                    keycloak_id = key_user.id
 
             self.stdout.write(f"+ import {info(old)}")
 

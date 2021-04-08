@@ -35,4 +35,4 @@ class ForumDB(ExecuteMixin):
         statement = select(self.phpbb_users).where(
             self.phpbb_users.c.username_clean == username
         )
-        return self.fetchone(statement)
+        return self.to_namespace(self.fetchone(statement))
