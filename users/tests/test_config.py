@@ -141,23 +141,15 @@ def test_group_config__cant_limit_by_both_region_and_district():
 
 def test_group_config__get_user_regions(user, team_factory, team_membership_factory):
     ks1 = team_factory(type=Team.KS)
-    koks1 = team_factory(type=Team.KOKS, parent=ks1)
-    team_membership_factory(person=user.person, team=koks1, role=TeamMembership.MEMBER)
+    kf1 = team_factory(type=Team.KF, parent=ks1)
+    pks1 = team_factory(type=Team.PKS, parent=kf1)
+    team_membership_factory(person=user.person, team=pks1, role=TeamMembership.HEAD)
     ks2 = team_factory(type=Team.KS)
-    koks2 = team_factory(type=Team.KOKS, parent=ks2)
-    team_membership_factory(person=user.person, team=koks2, role=TeamMembership.MEMBER)
-    ks3 = team_factory(type=Team.KS)
-    kf3 = team_factory(type=Team.KF, parent=ks3)
-    pks3 = team_factory(type=Team.PKS, parent=kf3)
-    team_membership_factory(person=user.person, team=pks3, role=TeamMembership.HEAD)
-    ks4 = team_factory(type=Team.KS)
-    kf4 = team_factory(type=Team.KF, parent=ks4)
-    team4 = team_factory(type=Team.KS_TEAM, parent=kf4)
+    kf2 = team_factory(type=Team.KF, parent=ks2)
+    team4 = team_factory(type=Team.KS_TEAM, parent=kf2)
     team_membership_factory(person=user.person, team=team4, role=TeamMembership.MEMBER)
-    config = GROUPS["KoKs"]
-    assert set(config.get_user_regions(user)) == {ks1, ks2}
     config = GROUPS["Člen PKS"]
-    assert set(config.get_user_regions(user)) == {ks3}
+    assert set(config.get_user_regions(user)) == {ks1}
 
 
 def test_group_config__get_user_regions__no_duplications_in_result(

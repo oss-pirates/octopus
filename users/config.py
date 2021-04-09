@@ -304,9 +304,9 @@ GROUPS = {
                     "process_verification",
                     "process_supporter",
                     "process_membership",
+                    "confirm_membership",
                     "add_paperapplication",
                     "remove_paperapplication",
-                    "confirm_membership",
                 ]
             ),
             table_column=COL_AO,
@@ -324,7 +324,6 @@ GROUPS = {
             },
             permissions=default_permissions + ["add_paperapplication"],
             table_column=COL_PO,
-            limit_by_region=True,
         ),
         GroupConfig(
             name="Člen PKS",
