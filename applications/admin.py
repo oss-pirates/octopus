@@ -18,6 +18,7 @@ from .models import (
 COLOR_NEW = "EE8800"
 COLOR_APPROVED = "008800"
 COLOR_CANCELLED = "888888"
+COLOR_BLUE = "000088"
 
 
 class ExtraFieldsMixin:
@@ -223,7 +224,8 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLink
 class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
     STATUS_COLORS = {
         MembershipApplication.NEW: COLOR_NEW,
-        MembershipApplication.APPROVED: COLOR_APPROVED,
+        MembershipApplication.APPROVED: COLOR_BLUE,
+        MembershipApplication.DONE: COLOR_APPROVED,
         MembershipApplication.CANCELLED: COLOR_CANCELLED,
     }
 
@@ -237,6 +239,8 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLin
         "forum_link",
         "is_verified",
         "paper_application_status",
+        "is_approved_with_link",
+        "is_confirmed_with_link",
         "team_name",
         "created_by",
         "approved_by",
@@ -245,27 +249,63 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLin
     )
     list_display_links = ("detail_link",)
     list_filter = ("status", TeamRegionListFilter)
-    fields = (
-        "colored_status",
-        "created_by",
-        "created_at",
-        "person_link",
-        "forum_link",
-        "is_verified",
-        "paper_application_status",
-        "team_name",
-        "approved_by",
-        "acceptation_link",
-        "changed_at",
+    fieldsets = (
+        (
+            None,
+            {
+                "fields": (
+                    "colored_status",
+                    "person_link",
+                    "forum_link",
+                    "is_verified",
+                    "team_name",
+                    "paper_application_status",
+                ),
+            },
+        ),
+        (
+            "PKS/PMS",
+            {
+                "fields": (
+                    "is_approved_with_link",
+                    "approved_by",
+                    "acceptation_link",
+                )
+            },
+        ),
+        (
+            "AO",
+            {
+                "fields": (
+                    "is_confirmed_with_link",
+                    "confirmed_by",
+                )
+            },
+        ),
+        (
+            "info",
+            {
+                "fields": (
+                    "created_by",
+                    "created_at",
+                    "changed_at",
+                )
+            },
+        ),
     )
-    readonly_fields = fields
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         config = request.user.get_active_group_config()
 
+        self._can_confirm_membership = request.user.has_perm(
+            "applications.confirm_membership"
+        )
+        self._can_process_membership = request.user.has_perm(
+            "applications.process_membership"
+        )
         # poznačíme si teamy které může uživatel procesovat (pokud má nějaké
-        # omezení) kvůli vypsání `process_link`
+        # omezení) kvůli vypsání `is_approved_with_link`
         self._process_teams = None
 
         # uživatelé s omezením na KS či MS mohou vidět žádosti pro celé KS a
@@ -286,29 +326,6 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLin
 
         return qs
 
-    def get_list_display(self, request):
-        list_display = super().get_list_display(request)
-        if request.user.has_perm("applications.process_membership"):
-            return list(list_display) + ["process_link"]
-        return list_display
-
-    def get_fields(self, request, obj=None):
-        fields = super().get_fields(request)
-        if request.user.has_perm("applications.process_membership"):
-            return list(fields) + ["process_link"]
-        return fields
-
-    def process_link(self, obj):
-        if obj.status == MembershipApplication.NEW:
-            if self._process_teams is None or obj.team in self._process_teams:
-                return format_html(
-                    '<a href="{}">zpracovat</a>',
-                    reverse("admin:membership_application_process", args=(obj.id,)),
-                )
-        return "-"
-
-    process_link.short_description = "akce"
-
     def acceptation_link(self, obj):
         if obj.acceptation_url:
             return format_html(
@@ -319,6 +336,36 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLin
         return "-"
 
     acceptation_link.short_description = "odkaz na zápis či jednání o přijetí"
+
+    def is_approved_with_link(self, obj):
+        if obj.is_approved:
+            return format_html('<img src="/static/admin/img/icon-yes.svg">')
+
+        if self._can_process_membership and obj.can_be_approved():
+            if self._process_teams is None or obj.team in self._process_teams:
+                return format_html(
+                    '<img src="/static/admin/img/icon-no.svg"> <a href="{}">schválit</a>',
+                    reverse("admin:membership_application_process", args=(obj.id,)),
+                )
+
+        return format_html('<img src="/static/admin/img/icon-no.svg">')
+
+    is_approved_with_link.short_description = "schválena"
+
+    def is_confirmed_with_link(self, obj):
+        if obj.is_confirmed:
+            return format_html('<img src="/static/admin/img/icon-yes.svg">')
+
+        if self._can_confirm_membership and obj.can_be_confirmed():
+            if self._process_teams is None or obj.team in self._process_teams:
+                return format_html(
+                    '<img src="/static/admin/img/icon-no.svg"> <a href="{}">potvrdit</a>',
+                    reverse("admin:membership_application_confirm", args=(obj.id,)),
+                )
+
+        return format_html('<img src="/static/admin/img/icon-no.svg">')
+
+    is_confirmed_with_link.short_description = "potvrzena"
 
 
 @admin.register(PaperApplication)

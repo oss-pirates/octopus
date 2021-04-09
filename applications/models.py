@@ -321,11 +321,13 @@ class MembershipApplication(models.Model):
 
     NEW = "new"
     APPROVED = "approved"
+    DONE = "done"
     CANCELLED = "cancelled"
 
     STATUS_CHOICES = (
         (NEW, "nová"),
         (APPROVED, "schválená"),
+        (DONE, "dokončená"),
         (CANCELLED, "zrušená"),
     )
 
@@ -345,6 +347,8 @@ class MembershipApplication(models.Model):
         related_name="created_membership_applications",
         related_query_name="created_membership_application",
     )
+
+    is_approved = models.BooleanField("schválena", default=False)
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         verbose_name="schválil*a",
@@ -357,13 +361,28 @@ class MembershipApplication(models.Model):
     acceptation_url = models.URLField(
         "odkaz na zápis či jednání o přijetí", max_length=255, null=True, blank=True
     )
+
+    is_confirmed = models.BooleanField("potvrzena", default=False)
+    confirmed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="potvrdil*a",
+        on_delete=models.PROTECT,
+        related_name="confirmed_membership_applications",
+        related_query_name="donfirmed_membership_application",
+        null=True,
+        blank=True,
+    )
+
     history = HistoricalRecords()
 
     class Meta:
         verbose_name = "žádost stát se členem"
         verbose_name_plural = "žádosti stát se členy"
         ordering = ("-status", "-created_at")
-        permissions = [("process_membership", "Může provést přijetí člena")]
+        permissions = [
+            ("process_membership", "Může provést přijetí člena"),
+            ("confirm_membership", "Může provést potvrzení přijetí člena"),
+        ]
 
     def __str__(self):
         return f"Žádost stát se členem {self.person}"
@@ -432,6 +451,7 @@ class MembershipApplication(models.Model):
 
         self.status = MembershipApplication.APPROVED
         self.acceptation_url = acceptation_url
+        self.is_approved = True
         self.approved_by = user
         self._history_user = user
         self.save()
@@ -444,6 +464,28 @@ class MembershipApplication(models.Model):
             event=PersonEvent.MEMBERSHIP_ACCEPTED,
             is_auto=False,
             note=acceptation_url,
+        )
+
+    def confirm(self, user):
+        """
+        Potvrdí žádost stát se členem.
+        """
+        if self.status != MembershipApplication.APPROVED:
+            raise ValueError("Potvrdit lze pouze schválená žádost.")
+
+        self.status = MembershipApplication.DONE
+        self.is_confirmed = True
+        self.confirmed_by = user
+        self._history_user = user
+        self.save()
+
+        # vytvoříme event
+        PersonEvent.objects.create(
+            person=self.person,
+            set_by=user,
+            date=self.changed_at.date(),
+            event=PersonEvent.MEMBERSHIP_APPLICATION,
+            is_auto=False,
         )
 
     def can_process(self, user):
@@ -462,6 +504,19 @@ class MembershipApplication(models.Model):
             return self.team in config.get_user_districts(user)
 
         return True
+
+    def can_confirm(self, user):
+        """
+        Může uživatel potvrdit tuto žádost?
+        """
+        return user.has_perm("applications.confirm_membership")
+
+    def can_be_approved(self):
+        return self.status == MembershipApplication.NEW
+
+    def can_be_confirmed(self):
+        paper = PaperApplication.get_for_person(self.person)
+        return self.is_approved and paper and paper.status == PaperApplication.VALID
 
     def paper_application_status(self):
         paper = PaperApplication.get_for_person(self.person)

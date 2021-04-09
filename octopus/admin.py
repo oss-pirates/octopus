@@ -2,6 +2,7 @@ from django.contrib.admin import AdminSite
 from django.urls import path
 
 from applications.views import (
+    MembershipApplicationConfirmView,
     MembershipApplicationProcessView,
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
@@ -65,6 +66,14 @@ class OctopusAdminSite(AdminSite):
                 self.admin_view(MembershipApplicationProcessView.as_view()),
                 {"admin_site": self},
                 name="membership_application_process",
+            )
+        )
+        urls.append(
+            path(
+                "membership_application_confirm/<int:id>/",
+                self.admin_view(MembershipApplicationConfirmView.as_view()),
+                {"admin_site": self},
+                name="membership_application_confirm",
             )
         )
         urls.append(

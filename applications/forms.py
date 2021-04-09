@@ -34,3 +34,11 @@ class MembershipApplicationProcessForm(forms.Form):
     acceptation_url = forms.URLField(
         label="odkaz na zápis či jednání o přijetí", required=True
     )
+
+
+class MembershipApplicationConfirmForm(forms.Form):
+    values_are_correct = forms.BooleanField(
+        label="potvrzuji že všechny náležitosti pro přijetí člena jsou v pořádku",
+        initial=False,
+        required=True,
+    )

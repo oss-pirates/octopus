@@ -306,6 +306,7 @@ GROUPS = {
                     "process_membership",
                     "add_paperapplication",
                     "remove_paperapplication",
+                    "confirm_membership",
                 ]
             ),
             table_column=COL_AO,

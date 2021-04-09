@@ -18,6 +18,11 @@ def approver(user_factory):
     return user_factory()
 
 
+@pytest.fixture
+def confirmer(user_factory):
+    return user_factory()
+
+
 def test_verification_application__create_incorrectly(person_wht):
     with pytest.raises(RuntimeError):
         VerificationApplication.objects.create(person=person_wht)
@@ -456,7 +461,12 @@ def test_membership_application__create__has_new_application(person_wht, user):
 
 
 @pytest.mark.parametrize(
-    "old_status", [MembershipApplication.APPROVED, MembershipApplication.CANCELLED]
+    "old_status",
+    [
+        MembershipApplication.APPROVED,
+        MembershipApplication.DONE,
+        MembershipApplication.CANCELLED,
+    ],
 )
 def test_membership_application__create__has_old_application(
     person_wht, user, old_status
@@ -506,6 +516,16 @@ def test_membership_application__cancel__already_approved(
         membership_application.cancel(user)
 
 
+def test_membership_application__cancel__already_done(
+    membership_application, user, approver, confirmer
+):
+    membership_application.approve(approver, None)
+    membership_application.confirm(confirmer)
+    membership_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        membership_application.cancel(user)
+
+
 def test_membership_application__cancel__already_cancelled(
     membership_application, user
 ):
@@ -520,6 +540,7 @@ def test_membership_application__approve(membership_application, user, approver)
     membership_application.refresh_from_db()
     assert membership_application.status == MembershipApplication.APPROVED
     assert membership_application.created_by == user
+    assert membership_application.is_approved is True
     assert membership_application.approved_by == approver
     assert membership_application.acceptation_url == "https://foo.bar"
     assert PersonEvent.objects.filter(
@@ -541,6 +562,16 @@ def test_membership_application__approve__already_approved(
         membership_application.approve(approver, None)
 
 
+def test_membership_application__approve__already_done(
+    membership_application, approver, confirmer
+):
+    membership_application.approve(approver, None)
+    membership_application.confirm(confirmer)
+    membership_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        membership_application.approve(approver, None)
+
+
 def test_membership_application__approve__already_cancelled(
     membership_application, approver, user
 ):
@@ -548,6 +579,52 @@ def test_membership_application__approve__already_cancelled(
     membership_application.refresh_from_db(fields=["status"])
     with pytest.raises(ValueError):
         membership_application.approve(approver, None)
+
+
+def test_membership_application__confirm(
+    membership_application, user, approver, confirmer
+):
+    membership_application.approve(approver, None)
+    membership_application.confirm(confirmer)
+    membership_application.refresh_from_db()
+    assert membership_application.status == MembershipApplication.DONE
+    assert membership_application.created_by == user
+    assert membership_application.is_approved is True
+    assert membership_application.approved_by == approver
+    assert membership_application.is_confirmed is True
+    assert membership_application.confirmed_by == confirmer
+    assert PersonEvent.objects.filter(
+        person=membership_application.person,
+        set_by=confirmer,
+        date=membership_application.changed_at.date(),
+        event=PersonEvent.MEMBERSHIP_APPLICATION,
+        note=None,
+        is_auto=False,
+    ).exists()
+
+
+def test_membership_application__confirm__is_new(membership_application, confirmer):
+    with pytest.raises(ValueError):
+        membership_application.confirm(confirmer)
+
+
+def test_membership_application__confirm__already_confirmed(
+    membership_application, approver, confirmer
+):
+    membership_application.approve(approver, None)
+    membership_application.confirm(confirmer)
+    membership_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        membership_application.confirm(confirmer)
+
+
+def test_membership_application__confirm__already_cancelled(
+    membership_application, user, confirmer
+):
+    membership_application.cancel(user)
+    membership_application.refresh_from_db(fields=["status"])
+    with pytest.raises(ValueError):
+        membership_application.confirm(confirmer)
 
 
 def test_membership_application__can_process__no_permission(

@@ -8,6 +8,7 @@ from django.views.generic import FormView
 from octopus.utils import running_in_test_env
 
 from .forms import (
+    MembershipApplicationConfirmForm,
     MembershipApplicationProcessForm,
     SupporterApplicationProcessForm,
     VerificationApplicationProcessForm,
@@ -194,7 +195,7 @@ class MembershipApplicationProcessView(FormView):
                 },
             )
             messages.warning(
-                self.request, "Nemáte oprávnění ke zpracování této žádosti."
+                self.request, "Nemáte oprávnění ke schválení této žádosti."
             )
             return redirect(self.get_success_url())
 
@@ -217,6 +218,61 @@ class MembershipApplicationProcessView(FormView):
 
         messages.success(
             self.request,
-            f"Zpracování žádosti o členství {application.person} proběhlo úspěšně",
+            f"Schválení žádosti o členství {application.person} proběhlo úspěšně",
+        )
+        return super().form_valid(form)
+
+
+class MembershipApplicationConfirmView(FormView):
+    template_name = "admin/membership_application_confirm.html"
+    form_class = MembershipApplicationConfirmForm
+
+    def get_success_url(self):
+        return reverse("admin:applications_membershipapplication_changelist")
+
+    def get_membership_application(self):
+        return MembershipApplication.objects.select_related("person", "team").get(
+            id=self.kwargs["id"]
+        )
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.application = self.get_membership_application()
+        except MembershipApplication.DoesNotExist:
+            logger.exception("MembershipApplication does not exists.")
+            messages.warning(self.request, "Žádost neexistuje.")
+            return redirect(self.get_success_url())
+
+        if not self.application.can_confirm(self.request.user):
+            logger.warning(
+                "Missing permissions for confirming membership application.",
+                extra={
+                    "user_id": self.request.user.id,
+                    "membership_application_id": self.kwargs["id"],
+                },
+            )
+            messages.warning(self.request, "Nemáte oprávnění k potvrzení této žádosti.")
+            return redirect(self.get_success_url())
+
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["application"] = self.application
+        return context
+
+    def form_valid(self, form):
+        application = self.get_membership_application()
+
+        try:
+            application.confirm(self.request.user)
+        except ValueError as err:
+            form.add_error(None, str(err))
+            return self.form_invalid(form)
+
+        messages.success(
+            self.request,
+            f"Potvrzení žádosti o členství {application.person} proběhlo úspěšně",
         )
         return super().form_valid(form)
