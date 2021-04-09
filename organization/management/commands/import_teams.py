@@ -253,6 +253,7 @@ def create_districts(districts_data, regions):
                 "people_db_id": old.id,
                 "type": Team.MS,
                 "parent": regions[region_id],
+                "is_terminated": deleted,
             },
         )
         print_log(ms, created)
