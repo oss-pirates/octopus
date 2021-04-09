@@ -151,85 +151,86 @@ W = "write"
 R = "read"
 _ = "none"
 
-COL_TO = 1
-COL_AO = 2
-COL_PO = 3
-COL_PKS_PMS = 4
+COL_KK = 1
+COL_TO = 2
+COL_AO = 3
+COL_PO = 4
+COL_PKS_PMS = 5
 
 # fmt: off
 
 person_row_permissions = (
-    #                                       +KoKs
-    # field,                        TO, AO, PO, PKS/PMS
-    ("application_exists",          R,  R,  _,  _),
-    ("birth_date",                  R,  W,  R,  _),
-    ("can_be_contacted",            R,  W,  R,  R),
-    ("citizenship",                 R,  W,  _,  _),
-    ("colored_status",              R,  R,  R,  R),
-    ("contact_address_city",        R,  W,  R,  R),
-    ("contact_address_name",        R,  W,  R,  R),
-    ("contact_address_street",      R,  W,  R,  R),
-    ("contact_address_visibility",  R,  W,  R,  R),
-    ("contact_address_zip",         R,  W,  R,  R),
-    ("contact_email",               _,  W,  _,  _),
-    ("contact_email_link",          R,  R,  R,  R),
-    ("contact_email_visibility",    R,  W,  R,  R),
-    ("databox_id",                  R,  W,  R,  R),
-    ("databox_id_visibility",       R,  W,  R,  R),
-    ("degree_after_name",           R,  W,  R,  R),
-    ("degree_before_name",          R,  W,  R,  R),
-    ("display_first_name",          R,  W,  R,  R),
-    ("display_last_name",           R,  W,  R,  R),
-    ("forum_id",                    W,  _,  _,  _),
-    ("forum_link",                  R,  R,  R,  R),
-    ("gender",                      R,  W,  _,  _),
-    ("has_nda",                     R,  W,  R,  R),
-    ("history_change_reason",       W,  W,  W,  W),
-    ("is_membership_banned",        R,  R,  R,  R),
-    ("is_supporter_banned",         R,  R,  R,  R),
-    ("is_verified",                 R,  R,  R,  R),
-    ("keycloak_id",                 W,  _,  _,  _),
-    ("keycloak_id_link",            R,  _,  _,  _),
-    ("knowledge",                   R,  R,  R,  R),
-    ("last_payment",                R,  R,  R,  R),
-    ("next_payment",                R,  R,  R,  R),
-    ("note",                        W,  W,  W,  W),
-    ("occupation",                  R,  W,  R,  R),
-    ("official_first_name",         R,  W,  R,  R),
-    ("official_last_name",          R,  W,  R,  R),
-    ("official_sex",                R,  W,  _,  _),
-    ("people_db_id",                R,  R,  R,  _),
-    ("permanent_address_city",      R,  W,  _,  _),
-    ("permanent_address_name",      R,  W,  _,  _),
-    ("permanent_address_street",    R,  W,  _,  _),
-    ("permanent_address_zip",       R,  W,  _,  _),
-    ("phone",                       R,  W,  R,  R),
-    ("phone_visibility",            R,  W,  R,  R),
-    ("registration_email",          W,  W,  _,  _),
-    ("registration_email_link",     R,  R,  R,  R),
-    ("team_info",                   R,  R,  R,  R),
-    ("username",                    W,  W,  R,  R),
+    #                                           +KoKs
+    # field,                        KK, TO, AO, PO, PKS/PMS
+    ("application_exists",          R,  R,  R,  _,  _),
+    ("birth_date",                  R,  R,  W,  R,  _),
+    ("can_be_contacted",            R,  R,  W,  R,  R),
+    ("citizenship",                 R,  R,  W,  _,  _),
+    ("colored_status",              R,  R,  R,  R,  R),
+    ("contact_address_city",        R,  R,  W,  R,  R),
+    ("contact_address_name",        R,  R,  W,  R,  R),
+    ("contact_address_street",      R,  R,  W,  R,  R),
+    ("contact_address_visibility",  R,  R,  W,  R,  R),
+    ("contact_address_zip",         R,  R,  W,  R,  R),
+    ("contact_email",               _,  _,  W,  _,  _),
+    ("contact_email_link",          R,  R,  R,  R,  R),
+    ("contact_email_visibility",    R,  R,  W,  R,  R),
+    ("databox_id",                  R,  R,  W,  R,  R),
+    ("databox_id_visibility",       R,  R,  W,  R,  R),
+    ("degree_after_name",           R,  R,  W,  R,  R),
+    ("degree_before_name",          R,  R,  W,  R,  R),
+    ("display_first_name",          R,  R,  W,  R,  R),
+    ("display_last_name",           R,  R,  W,  R,  R),
+    ("forum_id",                    _,  W,  _,  _,  _),
+    ("forum_link",                  R,  R,  R,  R,  R),
+    ("gender",                      R,  R,  W,  _,  _),
+    ("has_nda",                     R,  R,  W,  R,  R),
+    ("history_change_reason",       R,  W,  W,  W,  W),
+    ("is_membership_banned",        R,  R,  R,  R,  R),
+    ("is_supporter_banned",         R,  R,  R,  R,  R),
+    ("is_verified",                 R,  R,  R,  R,  R),
+    ("keycloak_id",                 _,  W,  _,  _,  _),
+    ("keycloak_id_link",            R,  R,  _,  _,  _),
+    ("knowledge",                   R,  R,  R,  R,  R),
+    ("last_payment",                R,  R,  R,  R,  R),
+    ("next_payment",                R,  R,  R,  R,  R),
+    ("note",                        R,  W,  W,  W,  W),
+    ("occupation",                  R,  R,  W,  R,  R),
+    ("official_first_name",         R,  R,  W,  R,  R),
+    ("official_last_name",          R,  R,  W,  R,  R),
+    ("official_sex",                R,  R,  W,  _,  _),
+    ("people_db_id",                R,  R,  R,  R,  _),
+    ("permanent_address_city",      R,  R,  W,  _,  _),
+    ("permanent_address_name",      R,  R,  W,  _,  _),
+    ("permanent_address_street",    R,  R,  W,  _,  _),
+    ("permanent_address_zip",       R,  R,  W,  _,  _),
+    ("phone",                       R,  R,  W,  R,  R),
+    ("phone_visibility",            R,  R,  W,  R,  R),
+    ("registration_email",          R,  W,  W,  _,  _),
+    ("registration_email_link",     R,  R,  R,  R,  R),
+    ("team_info",                   R,  R,  R,  R,  R),
+    ("username",                    R,  W,  W,  R,  R),
 )
 
 person_event_row_persmissions = (
-    #                                       +KoKs
-    # field,                        TO, AO, PO, PKS/PMS
-    ("created_at",                  R,  R,  R,  R),
-    ("date",                        R,  W,  R,  R),
-    ("event",                       R,  W,  R,  R),
-    ("is_auto",                     R,  R,  R,  R),
-    ("note",                        R,  W,  R,  R),
-    ("set_by",                      R,  R,  R,  R),
+    #                                           +KoKs
+    # field,                        KK, TO, AO, PO, PKS/PMS
+    ("created_at",                  R,  R,  R,  R,  R),
+    ("date",                        R,  R,  W,  R,  R),
+    ("event",                       R,  R,  W,  R,  R),
+    ("is_auto",                     R,  R,  R,  R,  R),
+    ("note",                        R,  R,  W,  R,  R),
+    ("set_by",                      R,  R,  R,  R,  R),
 )
 
 paper_application_row_persmissions = (
-    #                                       +KoKs
-    # field,                        TO, AO, PO, PKS/PMS
-    ("created_at",                  R,  R,  R,  R),
-    ("scan_file",                   R,  W,  W,  W),
-    ("is_in_archive",               R,  W,  R,  R),
-    ("status",                      R,  W,  R,  R),
-    ("person",                      R,  W,  W,  W),
+    #                                           +KoKs
+    # field,                        KK, TO, AO, PO, PKS/PMS
+    ("created_at",                  R,  R,  R,  R,  R),
+    ("scan_file",                   R,  R,  W,  W,  W),
+    ("is_in_archive",               R,  R,  W,  R,  R),
+    ("status",                      R,  R,  W,  R,  R),
+    ("person",                      R,  R,  W,  W,  W),
 )
 
 # fmt: on
@@ -366,6 +367,16 @@ GROUPS = {
             ),
             table_column=COL_PKS_PMS,
             limit_by_district=True,
+        ),
+        GroupConfig(
+            name="Člen KK",
+            bound_roles={
+                MembershipCondition(shortcut="KK", role=TeamMembership.HEAD),
+                MembershipCondition(shortcut="KK", role=TeamMembership.DEPUTY_1),
+                MembershipCondition(shortcut="KK", role=TeamMembership.MEMBER),
+            },
+            permissions=default_permissions,
+            table_column=COL_KK,
         ),
     )
 }
