@@ -117,6 +117,18 @@ def create_root_teams():
     )
     print_log(rk, created)
 
+    kan, created = Team.objects.get_or_create(
+        type=Team.TEAM,
+        shortcut="KAN",
+        defaults={
+            "type": Team.TEAM,
+            "name": "Kancelář strany",
+            "shortcut": "KAN",
+            "parent": cf,
+        },
+    )
+    print_log(kan, created)
+
     for shortcut, name in departments:
         dep, created = Team.objects.get_or_create(
             type=Team.DEPARTMENT,
