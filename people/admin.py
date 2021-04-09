@@ -186,6 +186,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
+        qs = qs.select_related("region", "district")
         config = request.user.get_active_group_config()
         if config.limit_by_region:
             qs = qs.filter(region__in=config.get_user_regions(request.user))
@@ -289,7 +290,6 @@ class MembersAdmin(PeopleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        qs = qs.select_related("region", "district")
         return qs.filter(status__in=[Person.MEMBER, Person.SUSPENDED_MEMBER])
 
 
@@ -316,5 +316,4 @@ class SupportersAdmin(PeopleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        qs = qs.select_related("region", "district")
         return qs.filter(status__in=[Person.SUPPORTER, Person.SUSPENDED_SUPPORTER])
