@@ -4,7 +4,7 @@ from simple_history.admin import SimpleHistoryAdmin
 
 from .filters import TerminatedFilter
 from .forms import HistoryTeamForm
-from .inlines import TeamMembershipInline
+from .inlines import TeamMembershipAddInline, TeamMembershipReadInline
 from .models import Team
 
 
@@ -37,7 +37,9 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     def get_inlines(self, request, obj=None):
         if obj and obj.available_roles and not obj.type_config.hide_members:
-            return (TeamMembershipInline,)
+            if self.has_change_permission(request, obj):
+                return (TeamMembershipReadInline, TeamMembershipAddInline)
+            return (TeamMembershipReadInline,)
         return []
 
     def get_fields(self, request, obj=None):

@@ -142,16 +142,19 @@ class TeamMembership(models.Model):
     CF_REPRESENTATIVE = config.CF_REPRESENTATIVE
     KF_REPRESENTATIVE = config.KF_REPRESENTATIVE
 
-    # TODO dynamické role dle typu týmu
+    # Musíme tady mít kompletní výčet možných rolí kvůli validaci modelu před
+    # uložením. Omezení rolí dle typu týmu je ošetřeno v TeamMembershipAddInline
     ROLE_CHOICES = (
-        (MEMBER, "člen*ka"),
-        (GUEST_MEMBER, "hostující člen*ka"),
-        (HEAD, "vedoucí"),
-        (DEPUTY_1, "zástupce vedoucího 1"),
-        (DEPUTY_2, "zástupce vedoucího 2"),
-        (DEPUTY_3, "zástupce vedoucího 3"),
-        (DEPUTY_4, "zástupce vedoucího 4"),
-        (ASSISTANT, "asistent*ka"),
+        (MEMBER, MEMBER),
+        (GUEST_MEMBER, GUEST_MEMBER),
+        (HEAD, HEAD),
+        (DEPUTY_1, DEPUTY_1),
+        (DEPUTY_2, DEPUTY_2),
+        (DEPUTY_3, DEPUTY_3),
+        (DEPUTY_4, DEPUTY_4),
+        (ASSISTANT, ASSISTANT),
+        (CF_REPRESENTATIVE, CF_REPRESENTATIVE),
+        (KF_REPRESENTATIVE, KF_REPRESENTATIVE),
     )
 
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.CASCADE)
@@ -173,6 +176,9 @@ class TeamMembership(models.Model):
             )
         super().save(*args, **kwargs)
         self.process_auto_membership()
+
+    def get_role_display(self):
+        return self.team.available_roles[self.role]
 
     def process_auto_membership(self):
         # MF -> KF
