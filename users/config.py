@@ -327,7 +327,10 @@ GROUPS = {
         ),
         GroupConfig(
             name="Správce PO",
-            bound_roles={MembershipCondition(shortcut="PO", role=TeamMembership.HEAD)},
+            bound_roles={
+                MembershipCondition(shortcut="PO", role=TeamMembership.HEAD),
+                MembershipCondition(shortcut="PO", role=TeamMembership.DEPUTY_1),
+            },
             permissions=default_permissions,
             table_column=COL_PO,
         ),
