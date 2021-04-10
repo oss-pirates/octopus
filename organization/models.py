@@ -3,8 +3,6 @@ import logging
 from django.db import models
 from simple_history.models import HistoricalRecords
 
-from people.models import Person
-
 from . import config
 
 logger = logging.getLogger()
@@ -37,6 +35,7 @@ class Team(models.Model):
     COMMISSION = config.COMMISSION
     VS = config.VS
     VV = config.VV
+    REGP = config.REGP
     TEAM = config.TEAM
 
     # typy na krajské úrovni
@@ -157,9 +156,14 @@ class TeamMembership(models.Model):
         (KF_REPRESENTATIVE, KF_REPRESENTATIVE),
     )
 
-    person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.CASCADE)
+    person = models.ForeignKey(
+        "people.Person", verbose_name="osoba", on_delete=models.CASCADE
+    )
     team = models.ForeignKey(Team, verbose_name="tým", on_delete=models.CASCADE)
     role = models.CharField("role", max_length=30, choices=ROLE_CHOICES, db_index=True)
+    is_suspended = models.BooleanField("pozastaveno", default=False)
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+    changed_at = models.DateTimeField("změněno", auto_now=True)
 
     class Meta:
         verbose_name = "členství v týmu"
@@ -181,26 +185,6 @@ class TeamMembership(models.Model):
         return self.team.available_roles[self.role]
 
     def process_auto_membership(self):
-        # MF -> KF
-        if self.team.type == Team.MF and self.role == TeamMembership.MEMBER:
-            try:
-                team = Team.objects.get(type=Team.KF, parent=self.team.parent.parent)
-                TeamMembership.objects.get_or_create(
-                    team=team, role=TeamMembership.MEMBER, person=self.person
-                )
-            except Team.DoesNotExist:
-                logger.error("Missing KF for MF ID %s: %s", self.team.id, self.team)
-
-        # KF -> CF
-        if self.team.type == Team.KF and self.role == TeamMembership.MEMBER:
-            try:
-                team = Team.objects.get(type=Team.CF)
-                TeamMembership.objects.get_or_create(
-                    team=team, role=TeamMembership.MEMBER, person=self.person
-                )
-            except Team.DoesNotExist:
-                logger.error("Missing CF!")
-
         # RV.CF_REPRESENTATIVE -> RV.MEMBER
         # RV.KF_REPRESENTATIVE -> RV.MEMBER
         if self.team.type == Team.RV and self.role in [
@@ -210,17 +194,3 @@ class TeamMembership(models.Model):
             TeamMembership.objects.get_or_create(
                 team=self.team, role=TeamMembership.MEMBER, person=self.person
             )
-
-        # MS_REGP -> KS_REGP
-        if self.team.type == Team.MS_REGP and self.role == TeamMembership.MEMBER:
-            try:
-                team = Team.objects.get(
-                    type=Team.KS_REGP, parent=self.team.parent.parent
-                )
-                TeamMembership.objects.get_or_create(
-                    team=team, role=TeamMembership.MEMBER, person=self.person
-                )
-            except Team.DoesNotExist:
-                logger.error(
-                    "Missing KS_REGP for MS_REGP ID %s: %s", self.team.id, self.team
-                )

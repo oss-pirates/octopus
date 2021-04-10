@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils.html import format_html
 
+from organization.automation import process_team_membership
+
 from .utils import ProxyAwareHistoricalRecords, make_name
 
 NOTE_SUPPORTER_BEGIN = "Splněny podmínky RegP (ověření a přijetí)."
@@ -625,6 +627,8 @@ class PersonEvent(models.Model):
 
         self._process_person_changes()
         self._process_auto_events()
+        if self.person.home_team:
+            process_team_membership(self)
 
     @classmethod
     def get_events_list(cls, person):
@@ -633,7 +637,7 @@ class PersonEvent(models.Model):
         """
         return list(
             cls.objects.filter(person=person)
-            .order_by("date", "created_at")
+            .order_by("date", "created_at", "-id")
             .values_list("event", flat=True)
         )
 

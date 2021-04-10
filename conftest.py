@@ -46,6 +46,8 @@ def date_gen():
 def teams_set(team_factory):
     party = team_factory(type=Team.PARTY, name="Party")
     cf = team_factory(type=Team.CF, parent=party, name="CF")
+    regp = team_factory(type=Team.REGP, parent=party, name="RegP")
+    some_team = team_factory(type=Team.TEAM, parent=cf, name="some team")
     ks_a = team_factory(type=Team.KS, parent=party, name="KS A")
     ks_b = team_factory(type=Team.KS, parent=party, name="KS B")
     kf_a = team_factory(type=Team.KF, parent=ks_a, name="KF A")
@@ -65,6 +67,8 @@ def teams_set(team_factory):
     return {
         "party": party,
         "cf": cf,
+        "regp": regp,
+        "some_team": some_team,
         "ks_a": ks_a,
         "ks_b": ks_b,
         "kf_a": kf_a,
