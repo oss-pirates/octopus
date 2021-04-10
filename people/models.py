@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.html import format_html
 
+from octopus.utils import Color
 from organization.automation import process_team_membership
 
 from .utils import ProxyAwareHistoricalRecords, make_name
@@ -35,12 +36,12 @@ class Person(models.Model):
     )
 
     STATUS_COLORS = {
-        PERSON: "333333",
-        SUPPORTER: "0000AA",
-        MEMBER: "008800",
-        SUSPENDED_MEMBER: "EE8800",
-        SUSPENDED_SUPPORTER: "FF0088",
-        DEAD: "888888",
+        PERSON: Color.DARK_GREY,
+        SUPPORTER: Color.BLUE,
+        MEMBER: Color.GREEN,
+        SUSPENDED_MEMBER: Color.ORANGE,
+        SUSPENDED_SUPPORTER: Color.PURPLE,
+        DEAD: Color.GREY,
     }
 
     NO = "no"

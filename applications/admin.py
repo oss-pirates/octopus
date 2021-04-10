@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonLinkMixin
+from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
 from people.models import Person
 
 from .filters import PersonRegionListFilter, TeamRegionListFilter
@@ -14,11 +14,6 @@ from .models import (
     SupporterApplication,
     VerificationApplication,
 )
-
-COLOR_NEW = "EE8800"
-COLOR_APPROVED = "008800"
-COLOR_CANCELLED = "888888"
-COLOR_BLUE = "000088"
 
 
 class ExtraFieldsMixin:
@@ -43,25 +38,15 @@ class ExtraFieldsMixin:
 
     forum_link.short_description = Person.forum_link.short_description
 
-    def colored_status(self, obj):
-        return format_html(
-            '<span style="color: #{};">{}</span>',
-            self.STATUS_COLORS[obj.status],
-            obj.get_status_display(),
-        )
-
-    colored_status.short_description = "status"
-    colored_status.admin_order_field = "status"
-
 
 @admin.register(VerificationApplication)
 class VerificationApplicationAdmin(
-    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin
+    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin, ColoredStatusMixin
 ):
     STATUS_COLORS = {
-        VerificationApplication.NEW: COLOR_NEW,
-        VerificationApplication.APPROVED: COLOR_APPROVED,
-        VerificationApplication.CANCELLED: COLOR_CANCELLED,
+        VerificationApplication.NEW: Color.ORANGE,
+        VerificationApplication.APPROVED: Color.GREEN,
+        VerificationApplication.CANCELLED: Color.GREY,
     }
 
     actions = None
@@ -133,11 +118,13 @@ class VerificationApplicationAdmin(
 
 
 @admin.register(SupporterApplication)
-class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
+class SupporterApplicationAdmin(
+    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin, ColoredStatusMixin
+):
     STATUS_COLORS = {
-        SupporterApplication.NEW: COLOR_NEW,
-        SupporterApplication.APPROVED: COLOR_APPROVED,
-        SupporterApplication.CANCELLED: COLOR_CANCELLED,
+        SupporterApplication.NEW: Color.ORANGE,
+        SupporterApplication.APPROVED: Color.GREEN,
+        SupporterApplication.CANCELLED: Color.GREY,
     }
 
     actions = None
@@ -221,12 +208,14 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLink
 
 
 @admin.register(MembershipApplication)
-class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
+class MembershipApplicationAdmin(
+    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin, ColoredStatusMixin
+):
     STATUS_COLORS = {
-        MembershipApplication.NEW: COLOR_NEW,
-        MembershipApplication.APPROVED: COLOR_BLUE,
-        MembershipApplication.DONE: COLOR_APPROVED,
-        MembershipApplication.CANCELLED: COLOR_CANCELLED,
+        MembershipApplication.NEW: Color.ORANGE,
+        MembershipApplication.APPROVED: Color.BLUE,
+        MembershipApplication.DONE: Color.GREEN,
+        MembershipApplication.CANCELLED: Color.GREY,
     }
 
     actions = None
@@ -369,11 +358,13 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLin
 
 
 @admin.register(PaperApplication)
-class PaperApplicationAdmin(SimpleHistoryAdmin, PersonLinkMixin, ExtraFieldsMixin):
+class PaperApplicationAdmin(
+    SimpleHistoryAdmin, PersonLinkMixin, ExtraFieldsMixin, ColoredStatusMixin
+):
     STATUS_COLORS = {
-        PaperApplication.NEW: COLOR_NEW,
-        PaperApplication.VALID: COLOR_APPROVED,
-        PaperApplication.OUTDATED: COLOR_CANCELLED,
+        PaperApplication.NEW: Color.ORANGE,
+        PaperApplication.VALID: Color.GREEN,
+        PaperApplication.OUTDATED: Color.GREY,
     }
 
     actions = None
