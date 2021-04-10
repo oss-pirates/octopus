@@ -1,9 +1,11 @@
+import logging
 from os.path import join
 from pathlib import Path
 
 import environ
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.logging import LoggingIntegration
 
 ROOT_DIR = Path(__file__).parents[2]
 PROJECT_DIR = Path(__file__).parents[1]
@@ -176,7 +178,10 @@ SENTRY_DSN = env.str("SENTRY_DSN", default="")
 if SENTRY_DSN:
     sentry_sdk.init(
         dsn=SENTRY_DSN,
-        integrations=[DjangoIntegration()],
+        integrations=[
+            DjangoIntegration(),
+            LoggingIntegration(level=logging.INFO, event_level=logging.WARNING),
+        ],
         send_default_pii=True,
     )
 
