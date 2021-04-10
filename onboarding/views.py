@@ -113,6 +113,10 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
 
     def post(self, request, *args, **kwargs):
         if "change_home_team" in request.POST:
+            if not request.user.person.can_change_home_team:
+                messages.error(request, "Nemůžete si změnit oblastní sdružení.")
+                return redirect("onboarding:applications")
+
             form = HomeTeamForm(request.POST)
             if form.is_valid():
                 region = form.cleaned_data.get("region")

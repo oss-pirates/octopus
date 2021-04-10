@@ -335,7 +335,7 @@ class Person(models.Model):
         )
 
     @property
-    def can_change_region_and_district(self):
+    def can_change_home_team(self):
         return self.status == Person.PERSON
 
     def home_team_full_name(self):

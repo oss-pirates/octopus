@@ -80,9 +80,9 @@ def test_person__can_apply_for_membership__banned(person_factory):
         (Person.DEAD, False),
     ],
 )
-def test_person__can_change_region_and_district(person_factory, status, expected):
+def test_person__can_change_home_team(person_factory, status, expected):
     person = person_factory(status=status)
-    assert person.can_change_region_and_district is expected
+    assert person.can_change_home_team is expected
 
 
 @pytest.mark.parametrize(

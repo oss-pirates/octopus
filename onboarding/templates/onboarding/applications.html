@@ -49,7 +49,7 @@ trvalého bydliště. V odůvodněných případech jinému (například pokud �
         <b class="text-red-600">není nastaveno</b>
       {% endif %}
     </p>
-    {% if not user.person.can_change_region_and_district %}
+    {% if not user.person.can_change_home_team %}
       <p>
         <em>Nemůžete si změnit oblastní sdružení. Vyplývá z vaší příslušnosti k
         oblastnímu sdružení protože jste jeho
@@ -61,7 +61,7 @@ trvalého bydliště. V odůvodněných případech jinému (například pokud �
   </div>
 </div>
 
-{% if user.person.can_change_region_and_district %}
+{% if user.person.can_change_home_team %}
   <div class="card elevation-6 bg-grey-100 my-6 {% if user.person.home_team %}hidden{% endif %}" id="home_team_change">
     <div class="card__body py-5">
       <h3>Výběr oblastního sdružení</h3>
