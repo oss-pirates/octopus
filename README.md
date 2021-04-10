@@ -86,6 +86,10 @@ Pro import jednotlivců, kteří nebyli v People, slouží command:
 
 * `import_person`
 
+Pro import ověření identity z lidé slouží command:
+
+* `import_verifications`
+
 Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 
 * `clearsessions` - maže expirované sessions (denně až týdně)

@@ -17,6 +17,7 @@ DEPARTMENT = "department"
 COMMISSION = "commission"
 VS = "vs"
 VV = "vv"
+REGP = "regp"
 TEAM = "team"
 
 # typy na krajské úrovni
@@ -202,6 +203,13 @@ TYPE_CONFIGS = {
             subtypes=(TEAM,),
             is_singleton=True,
             roles=roles_member_only,
+        ),
+        TeamTypeConfig(
+            type=REGP,
+            name="(ce) registrovaní příznivci",
+            level=ROOT,
+            is_singleton=True,
+            roles=roles_regp,
         ),
         TeamTypeConfig(
             type=TEAM,
