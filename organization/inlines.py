@@ -40,15 +40,26 @@ class TeamMembershipReadInline(admin.TabularInline):
     model = TeamMembership
     verbose_name_plural = "členové týmu"
     ordering = ("person",)
-    fields = ("role_display", "person_link")
-    readonly_fields = fields
 
     def has_add_permission(self, request, obj=None):
         return False
 
+    def has_delete_permission(self, request, obj=None):
+        if obj.type_config.auto_members:
+            return False
+        return super().has_delete_permission(request, obj)
+
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("person", "team")
+
+    def get_fields(self, request, obj=None):
+        if obj.type_config.suspendable:
+            return ("role_display", "person_link", "is_suspended")
+        return ("role_display", "person_link")
+
+    def get_readonly_fields(self, request, obj=None):
+        return self.get_fields(request, obj)
 
     def role_display(self, obj):
         return obj.get_role_display()

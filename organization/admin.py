@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.db.models import Count
+from django.db.models import Count, Q
 from simple_history.admin import SimpleHistoryAdmin
 
 from .filters import TerminatedFilter
@@ -33,11 +33,26 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.annotate(members_count=Count("teammembership__person", distinct=True))
+        return qs.annotate(
+            members_count=Count(
+                "teammembership__person",
+                filter=Q(teammembership__is_suspended=False),
+                distinct=True,
+            )
+        ).annotate(
+            suspended_count=Count(
+                "teammembership__person",
+                filter=Q(teammembership__is_suspended=True),
+                distinct=True,
+            )
+        )
 
     def get_inlines(self, request, obj=None):
         if obj and obj.available_roles and not obj.type_config.hide_members:
-            if self.has_change_permission(request, obj):
+            if (
+                self.has_change_permission(request, obj)
+                and not obj.type_config.auto_members
+            ):
                 return (TeamMembershipReadInline, TeamMembershipAddInline)
             return (TeamMembershipReadInline,)
         return []
@@ -52,6 +67,8 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     def members_count(self, obj):
         if obj.available_roles:
+            if obj.suspended_count > 0:
+                return f"{obj.members_count} (+{obj.suspended_count} poz.)"
             return obj.members_count
         return "-"
 

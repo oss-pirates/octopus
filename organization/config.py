@@ -98,6 +98,8 @@ class TeamTypeConfig:
     is_singleton: bool = False
     roles: dict = None  # slovník {role: "pojmenování"}
     hide_members: bool = False
+    auto_members: bool = False
+    suspendable: bool = False
 
 
 TYPE_CONFIGS = {
@@ -129,6 +131,8 @@ TYPE_CONFIGS = {
             is_singleton=True,
             roles=roles_member_only,
             hide_members=True,
+            auto_members=True,
+            suspendable=True,
         ),
         TeamTypeConfig(
             type=RP,
@@ -210,6 +214,9 @@ TYPE_CONFIGS = {
             level=ROOT,
             is_singleton=True,
             roles=roles_regp,
+            hide_members=True,
+            auto_members=True,
+            suspendable=True,
         ),
         TeamTypeConfig(
             type=TEAM,
@@ -234,6 +241,8 @@ TYPE_CONFIGS = {
             subtypes=(PKS, KS_DEPARTMENT, KS_COMMISSION, KS_TEAM),
             is_singleton=True,
             roles=roles_forum,
+            auto_members=True,
+            suspendable=True,
         ),
         TeamTypeConfig(
             type=PKS,
@@ -249,6 +258,8 @@ TYPE_CONFIGS = {
             level=REGION,
             is_singleton=True,
             roles=roles_regp,
+            auto_members=True,
+            suspendable=True,
         ),
         TeamTypeConfig(
             type=KOKS,
@@ -319,6 +330,8 @@ TYPE_CONFIGS = {
             subtypes=(PMS, MS_TEAM),
             is_singleton=True,
             roles=roles_forum,
+            auto_members=True,
+            suspendable=True,
         ),
         TeamTypeConfig(
             type=PMS,
@@ -334,6 +347,8 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             is_singleton=True,
             roles=roles_regp,
+            auto_members=True,
+            suspendable=True,
         ),
         TeamTypeConfig(
             type=MS_VS,
