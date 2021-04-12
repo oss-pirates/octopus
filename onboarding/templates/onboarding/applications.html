@@ -88,72 +88,6 @@ trvalého bydliště. V odůvodněných případech jinému (například pokud �
 
 <hr>
 
-<h2>Ověření identity</h2>
-
-<p>
-Ověření identity se provádí proti průkazu totožnosti u zájemců o členství,
-zájemců stát se registrovaným příznivcem, a v případě potřeby dalších osob. V
-případě změny úředního jména nebo příjmení je třeba požádat o nové ověření identity.
-Ověření identity provádí člen předsednictva příslušného oblastního sdružení.
-</p>
-
-<div class="card elevation-6 bg-grey-100">
-  <div class="card__body py-5">
-    <p>
-    Stav ověření:
-    {% if user.person.is_verified %}
-      <b class="text-green-400">identita je ověřena</b>
-    {% else %}
-      <b>identita není ověřena</b>
-    {% endif %}
-    </p>
-  </div>
-</div>
-
-<div class="card elevation-6 {% if verification_application %}bg-yellow-100{% else %}bg-grey-100{% endif %} my-6">
-  <div class="card__body py-5">
-    {% if verification_application %}
-      <h3>Máte aktivní žádost o ověření identity</h3>
-      <p>
-        Datum vytvoření žádosti: {{ verification_application.created_at }}<br>
-        Kód pro ověření: <b>{{ verification_application.secret_key }}</b>
-      </p>
-      <p>
-        Při ověření budete požádáni o sdělení výše uvedeného kódu a předložení
-        dokladu totožnosti (občanský průkaz, pas, apod.).
-      </p>
-      {% if supporter_application or membership_application %}
-        <p><em>Žádost nelze zrušit protože máte aktivní žádost stát se registrovaným příznivcem nebo členem.</em></p>
-      {% else %}
-        <form class="mt-6 flex justify-end" method="post">
-          {% csrf_token %}
-          <button class="btn btn--violet-400 btn--hoveractive" name="verification_cancel">
-            <div class="btn__body">zrušit žádost</div>
-          </button>
-        </form>
-      {% endif %}
-    {% else %}
-      <h3>Žádost o ověření identity</h3>
-      {% if user.person.home_team %}
-        <form class="mt-6" method="post">
-          {% csrf_token %}
-          <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
-            {% if user.person.is_verified %}
-              <div class="btn__body">žádám o ověření nové identity</div>
-            {% else %}
-              <div class="btn__body">žádám o ověření identity</div>
-            {% endif %}
-          </button>
-        </form>
-      {% else %}
-        <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
-      {% endif %}
-    {% endif %}
-  </div>
-</div>
-
-<hr>
-
 <h2>Registrovaný příznivec</h2>
 
 <p>Dle <a href="https://wiki.pirati.cz/rules/st">stanov České Pirátské strany</a>
@@ -181,7 +115,7 @@ registrovaným příznivcem nadřazeného krajského sdružení a celé Pirátsk
       {% if user.person.can_apply_for_supporter %}
         {% if user.person.home_team %}
           {% if not user.person.is_verified and not verification_application %}
-            <p>Nemáte ověřenou identitu. Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
+            <p>Nemáte ověřenou identitu (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
           {% endif %}
           <form class="mt-6" method="post">
             {% csrf_token %}
@@ -247,7 +181,7 @@ a celostátního fóra Pirátské strany.
       {% if user.person.can_apply_for_membership %}
         {% if user.person.home_team %}
           {% if not user.person.is_verified and not verification_application %}
-            <p>Nemáte ověřenou identitu. Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
+            <p>Nemáte ověřenou identitu (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
           {% endif %}
           <form class="mt-6" method="post">
             {% csrf_token %}
@@ -264,6 +198,72 @@ a celostátního fóra Pirátské strany.
         <p><em>Nemůžete podat žádost stát se členem. Pokud si myslíte, že se jedná o chybu, kontaktujte
           <a href="https://wiki.pirati.cz/po/start#koordinatori">koordinátora krajského sdružení</a>.
         </em></p>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<hr>
+
+<h2>Ověření identity</h2>
+
+<p>
+Ověření identity se provádí proti průkazu totožnosti u zájemců o členství,
+zájemců stát se registrovaným příznivcem, a v případě potřeby dalších osob. V
+případě změny úředního jména nebo příjmení je třeba požádat o nové ověření identity.
+Ověření identity provádí člen předsednictva příslušného oblastního sdružení.
+</p>
+
+<div class="card elevation-6 bg-grey-100">
+  <div class="card__body py-5">
+    <p>
+    Stav ověření:
+    {% if user.person.is_verified %}
+      <b class="text-green-400">identita je ověřena</b>
+    {% else %}
+      <b>identita není ověřena</b>
+    {% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="card elevation-6 {% if verification_application %}bg-yellow-100{% else %}bg-grey-100{% endif %} my-6">
+  <div class="card__body py-5">
+    {% if verification_application %}
+      <h3>Máte aktivní žádost o ověření identity</h3>
+      <p>
+        Datum vytvoření žádosti: {{ verification_application.created_at }}<br>
+        Kód pro ověření: <b>{{ verification_application.secret_key }}</b>
+      </p>
+      <p>
+        Při ověření budete požádáni o sdělení výše uvedeného kódu a předložení
+        dokladu totožnosti (občanský průkaz, pas, apod.).
+      </p>
+      {% if supporter_application or membership_application %}
+        <p><em>Žádost nelze zrušit protože máte aktivní žádost stát se registrovaným příznivcem nebo členem.</em></p>
+      {% else %}
+        <form class="mt-6 flex justify-end" method="post">
+          {% csrf_token %}
+          <button class="btn btn--violet-400 btn--hoveractive" name="verification_cancel">
+            <div class="btn__body">zrušit žádost</div>
+          </button>
+        </form>
+      {% endif %}
+    {% else %}
+      <h3>Žádost o ověření identity</h3>
+      {% if user.person.home_team %}
+        <form class="mt-6" method="post">
+          {% csrf_token %}
+          <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
+            {% if user.person.is_verified %}
+              <div class="btn__body">žádám o ověření nové identity</div>
+            {% else %}
+              <div class="btn__body">žádám o ověření identity</div>
+            {% endif %}
+          </button>
+        </form>
+      {% else %}
+        <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
       {% endif %}
     {% endif %}
   </div>
