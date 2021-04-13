@@ -470,8 +470,8 @@ class PersonEvent(models.Model):
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
 
     class Meta:
-        verbose_name = "událost osoby"
-        verbose_name_plural = "události lidí"
+        verbose_name = "událost"
+        verbose_name_plural = "události"
         ordering = ("-date", "-created_at")
 
     def __str__(self):
@@ -751,6 +751,13 @@ class PersonEvent(models.Model):
                 state["valid_payment"] = True
 
         return state
+
+
+class PersonEventSyncProxy(PersonEvent):
+    class Meta:
+        proxy = True
+        verbose_name = "událost - do fóra"
+        verbose_name_plural = "události - do fóra"
 
 
 _any_but_dead_statuses = {

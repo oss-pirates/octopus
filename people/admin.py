@@ -4,15 +4,24 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
+from octopus.utils import PersonLinkMixin
+
 from .filters import (
     DistrictListFilter,
     MemberStatusListFilter,
+    PersonEventSyncEventsFilter,
     RegionListFilter,
     SupporterStatusListFilter,
 )
 from .forms import HistoryPersonForm, MemberProxyForm, SupporterProxyForm
 from .inlines import PersonEventInline
-from .models import MemberProxy, Person, PersonEvent, SupporterProxy
+from .models import (
+    MemberProxy,
+    Person,
+    PersonEvent,
+    PersonEventSyncProxy,
+    SupporterProxy,
+)
 
 
 @admin.register(Person)
@@ -317,3 +326,64 @@ class SupportersAdmin(PeopleAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.filter(status__in=[Person.SUPPORTER, Person.SUSPENDED_SUPPORTER])
+
+
+@admin.register(PersonEvent)
+class PersonEventAdmin(admin.ModelAdmin, PersonLinkMixin):
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "date",
+        "event",
+        "person_link",
+        "note",
+        "is_auto",
+        "set_by",
+        "created_at",
+    )
+    list_filter = ("event", "date", "is_auto")
+    search_fields = [f"person__{field}" for field in PeopleAdmin.search_fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        qs = qs.select_related("person", "set_by")
+        config = request.user.get_active_group_config()
+        if config.limit_by_region:
+            qs = qs.filter(person__region__in=config.get_user_regions(request.user))
+        if config.limit_by_district:
+            qs = qs.filter(person__district__in=config.get_user_districts(request.user))
+        return qs
+
+
+@admin.register(PersonEventSyncProxy)
+class PersonEventSyncProxyAdmin(PersonEventAdmin):
+    FILTER_EVENTS = [
+        PersonEvent.SUPPORTER_BEGIN,
+        PersonEvent.SUPPORTER_END,
+        PersonEvent.SUPPORTER_END_UNVERIFIED,
+        PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
+        PersonEvent.SUPPORTER_SUSPENSION_END,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_END,
+        PersonEvent.MEMBERSHIP_EXPULSED,
+        PersonEvent.SUSPENSION_BEGIN,
+        PersonEvent.SUSPENSION_END,
+        PersonEvent.SUSPENSION_PAYMENT,
+        PersonEvent.SUSPENSION_PAYMENT_END,
+    ]
+
+    list_filter = (PersonEventSyncEventsFilter, "date")
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.filter(event__in=self.FILTER_EVENTS)

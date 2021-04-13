@@ -207,6 +207,16 @@ BANNED_REGISTRATION_EMAILS = env.list(
     "BANNED_REGISTRATION_EMAILS", default=["pirati.cz"]
 )
 
+OCTOPUS_APP_MODELS_ORDER = {
+    "people": ["Person", "MemberProxy", "SupporterProxy", "PersonEvent"],
+    "applications": [
+        "VerificationApplication",
+        "SupporterApplication",
+        "MembershipApplication",
+        "PaperApplication",
+    ],
+}
+
 LDAP_URL = env.str("LDAP_URL", default="")
 LDAP_LOGIN = env.str("LDAP_LOGIN", default="")
 LDAP_PASSWORD = env.str("LDAP_PASSWORD", default="")

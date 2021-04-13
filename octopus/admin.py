@@ -1,3 +1,6 @@
+from functools import partial
+
+from django.conf import settings
 from django.contrib.admin import AdminSite
 from django.urls import path
 
@@ -12,11 +15,27 @@ from people.views import PersonActionsView
 from .views import HelpView, LDAPGroupsView, UserGroupsChangeView
 
 
+def models_sort(priority_list, model):
+    try:
+        return (priority_list.index(model["object_name"]), model["name"])
+    except ValueError:
+        return (len(priority_list), model["name"])
+
+
 class OctopusAdminSite(AdminSite):
     site_header = "Chobotnice"
     site_title = "Chobotnice"
     site_url = None
     index_title = "Vítejte v chobotnici"
+
+    def get_app_list(self, request):
+        app_list = super().get_app_list(request)
+        # jen trochu přehážeme pořadí modelů na úvodní stránce adminu
+        for app in app_list:
+            if app["app_label"] in settings.OCTOPUS_APP_MODELS_ORDER:
+                priority_list = settings.OCTOPUS_APP_MODELS_ORDER[app["app_label"]]
+                app["models"].sort(key=partial(models_sort, priority_list))
+        return app_list
 
     def get_urls(self):
         urls = super().get_urls()

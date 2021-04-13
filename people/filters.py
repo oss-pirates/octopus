@@ -104,3 +104,20 @@ class SupporterStatusListFilter(admin.SimpleListFilter):
         if self.value():
             return queryset.filter(status__exact=self.value())
         return queryset
+
+
+class PersonEventSyncEventsFilter(admin.SimpleListFilter):
+    title = "událost"
+    parameter_name = "event"
+
+    def lookups(self, request, model_admin):
+        return [
+            ch
+            for ch in model_admin.model.EVENT_CHOICES
+            if ch[0] in model_admin.FILTER_EVENTS
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(event=self.value())
+        return queryset

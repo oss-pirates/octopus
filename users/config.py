@@ -287,7 +287,13 @@ GROUPS = {
             permissions=(
                 default_permissions
                 + teams_persmissions
-                + ["add_theme", "view_theme", "change_theme", "delete_theme"]
+                + [
+                    "add_theme",
+                    "view_theme",
+                    "change_theme",
+                    "delete_theme",
+                    "view_personeventsyncproxy",
+                ]
             ),
             table_column=COL_TO,
         ),
@@ -308,6 +314,7 @@ GROUPS = {
                     "confirm_membership",
                     "add_paperapplication",
                     "change_paperapplication",
+                    "view_personeventsyncproxy",
                 ]
             ),
             table_column=COL_AO,
