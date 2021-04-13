@@ -32,13 +32,13 @@ class VerificationApplicationProcessView(FormView):
 
     def get(self, request, *args, **kwargs):
         try:
-            self.verification = self.get_verification()
+            verification = self.get_verification()
         except VerificationApplication.DoesNotExist:
             logger.exception("VerificationApplication does not exists.")
             messages.warning(self.request, "Žádost neexistuje.")
             return redirect(self.get_success_url())
 
-        if not self.verification.can_process(self.request.user):
+        if not verification.can_process(self.request.user):
             logger.warning(
                 "Missing permissions for processing verifications.",
                 extra={
@@ -56,7 +56,7 @@ class VerificationApplicationProcessView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
-        context["verification"] = self.verification
+        context["verification"] = self.get_verification()
 
         if running_in_test_env():
             context["form"].fields[
