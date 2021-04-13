@@ -33,6 +33,8 @@
   {% if settings.OCTOPUS_ENV == "prod" and settings.ONBOARDING_MATOMO_ID %}
     {% include "shared/matomo_snippet.html" with matomo_id=settings.ONBOARDING_MATOMO_ID %}
   {% endif %}
+
+  <title>Profil</title>
 </head>
 
 <body>
