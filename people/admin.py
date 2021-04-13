@@ -1,7 +1,10 @@
+from datetime import date, timedelta
+
 from django.conf import settings
 from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
+from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonLinkMixin
@@ -342,7 +345,8 @@ class PersonEventAdmin(admin.ModelAdmin, PersonLinkMixin):
         "set_by",
         "created_at",
     )
-    list_filter = ("event", "date", "is_auto")
+    list_filter = (("date", DateRangeFilter), "event", "is_auto")
+
     search_fields = [f"person__{field}" for field in PeopleAdmin.search_fields]
 
     def has_add_permission(self, request):
@@ -364,10 +368,13 @@ class PersonEventAdmin(admin.ModelAdmin, PersonLinkMixin):
             qs = qs.filter(person__district__in=config.get_user_districts(request.user))
         return qs
 
+    def get_rangefilter_date_default(self, request):
+        return (lambda: date.today() - timedelta(days=7), date.today)
+
 
 @admin.register(PersonEventSyncProxy)
 class PersonEventSyncProxyAdmin(PersonEventAdmin):
-    FILTER_EVENTS = [
+    FILTER_EVENTS = (
         PersonEvent.SUPPORTER_BEGIN,
         PersonEvent.SUPPORTER_END,
         PersonEvent.SUPPORTER_END_UNVERIFIED,
@@ -380,9 +387,9 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
         PersonEvent.SUSPENSION_END,
         PersonEvent.SUSPENSION_PAYMENT,
         PersonEvent.SUSPENSION_PAYMENT_END,
-    ]
+    )
 
-    list_filter = (PersonEventSyncEventsFilter, "date")
+    list_filter = (("date", DateRangeFilter), PersonEventSyncEventsFilter, "is_auto")
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

@@ -6,6 +6,7 @@ django-extensions
 django-settings-export
 django-simple-history
 django-widget-tweaks
+django-admin-rangefilter
 psycopg2-binary
 pirates<=0.6
 whitenoise

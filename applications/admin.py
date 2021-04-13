@@ -1,7 +1,10 @@
+from datetime import date, timedelta
+
 from django.contrib import admin
 from django.db.models import Q
 from django.urls import reverse
 from django.utils.html import format_html
+from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
@@ -64,7 +67,7 @@ class VerificationApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status", TeamRegionListFilter)
+    list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
@@ -116,6 +119,9 @@ class VerificationApplicationAdmin(
 
     process_link.short_description = "akce"
 
+    def get_rangefilter_created_at_default(self, request):
+        return (lambda: date.today() - timedelta(days=7), date.today)
+
 
 @admin.register(SupporterApplication)
 class SupporterApplicationAdmin(
@@ -143,7 +149,7 @@ class SupporterApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status", TeamRegionListFilter)
+    list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
     fields = (
         "colored_status",
         "created_by",
@@ -206,6 +212,9 @@ class SupporterApplicationAdmin(
 
     process_link.short_description = "akce"
 
+    def get_rangefilter_created_at_default(self, request):
+        return (lambda: date.today() - timedelta(days=7), date.today)
+
 
 @admin.register(MembershipApplication)
 class MembershipApplicationAdmin(
@@ -237,7 +246,7 @@ class MembershipApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
-    list_filter = ("status", TeamRegionListFilter)
+    list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
     fieldsets = (
         (
             None,
@@ -356,6 +365,9 @@ class MembershipApplicationAdmin(
 
     is_confirmed_with_link.short_description = "potvrzena"
 
+    def get_rangefilter_created_at_default(self, request):
+        return (lambda: date.today() - timedelta(days=7), date.today)
+
 
 @admin.register(PaperApplication)
 class PaperApplicationAdmin(
@@ -385,7 +397,7 @@ class PaperApplicationAdmin(
         "created_at",
     )
     autocomplete_fields = ("person",)
-    list_filter = ("status", PersonRegionListFilter)
+    list_filter = (("created_at", DateRangeFilter), "status", PersonRegionListFilter)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -407,3 +419,6 @@ class PaperApplicationAdmin(
     def get_readonly_fields(self, request, obj=None):
         config = request.user.get_active_group_config()
         return config.get_readonly_fields(self.model)
+
+    def get_rangefilter_created_at_default(self, request):
+        return (lambda: date.today() - timedelta(days=7), date.today)

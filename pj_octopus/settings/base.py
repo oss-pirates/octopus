@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "admin_interface",
     "colorfield",
     "widget_tweaks",
+    "rangefilter",
     "pirates",
     "shared",
     "octopus",

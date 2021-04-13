@@ -13,6 +13,7 @@ chardet==4.0.0            # via requests
 cryptography==3.4.7       # via josepy, mozilla-django-oidc, pyopenssl
 decorator==5.0.5          # via ipython
 django-admin-interface==0.16.0  # via -r base.in
+django-admin-rangefilter==0.8.1  # via -r base.in
 django-apptemplates==1.5  # via -r base.in
 django-colorfield==0.4.1  # via django-admin-interface
 django-environ==0.4.5     # via -r base.in
