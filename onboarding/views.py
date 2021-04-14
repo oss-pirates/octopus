@@ -58,7 +58,8 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
     def get_active_membership_application(self):
         try:
             return MembershipApplication.objects.get(
-                status=MembershipApplication.NEW, person=self.request.user.person
+                status__in=[MembershipApplication.NEW, MembershipApplication.APPROVED],
+                person=self.request.user.person,
             )
         except MembershipApplication.DoesNotExist:
             return None
