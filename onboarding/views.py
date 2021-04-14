@@ -50,7 +50,8 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
     def get_active_supporter_application(self):
         try:
             return SupporterApplication.objects.get(
-                status=SupporterApplication.NEW, person=self.request.user.person
+                status__in=[SupporterApplication.NEW, SupporterApplication.APPROVED],
+                person=self.request.user.person,
             )
         except SupporterApplication.DoesNotExist:
             return None
@@ -58,7 +59,11 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
     def get_active_membership_application(self):
         try:
             return MembershipApplication.objects.get(
-                status__in=[MembershipApplication.NEW, MembershipApplication.APPROVED],
+                status__in=[
+                    MembershipApplication.NEW,
+                    MembershipApplication.APPROVED,
+                    MembershipApplication.DONE,
+                ],
                 person=self.request.user.person,
             )
         except MembershipApplication.DoesNotExist:

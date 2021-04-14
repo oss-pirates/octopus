@@ -96,9 +96,28 @@ oblastního sdružení. Registrovaný příznivec místního sdružení se záro
 registrovaným příznivcem nadřazeného krajského sdružení a celé Pirátské strany.
 </p>
 
-<div class="card elevation-6 {% if supporter_application %}bg-yellow-100{% else %}bg-grey-100{% endif %} my-6">
-  <div class="card__body py-5">
-    {% if supporter_application %}
+{% if user.person.is_supporter %}
+
+  <div class="card elevation-6 bg-grey-100 my-6">
+    <div class="card__body py-5">
+      <h3>Žádost stát se registrovaným příznivcem</h3>
+      <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Již jste registrovaným příznivcem.</em></p>
+    </div>
+  </div>
+
+{% elif user.person.is_member %}
+
+  <div class="card elevation-6 bg-grey-100 my-6">
+    <div class="card__body py-5">
+      <h3>Žádost stát se registrovaným příznivcem</h3>
+      <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Již jste členem.</em></p>
+    </div>
+  </div>
+
+{% elif supporter_application %}
+
+  <div class="card elevation-6 bg-yellow-100 my-6">
+    <div class="card__body py-5">
       <h3>Máte aktivní žádost stát se registrovaným příznivcem</h3>
       <p>
         Datum vytvoření žádosti: {{ supporter_application.created_at }}<br>
@@ -109,7 +128,13 @@ registrovaným příznivcem nadřazeného krajského sdružení a celé Pirátsk
           <div class="btn__body">zrušit žádost</div>
         </button>
       </form>
-    {% else %}
+    </div>
+  </div>
+
+{% else %}
+
+  <div class="card elevation-6 bg-grey-100 my-6">
+    <div class="card__body py-5">
       <h3>Žádost stát se registrovaným příznivcem</h3>
       {% if user.person.can_apply_for_supporter %}
         {% if user.person.home_team %}
@@ -125,19 +150,16 @@ registrovaným příznivcem nadřazeného krajského sdružení a celé Pirátsk
         {% else %}
           <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
         {% endif %}
-      {% elif user.person.is_supporter %}
-        <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Již jste registrovaným příznivcem.</em></p>
-      {% elif user.person.is_member %}
-        <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Již jste členem.</em></p>
       {% else %}
         <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Pokud si
           myslíte, že se jedná o chybu, kontaktujte
           <a href="https://wiki.pirati.cz/po/start#koordinatori">koordinátora krajského sdružení</a>.
         </em></p>
       {% endif %}
-    {% endif %}
+    </div>
   </div>
-</div>
+
+{% endif %}
 
 <hr>
 
@@ -162,9 +184,19 @@ místního sdružení se zároveň stává i členem nadřazeného krajského sd
 a celostátního fóra Pirátské strany.
 </p>
 
-<div class="card elevation-6 {% if membership_application %}bg-yellow-100{% else %}bg-grey-100{% endif %} my-6">
-  <div class="card__body py-5">
-    {% if membership_application %}
+{% if user.person.is_member %}
+
+  <div class="card elevation-6 bg-grey-100 my-6">
+    <div class="card__body py-5">
+      <h3>Žádost stát se členem</h3>
+      <p><em>Nemůžete podat žádost stát se členem. Již jste členem.</em></p>
+    </div>
+  </div>
+
+{% elif membership_application %}
+
+  <div class="card elevation-6 bg-yellow-100 my-6">
+    <div class="card__body py-5">
       <h3>Máte aktivní žádost stát se členem</h3>
       <p>
         Datum vytvoření žádosti: {{ membership_application.created_at }}<br>
@@ -178,8 +210,16 @@ a celostátního fóra Pirátské strany.
         </form>
       {% elif membership_application.status == membership_application.APPROVED %}
         <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
+      {% elif membership_application.status == membership_application.DONE %}
+        <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
       {% endif %}
-    {% else %}
+    </div>
+  </div>
+
+{% else %}
+
+  <div class="card elevation-6 bg-grey-100 my-6">
+    <div class="card__body py-5">
       <h3>Žádost stát se členem</h3>
       {% if user.person.can_apply_for_membership %}
         {% if user.person.home_team %}
@@ -195,16 +235,15 @@ a celostátního fóra Pirátské strany.
         {% else %}
           <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
         {% endif %}
-      {% elif user.person.is_member %}
-        <p><em>Nemůžete podat žádost stát se členem. Již jste členem.</em></p>
       {% else %}
         <p><em>Nemůžete podat žádost stát se členem. Pokud si myslíte, že se jedná o chybu, kontaktujte
           <a href="https://wiki.pirati.cz/po/start#koordinatori">koordinátora krajského sdružení</a>.
         </em></p>
       {% endif %}
-    {% endif %}
+    </div>
   </div>
-</div>
+
+{% endif %}
 
 <hr>
 
@@ -230,9 +269,10 @@ Ověření identity provádí člen předsednictva příslušného oblastního s
   </div>
 </div>
 
-<div class="card elevation-6 {% if verification_application %}bg-yellow-100{% else %}bg-grey-100{% endif %} my-6">
-  <div class="card__body py-5">
-    {% if verification_application %}
+{% if verification_application %}
+
+  <div class="card elevation-6 bg-yellow-100 my-6">
+    <div class="card__body py-5">
       <h3>Máte aktivní žádost o ověření identity</h3>
       <p>
         Datum vytvoření žádosti: {{ verification_application.created_at }}<br>
@@ -252,24 +292,34 @@ Ověření identity provádí člen předsednictva příslušného oblastního s
           </button>
         </form>
       {% endif %}
-    {% else %}
+    </div>
+  </div>
+
+{% else %}
+
+  <div class="card elevation-6 bg-grey-100 my-6">
+    <div class="card__body py-5">
       <h3>Žádost o ověření identity</h3>
       {% if user.person.home_team %}
         <form class="mt-6" method="post">
           {% csrf_token %}
-          <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
-            {% if user.person.is_verified %}
+          {% if user.person.is_verified %}
+            <p>Vaše identita je již ověřena. Znovu požádjete jen pokud došlo ke změně Vašeho úředního jména či příjmení.</p>
+            <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
               <div class="btn__body">žádám o ověření nové identity</div>
-            {% else %}
+            </button>
+          {% else %}
+            <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
               <div class="btn__body">žádám o ověření identity</div>
-            {% endif %}
-          </button>
+            </button>
+          {% endif %}
         </form>
       {% else %}
         <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
       {% endif %}
-    {% endif %}
+    </div>
   </div>
-</div>
+
+{% endif %}
 
 {% endblock %}
