@@ -407,7 +407,10 @@ class MembershipApplication(models.Model):
                 "Žádost stát se členem je omezena pouze na osoby se statusem 'osoba' nebo 'RegP'."
             )
 
-        if cls.objects.filter(person=person, status=MembershipApplication.NEW).exists():
+        if cls.objects.filter(
+            person=person,
+            status__in=[MembershipApplication.NEW, MembershipApplication.APPROVED],
+        ).exists():
             raise ValueError("Žádost stát se členem pro danou osobu již existuje.")
 
         # vytvoření žádosti

@@ -169,12 +169,16 @@ a celostátního fóra Pirátské strany.
       <p>
         Datum vytvoření žádosti: {{ membership_application.created_at }}<br>
       </p>
-      <form class="my-6 flex justify-end" method="post">
-        {% csrf_token %}
-        <button class="btn btn--violet-400 btn--hoveractive" name="membership_cancel">
-          <div class="btn__body">zrušit žádost</div>
-        </button>
-      </form>
+      {% if membership_application.status == membership_application.NEW %}
+        <form class="my-6 flex justify-end" method="post">
+          {% csrf_token %}
+          <button class="btn btn--violet-400 btn--hoveractive" name="membership_cancel">
+            <div class="btn__body">zrušit žádost</div>
+          </button>
+        </form>
+      {% elif membership_application.status == membership_application.APPROVED %}
+        <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
+      {% endif %}
     {% else %}
       <h3>Žádost stát se členem</h3>
       {% if user.person.can_apply_for_membership %}

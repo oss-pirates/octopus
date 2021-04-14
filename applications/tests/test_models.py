@@ -453,8 +453,19 @@ def test_membership_application__create__with_note(person_wht, user):
     ).exists()
 
 
-def test_membership_application__create__has_new_application(person_wht, user):
-    MembershipApplication.create(person_wht, user)
+@pytest.mark.parametrize(
+    "old_status",
+    [
+        MembershipApplication.NEW,
+        MembershipApplication.APPROVED,
+    ],
+)
+def test_membership_application__create__has_new_application(
+    person_wht, user, old_status
+):
+    application = MembershipApplication.create(person_wht, user)
+    application.status = old_status
+    application.save()
     with pytest.raises(ValueError) as excinfo:
         MembershipApplication.create(person_wht, user)
     assert str(excinfo.value) == "Žádost stát se členem pro danou osobu již existuje."
@@ -463,7 +474,6 @@ def test_membership_application__create__has_new_application(person_wht, user):
 @pytest.mark.parametrize(
     "old_status",
     [
-        MembershipApplication.APPROVED,
         MembershipApplication.DONE,
         MembershipApplication.CANCELLED,
     ],
