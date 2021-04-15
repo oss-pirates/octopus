@@ -43,3 +43,7 @@ class LideDB(ExecuteMixin):
             self.person.c.ident_hash_rsa.is_not(None),
         )
         return [self.to_namespace(p) for p in self.fetchall(statement)]
+
+    def get_all_people(self):
+        statement = select(self.person)
+        return [self.to_namespace(p) for p in self.fetchall(statement)]

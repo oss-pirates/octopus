@@ -28,6 +28,7 @@ class TeamAdmin(SimpleHistoryAdmin):
         "type",
         "parent",
         "level",
+        "forum_id",
         "is_terminated",
     )
 
