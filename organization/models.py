@@ -8,6 +8,11 @@ from . import config
 logger = logging.getLogger()
 
 
+class TeamManager(models.Manager):
+    def live(self):
+        return self.filter(is_terminated=False)
+
+
 class Team(models.Model):
     """
     Model reprezentující Tým v organizační struktuře.
@@ -91,6 +96,8 @@ class Team(models.Model):
     )
     is_terminated = models.BooleanField("zrušený", default=False)
     history = HistoricalRecords()
+
+    objects = TeamManager()
 
     class Meta:
         verbose_name = "tým"
@@ -194,3 +201,8 @@ class TeamMembership(models.Model):
             TeamMembership.objects.get_or_create(
                 team=self.team, role=TeamMembership.MEMBER, person=self.person
             )
+
+    @classmethod
+    def sort_members(cls, members):
+        roles = [choice[0] for choice in cls.ROLE_CHOICES]
+        return sorted(members, key=lambda member: roles.index(member.role))

@@ -180,3 +180,10 @@ def test_team_membership__process_auto_membership__rv__already_member(
         team_membership_factory(person=person, team=rv, role=role)
     except IntegrityError:
         pytest.fail("Unexpected IntegrityError.")
+
+
+def test_team__manager__live(team_factory):
+    t1 = team_factory(is_terminated=False)
+    t2 = team_factory(is_terminated=True)
+    t3 = team_factory(is_terminated=False)
+    assert set(Team.objects.live()) == {t1, t3}
