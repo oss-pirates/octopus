@@ -1,0 +1,29 @@
+{% extends "directory/base.html" %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Regionální dělení</h1>
+
+<table class="table table-regions table--striped table--bordered">
+  <thead>
+    <tr>
+      <td>krajská sdružení</td>
+      <td>místní sdružení</td>
+    </tr>
+  </thead>
+  <tbody>
+    {% for region in regions %}
+      <tr>
+        <td><a class="whitespace-nowrap" href="{% url "directory:area_detail" region.id %}">{{ region.name }}</a></td>
+        <td class="leading-7">
+          {% for district in region.districts %}
+            {% if not forloop.first %}&middot;{% endif %}
+            <a class="whitespace-nowrap" href="{% url "directory:area_detail" district.id %}">{{ district.name }}</a>
+          {% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

@@ -1,0 +1,6 @@
+{% for tm in leaders %}
+  <div class="flex">
+    <div class="w-1/6 para whitespace-nowrap">{{ tm.get_role_display }}:</div>
+    <div class="w-auto para whitespace-nowrap">{{ tm.person.display_name }}</div>
+  </div>
+{% endfor %}

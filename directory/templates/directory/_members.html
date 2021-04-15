@@ -1,0 +1,6 @@
+<p>
+  {% for person in members %}
+    {% if not forloop.first %}&middot;{% endif %}
+    <span class="whitespace-nowrap">{{ person.display_name }}</span>
+  {% endfor %}
+</p>
