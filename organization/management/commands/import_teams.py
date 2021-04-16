@@ -119,11 +119,11 @@ def create_root_teams():
 
     kan, created = Team.objects.get_or_create(
         type=Team.TEAM,
-        shortcut="KAN",
+        shortcut="KaS",
         defaults={
             "type": Team.TEAM,
             "name": "Kancelář strany",
-            "shortcut": "KAN",
+            "shortcut": "KaS",
             "parent": cf,
         },
     )

@@ -154,7 +154,7 @@ _ = "none"
 COL_KK = 1
 COL_TO = 2
 COL_AO = 3
-COL_KAN = 4
+COL_KAS = 4
 COL_PO = 5
 COL_PKS_PMS = 6
 
@@ -162,7 +162,7 @@ COL_PKS_PMS = 6
 
 person_row_permissions = (
     #                                               +KoKs
-    # field,                        KK, TO, AO, KAN,PO, PKS/PMS
+    # field,                        KK, TO, AO, KaS,PO, PKS/PMS
     ("application_exists",          R,  R,  R,  R,  _,  _),
     ("birth_date",                  R,  R,  W,  R,  R,  _),
     ("can_be_contacted",            R,  R,  W,  R,  R,  R),
@@ -186,7 +186,7 @@ person_row_permissions = (
     ("forum_link",                  R,  R,  R,  R,  R,  R),
     ("gender",                      R,  R,  W,  R,  _,  _),
     ("has_nda",                     R,  R,  W,  R,  R,  R),
-    ("history_change_reason",       R,  W,  W,  R,  W,  W),
+    ("history_change_reason",       _,  W,  W,  _,  W,  W),
     ("is_membership_banned",        R,  R,  R,  R,  R,  R),
     ("is_supporter_banned",         R,  R,  R,  R,  R,  R),
     ("is_verified",                 R,  R,  R,  R,  R,  R),
@@ -215,7 +215,7 @@ person_row_permissions = (
 
 person_event_row_persmissions = (
     #                                               +KoKs
-    # field,                        KK, TO, AO, KAN,PO, PKS/PMS
+    # field,                        KK, TO, AO, KaS,PO, PKS/PMS
     ("created_at",                  R,  R,  R,  R,  R,  R),
     ("date",                        R,  R,  W,  R,  R,  R),
     ("event",                       R,  R,  W,  R,  R,  R),
@@ -226,7 +226,7 @@ person_event_row_persmissions = (
 
 paper_application_row_persmissions = (
     #                                               +KoKs
-    # field,                        KK, TO, AO, KAN,PO, PKS/PMS
+    # field,                        KK, TO, AO, KaS,PO, PKS/PMS
     ("created_at",                  R,  R,  R,  R,  R,  R),
     ("scan_file",                   R,  R,  W,  W,  W,  W),
     ("is_in_archive",               R,  R,  W,  W,  R,  R),
@@ -320,17 +320,17 @@ GROUPS = {
             table_column=COL_AO,
         ),
         GroupConfig(
-            name="Správce KAN",
+            name="Správce KaS",
             bound_roles={
-                MembershipCondition(shortcut="KAN", role=TeamMembership.HEAD),
-                MembershipCondition(shortcut="KAN", role=TeamMembership.MEMBER),
+                MembershipCondition(shortcut="KaS", role=TeamMembership.HEAD),
+                MembershipCondition(shortcut="KaS", role=TeamMembership.MEMBER),
             },
             permissions=default_permissions
             + [
                 "add_paperapplication",
                 "change_paperapplication",
             ],
-            table_column=COL_KAN,
+            table_column=COL_KAS,
         ),
         GroupConfig(
             name="Správce PO",
