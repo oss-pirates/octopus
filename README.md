@@ -86,7 +86,7 @@ Pro import jednotlivců, kteří nebyli v People, slouží command:
 
 * `import_person`
 
-Pro import ověření identity z lidé slouží command:
+Pro import ověření identity a ověřených osob z lidé slouží command:
 
 * `import_verifications`
 

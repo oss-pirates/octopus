@@ -22,6 +22,10 @@ class KeycloakDB(ExecuteMixin):
     def user_entity(self):
         return self.metadata.tables["user_entity"]
 
+    @property
+    def user_attribute(self):
+        return self.metadata.tables["user_attribute"]
+
     def get_user_by_username(self, username):
         statement = (
             select(self.user_entity)
@@ -37,3 +41,12 @@ class KeycloakDB(ExecuteMixin):
             .where(self.user_entity.c.id == id)
         )
         return self.to_namespace(self.fetchone(statement))
+
+    def get_forum_id(self, id):
+        statement = (
+            select(self.user_attribute)
+            .where(self.user_attribute.c.user_id == id)
+            .where(self.user_attribute.c.name == "forum_id")
+        )
+        result = self.to_namespace(self.fetchone(statement))
+        return result.value if result else None

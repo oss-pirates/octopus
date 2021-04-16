@@ -2,6 +2,8 @@ from django.core.management.base import BaseCommand
 
 from people.models import Person, PersonEvent
 
+from ...forumdb import ForumDB
+from ...imports import import_person
 from ...keycloakdb import KeycloakDB
 from ...lidedb import LideDB
 
@@ -16,6 +18,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         keycloak = KeycloakDB()
         lide = LideDB()
+        forum = ForumDB()
 
         results = {"missing_in_keycloak": []}
         approvers_cache = {}
@@ -28,15 +31,24 @@ class Command(BaseCommand):
             try:
                 person = Person.objects.get(keycloak_id=verified.ssoUid)
             except Person.DoesNotExist:
-                self.stderr.write(
-                    f" - missing person with Keycloak ID {verified.ssoUid}"
-                )
+                # self.stderr.write(
+                #     f" - missing person with Keycloak ID {verified.ssoUid}"
+                # )
 
-                key_user = keycloak.get_user_by_id(verified.ssoUid)
-                if key_user is None:
-                    self.stderr.write(f" - missing ID {verified.ssoUid} in Keycloak!")
-                    results["missing_in_keycloak"].append(verified)
-                continue
+                # key_user = keycloak.get_user_by_id(verified.ssoUid)
+                # if key_user is None:
+                #     self.stderr.write(f" - missing ID {verified.ssoUid} in Keycloak!")
+                #     results["missing_in_keycloak"].append(verified)
+                #     continue
+
+                person = import_person(keycloak, forum, sso_id=verified.ssoUid)
+                if not person:
+                    self.stderr.write(
+                        f" - missing person with Keycloak ID {verified.ssoUid}"
+                    )
+                    continue
+                else:
+                    self.stdout.write(" + imported missing person")
 
             if person.is_verified:
                 self.stdout.write(" . already verified, skipping")

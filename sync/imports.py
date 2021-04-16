@@ -42,7 +42,13 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
     forum_user = forum.get_user_by_username(username)
     if forum_user is None:
         logger.warning("Username '%s' not found in Forum.", username)
-        return None
+
+        forum_id = keycloak.get_forum_id(key_user.id)
+        if forum_id:
+            forum_user = forum.get_user_by_id(forum_id)
+        else:
+            logger.warning("Forum ID not found in Keycloak for '%s'", username)
+            return None
 
     # verifikace dat
 
@@ -54,7 +60,6 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
         logger.warning(
             "Email does not match email_hash in Forum for username '%s'.", username
         )
-        return None
 
     # uložení do DB
 

@@ -35,6 +35,10 @@ class ForumDB(ExecuteMixin):
     def phpbb_groups(self):
         return self.metadata.tables["phpbb_groups"]
 
+    def get_user_by_id(self, id):
+        statement = select(self.phpbb_users).where(self.phpbb_users.c.user_id == id)
+        return self.to_namespace(self.fetchone(statement))
+
     def get_user_by_username(self, username):
         statement = select(self.phpbb_users).where(
             self.phpbb_users.c.username_clean == username
