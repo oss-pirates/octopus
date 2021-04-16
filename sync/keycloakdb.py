@@ -50,3 +50,12 @@ class KeycloakDB(ExecuteMixin):
         )
         result = self.to_namespace(self.fetchone(statement))
         return result.value if result else None
+
+    def get_id_by_forum_id(self, forum_id):
+        statement = (
+            select(self.user_attribute)
+            .where(self.user_attribute.c.value == str(forum_id))
+            .where(self.user_attribute.c.name == "forum_id")
+        )
+        result = self.to_namespace(self.fetchone(statement))
+        return result.user_id if result else None

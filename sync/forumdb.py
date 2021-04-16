@@ -35,6 +35,10 @@ class ForumDB(ExecuteMixin):
     def phpbb_groups(self):
         return self.metadata.tables["phpbb_groups"]
 
+    @property
+    def phpbb_user_group(self):
+        return self.metadata.tables["phpbb_user_group"]
+
     def get_user_by_id(self, id):
         statement = select(self.phpbb_users).where(self.phpbb_users.c.user_id == id)
         return self.to_namespace(self.fetchone(statement))
@@ -48,3 +52,10 @@ class ForumDB(ExecuteMixin):
     def get_all_groups(self):
         statement = select(self.phpbb_groups)
         return [self.to_namespace(g) for g in self.fetchall(statement)]
+
+    def get_group_members(self, group_id):
+        statement = select(self.phpbb_user_group.c.user_id).where(
+            self.phpbb_user_group.c.group_id == group_id,
+            self.phpbb_user_group.c.user_pending == 0,
+        )
+        return [row[0] for row in self.fetchall(statement)]
