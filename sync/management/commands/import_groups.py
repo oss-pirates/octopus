@@ -7,7 +7,7 @@ from ...forumdb import ForumDB
 
 
 class Command(BaseCommand):
-    help = "Naimportuje do info o skupinách z fóra"
+    help = "Naimportuje info o skupinách z fóra"
 
     def handle(self, *args, **options):
         forum = ForumDB()

@@ -50,6 +50,29 @@ class Command(BaseCommand):
                 else:
                     self.stdout.write(" + imported missing person")
 
+            # fix jména a příjmení
+
+            changed = False
+
+            if person.official_first_name != verified.first_name:
+                self.stdout.write(
+                    f" * fix official_first_name {person.official_first_name} -> {verified.first_name}"
+                )
+                person.official_first_name = verified.first_name
+                changed = True
+
+            if person.official_last_name != verified.last_name:
+                self.stdout.write(
+                    f" * fix official_last_name {person.official_last_name} -> {verified.last_name}"
+                )
+                person.official_last_name = verified.last_name
+                changed = True
+
+            if changed:
+                person.save()
+
+            # konec fix jména a příjmení
+
             if person.is_verified:
                 self.stdout.write(" . already verified, skipping")
                 continue
