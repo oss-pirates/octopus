@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.conf import settings
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.sql import select
@@ -29,6 +31,10 @@ class LideDB(ExecuteMixin):
     def appuser(self):
         return self.metadata.tables["main_appuser"]
 
+    @property
+    def institution(self):
+        return self.metadata.tables["people_institution"]
+
     def get_appuser_by_id(self, id):
         statement = select(self.appuser).where(self.appuser.c.id == id)
         return self.to_namespace(self.fetchone(statement))
@@ -46,4 +52,16 @@ class LideDB(ExecuteMixin):
 
     def get_all_people(self):
         statement = select(self.person)
+        return [self.to_namespace(p) for p in self.fetchall(statement)]
+
+    def get_people_with_recent_application(self):
+        statement = select(self.person).where(
+            self.person.c.ident_hash_rsa.is_(None),
+            self.person.c.ident_hash_stamp.is_not(None),
+            self.person.c.ident_hash_stamp >= date(2021, 1, 1),
+        )
+        return [self.to_namespace(p) for p in self.fetchall(statement)]
+
+    def get_all_institutions(self):
+        statement = select(self.institution)
         return [self.to_namespace(p) for p in self.fetchall(statement)]
