@@ -3,7 +3,7 @@ from collections import defaultdict
 from django.core.management.base import BaseCommand
 
 from organization.models import Team
-from people.models import Person
+from people.models import Person, PersonEvent
 
 from ...forumdb import ForumDB
 from ...imports import import_person
@@ -19,9 +19,15 @@ class Command(BaseCommand):
 
         errors = defaultdict(set)
 
-        for team in Team.objects.filter(
-            type__in=[Team.MS_REGP, Team.KS_REGP, Team.REGP]
-        ):
+        teams_ms_regp = list(
+            Team.objects.filter(type=Team.MS_REGP).select_related("parent")
+        )
+        teams_ks_regp = list(
+            Team.objects.filter(type=Team.KS_REGP).select_related("parent")
+        )
+
+        # nejdřív MS, pak KS
+        for team in teams_ms_regp + teams_ks_regp:
 
             if team.forum_id is None:
                 errors["missing_team_forum_id"].add(team)
@@ -97,7 +103,62 @@ class Command(BaseCommand):
                     )
                     continue
 
-                # TODO
+                if person.status in [Person.SUPPORTER, Person.SUSPENDED_SUPPORTER]:
+                    continue
+
+                # nastavíme home_team
+
+                if person.home_team is None:
+                    person.home_team = team.parent
+                    person._change_reason = "import domácího sdružení dle fóra"
+                    person.save()
+                else:
+                    if team.type == Team.MS_REGP:
+                        if person.home_team != team.parent:
+                            errors["wrong_home_team"].add(
+                                (person, person.home_team, team.parent)
+                            )
+                            continue
+
+                    elif team.type == Team.KS_REGP:
+                        if person.home_team != team.parent:
+                            if person.region != team.parent:
+                                errors["wrong_region"].add(
+                                    (
+                                        person,
+                                        person.home_team,
+                                        person.region,
+                                        team.parent,
+                                    )
+                                )
+                                continue
+
+                # nevíme kdy člověk zažádal a byl přijat jako RegP, tak to uděláme
+                # dle ověření
+
+                verification_event = (
+                    person.personevent_set.filter(event=PersonEvent.VERIFICATION_DONE)
+                    .order_by("date")
+                    .first()
+                )
+
+                PersonEvent.objects.create(
+                    person=person,
+                    date=verification_event.date,
+                    event=PersonEvent.SUPPORTER_APPLIED,
+                    is_auto=True,
+                    note="import z databáze lidé (datum dle ověření)",
+                )
+                self.stdout.write(f" + supporter applied event")
+
+                PersonEvent.objects.create(
+                    person=person,
+                    date=verification_event.date,
+                    event=PersonEvent.SUPPORTER_ACCEPTED,
+                    is_auto=True,
+                    note="import z databáze lidé (datum dle ověření)",
+                )
+                self.stdout.write(f" + supporter accepted event")
 
         self.stdout.write("\n----------------\n")
         for key, values in errors.items():
