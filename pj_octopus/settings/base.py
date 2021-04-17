@@ -208,6 +208,8 @@ BANNED_REGISTRATION_EMAILS = env.list(
     "BANNED_REGISTRATION_EMAILS", default=["pirati.cz"]
 )
 
+# setřídění aplikací a modelů na úvodní stránce
+OCTOPUS_APPS_ORDER = ["people", "organization", "applications", "payments"]
 OCTOPUS_APP_MODELS_ORDER = {
     "people": ["Person", "MemberProxy", "SupporterProxy", "PersonEvent"],
     "applications": [

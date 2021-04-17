@@ -15,6 +15,13 @@ from people.views import PersonActionsView
 from .views import HelpView, LDAPGroupsView, UserGroupsChangeView
 
 
+def apps_sort(priority_list, app):
+    try:
+        return (priority_list.index(app["app_label"]), app["app_label"])
+    except ValueError:
+        return (len(priority_list), app["app_label"])
+
+
 def models_sort(priority_list, model):
     try:
         return (priority_list.index(model["object_name"]), model["name"])
@@ -30,7 +37,8 @@ class OctopusAdminSite(AdminSite):
 
     def get_app_list(self, request):
         app_list = super().get_app_list(request)
-        # jen trochu přehážeme pořadí modelů na úvodní stránce adminu
+        # jen trochu přehážeme pořadí aplikací a modelů na úvodní stránce adminu
+        app_list.sort(key=partial(apps_sort, settings.OCTOPUS_APPS_ORDER))
         for app in app_list:
             if app["app_label"] in settings.OCTOPUS_APP_MODELS_ORDER:
                 priority_list = settings.OCTOPUS_APP_MODELS_ORDER[app["app_label"]]
