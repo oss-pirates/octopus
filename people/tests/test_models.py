@@ -208,7 +208,7 @@ def test_person__official_name__no_name(person_factory):
         (Person.PERSON, PersonEvent.SUPPORTER_APPLIED, True),
         (Person.PERSON, PersonEvent.MEMBERSHIP_APPLIED, True),
         (Person.PERSON, PersonEvent.PAYMENT_NOTIFICATION, False),
-        (Person.MEMBER, PersonEvent.PAYMENT_DONE, True),
+        (Person.MEMBER, PersonEvent.PAYMENT_PAIRED, True),
         (Person.MEMBER, PersonEvent.SUSPENSION_END, False),
         (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED, False),
     ],
@@ -819,13 +819,13 @@ def test_person_event__determine_state__valid_membership_application(
 @pytest.mark.parametrize(
     "events, effect",
     [
-        ([PersonEvent.PAYMENT_DONE], {"valid_payment": True}),
+        ([PersonEvent.PAYMENT_PAIRED], {"valid_payment": True}),
         (
-            [PersonEvent.PAYMENT_DONE, PersonEvent.MEMBERSHIP_END],
+            [PersonEvent.PAYMENT_PAIRED, PersonEvent.MEMBERSHIP_END],
             {"valid_payment": False},
         ),
         (
-            [PersonEvent.PAYMENT_DONE, PersonEvent.MEMBERSHIP_EXPULSED],
+            [PersonEvent.PAYMENT_PAIRED, PersonEvent.MEMBERSHIP_EXPULSED],
             {"valid_payment": False},
         ),
     ],

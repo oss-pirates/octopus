@@ -368,7 +368,7 @@ class Command(BaseCommand):
                     # datum první platby je neznáme, proto použijeme date_begin
                     PersonEvent.objects.create(
                         person=person,
-                        event=PersonEvent.PAYMENT_DONE,
+                        event=PersonEvent.PAYMENT_PAIRED,
                         date=old.date_begin,
                         note=note_default,
                         is_auto=True,
@@ -386,7 +386,7 @@ class Command(BaseCommand):
                         # poslední platba
                         PersonEvent.objects.create(
                             person=person,
-                            event=PersonEvent.PAYMENT_DONE,
+                            event=PersonEvent.PAYMENT_PAIRED,
                             date=old.date_paid,
                             note=note_default,
                             is_auto=True,
@@ -395,7 +395,7 @@ class Command(BaseCommand):
                 else:
                     PersonEvent.objects.create(
                         person=person,
-                        event=PersonEvent.PAYMENT_DONE,
+                        event=PersonEvent.PAYMENT_PAIRED,
                         date=old.date_paid,
                         note=note_default,
                         is_auto=True,

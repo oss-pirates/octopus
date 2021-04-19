@@ -13,7 +13,7 @@ MANUAL_EVENTS = [
     PersonEvent.MEMBERSHIP_BAN,
     PersonEvent.SUSPENSION_BEGIN,
     PersonEvent.SUSPENSION_END,
-    PersonEvent.PAYMENT_DONE,
+    PersonEvent.PAYMENT_PAIRED,
     PersonEvent.DEATH,
 ]
 

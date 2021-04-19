@@ -420,7 +420,7 @@ class PersonEvent(models.Model):
     SUSPENSION_END = "suspension_end"
     SUSPENSION_PAYMENT = "suspension_payment"
     SUSPENSION_PAYMENT_END = "suspension_payment_end"
-    PAYMENT_DONE = "payment_done"
+    PAYMENT_PAIRED = "payment_paired"
     PAYMENT_NOTIFICATION = "payment_notification"
     PAYMENT_REMINDER = "payment_reminder"
     DEATH = "death"
@@ -449,7 +449,7 @@ class PersonEvent(models.Model):
         (SUSPENSION_END, "PozČ - konec"),
         (SUSPENSION_PAYMENT, "PozČ - platba"),
         (SUSPENSION_PAYMENT_END, "PozČ - platba konec"),
-        (PAYMENT_DONE, "platba - provedena"),
+        (PAYMENT_PAIRED, "platba - spárována"),
         (PAYMENT_NOTIFICATION, "platba - notifikace"),
         (PAYMENT_REMINDER, "platba - upomínka"),
         (DEATH, "úmrtí"),
@@ -548,7 +548,7 @@ class PersonEvent(models.Model):
                     note=NOTE_SUPPORTER_END_UNVERIFIED,
                 )
 
-        elif self.event == PersonEvent.PAYMENT_DONE:
+        elif self.event == PersonEvent.PAYMENT_PAIRED:
             events = PersonEvent.get_events_list(self.person)
             state = PersonEvent.determine_state(events)
 
@@ -747,7 +747,7 @@ class PersonEvent(models.Model):
                 state["status"] = Person.DEAD
                 state["can_be_contacted"] = False
 
-            elif event == PersonEvent.PAYMENT_DONE:
+            elif event == PersonEvent.PAYMENT_PAIRED:
                 state["valid_payment"] = True
 
         return state
@@ -798,7 +798,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT_END: {Person.SUSPENDED_MEMBER},
-    PersonEvent.PAYMENT_DONE: _any_but_dead_statuses,
+    PersonEvent.PAYMENT_PAIRED: _any_but_dead_statuses,
     PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.PAYMENT_REMINDER: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.DEATH: _any_but_dead_statuses,
