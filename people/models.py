@@ -761,6 +761,15 @@ class PersonEventSyncProxy(PersonEvent):
         verbose_name_plural = "události - do fóra"
 
 
+_any_status = {
+    Person.PERSON,
+    Person.SUPPORTER,
+    Person.MEMBER,
+    Person.SUSPENDED_MEMBER,
+    Person.SUSPENDED_SUPPORTER,
+    Person.DEAD,
+}
+
 _any_but_dead_statuses = {
     Person.PERSON,
     Person.SUPPORTER,
@@ -799,7 +808,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT_END: {Person.SUSPENDED_MEMBER},
-    PersonEvent.PAYMENT_RECEIVED: _any_but_dead_statuses,
+    PersonEvent.PAYMENT_RECEIVED: _any_status,
     PersonEvent.PAYMENT_PAIRED: _any_but_dead_statuses,
     PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.PAYMENT_REMINDER: {Person.MEMBER, Person.SUSPENDED_MEMBER},
