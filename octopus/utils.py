@@ -10,6 +10,7 @@ class Color:
     DARK_GREY = "333333"
     BLUE = "0000AA"
     PURPLE = "FF0088"
+    RED = "AA0000"
 
 
 def running_in_test_env():

@@ -420,6 +420,7 @@ class PersonEvent(models.Model):
     SUSPENSION_END = "suspension_end"
     SUSPENSION_PAYMENT = "suspension_payment"
     SUSPENSION_PAYMENT_END = "suspension_payment_end"
+    PAYMENT_RECEIVED = "payment_received"
     PAYMENT_PAIRED = "payment_paired"
     PAYMENT_NOTIFICATION = "payment_notification"
     PAYMENT_REMINDER = "payment_reminder"
@@ -449,6 +450,7 @@ class PersonEvent(models.Model):
         (SUSPENSION_END, "PozČ - konec"),
         (SUSPENSION_PAYMENT, "PozČ - platba"),
         (SUSPENSION_PAYMENT_END, "PozČ - platba konec"),
+        (PAYMENT_RECEIVED, "platba - přijata"),
         (PAYMENT_PAIRED, "platba - spárována"),
         (PAYMENT_NOTIFICATION, "platba - notifikace"),
         (PAYMENT_REMINDER, "platba - upomínka"),
@@ -655,7 +657,6 @@ class PersonEvent(models.Model):
             "valid_supporter_acceptation": False,
             "valid_membership_acceptation": False,
             "valid_membership_application": False,
-            # TODO tohle není úplně dobře, měl by se ověřit rok platby
             "valid_payment": False,
             "is_former_supporter": False,
             "active_suspension_payment": False,
@@ -798,6 +799,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT_END: {Person.SUSPENDED_MEMBER},
+    PersonEvent.PAYMENT_RECEIVED: _any_but_dead_statuses,
     PersonEvent.PAYMENT_PAIRED: _any_but_dead_statuses,
     PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.PAYMENT_REMINDER: {Person.MEMBER, Person.SUSPENDED_MEMBER},

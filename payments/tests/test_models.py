@@ -1,0 +1,234 @@
+from datetime import date
+
+import pytest
+
+pytestmark = pytest.mark.django_db
+
+from people.models import PersonEvent
+
+from ..models import Payment
+
+
+def test_payment__create__sufficient_amount(payment_factory):
+    payment = payment_factory(amount=200)
+    assert payment.status == Payment.NEW
+
+
+def test_payment__create__insufficient_amount(payment_factory):
+    payment = payment_factory(amount=199)
+    assert payment.status == Payment.INSUFFICIENT
+
+
+def test_payment__save__insufficient_amount(payment_factory):
+    payment = payment_factory(amount=199)
+    assert payment.status == Payment.INSUFFICIENT
+    payment.status = Payment.RETURNED
+    payment.save()
+    payment.refresh_from_db(fields=["status"])
+    assert payment.status == Payment.RETURNED
+
+
+def test_payment__create__outgoing(payment_factory):
+    payment = payment_factory(amount=-500)
+    assert payment.status == Payment.OUTGOING
+
+
+def test_payment__find_person__wrong_variable_symbol(payment_factory):
+    payment = payment_factory(variable_symbol="bambilion")
+    assert payment.find_person() is None
+
+
+def test_payment__find_person__unknown(person_factory, payment_factory):
+    person_factory(forum_id=666)
+    payment = payment_factory(variable_symbol=1984)
+    assert payment.find_person() is None
+
+
+def test_payment__find_person__match(person_factory, payment_factory):
+    person = person_factory(forum_id=42)
+    payment = payment_factory(variable_symbol=42)
+    assert payment.find_person() == person
+
+
+def test_payment__pair_with_person__first_payment(person_factory, payment_factory):
+    person = person_factory(last_payment=None, next_payment=None)
+    payment = payment_factory(date=date(1999, 3, 7))
+    payment.pair_with_person(person)
+    payment.refresh_from_db()
+    assert payment.status == Payment.PAIRED
+    assert payment.person == person
+    assert payment.is_paired_automatically is False
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_RECEIVED,
+        person=person,
+        date=payment.date,
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+    person.refresh_from_db()
+    assert person.last_payment == date(1999, 3, 7)
+    assert person.next_payment == date(2000, 3, 7)
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_PAIRED,
+        person=person,
+        date=date.today(),
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+
+
+def test_payment__pair_with_person__in_time_payment(person_factory, payment_factory):
+    person = person_factory(
+        last_payment=date(1999, 2, 3), next_payment=date(2000, 2, 10)
+    )
+    payment = payment_factory(date=date(2000, 2, 5))
+    payment.pair_with_person(person)
+    payment.refresh_from_db()
+    assert payment.status == Payment.PAIRED
+    assert payment.person == person
+    assert payment.is_paired_automatically is False
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_RECEIVED,
+        person=person,
+        date=date(2000, 2, 5),
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+    person.refresh_from_db()
+    assert person.last_payment == date(2000, 2, 5)
+    assert person.next_payment == date(2001, 2, 10)
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_PAIRED,
+        person=person,
+        date=date.today(),
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+
+
+def test_payment__pair_with_person__late_payment(person_factory, payment_factory):
+    person = person_factory(
+        last_payment=date(1999, 3, 6), next_payment=date(2000, 3, 11)
+    )
+    payment = payment_factory(date=date(2000, 4, 8))
+    payment.pair_with_person(person)
+    payment.refresh_from_db()
+    assert payment.status == Payment.PAIRED
+    assert payment.person == person
+    assert payment.is_paired_automatically is False
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_RECEIVED,
+        person=person,
+        date=date(2000, 4, 8),
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+    person.refresh_from_db()
+    assert person.last_payment == date(2000, 4, 8)
+    assert person.next_payment == date(2001, 3, 11)
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_PAIRED,
+        person=person,
+        date=date.today(),
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+
+
+def test_payment__pair_with_person__historical_payment(person_factory, payment_factory):
+    person = person_factory(
+        last_payment=date(2000, 5, 10), next_payment=date(2001, 6, 1)
+    )
+    payment = payment_factory(date=date(1999, 4, 25))
+    payment.pair_with_person(person)
+    payment.refresh_from_db()
+    assert payment.status == Payment.PAIRED
+    assert payment.person == person
+    assert payment.is_paired_automatically is False
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_RECEIVED,
+        person=person,
+        date=date(1999, 4, 25),
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+    person.refresh_from_db()
+    assert person.last_payment == date(2000, 5, 10)
+    assert person.next_payment == date(2001, 6, 1)
+    assert not PersonEvent.objects.filter(event=PersonEvent.PAYMENT_PAIRED).exists()
+
+
+def test_payment__pair_with_person__set_auto(person, payment):
+    payment.pair_with_person(person, auto=True)
+    payment.refresh_from_db()
+    assert payment.status == Payment.PAIRED
+    assert payment.person == person
+    assert payment.is_paired_automatically is True
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_RECEIVED,
+        person=person,
+        date=payment.date,
+        set_by=None,
+        is_auto=True,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_PAIRED,
+        person=person,
+        date=date.today(),
+        set_by=None,
+        is_auto=True,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+
+
+def test_payment__pair_with_person__set_user(person, payment, user):
+    payment.pair_with_person(person, user=user)
+    payment.refresh_from_db()
+    assert payment.status == Payment.PAIRED
+    assert payment.person == person
+    assert payment.is_paired_automatically is False
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_RECEIVED,
+        person=person,
+        date=payment.date,
+        set_by=user,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_PAIRED,
+        person=person,
+        date=date.today(),
+        set_by=user,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+
+
+@pytest.mark.parametrize(
+    "status", [Payment.INSUFFICIENT, Payment.PAIRED, Payment.RETURNED, Payment.OUTGOING]
+)
+def test_payment__pair_with_person__wrong_status(status, person, payment_factory):
+    payment = payment_factory(status=status)
+    with pytest.raises(ValueError):
+        payment.pair_with_person(person)
+
+
+def test_payment__try_auto_pair__success(person_factory, payment_factory):
+    person_factory(forum_id=13)
+    payment = payment_factory(variable_symbol=13)
+    assert payment.try_auto_pair() is True
+
+
+def test_payment__try_auto_pair__fail(person_factory, payment_factory):
+    person_factory(forum_id=666)
+    payment = payment_factory(variable_symbol=1984)
+    assert payment.try_auto_pair() is False

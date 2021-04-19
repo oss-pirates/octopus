@@ -11,10 +11,12 @@ from applications.tests.factories import (
 )
 from organization.models import Team
 from organization.tests.factories import TeamFactory, TeamMembershipFactory
+from payments.tests.factories import PaymentFactory
 from people.tests.factories import PersonEventFactory, PersonFactory
 from users.tests.factories import UserFactory
 
 register(MembershipApplicationFactory)
+register(PaymentFactory)
 register(PersonEventFactory)
 register(PersonFactory)
 register(SupporterApplicationFactory)

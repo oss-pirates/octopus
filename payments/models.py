@@ -1,0 +1,162 @@
+import logging
+from datetime import date
+
+from django.conf import settings
+from django.db import models
+from simple_history.models import HistoricalRecords
+
+from people.models import Person, PersonEvent
+
+from .utils import next_year
+
+logger = logging.getLogger()
+
+
+class Payment(models.Model):
+    """
+    Model reprezentující platbu na účtu členských příspěvků.
+    """
+
+    NEW = "new"
+    PAIRED = "paired"
+    INSUFFICIENT = "insufficient"
+    RETURNED = "returned"
+    OUTGOING = "outgoing"
+
+    STATUS_CHOICES = (
+        (NEW, "nová"),
+        (PAIRED, "spárovaná"),
+        (INSUFFICIENT, "nedostatečná"),
+        (RETURNED, "vrácená"),
+        (OUTGOING, "odchozí"),
+    )
+
+    status = models.CharField(
+        "status", max_length=15, choices=STATUS_CHOICES, default=NEW, db_index=True
+    )
+    person = models.ForeignKey(
+        Person, verbose_name="osoba", on_delete=models.PROTECT, null=True, blank=True
+    )
+    is_paired_automatically = models.BooleanField(
+        "spárovaná automaticky", default=False
+    )
+    created_at = models.DateTimeField("importováno", auto_now_add=True)
+
+    # info z API banky
+
+    transaction_id = models.CharField(
+        "ID transakce", max_length=20, db_index=True, unique=True
+    )
+    date = models.DateField("datum platby")
+    amount = models.IntegerField("částka")
+    currency = models.CharField("měna", max_length=3)
+    account_number = models.CharField(
+        "protiúčet", max_length=255, blank=True, null=True
+    )
+    account_number_full = models.CharField(
+        "protiúčet", max_length=255, blank=True, null=True
+    )
+    account_name = models.CharField("název účtu", max_length=255, blank=True, null=True)
+    bank_code = models.CharField("kód banky", max_length=10, blank=True, null=True)
+    bank_name = models.CharField("název banky", max_length=255, blank=True, null=True)
+    constant_symbol = models.CharField("KS", max_length=4, blank=True, null=True)
+    variable_symbol = models.CharField("VS", max_length=10, blank=True, null=True)
+    specific_symbol = models.CharField("SS", max_length=10, blank=True, null=True)
+    user_identification = models.CharField(
+        "uživatelská identifikace", max_length=255, blank=True, null=True
+    )
+    recipient_message = models.CharField(
+        "zpráva pro příjemce", max_length=255, blank=True, null=True
+    )
+    type = models.CharField("typ operace", max_length=255, blank=True, null=True)
+    executor = models.CharField("provedl", max_length=50, blank=True, null=True)
+    comment = models.CharField("komentář", max_length=255, blank=True, null=True)
+    instruction_id = models.CharField("ID pokynu", max_length=12, blank=True, null=True)
+    specification = models.CharField("upřesnění", max_length=255, blank=True, null=True)
+    bic = models.CharField("BIC", max_length=11, blank=True, null=True)
+    reference = models.CharField(
+        "reference plátce", max_length=255, blank=True, null=True
+    )
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "platba"
+        verbose_name_plural = "platby"
+        ordering = ("-date",)
+
+    def __str__(self):
+        return self.transaction_id
+
+    def save(self, *args, **kwargs):
+        if self._state.adding is True:
+            if self.amount < 0:
+                self.status = Payment.OUTGOING
+            elif self.amount < settings.PAYMENTS_MIN_AMOUNT:
+                self.status = Payment.INSUFFICIENT
+        super().save(*args, **kwargs)
+
+    def pair_with_person(self, person, *, user=None, auto=False):
+        """
+        Spáruje platbu s osobou
+        """
+        if self.status != Payment.NEW:
+            raise ValueError("Can pair only new payments.")
+
+        self.person = person
+        self.status = Payment.PAIRED
+        self.is_paired_automatically = auto
+        self.save()
+
+        # vytvoříme event o provedení platby
+        PersonEvent.objects.create(
+            event=PersonEvent.PAYMENT_RECEIVED,
+            person=person,
+            date=self.date,
+            set_by=user,
+            is_auto=auto,
+            note=f"ID transakce: {self.transaction_id}",
+        )
+
+        # pokud se nejedná o párování historické platby, tak nastavíme data a
+        # vytvoříme event o spárování platby
+        if person.last_payment is None or person.last_payment < self.date:
+
+            person.last_payment = self.date
+            person.next_payment = next_year(person.next_payment or self.date)
+            person._change_reason = "změna datumů poslední a příští platby"
+            person.save()
+
+            PersonEvent.objects.create(
+                event=PersonEvent.PAYMENT_PAIRED,
+                person=person,
+                date=date.today(),
+                set_by=user,
+                is_auto=auto,
+                note=f"ID transakce: {self.transaction_id}",
+            )
+
+    def find_person(self):
+        """
+        Najde osobu od které je platba
+        """
+        try:
+            forum_id = int(self.variable_symbol)
+        except Exception:
+            logger.warning("Wrong VS in payment ID %s", self.id)
+            return None
+
+        try:
+            return Person.objects.get(forum_id=forum_id)
+        except Person.DoesNotExist:
+            return None
+
+    def try_auto_pair(self):
+        """
+        Pokusí se spárovat platbu s osobou
+        """
+        person = self.find_person()
+        if person:
+            self.pair_with_person(person, auto=True)
+            return True
+        return False
