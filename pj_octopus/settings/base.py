@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "organization",
     "applications",
     "sync",
+    "payments",
     "onboarding",
     "directory",
 ]
@@ -198,6 +199,11 @@ PEOPLE_DB_DSN = env.str("PEOPLE_DB_DSN", default="")
 FORUM_DB_DSN = env.str("FORUM_DB_DSN", default="")
 KEYCLOAK_DB_DSN = env.str("KEYCLOAK_DB_DSN", default="")
 LIDE_DB_DSN = env.str("LIDE_DB_DSN", default="")
+
+FIO_TOKEN = env.str("FIO_TOKEN", default="")
+
+# minimální částka pro párování plateb
+PAYMENTS_MIN_AMOUNT = 200
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 KEYCLOAK_PROFILE_URL = (

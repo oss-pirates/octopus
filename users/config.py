@@ -262,6 +262,8 @@ default_permissions = [
     "view_supporterapplication",
     "view_membershipapplication",
     "view_paperapplication",
+    "change_paperapplication",
+    "view_payment",
 ]
 
 teams_persmissions = [

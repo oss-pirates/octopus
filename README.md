@@ -65,6 +65,7 @@ Různé:
 | `FORUM_DB_DSN` | | DSN k databázi fóra |
 | `KEYCLOAK_DB_DSN` | | DSN k databázi Keycloak |
 | `LIDE_DB_DSN` | | DSN k databázi lidé |
+| `FIO_TOKEN` | | Fio API token k účtu členských příspěvků |
 | `BANNED_REGISTRATION_EMAILS`| pirati.cz | zakázané domény pro registrační emaily (více hodnot oddělených čárkami) |
 | `ONBOARDING_MATOMO_ID` | | Matomo ID pro nalodění |
 | `DIRECTORY_MATOMO_ID` | | Matomo ID pro adresář |
