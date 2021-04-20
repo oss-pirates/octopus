@@ -29,6 +29,12 @@
         </td>
       </tr>
     {% endif %}
+    <tr>
+      <td>uživatelské jméno</td>
+      <td>
+        {{ object.username }}
+      </td>
+    </tr>
     {% if object.contact_email and object.contact_email_visibility == object.SHOW_TO_ANYONE %}
       <tr>
         <td>email</td>
@@ -39,6 +45,22 @@
       <tr>
         <td>telefon</td>
         <td>{{ object.phone }}</td>
+      </tr>
+    {% endif %}
+    {% if object.forum_id %}
+      <tr>
+        <td>profil na fóru</td>
+        <td>
+          <a href="{{ object.forum_profile_url }}">{{ object.username }}</a>
+        </td>
+      </tr>
+    {% endif %}
+    {% if object.is_verified or object.is_member or object.is_supporter %}
+      <tr>
+        <td>ověření identity</td>
+        <td>
+          {{ object.is_verified|yesno:"v pořádku,neprovedeno" }}
+        </td>
       </tr>
     {% endif %}
   </tbody>

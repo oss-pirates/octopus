@@ -15,7 +15,11 @@
   </p>
 
   <h2 class="head-alt-sm">předsednictvo</h2>
-  {% include "directory/_leaders.html" %}
+</div>
+
+{% include "directory/_leaders.html" %}
+
+<div class="content-block">
 
   <h2 class="head-alt-sm">členové ({{ members|length }})</h2>
   {% include "directory/_members.html" with members=members %}

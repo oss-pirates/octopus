@@ -355,6 +355,10 @@ class Person(models.Model):
     def is_member(self):
         return self.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]
 
+    @property
+    def forum_profile_url(self):
+        return f"{settings.FORUM_PROFILE_URL}{self.forum_id}"
+
     # pomocné funkce pro admin
 
     def colored_status(self):
@@ -370,9 +374,8 @@ class Person(models.Model):
     def forum_link(self):
         if self.forum_id:
             return format_html(
-                '<a href="{}{}" target="_blank">{}</a>',
-                settings.FORUM_PROFILE_URL,
-                self.forum_id,
+                '<a href="{}" target="_blank">{}</a>',
+                self.forum_profile_url,
                 self.forum_id,
             )
         return "-"
