@@ -198,6 +198,9 @@ class Person(models.Model):
     keycloak_id = models.CharField(
         "Keycloak ID", max_length=40, unique=True, null=True, blank=True
     )
+    lide_db_id = models.IntegerField(
+        "ID v databázi Lidé", unique=True, null=True, blank=True
+    )
 
     # info týkající členství
 

@@ -98,6 +98,9 @@ class Team(models.Model):
         "ID v databázi fóra", unique=True, null=True, blank=True
     )
     is_terminated = models.BooleanField("zrušený", default=False)
+    lide_db_id = models.IntegerField(
+        "ID v databázi Lidé", unique=True, null=True, blank=True
+    )
     history = HistoricalRecords()
 
     objects = TeamManager()
