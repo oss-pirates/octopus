@@ -15,7 +15,9 @@ Aplikace na správu lidí a organizační struktury Pirátské strany.
     ├── octopus         = app na admin rozhraní chobotnice
     ├── onboarding      = app na web nalodění
     ├── organization    = app na týmy a skupiny
+    ├── payments        = app na členské příspěvky
     ├── people          = app na lidi
+    ├── profiles        = app na osobní profily
     ├── sync            = app na synchronizace a importy
     ├── users           = app s custom user modelem a SSO, apod.
     ├── pj_octopus      = Django projekt s konfigurací admin rozhraní chobotnice

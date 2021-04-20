@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "applications",
     "sync",
     "payments",
+    "profiles",
     "onboarding",
     "directory",
 ]
