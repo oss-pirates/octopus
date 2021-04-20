@@ -7,7 +7,12 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
+from octopus.utils import (
+    RELATED_PERSON_SEARCH_FIELDS,
+    Color,
+    ColoredStatusMixin,
+    PersonLinkMixin,
+)
 from people.models import Person
 
 from .filters import PersonRegionListFilter, TeamRegionListFilter
@@ -68,6 +73,7 @@ class VerificationApplicationAdmin(
     )
     list_display_links = ("detail_link",)
     list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
+    search_fields = RELATED_PERSON_SEARCH_FIELDS
     fields = (
         "colored_status",
         "created_by",
@@ -150,6 +156,7 @@ class SupporterApplicationAdmin(
     )
     list_display_links = ("detail_link",)
     list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
+    search_fields = RELATED_PERSON_SEARCH_FIELDS
     fields = (
         "colored_status",
         "created_by",
@@ -247,6 +254,7 @@ class MembershipApplicationAdmin(
     )
     list_display_links = ("detail_link",)
     list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
+    search_fields = RELATED_PERSON_SEARCH_FIELDS
     fieldsets = (
         (
             None,
@@ -398,6 +406,7 @@ class PaperApplicationAdmin(
     )
     autocomplete_fields = ("person",)
     list_filter = (("created_at", DateRangeFilter), "status", PersonRegionListFilter)
+    search_fields = RELATED_PERSON_SEARCH_FIELDS
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

@@ -1,7 +1,15 @@
+from datetime import date, timedelta
+
 from django.contrib import admin
+from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
+from octopus.utils import (
+    RELATED_PERSON_SEARCH_FIELDS,
+    Color,
+    ColoredStatusMixin,
+    PersonLinkMixin,
+)
 
 from .models import Payment
 
@@ -32,7 +40,22 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
         "is_paired_automatically",
     )
     list_display_links = ("transaction_id",)
-    list_filter = ("status", "is_paired_automatically")
+    list_filter = (("date", DateRangeFilter), "status", "is_paired_automatically")
+    search_fields = RELATED_PERSON_SEARCH_FIELDS + [
+        "transaction_id__exact",
+        "variable_symbol__exact",
+        "specific_symbol__exact",
+        "account_number_full__exact",
+        "recipient_message",
+        "account_name",
+        "bank_name",
+        "user_identification",
+        "comment",
+        "specification",
+        "executor",
+        "reference",
+    ]
+
     fieldsets = (
         (
             None,
@@ -86,3 +109,6 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
             },
         ),
     )
+
+    def get_rangefilter_date_default(self, request):
+        return (lambda: date.today() - timedelta(days=7), date.today)

@@ -7,7 +7,11 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonLinkMixin
+from octopus.utils import (
+    PERSON_SEARCH_FIELDS,
+    RELATED_PERSON_SEARCH_FIELDS,
+    PersonLinkMixin,
+)
 
 from .filters import (
     DistrictListFilter,
@@ -64,14 +68,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "can_be_contacted",
     )
 
-    search_fields = (
-        "official_first_name",
-        "official_last_name",
-        "display_first_name",
-        "display_last_name",
-        "registration_email",
-        "username",
-    )
+    search_fields = PERSON_SEARCH_FIELDS
 
     fieldsets = (
         (
@@ -347,7 +344,7 @@ class PersonEventAdmin(admin.ModelAdmin, PersonLinkMixin):
     )
     list_filter = (("date", DateRangeFilter), "event", "is_auto")
 
-    search_fields = [f"person__{field}" for field in PeopleAdmin.search_fields]
+    search_fields = RELATED_PERSON_SEARCH_FIELDS
 
     def has_add_permission(self, request):
         return False
