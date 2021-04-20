@@ -1,0 +1,47 @@
+{% extends "directory/base.html" %}
+
+{% block content %}
+
+<div class="content-block">
+  <h1 class="head-alt-md md:head-alt-lg mb-4">{{ object.display_name }}</h1>
+
+  {% if object.is_member %}
+    <p>
+      Člen*ka České pirátské strany
+    </p>
+  {% elif object.is_supporter %}
+    <p>
+      Registrovaný příznivec*kyně České pirátské strany
+    </p>
+  {% endif %}
+</div>
+
+<table class="table table--bordered table--condensed my-3">
+  <tbody>
+    {% if object.home_team %}
+      <tr>
+        <td>zařazení</td>
+        <td>
+          <a href="{% url "directory:area_detail" object.region.id %}">{{ object.region.name }}</a>
+          {% if object.district %}
+            — <a href="{% url "directory:area_detail" object.district.id %}">{{ object.district.name }}</a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endif %}
+    {% if object.contact_email and object.contact_email_visibility == object.SHOW_TO_ANYONE %}
+      <tr>
+        <td>email</td>
+        <td>{{ object.contact_email }}</td>
+      </tr>
+    {% endif %}
+    {% if object.phone and object.phone_visibility == object.SHOW_TO_ANYONE %}
+      <tr>
+        <td>telefon</td>
+        <td>{{ object.phone }}</td>
+      </tr>
+    {% endif %}
+  </tbody>
+</table>
+
+{% endblock %}

@@ -1,5 +1,6 @@
 from django.shortcuts import redirect
-from django.views.generic import DetailView, TemplateView
+from django.urls import reverse
+from django.views.generic import DetailView, RedirectView, TemplateView
 
 from organization.models import Team, TeamMembership
 from people.models import Person
@@ -75,3 +76,33 @@ class AreaDetailView(DetailView):
         if self.object.type not in [Team.KS, Team.MS]:
             return redirect("directory:area_index")
         return response
+
+
+class PersonDetailView(DetailView):
+    model = Person
+    template_name = "directory/person_detail.html"
+
+
+class OldInstitutionRedirectView(RedirectView):
+    def get_redirect_url(self, *args, **kwargs):
+        try:
+            team = Team.objects.get(lide_db_id=kwargs["id"])
+            return reverse("directory:area_detail", kwargs={"pk": team.pk})
+        except Team.DoesNotExist:
+            pass
+        return reverse("directory:area_index")
+
+
+class OldPersonRedirectView(RedirectView):
+    def get_redirect_url(self, *args, **kwargs):
+        try:
+            person = Person.objects.get(lide_db_id=kwargs["id"])
+            return reverse("directory:person_detail", kwargs={"pk": person.pk})
+        except Person.DoesNotExist:
+            pass
+        return reverse("directory:home")
+
+
+class OldProfileRedirectView(RedirectView):
+    def get_redirect_url(self, *args, **kwargs):
+        return reverse("directory:home")
