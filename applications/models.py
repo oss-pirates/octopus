@@ -6,6 +6,7 @@ from simple_history.models import HistoricalRecords
 
 from organization.models import Team
 from people.models import Person, PersonEvent
+from shared.storage import protected_media_storage
 
 from .utils import application_scan_path, generate_secret_key
 
@@ -565,7 +566,11 @@ class PaperApplication(models.Model):
     )
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
     scan_file = models.FileField(
-        "scan přihlášky", upload_to=application_scan_path, null=True, blank=True
+        "scan přihlášky",
+        storage=protected_media_storage,
+        upload_to=application_scan_path,
+        null=True,
+        blank=True,
     )
     is_in_archive = models.BooleanField("originál je v archivu", default=False)
     created_at = models.DateTimeField("přidána", auto_now_add=True)

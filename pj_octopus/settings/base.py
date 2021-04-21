@@ -106,7 +106,10 @@ STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesSto
 # MEDIA
 # ------------------------------------------------------------------------------
 MEDIA_URL = "/media/"
-MEDIA_ROOT = str(ROOT_DIR / "media_files")
+MEDIA_ROOT = str(ROOT_DIR / "media_files" / "public")
+
+PROTECTED_MEDIA_URL = "/protected-media/"
+PROTECTED_MEDIA_ROOT = str(ROOT_DIR / "media_files" / "protected")
 
 # TEMPLATES
 # ------------------------------------------------------------------------------

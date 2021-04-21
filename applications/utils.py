@@ -12,4 +12,4 @@ def generate_secret_key():
 def application_scan_path(instance, filename):
     file_id = uuid.uuid4()
     extension = filename.split(".")[-1]
-    return f"person_{instance.person.id}/{file_id}.{extension}"
+    return f"application_scan/person_{instance.person.id}/{file_id}.{extension}"
