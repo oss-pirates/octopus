@@ -16,3 +16,4 @@ mysqlclient
 SQLAlchemy
 python-ldap
 fiobank
+pillow
