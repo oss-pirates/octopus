@@ -3,6 +3,8 @@ import pytest
 from organization.models import TeamMembership
 from people.models import Person, PersonEvent
 
+from ..automation import transfer_membership
+
 pytestmark = pytest.mark.django_db
 
 
@@ -365,3 +367,272 @@ def test_process_team_membership__death(
     person_event_factory(person=person, date=next(date_gen), event=PersonEvent.DEATH)
     assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, [])
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        Person.PERSON,
+        Person.MEMBER,
+        Person.SUSPENDED_MEMBER,
+        Person.SUPPORTER,
+        Person.SUSPENDED_SUPPORTER,
+    ],
+)
+def test_transfer_membership__does_not_affect_other_memberships(
+    status, person_factory, teams_set, team_membership_factory
+):
+    person = person_factory(status=status, home_team=teams_set["ms_a"])
+    team_membership_factory(person=person, team=teams_set["some_team"])
+    transfer_membership(person, teams_set["ms_b"])
+    assert TeamMembership.objects.filter(
+        person=person,
+        team=teams_set["some_team"],
+        role=TeamMembership.MEMBER,
+        is_suspended=False,
+    ).exists()
+
+
+# jen namátkovej test pro jistotu, ošetřuje to Person.save()
+@pytest.mark.parametrize("team_id", ["mf_b", "kf_b", "some_team", "pks_a"])
+def test_transfer_membership__wrong_team_type(person_factory, teams_set, team_id):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    with pytest.raises(ValueError):
+        transfer_membership(person, teams_set[team_id])
+
+
+def test_transfer_membership__person(person_factory, teams_set):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    assert person.region == teams_set["ks_a"]
+    assert person.district == teams_set["ms_a"]
+    transfer_membership(person, teams_set["ms_b"])
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.home_team == teams_set["ms_b"]
+    assert person.region == teams_set["ks_b"]
+    assert person.district == teams_set["ms_b"]
+
+
+@pytest.mark.parametrize(
+    "old_setup, new_setup",
+    [
+        # home_team, region, district, [memberships]
+        (
+            ("ms_a", "ks_a", "ms_a", ["regp_ms_a", "regp_ks_a", "regp"]),
+            ("ms_b", "ks_b", "ms_b", ["regp_ms_b", "regp_ks_b", "regp"]),
+        ),
+        (
+            ("ms_a", "ks_a", "ms_a", ["regp_ms_a", "regp_ks_a", "regp"]),
+            ("ks_a", "ks_a", None, ["regp_ks_a", "regp"]),
+        ),
+        (
+            ("ms_a", "ks_a", "ms_a", ["regp_ms_a", "regp_ks_a", "regp"]),
+            ("ks_b", "ks_b", None, ["regp_ks_b", "regp"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["regp_ks_a", "regp"]),
+            ("ms_a", "ks_a", "ms_a", ["regp_ms_a", "regp_ks_a", "regp"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["regp_ks_a", "regp"]),
+            ("ks_b", "ks_b", None, ["regp_ks_b", "regp"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["regp_ks_a", "regp"]),
+            ("ms_b", "ks_b", "ms_b", ["regp_ms_b", "regp_ks_b", "regp"]),
+        ),
+    ],
+)
+def test_transfer_membership__supporter(
+    person_factory, teams_set, person_event_factory, old_setup, new_setup
+):
+    old_home, old_region, old_district, old_teams = old_setup
+    new_home, new_region, new_district, new_teams = new_setup
+    person = person_factory(status=Person.PERSON, home_team=teams_set[old_home])
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
+
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.region == teams_set[old_region]
+    assert person.district == (teams_set[old_district] if old_district else None)
+    assert_member(person, teams_set, old_teams)
+    assert_suspended(person, teams_set, [])
+
+    transfer_membership(person, teams_set[new_home])
+
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.home_team == teams_set[new_home]
+    assert person.region == teams_set[new_region]
+    assert person.district == (teams_set[new_district] if new_district else None)
+    assert_member(person, teams_set, new_teams)
+    assert_suspended(person, teams_set, [])
+
+
+@pytest.mark.parametrize(
+    "old_setup, new_setup",
+    [
+        # home_team, region, district, [memberships]
+        (
+            ("ms_a", "ks_a", "ms_a", ["regp_ms_a", "regp_ks_a", "regp"]),
+            ("ms_b", "ks_b", "ms_b", ["regp_ms_b", "regp_ks_b", "regp"]),
+        ),
+        (
+            ("ms_a", "ks_a", "ms_a", ["regp_ms_a", "regp_ks_a", "regp"]),
+            ("ks_a", "ks_a", None, ["regp_ks_a", "regp"]),
+        ),
+        (
+            ("ms_a", "ks_a", "ms_a", ["regp_ms_a", "regp_ks_a", "regp"]),
+            ("ks_b", "ks_b", None, ["regp_ks_b", "regp"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["regp_ks_a", "regp"]),
+            ("ms_a", "ks_a", "ms_a", ["regp_ms_a", "regp_ks_a", "regp"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["regp_ks_a", "regp"]),
+            ("ks_b", "ks_b", None, ["regp_ks_b", "regp"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["regp_ks_a", "regp"]),
+            ("ms_b", "ks_b", "ms_b", ["regp_ms_b", "regp_ks_b", "regp"]),
+        ),
+    ],
+)
+def test_transfer_membership__suspended_supporter(
+    person_factory, teams_set, person_event_factory, old_setup, new_setup, date_gen
+):
+    old_home, old_region, old_district, old_teams = old_setup
+    new_home, new_region, new_district, new_teams = new_setup
+    person = person_factory(status=Person.PERSON, home_team=teams_set[old_home])
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_BEGIN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_SUSPENSION_BEGIN
+    )
+
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.region == teams_set[old_region]
+    assert person.district == (teams_set[old_district] if old_district else None)
+    assert_member(person, teams_set, [])
+    assert_suspended(person, teams_set, old_teams)
+
+    transfer_membership(person, teams_set[new_home])
+
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.home_team == teams_set[new_home]
+    assert person.region == teams_set[new_region]
+    assert person.district == (teams_set[new_district] if new_district else None)
+    assert_member(person, teams_set, [])
+    assert_suspended(person, teams_set, new_teams)
+
+
+@pytest.mark.parametrize(
+    "old_setup, new_setup",
+    [
+        # home_team, region, district, [memberships]
+        (
+            ("ms_a", "ks_a", "ms_a", ["mf_a", "kf_a", "cf"]),
+            ("ms_b", "ks_b", "ms_b", ["mf_b", "kf_b", "cf"]),
+        ),
+        (
+            ("ms_a", "ks_a", "ms_a", ["mf_a", "kf_a", "cf"]),
+            ("ks_a", "ks_a", None, ["kf_a", "cf"]),
+        ),
+        (
+            ("ms_a", "ks_a", "ms_a", ["mf_a", "kf_a", "cf"]),
+            ("ks_b", "ks_b", None, ["kf_b", "cf"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["kf_a", "cf"]),
+            ("ms_a", "ks_a", "ms_a", ["mf_a", "kf_a", "cf"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["kf_a", "cf"]),
+            ("ks_b", "ks_b", None, ["kf_b", "cf"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["kf_a", "cf"]),
+            ("ms_b", "ks_b", "ms_b", ["mf_b", "kf_b", "cf"]),
+        ),
+    ],
+)
+def test_transfer_membership__member(
+    person_factory, teams_set, person_event_factory, old_setup, new_setup
+):
+    old_home, old_region, old_district, old_teams = old_setup
+    new_home, new_region, new_district, new_teams = new_setup
+    person = person_factory(status=Person.PERSON, home_team=teams_set[old_home])
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.region == teams_set[old_region]
+    assert person.district == (teams_set[old_district] if old_district else None)
+    assert_member(person, teams_set, old_teams)
+    assert_suspended(person, teams_set, [])
+
+    transfer_membership(person, teams_set[new_home])
+
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.home_team == teams_set[new_home]
+    assert person.region == teams_set[new_region]
+    assert person.district == (teams_set[new_district] if new_district else None)
+    assert_member(person, teams_set, new_teams)
+    assert_suspended(person, teams_set, [])
+
+
+@pytest.mark.parametrize(
+    "old_setup, new_setup",
+    [
+        # home_team, region, district, [memberships]
+        (
+            ("ms_a", "ks_a", "ms_a", ["mf_a", "kf_a", "cf"]),
+            ("ms_b", "ks_b", "ms_b", ["mf_b", "kf_b", "cf"]),
+        ),
+        (
+            ("ms_a", "ks_a", "ms_a", ["mf_a", "kf_a", "cf"]),
+            ("ks_a", "ks_a", None, ["kf_a", "cf"]),
+        ),
+        (
+            ("ms_a", "ks_a", "ms_a", ["mf_a", "kf_a", "cf"]),
+            ("ks_b", "ks_b", None, ["kf_b", "cf"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["kf_a", "cf"]),
+            ("ms_a", "ks_a", "ms_a", ["mf_a", "kf_a", "cf"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["kf_a", "cf"]),
+            ("ks_b", "ks_b", None, ["kf_b", "cf"]),
+        ),
+        (
+            ("ks_a", "ks_a", None, ["kf_a", "cf"]),
+            ("ms_b", "ks_b", "ms_b", ["mf_b", "kf_b", "cf"]),
+        ),
+    ],
+)
+def test_transfer_membership__suspended_member(
+    person_factory, teams_set, person_event_factory, old_setup, new_setup, date_gen
+):
+    old_home, old_region, old_district, old_teams = old_setup
+    new_home, new_region, new_district, new_teams = new_setup
+    person = person_factory(status=Person.PERSON, home_team=teams_set[old_home])
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.region == teams_set[old_region]
+    assert person.district == (teams_set[old_district] if old_district else None)
+    assert_member(person, teams_set, [])
+    assert_suspended(person, teams_set, old_teams)
+
+    transfer_membership(person, teams_set[new_home])
+
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.home_team == teams_set[new_home]
+    assert person.region == teams_set[new_region]
+    assert person.district == (teams_set[new_district] if new_district else None)
+    assert_member(person, teams_set, [])
+    assert_suspended(person, teams_set, new_teams)

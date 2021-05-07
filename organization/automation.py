@@ -115,3 +115,30 @@ def process_team_membership(event):
     elif event.event == event.DEATH:
         for tm in TeamMembership.objects.filter(person=event.person):
             tm.delete()
+
+
+def transfer_membership(person, new_team):
+    """
+    Přesune osobu do jiného sdužení a změní zařazení v příslušných týmech, pokud
+    se jedná o člena nebo RegP.
+    """
+    person.home_team = new_team
+    person.save()
+
+    if person.status == person.SUPPORTER:
+        delete_supporter_memberships(person)
+        set_supporter_memberships(person)
+
+    elif person.status == person.SUSPENDED_SUPPORTER:
+        delete_supporter_memberships(person)
+        set_supporter_memberships(person)
+        suspend_supporter_memberships(person)
+
+    elif person.status == person.MEMBER:
+        delete_member_memberships(person)
+        set_member_memberships(person)
+
+    elif person.status == person.SUSPENDED_MEMBER:
+        delete_member_memberships(person)
+        set_member_memberships(person)
+        suspend_member_memberships(person)
