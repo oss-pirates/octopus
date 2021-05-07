@@ -384,6 +384,7 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
         PersonEvent.SUSPENSION_END,
         PersonEvent.SUSPENSION_PAYMENT,
         PersonEvent.SUSPENSION_PAYMENT_END,
+        PersonEvent.TRANSFER,
     )
 
     list_filter = (("date", DateRangeFilter), PersonEventSyncEventsFilter, "is_auto")
