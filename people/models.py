@@ -483,6 +483,7 @@ class PersonEvent(models.Model):
         verbose_name = "událost"
         verbose_name_plural = "události"
         ordering = ("-date", "-created_at")
+        permissions = [("transfer_person", "Může přesunout osobu do jiného sdružení")]
 
     def __str__(self):
         return f"PersonEvent {self.id}"

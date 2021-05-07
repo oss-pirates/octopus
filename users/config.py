@@ -317,6 +317,7 @@ GROUPS = {
                     "add_paperapplication",
                     "change_paperapplication",
                     "view_personeventsyncproxy",
+                    "transfer_person",
                 ]
             ),
             table_column=COL_AO,
