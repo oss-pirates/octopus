@@ -9,8 +9,9 @@ from applications.models import (
     VerificationApplication,
 )
 from octopus.utils import running_in_test_env
-from organization.models import Team
+from organization.utils import transfer_person
 
+from .forms import PersonTransferForm
 from .models import Person
 
 
@@ -33,6 +34,11 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         ] = VerificationApplication.objects.filter(
             person=self.object, status=VerificationApplication.NEW
         ).exists()
+
+        if self.request.user.has_perm("people.transfer_person"):
+            context["transfer_form"] = PersonTransferForm()
+        else:
+            context["transfer_form"] = None
 
         return context
 
@@ -75,5 +81,19 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                 request, f"Žádost stát se členem osoby {person} byla vytvořena."
             )
             return redirect("admin:applications_membershipapplication_changelist")
+
+        if "_transfer" in request.POST:
+            if self.request.user.has_perm("people.transfer_person"):
+                form = PersonTransferForm(request.POST)
+                if form.is_valid():
+                    transfer_person(
+                        person, form.cleaned_data["home_team"], request.user
+                    )
+                    messages.success(
+                        request, f"Domácí sdružení osoby {person} bylo změněno."
+                    )
+                    return redirect("admin:people_person_change", object_id=person.id)
+            messages.error(request, "Neplatná akce!")
+            return redirect("admin:person_actions", pk=person.id)
 
         raise NotImplementedError()

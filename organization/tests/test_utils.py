@@ -7,9 +7,9 @@ from ..utils import transfer_person
 pytestmark = pytest.mark.django_db
 
 
-def test_transfer_person(person_factory, teams_set):
+def test_transfer_person(person_factory, teams_set, user):
     person = person_factory(home_team=teams_set["ms_a"])
-    transfer_person(person, teams_set["ms_b"])
+    transfer_person(person, teams_set["ms_b"], user)
     person.refresh_from_db(fields=["home_team", "region", "district"])
     assert person.home_team == teams_set["ms_b"]
     assert person.region == teams_set["ks_b"]
@@ -18,6 +18,7 @@ def test_transfer_person(person_factory, teams_set):
         person=person,
         event=PersonEvent.TRANSFER,
         is_auto=False,
+        set_by=user,
         note="KS A – MS A => KS B – MS B",
     ).exists()
 

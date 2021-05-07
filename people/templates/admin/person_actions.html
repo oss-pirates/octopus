@@ -1,6 +1,13 @@
 {% extends "admin/base_site.html" %}
 {% load i18n %}
 
+{% block extrahead %}
+  {{ block.super }}
+  {% if transfer_form %}
+    {{ transfer_form.media }}
+  {% endif %}
+{% endblock %}
+
 {% block breadcrumbs %}
 <div class="breadcrumbs">
   <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
@@ -15,7 +22,7 @@
 
 <h1>osoba: akce</h1>
 
-<h3>Žádost o ověření</h3>
+<h2>Žádost o ověření</h2>
 <form method="post">
   {% csrf_token %}
 
@@ -29,17 +36,37 @@
 </form>
 <br>
 
+{% if transfer_form %}
+  <h2>Změna domácího sdružení</h2>
+  <form method="post">
+    {% csrf_token %}
+    <p>Současné domácí sdružení: {{ person.home_team_full_name }}</p>
+    <p>
+      {{ transfer_form.home_team }}
+      <input type="submit" value="změnit sdružení" name="_transfer">
+    </p>
+    <p>Nezpracované žádosti (ověření, RegP, členství) budou také přesunuty.</p>
+  </form>
+  <br>
+
+  <script type="text/javascript">
+    $(document).ready(function() {
+        $('#id_home_team').select2();
+    });
+  </script>
+{% endif %}
+
 {% if running_in_test_env %}
   <br>
   <hr>
   <br>
-  <h2>Testovací akce</h2>
+  <h1>Testovací akce</h1>
   <p>Dostupné jen v testovací Chobotnici!</p>
   <br>
   <form method="post">
     {% csrf_token %}
 
-    <h3>Žádost stát se RegP</h3>
+    <h2>Žádost stát se RegP</h2>
     {% if person.can_apply_for_supporter %}
       {% if person.home_team %}
         <input type="submit" value="vytvořit žádost stát se RegP" name="_create_supporter_application">
@@ -51,7 +78,7 @@
     {% endif %}
 
     <br>
-    <h3>Žádost stát se členem</h3>
+    <h2>Žádost stát se členem</h2>
     {% if person.can_apply_for_membership %}
       {% if person.home_team %}
         <input type="submit" value="vytvořit žádost stát se členem" name="_create_membership_application">

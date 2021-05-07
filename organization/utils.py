@@ -10,7 +10,7 @@ from people.models import PersonEvent
 from .automation import transfer_membership
 
 
-def transfer_person(person, team):
+def transfer_person(person, team, user=None):
     """
     Převede osobu pod jiné domácí sdružení včetně souvisejích změn příslušnosti
     RegP a členů v týmech příznivců a fór. A taky přesune nové žádosti pod nové
@@ -26,6 +26,7 @@ def transfer_person(person, team):
         date=date.today(),
         event=PersonEvent.TRANSFER,
         is_auto=False,
+        set_by=user,
         note=f"{old_name} => {new_name}",
     )
 
