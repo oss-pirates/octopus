@@ -25,8 +25,15 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
-        context["person"] = self.object
         context["running_in_test_env"] = running_in_test_env()
+
+        context["person"] = self.object
+        context[
+            "has_verification_application"
+        ] = VerificationApplication.objects.filter(
+            person=self.object, status=VerificationApplication.NEW
+        ).exists()
+
         return context
 
     def post(self, request, *args, **kwargs):

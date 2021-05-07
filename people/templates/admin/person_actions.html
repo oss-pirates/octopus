@@ -19,10 +19,12 @@
 <form method="post">
   {% csrf_token %}
 
-  {% if person.home_team %}
-    <input type="submit" value="vytvořit žádost o ověření" name="_create_verification">
-  {% else %}
+  {% if not person.home_team %}
     <p>Nedostupné protože osoba nemá zvoleno příslušné oblastní sdružení.</p>
+  {% elif has_verification_application %}
+    <p>Již má aktvní žádost o ověření.</p>
+  {% else %}
+    <input type="submit" value="vytvořit žádost o ověření" name="_create_verification">
   {% endif %}
 </form>
 <br>
