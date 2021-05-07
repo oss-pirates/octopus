@@ -430,6 +430,7 @@ class PersonEvent(models.Model):
     PAYMENT_PAIRED = "payment_paired"
     PAYMENT_NOTIFICATION = "payment_notification"
     PAYMENT_REMINDER = "payment_reminder"
+    TRANSFER = "transfer"
     DEATH = "death"
 
     EVENT_CHOICES = (
@@ -460,6 +461,7 @@ class PersonEvent(models.Model):
         (PAYMENT_PAIRED, "platba - spárována"),
         (PAYMENT_NOTIFICATION, "platba - notifikace"),
         (PAYMENT_REMINDER, "platba - upomínka"),
+        (TRANSFER, "změna domácího sdružení"),
         (DEATH, "úmrtí"),
     )
 
@@ -818,5 +820,6 @@ EVENT_RESTRICTIONS = {
     PersonEvent.PAYMENT_PAIRED: _any_but_dead_statuses,
     PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.PAYMENT_REMINDER: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.TRANSFER: _any_but_dead_statuses,
     PersonEvent.DEATH: _any_but_dead_statuses,
 }
