@@ -56,11 +56,6 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
         logger.warning("Email not verified in Keycloak for username '%s'.", username)
         return None
 
-    if not forum.is_email_valid(forum_user.user_email, forum_user.user_email_hash):
-        logger.warning(
-            "Email does not match email_hash in Forum for username '%s'.", username
-        )
-
     # uložení do DB
 
     person = Person()

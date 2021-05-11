@@ -1,5 +1,3 @@
-import binascii
-
 from django.conf import settings
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.sql import select
@@ -18,14 +16,6 @@ class ForumDB(ExecuteMixin):
         self.engine = create_engine(settings.FORUM_DB_DSN)
         self.metadata = MetaData()
         self.metadata.reflect(bind=self.engine)
-
-    @staticmethod
-    def calc_email_hash(email):
-        return int("%u%s" % (binascii.crc32(email.encode("utf-8")), len(email)))
-
-    @staticmethod
-    def is_email_valid(email, email_hash):
-        return ForumDB.calc_email_hash(email) == email_hash
 
     @property
     def phpbb_users(self):
