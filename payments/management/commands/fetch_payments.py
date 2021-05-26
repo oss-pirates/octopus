@@ -7,6 +7,13 @@ from fiobank import FioBank
 from ...models import Payment
 
 
+def last_payment_date_or_yesterday():
+    last = Payment.objects.all().order_by("-date").first()
+    if last is not None:
+        return last.date.isoformat()
+    return (date.today() - timedelta(days=1)).isoformat()
+
+
 class Command(BaseCommand):
     help = "Stáhne platby členských příspěvků z API banky."
 
@@ -24,7 +31,7 @@ class Command(BaseCommand):
 
         num_dates = len(options["date"])
         if num_dates == 0:
-            date_from = (date.today() - timedelta(days=1)).isoformat()
+            date_from = last_payment_date_or_yesterday()
             date_to = date.today().isoformat()
         elif num_dates == 1:
             date_from = options["date"][0].isoformat()
