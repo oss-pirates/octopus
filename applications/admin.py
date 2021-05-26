@@ -15,7 +15,11 @@ from octopus.utils import (
 )
 from people.models import Person
 
-from .filters import PersonRegionListFilter, TeamRegionListFilter
+from .filters import (
+    PersonRegionListFilter,
+    TeamDistrictListFilter,
+    TeamRegionListFilter,
+)
 from .models import (
     MembershipApplication,
     PaperApplication,
@@ -72,7 +76,12 @@ class VerificationApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
-    list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
+    list_filter = (
+        ("created_at", DateRangeFilter),
+        "status",
+        TeamRegionListFilter,
+        TeamDistrictListFilter,
+    )
     search_fields = RELATED_PERSON_SEARCH_FIELDS
     fields = (
         "colored_status",
@@ -155,7 +164,12 @@ class SupporterApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
-    list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
+    list_filter = (
+        ("created_at", DateRangeFilter),
+        "status",
+        TeamRegionListFilter,
+        TeamDistrictListFilter,
+    )
     search_fields = RELATED_PERSON_SEARCH_FIELDS
     fields = (
         "colored_status",
@@ -253,7 +267,12 @@ class MembershipApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
-    list_filter = (("created_at", DateRangeFilter), "status", TeamRegionListFilter)
+    list_filter = (
+        ("created_at", DateRangeFilter),
+        "status",
+        TeamRegionListFilter,
+        TeamDistrictListFilter,
+    )
     search_fields = RELATED_PERSON_SEARCH_FIELDS
     fieldsets = (
         (
