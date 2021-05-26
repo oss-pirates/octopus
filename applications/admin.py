@@ -44,6 +44,7 @@ class ExtraFieldsMixin:
         return obj.team.full_name()
 
     team_name.short_description = "oblastní sdružení"
+    team_name.admin_order_field = "team"
 
     def forum_link(self, obj):
         return obj.person.forum_link()
