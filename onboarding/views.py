@@ -71,7 +71,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
 
     def get_districts(self):
         districts = defaultdict(list)
-        for district in Team.objects.filter(type=Team.MS, is_terminated=False):
+        for district in Team.objects.live().filter(type=Team.MS):
             districts[district.parent_id].append(
                 {"id": district.id, "name": district.name}
             )

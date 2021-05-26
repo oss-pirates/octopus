@@ -29,9 +29,9 @@ class TeamModelChoiceField(forms.ModelChoiceField):
 class PersonTransferForm(forms.Form):
     home_team = TeamModelChoiceField(
         label="domácí sdružení",
-        queryset=Team.objects.filter(
-            type__in=[Team.KS, Team.MS], is_terminated=False
-        ).order_by("parent__name", "name"),
+        queryset=Team.objects.live()
+        .filter(type__in=[Team.KS, Team.MS])
+        .order_by("parent__name", "name"),
         empty_label="--- vyberte oblastní sdružení ---",
     )
 
