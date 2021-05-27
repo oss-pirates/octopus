@@ -65,7 +65,7 @@ trvalého bydliště. V odůvodněných případech jinému (například pokud �
     <div class="card__body py-5">
       <h3>Výběr oblastního sdružení</h3>
       {% if verification_application or supporter_application or membership_application %}
-        <p><em>Máte aktivní žádost o ověření identity, stát se registrovaným příznivcem, nebo stát se členem. Proto nelze změnit oblastní sdružení.</em></p>
+        <p><em>Máte aktivní žádost ověření totožnosti, stát se registrovaným příznivcem, nebo stát se členem. Proto nelze změnit oblastní sdružení.</em></p>
       {% else %}
         <p><a href="https://wiki.pirati.cz/regiony/start">Seznam oblastních sdružení a jejich územní působnost.</a></p>
         <form class="mt-6" method="post">
@@ -247,13 +247,13 @@ a celostátního fóra Pirátské strany.
 
 <hr>
 
-<h2>Ověření identity</h2>
+<h2>Ověření totožnosti</h2>
 
 <p>
-Ověření identity se provádí proti průkazu totožnosti u zájemců o členství,
+Ověření totožnosti se provádí proti průkazu totožnosti u zájemců o členství,
 zájemců stát se registrovaným příznivcem a v případě potřeby dalších osob. V
-případě změny úředního jména nebo příjmení je třeba požádat o nové ověření identity.
-Ověření identity provádí člen předsednictva příslušného oblastního sdružení.
+případě změny úředního jména nebo příjmení je třeba požádat o nové ověření totožnosti.
+Ověření totožnosti provádí člen předsednictva příslušného oblastního sdružení.
 </p>
 
 <div class="card elevation-6 bg-grey-100">
@@ -261,9 +261,9 @@ Ověření identity provádí člen předsednictva příslušného oblastního s
     <p>
     Stav ověření:
     {% if user.person.is_verified %}
-      <b class="text-green-400">identita je ověřena</b>
+      <b class="text-green-400">totožnost je ověřena</b>
     {% else %}
-      <b>identita není ověřena</b>
+      <b>totožnost není ověřena</b>
     {% endif %}
     </p>
   </div>
@@ -273,7 +273,7 @@ Ověření identity provádí člen předsednictva příslušného oblastního s
 
   <div class="card elevation-6 bg-yellow-100 my-6">
     <div class="card__body py-5">
-      <h3>Máte aktivní žádost o ověření identity</h3>
+      <h3>Máte aktivní žádost ověření totožnosti</h3>
       <p>
         Datum vytvoření žádosti: {{ verification_application.created_at }}<br>
         Kód pro ověření: <b>{{ verification_application.secret_key }}</b>
@@ -299,18 +299,18 @@ Ověření identity provádí člen předsednictva příslušného oblastního s
 
   <div class="card elevation-6 bg-grey-100 my-6">
     <div class="card__body py-5">
-      <h3>Žádost o ověření identity</h3>
+      <h3>Žádost ověření totožnosti</h3>
       {% if user.person.home_team %}
         <form class="mt-6" method="post">
           {% csrf_token %}
           {% if user.person.is_verified %}
-            <p>Vaše identita je již ověřena. Znovu požádjete jen pokud došlo ke změně Vašeho úředního jména či příjmení.</p>
+            <p>Vaše totožnost je již ověřena. Znovu požádjete jen pokud došlo ke změně Vašeho úředního jména či příjmení.</p>
             <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
-              <div class="btn__body">žádám o ověření nové identity</div>
+              <div class="btn__body">žádám o ověření nové totožnosti</div>
             </button>
           {% else %}
             <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
-              <div class="btn__body">žádám o ověření identity</div>
+              <div class="btn__body">žádám o ověření totožnosti</div>
             </button>
           {% endif %}
         </form>

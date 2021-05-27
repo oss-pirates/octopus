@@ -161,7 +161,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
             application = self.get_active_verification_application()
             if application is not None:
                 application.cancel(request.user)
-                messages.success(request, "Žádost o ověření identity byla zrušena.")
+                messages.success(request, "Žádost ověření totožnosti byla zrušena.")
 
         if "supporter_apply" in request.POST:
             SupporterApplication.create(request.user.person, request.user)
@@ -199,4 +199,4 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
 
     def create_verification_application(self, request):
         VerificationApplication.create(request.user.person, request.user)
-        messages.success(request, "Žádost o ověření identity byla vytvořena.")
+        messages.success(request, "Žádost ověření totožnosti byla vytvořena.")

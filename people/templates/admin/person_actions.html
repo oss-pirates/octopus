@@ -22,16 +22,16 @@
 
 <h1>osoba: akce</h1>
 
-<h2>Žádost o ověření</h2>
+<h2>Žádost ověření totožnosti</h2>
 <form method="post">
   {% csrf_token %}
 
   {% if not person.home_team %}
     <p>Nedostupné protože osoba nemá zvoleno příslušné oblastní sdružení.</p>
   {% elif has_verification_application %}
-    <p>Již má aktvní žádost o ověření.</p>
+    <p>Již má aktvní žádost ověření totožnosti.</p>
   {% else %}
-    <input type="submit" value="vytvořit žádost o ověření" name="_create_verification">
+    <input type="submit" value="vytvořit žádost ověření totožnosti" name="_create_verification">
   {% endif %}
 </form>
 <br>

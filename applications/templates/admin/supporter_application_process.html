@@ -81,7 +81,7 @@ náležet.
 
         <div class="form-row">
           <div>
-            <label for="">Identita ověřena</label>
+            <label for="">Totožnost ověřena</label>
             <div class="readonly">
               {% if application.person.is_verified %}
                 <img src="{% static "admin/img/icon-yes.svg" %}" alt="True">
@@ -107,7 +107,7 @@ náležet.
       {% if not application.person.is_verified %}
       <div class="form-row">
         <ul class="messagelist">
-          <li class="warning">Osoba se stane registrovaným příznivcem po této registraci a ověření identity!</li>
+          <li class="warning">Osoba se stane registrovaným příznivcem po této registraci a ověření totožnosti!</li>
         </ul>
       </div>
       {% endif %}

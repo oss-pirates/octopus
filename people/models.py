@@ -8,7 +8,9 @@ from organization.automation import process_team_membership
 from .utils import ProxyAwareHistoricalRecords, make_name
 
 NOTE_SUPPORTER_BEGIN = "Splněny podmínky RegP (ověření a přijetí)."
-NOTE_SUPPORTER_END_UNVERIFIED = "Zrušen status RegP na základě storna ověření identity."
+NOTE_SUPPORTER_END_UNVERIFIED = (
+    "Zrušen status RegP na základě storna ověření totožnosti."
+)
 NOTE_MEMBERSHIP_BEGIN = "Splněny podmínky členství (přijetí, přihláška a platba)."
 NOTE_MEMBERSHIP_EXPULSED = "Na základě vyloučení člena."
 NOTE_SUSPENSION_PAYMENT_END = "Obnova členství po zaplacení příspěvku."
@@ -88,7 +90,7 @@ class Person(models.Model):
     status = models.CharField(
         "status", max_length=30, choices=STATUS_CHOICES, default=PERSON, db_index=True
     )
-    is_verified = models.BooleanField("identita ověřena", default=False)
+    is_verified = models.BooleanField("totožnost ověřena", default=False)
     is_membership_banned = models.BooleanField("zákaz žádat o členství", default=False)
     is_supporter_banned = models.BooleanField("zákaz žádat o RegP", default=False)
     note = models.TextField(

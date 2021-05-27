@@ -56,7 +56,7 @@ def test_verification_application__create__has_new_application(person_wht, user)
     with pytest.raises(ValueError) as excinfo:
         VerificationApplication.create(person_wht, user)
     assert (
-        str(excinfo.value) == "Žádost o ověření identity pro danou osobu již existuje."
+        str(excinfo.value) == "Žádost ověření totožnosti pro danou osobu již existuje."
     )
 
 

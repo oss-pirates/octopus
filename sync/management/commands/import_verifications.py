@@ -13,7 +13,7 @@ def print_info(verified):
 
 
 class Command(BaseCommand):
-    help = "Naimportuje do databáze stav ověření identity z lidé."
+    help = "Naimportuje do databáze stav ověření totožnosti z lidé."
 
     def handle(self, *args, **options):
         keycloak = KeycloakDB()

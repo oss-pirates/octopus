@@ -13,7 +13,7 @@ from .utils import application_scan_path, generate_secret_key
 
 class VerificationApplication(models.Model):
     """
-    Žádost o ověření.
+    Žádost ověření totožnosti.
 
     Nehraj si s modelem přímo, ale použij metody `create`, `cancel` a `approve`.
     """
@@ -57,13 +57,13 @@ class VerificationApplication(models.Model):
     history = HistoricalRecords()
 
     class Meta:
-        verbose_name = "žádost o ověření"
-        verbose_name_plural = "žádosti o ověření"
+        verbose_name = "žádost ověření totožnosti"
+        verbose_name_plural = "žádosti ověření totožnosti"
         ordering = ("-status", "-created_at")
         permissions = [("process_verification", "Může provést ověření totožnosti")]
 
     def __str__(self):
-        return f"Žádost o ověření {self.person}"
+        return f"Žádost ověření totožnosti {self.person}"
 
     def save(self, *args, **kwargs):
         if self._state.adding is True:
@@ -78,13 +78,13 @@ class VerificationApplication(models.Model):
     @classmethod
     def create(cls, person, user, note=None):
         """
-        Vytvoří novou žádost o ověření.
+        Vytvoří novou žádost ověření totožnosti.
         """
         # storno starých žádostí
         if cls.objects.filter(
             person=person, status=VerificationApplication.NEW
         ).exists():
-            raise ValueError("Žádost o ověření identity pro danou osobu již existuje.")
+            raise ValueError("Žádost ověření totožnosti pro danou osobu již existuje.")
 
         # vytvoření žádosti
         verification = cls(person=person, created_by=user, team=person.home_team)
@@ -109,7 +109,7 @@ class VerificationApplication(models.Model):
 
     def cancel(self, user):
         """
-        Zruší žádost o ověření.
+        Zruší žádost ověření totožnosti.
         """
         if self.status != VerificationApplication.NEW:
             raise ValueError("Zrušit lze pouze nová žádost.")
@@ -120,7 +120,7 @@ class VerificationApplication(models.Model):
 
     def approve(self, user):
         """
-        Schválí žádost o ověření.
+        Schválí žádost ověření totožnosti.
         """
         if self.status != VerificationApplication.NEW:
             raise ValueError("Schválit lze pouze nová žádost.")
@@ -232,7 +232,7 @@ class SupporterApplication(models.Model):
     @classmethod
     def create(cls, person, user, note=None):
         """
-        Vytvoří novou žádost o ověření.
+        Vytvoří novou žádost ověření totožnosti.
         """
         if person.status != Person.PERSON:
             raise ValueError(

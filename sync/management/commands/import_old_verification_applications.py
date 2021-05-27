@@ -16,7 +16,9 @@ def print_info(old):
 
 
 class Command(BaseCommand):
-    help = "Naimportuje do databáze žádosti o ověření z Lidé novější než 1.1.2021"
+    help = (
+        "Naimportuje do databáze žádosti ověření totožnosti z Lidé novější než 1.1.2021"
+    )
 
     def handle(self, *args, **options):
         keycloak = KeycloakDB()
@@ -58,7 +60,7 @@ class Command(BaseCommand):
                 person.save()
                 print(f" * found team {team}")
 
-            # vytvoření žádosti o ověření
+            # vytvoření žádosti ověření totožnosti
 
             ver_app = VerificationApplication.create(
                 person, import_user, "import z databáze lidé"

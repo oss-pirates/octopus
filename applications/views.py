@@ -101,11 +101,11 @@ class VerificationApplicationProcessView(FormView):
         person.official_first_name = form.cleaned_data["official_first_name"]
         person.official_last_name = form.cleaned_data["official_last_name"]
         person.birth_date = form.cleaned_data["birth_date"]
-        person._change_reason = "Ověření identity."
+        person._change_reason = "Ověření totožnosti."
         person.save()
 
         messages.success(
-            self.request, f"Ověření identity {verification.person} proběhlo úspěšně"
+            self.request, f"Ověření totožnosti {verification.person} proběhlo úspěšně"
         )
         return super().form_valid(form)
 

@@ -50,7 +50,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                 person, request.user, "vytvořena v Chobotnici"
             )
             messages.success(
-                request, f"Žádost o ověření osoby {person} byla vytvořena."
+                request, f"Žádost ověření totožnosti osoby {person} byla vytvořena."
             )
             return redirect("admin:applications_verificationapplication_changelist")
 
