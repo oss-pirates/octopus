@@ -16,7 +16,7 @@ regions = [
     (130600, "Jihomoravský kraj", "JHM"),
     (130700, "Vysočina", "VYS"),
     (130800, "Pardubický kraj", "PAK"),
-    (130900, "Královéhradecký kraj", "KHK"),
+    (130900, "Královéhradecký kraj", "HKK"),
     (131000, "Ústecký kraj", "ULK"),
     (131100, "Liberecký kraj", "LBK"),
     (131200, "Jihočeský kraj", "JHC"),
