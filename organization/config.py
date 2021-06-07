@@ -56,31 +56,31 @@ CF_REPRESENTATIVE = "cf_representative"
 KF_REPRESENTATIVE = "kf_representative"
 
 # role s tituly do konfigurace týmů
-roles_member_only = {MEMBER: "člen*ka"}
-roles_team = {MEMBER: "člen*ka", HEAD: "vedoucí", ASSISTANT: "asistent*ka"}
-roles_forum = {MEMBER: "člen*ka", GUEST_MEMBER: "hostující člen*ka"}
+roles_member_only = {MEMBER: "člen/ka"}
+roles_team = {MEMBER: "člen/ka", HEAD: "vedoucí", ASSISTANT: "asistent/ka"}
+roles_forum = {MEMBER: "člen/ka", GUEST_MEMBER: "hostující člen/ka"}
 roles_presidium = {
-    HEAD: "předseda*kyně",
-    DEPUTY_1: "1. místopředseda*kyně",
-    DEPUTY_2: "2. místopředseda*kyně",
-    DEPUTY_3: "3. místopředseda*kyně",
-    DEPUTY_4: "4. místopředseda*kyně",
-    ASSISTANT: "asistent*ka",
+    HEAD: "předseda/kyně",
+    DEPUTY_1: "1. místopředseda/kyně",
+    DEPUTY_2: "2. místopředseda/kyně",
+    DEPUTY_3: "3. místopředseda/kyně",
+    DEPUTY_4: "4. místopředseda/kyně",
+    ASSISTANT: "asistent/ka",
 }
 roles_commission = {
-    MEMBER: "člen*ka",
-    HEAD: "předseda*kyně",
-    DEPUTY_1: "místopředseda*kyně",
-    ASSISTANT: "asistent*ka",
+    MEMBER: "člen/ka",
+    HEAD: "předseda/kyně",
+    DEPUTY_1: "místopředseda/kyně",
+    ASSISTANT: "asistent/ka",
 }
 roles_head = {
-    MEMBER: "člen*ka",
+    MEMBER: "člen/ka",
     HEAD: "vedoucí",
-    DEPUTY_1: "zástupce*kyně vedoucí*ho",
-    ASSISTANT: "asistent*ka",
+    DEPUTY_1: "zástupce/kyně vedoucí/ho",
+    ASSISTANT: "asistent/ka",
 }
-roles_regp = {MEMBER: "příznivec*kyně"}
-roles_vs = {MEMBER: "člen*ka", HEAD: "volební manažer*ka"}
+roles_regp = {MEMBER: "příznivec/kyně"}
+roles_vs = {MEMBER: "člen/ka", HEAD: "volební manažer/ka"}
 
 
 @dataclass(frozen=True)
@@ -149,10 +149,10 @@ TYPE_CONFIGS = {
             subtypes=(JRV, TEAM),
             is_singleton=True,
             roles={
-                MEMBER: "člen*ka",
-                CF_REPRESENTATIVE: "zástupce*kyně celostátního fóra",
-                KF_REPRESENTATIVE: "zástupce*kyně krajského fóra",
-                ASSISTANT: "asistent*ka",
+                MEMBER: "člen/ka",
+                CF_REPRESENTATIVE: "zástupce/kyně celostátního fóra",
+                KF_REPRESENTATIVE: "zástupce/kyně krajského fóra",
+                ASSISTANT: "asistent/ka",
             },
         ),
         TeamTypeConfig(
@@ -160,7 +160,7 @@ TYPE_CONFIGS = {
             name="(ce) JRV",
             level=ROOT,
             is_singleton=True,
-            roles={MEMBER: "jednatel*ka", HEAD: "vedoucí jednatel*ka"},
+            roles={MEMBER: "jednatel/ka", HEAD: "vedoucí jednatel/ka"},
         ),
         TeamTypeConfig(
             type=KK,
@@ -267,7 +267,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
-            roles={MEMBER: "koordinátor*ka"},
+            roles={MEMBER: "koordinátor/ka"},
         ),
         TeamTypeConfig(
             type=KS_DEPARTMENT,
