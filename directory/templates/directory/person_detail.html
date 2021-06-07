@@ -38,13 +38,13 @@
     {% if object.contact_email and object.contact_email_visibility == object.SHOW_TO_ANYONE %}
       <tr>
         <td>email</td>
-        <td>{{ object.contact_email }}</td>
+        <td><a href="mailto:{{ object.contact_email }}">{{ object.contact_email }}</a></td>
       </tr>
     {% endif %}
     {% if object.phone and object.phone_visibility == object.SHOW_TO_ANYONE %}
       <tr>
         <td>telefon</td>
-        <td>{{ object.phone }}</td>
+        <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
       </tr>
     {% endif %}
     {% if object.forum_id %}
@@ -65,5 +65,16 @@
     {% endif %}
   </tbody>
 </table>
+
+{% if profiles %}
+  <div class="content-block">
+    <h2 class="head-alt-sm mt-8">profily</h2>
+    <ul>
+      {% for profile in profiles %}
+        <li><a href="{% url "directory:profile_detail" pk=profile.pk %}">{{ profile.get_kind_display }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
 
 {% endblock %}

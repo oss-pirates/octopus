@@ -4,6 +4,7 @@ from django.views.generic import DetailView, RedirectView, TemplateView
 
 from organization.models import Team, TeamMembership
 from people.models import Person
+from profiles.models import Profile
 
 
 class HomeView(TemplateView):
@@ -82,6 +83,16 @@ class PersonDetailView(DetailView):
     model = Person
     template_name = "directory/person_detail.html"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["profiles"] = self.object.profile_set.all()
+        return context
+
+
+class ProfileDetailView(DetailView):
+    model = Profile
+    template_name = "directory/profile_detail.html"
+
 
 class OldInstitutionRedirectView(RedirectView):
     def get_redirect_url(self, *args, **kwargs):
@@ -105,4 +116,9 @@ class OldPersonRedirectView(RedirectView):
 
 class OldProfileRedirectView(RedirectView):
     def get_redirect_url(self, *args, **kwargs):
+        try:
+            profile = Profile.objects.get(lide_db_id=kwargs["id"])
+            return reverse("directory:profile_detail", kwargs={"pk": profile.pk})
+        except Profile.DoesNotExist:
+            pass
         return reverse("directory:home")

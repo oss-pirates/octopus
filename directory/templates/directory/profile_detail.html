@@ -1,0 +1,82 @@
+{% extends "directory/base.html" %}
+{% load thumbnail shared_extras %}
+
+{% block content %}
+
+<div class="content-block">
+  <h1 class="head-alt-md md:head-alt-lg mb-4"><span class="head-alt-md">{{ object.get_kind_display }} profil:</span> {{ object.person.display_name }}</h1>
+
+  {% if object.photo %}
+    {% thumbnail object.photo "300" as im %}
+      <img class="md:float-right ml-8 mb-8" src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
+    {% endthumbnail %}
+  {% endif %}
+
+  {% if object.text_short %}
+    <p class="mb-8">{{ object.text_short|markdown }}</p>
+  {% endif %}
+</div>
+
+{% if object.email or object.phone or object.facebook_url or object.twitter_url or object.instagram_url or object.office %}
+  <div class="content-block">
+    <h2 class="head-alt-sm">kontakty</h2>
+  </div>
+
+  <table class="table table--bordered table--condensed mt-4 mb-8">
+    <tbody>
+      {% if object.email %}
+        <tr>
+          <td>email</td>
+          <td><a href="mailto:{{ object.email }}">{{ object.email }}</a></td>
+        </tr>
+      {% endif %}
+      {% if object.phone %}
+        <tr>
+          <td>telefon</td>
+          <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
+        </tr>
+      {% endif %}
+      {% if object.facebook_url %}
+        <tr>
+          <td>Facebook</td>
+          <td><a href="{{ object.facebook_url }}">{{ object.facebook_url }}</a></td>
+        </tr>
+      {% endif %}
+      {% if object.twitter_url %}
+        <tr>
+          <td>Twitter</td>
+          <td><a href="{{ object.twitter_url }}">{{ object.twitter_url }}</a></td>
+        </tr>
+      {% endif %}
+      {% if object.instagram_url %}
+        <tr>
+          <td>Instagram</td>
+          <td><a href="{{ object.instagram_url }}">{{ object.instagram_url }}</a></td>
+        </tr>
+      {% endif %}
+      {% if object.office %}
+        <tr>
+          <td>kacelář</td>
+          <td class="content-block">{{ object.office|linebreaks }}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+{% endif %}
+
+<div class="content-block">
+  {% if object.text_why %}
+    <h2 class="head-alt-sm my-4">kam kandiduji a proč</h2>
+    <p class="mb-8">{{ object.text_why|markdown }}</p>
+  {% endif %}
+
+  {% if object.text_long %}
+    <h2 class="head-alt-sm my-4">více informací</h2>
+    <p class="mb-8">{{ object.text_long|markdown }}</p>
+  {% endif %}
+
+  <p class="mt-12"><a href="{% url "directory:person_detail" pk=object.person.pk %}">zpět na detail osoby</a></p>
+</div>
+<div class="clear-both"></div>
+
+{% endblock %}
