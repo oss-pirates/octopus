@@ -7,6 +7,7 @@ django-settings-export
 django-simple-history
 django-widget-tweaks
 django-admin-rangefilter
+django-markdownx
 psycopg2-binary
 pirates<=0.6
 whitenoise
@@ -17,3 +18,5 @@ SQLAlchemy
 python-ldap
 fiobank
 pillow
+sorl-thumbnail
+markdownify

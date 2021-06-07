@@ -1,4 +1,5 @@
 from django.db import models
+from markdownx.models import MarkdownxField
 
 from people.models import Person
 
@@ -61,11 +62,11 @@ class Profile(models.Model):
     office_zip = models.CharField(
         "kancelář - PSČ", max_length=20, default=None, blank=True, null=True
     )
-    text_short = models.TextField(
+    text_short = MarkdownxField(
         "krátké shrnutí medailonku", blank=True, null=True, default=None
     )
-    text_long = models.TextField("Medailonek", blank=True, null=True, default=None)
-    text_why = models.TextField(
+    text_long = MarkdownxField("medailonek", blank=True, null=True, default=None)
+    text_why = MarkdownxField(
         "kam kandiduji a proč", blank=True, null=True, default=None
     )
     photo = models.ImageField(
@@ -78,3 +79,12 @@ class Profile(models.Model):
 
     class Meta:
         unique_together = (("person", "kind"),)
+
+    @property
+    def office(self):
+        parts = (
+            self.office_address,
+            " ".join(p for p in (self.office_zip, self.office_city) if p),
+            self.office_country,
+        )
+        return "\n".join(p for p in parts if p)

@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "colorfield",
     "widget_tweaks",
     "rangefilter",
+    "sorl.thumbnail",
+    "markdownx",
     "pirates",
     "shared",
     "octopus",

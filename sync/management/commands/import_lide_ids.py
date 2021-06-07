@@ -32,7 +32,7 @@ class Command(BaseCommand):
 
         self.stdout.write("\n\nPEOPLE:")
 
-        for person in Person.objects.filter(lide_db_id=None):
+        for person in Person.objects.filter(lide_db_id=None).exclude(keycloak_id=None):
             lp = lide.get_person_by_sso_id(person.keycloak_id)
             if lp:
                 person.lide_db_id = lp.id

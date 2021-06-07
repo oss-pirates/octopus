@@ -35,6 +35,10 @@ class LideDB(ExecuteMixin):
     def institution(self):
         return self.metadata.tables["people_institution"]
 
+    @property
+    def personprofile(self):
+        return self.metadata.tables["people_personprofile"]
+
     def get_appuser_by_id(self, id):
         statement = select(self.appuser).where(self.appuser.c.id == id)
         return self.to_namespace(self.fetchone(statement))
@@ -64,4 +68,8 @@ class LideDB(ExecuteMixin):
 
     def get_all_institutions(self):
         statement = select(self.institution)
+        return [self.to_namespace(p) for p in self.fetchall(statement)]
+
+    def get_all_personprofiles(self):
+        statement = select(self.personprofile)
         return [self.to_namespace(p) for p in self.fetchall(statement)]
