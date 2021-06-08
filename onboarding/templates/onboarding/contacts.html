@@ -1,0 +1,71 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Kontakty | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Kontakty</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  {% for hidden_field in form.hidden_fields %}
+    {{ hidden_field.errors }}
+    {{ hidden_field }}
+  {% endfor %}
+
+  <h2 class="head-alt-sm mt-10 mb-4">registrační údaje</h2>
+  <div class="grid grid-cols-2 gap-4 row-gap-6 max-w-2xl my-6">
+    {% include "onboarding/_form_field_half.html" with field=form.registration_email %}
+    {% include "onboarding/_form_field_half.html" with field=form.username %}
+  </div>
+  <div class="content-block max-w-2xl">
+    <p>Heslo a registrační email si můžete změnit na <a href="https://auth.pirati.cz">auth.pirati.cz</a></p>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">kontaktní údaje</h2>
+  <div class="content-block max-w-2xl">
+    <p>Dle nastavení viditelnosti mohou být tyto údaje zobrazeny na <a href="https://lide.pirati.cz">lide.pirati.cz</a></p>
+  </div>
+  <div class="grid grid-cols-2 gap-4 row-gap-6 max-w-2xl my-6">
+    {% include "onboarding/_form_field_half.html" with field=form.contact_email %}
+    {% include "onboarding/_form_field_half.html" with field=form.contact_email_visibility %}
+    {% include "onboarding/_form_field_half.html" with field=form.phone %}
+    {% include "onboarding/_form_field_half.html" with field=form.phone_visibility %}
+    {% include "onboarding/_form_field_half.html" with field=form.databox_id %}
+    {% include "onboarding/_form_field_half.html" with field=form.databox_id_visibility %}
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">adresa trvalého bydliště</h2>
+  <div class="content-block max-w-2xl">
+    <p>Trvalá adresa slouží k administrativním účelům a je povinná pro členy. U kandidátů do veřejných funkcí se na kandidátní listiny uvádí obec trvalého bydliště.</p>
+    {% if user.person.is_member %}
+      <p>Pro změnu trvalé adresy požádejte v podatelně administrativního odboru.</p>
+    {% endif %}
+  </div>
+  <div class="grid grid-cols-2 gap-4 row-gap-6 max-w-2xl my-6">
+    {% include "onboarding/_form_field.html" with field=form.permanent_address_name %}
+    {% include "onboarding/_form_field.html" with field=form.permanent_address_street %}
+    {% include "onboarding/_form_field_half.html" with field=form.permanent_address_zip %}
+    {% include "onboarding/_form_field_half.html" with field=form.permanent_address_city %}
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">kontaktní adresa</h2>
+  <div class="content-block max-w-2xl">
+    <p>Dle nastavení viditelnosti mohou být tyto údaje zobrazeny na <a href="https://lide.pirati.cz">lide.pirati.cz</a></p>
+  </div>
+  <div class="grid grid-cols-2 gap-4 row-gap-6 max-w-2xl my-6">
+    {% include "onboarding/_form_field.html" with field=form.contact_address_name %}
+    {% include "onboarding/_form_field.html" with field=form.contact_address_street %}
+    {% include "onboarding/_form_field_half.html" with field=form.contact_address_zip %}
+    {% include "onboarding/_form_field_half.html" with field=form.contact_address_city %}
+    {% include "onboarding/_form_field_half.html" with field=form.contact_address_visibility %}
+  </div>
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+    <div class="btn__body">uložit</div>
+  </button>
+
+</form>
+
+{% endblock %}

@@ -1,0 +1,55 @@
+{% load widget_tweaks %}
+{% if field.widget_type == "select" %}
+  <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="form-field__wrapper form-field__wrapper--shadowed">
+    <div class="select">
+      {{ field|add_class:"select__control form-field__control" }}
+    </div>
+  </div>
+{% elif field.widget_type == "radioselect" %}
+  <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="form-field__wrapper py-1 flex flex-col">
+    {% for radio in field %}
+      <div class="my-1">
+        <div class="radio form-field__control">
+          {{ radio }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% elif field.widget_type == "inlineradioselect" %}
+  <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="form-field__wrapper py-1 flex flex-row">
+    {% for radio in field %}
+      <div class="my-1 mr-5">
+        <div class="radio form-field__control">
+          {{ radio }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% elif field.widget_type == "checkboxselectmultiple" %}
+  <label class="form-field__label mt-2" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="form-field__wrapper py-1 flex flex-col">
+    {% for checkbox in field %}
+      <div class="my-1">
+        <div class="checkbox form-field__control">
+          {{ checkbox.tag }}
+          <label for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% elif field.widget_type == "checkbox" %}
+  <div class="form-field__wrapper mt-2">
+    <div class="checkbox form-field__control">
+      {{ field }}
+      <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    </div>
+  </div>
+{% else %}
+  <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="form-field__wrapper form-field__wrapper--shadowed">
+    {{ field|add_class:"text-input form-field__control" }}
+  </div>
+{% endif %}

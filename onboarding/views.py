@@ -6,7 +6,9 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import redirect
+from django.urls import reverse
 from django.views.generic import TemplateView
+from django.views.generic.edit import FormView, UpdateView
 
 from applications.models import (
     MembershipApplication,
@@ -14,8 +16,9 @@ from applications.models import (
     VerificationApplication,
 )
 from organization.models import Team
+from people.models import Person
 
-from .forms import HomeTeamForm
+from .forms import ContactsForm, HomeTeamForm, PersonalDetailsForm
 
 logger = logging.getLogger()
 
@@ -31,8 +34,6 @@ class HomeView(TemplateView):
                     "Došlo k nečekané chybě při vytváření uživatele. Pokud problémy přetrvají, obraťte se na technický odbor.",
                 )
                 logout(request)
-            else:
-                return redirect("onboarding:applications")
         return super().dispatch(request, *args, **kwargs)
 
 
@@ -200,3 +201,50 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
     def create_verification_application(self, request):
         VerificationApplication.create(request.user.person, request.user)
         messages.success(request, "Žádost ověření totožnosti byla vytvořena.")
+
+
+class PersonalDetailsView(LoginRequiredMixin, UpdateView):
+    template_name = "onboarding/personal_details.html"
+    model = Person
+    form_class = PersonalDetailsForm
+
+    def get_success_url(self):
+        return reverse("onboarding:personal_details")
+
+    def get_object(self):
+        return self.request.user.person
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["is_verified"] = self.object.is_verified
+        kwargs["is_member"] = self.object.is_member
+        return kwargs
+
+    def form_valid(self, form):
+        messages.success(self.request, "Osobní údaje byly uloženy.")
+        return super().form_valid(form)
+
+
+class ContactsView(LoginRequiredMixin, UpdateView):
+    template_name = "onboarding/contacts.html"
+    model = Person
+    form_class = ContactsForm
+
+    def get_success_url(self):
+        return reverse("onboarding:contacts")
+
+    def get_object(self):
+        return self.request.user.person
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["is_member"] = self.object.is_member
+        return kwargs
+
+    def form_valid(self, form):
+        messages.success(self.request, "Kontakty byly uloženy.")
+        return super().form_valid(form)
+
+
+class ProfilesView(LoginRequiredMixin, TemplateView):
+    template_name = "onboarding/profiles.html"

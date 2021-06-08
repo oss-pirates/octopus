@@ -1,0 +1,10 @@
+{# <div class="form-field col-span-1 {% if field.field.required %}form-field--required{% endif %}"> #}
+<div class="form-field col-span-1">
+  {% include "onboarding/_form_field_widget.html" %}
+  {% if field.help_text %}
+    <div class="form-field__help-text">{{ field.help_text }}</div>
+  {% endif %}
+  {% if field.errors %}
+    <div class="form-field__error">{{ field.errors }}</div>
+  {% endif %}
+</div>

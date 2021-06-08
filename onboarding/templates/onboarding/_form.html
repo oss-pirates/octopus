@@ -1,0 +1,12 @@
+{% csrf_token %}
+
+{% for hidden_field in form.hidden_fields %}
+  {{ hidden_field.errors }}
+  {{ hidden_field }}
+{% endfor %}
+
+<div class="grid grid-cols-2 gap-4 row-gap-6 max-w-xl">
+  {% for field in form.visible_fields %}
+    {% include "onboarding/_form_field.html" %}
+  {% endfor %}
+</div>

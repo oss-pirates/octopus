@@ -24,302 +24,306 @@ $(function () {
 </script>
 {% endblock %}
 
+{% block title %}Žádosti | {{ block.super }}{% endblock %}
+
 {% block content %}
 
 <h1 class="head-alt-md md:head-alt-lg mb-4">Žádosti</h1>
+<div class="content-block">
 
-<h2>Vaše oblastní sdružení</h2>
+  <h2>Vaše oblastní sdružení</h2>
 
-<p>
-Pirátská strana se organizačně dělí na
-<a href="https://wiki.pirati.cz/regiony/start">oblastního sdružení</a>, což jsou
-krajská sdružení a pod ně spadající místní sdružení. Níže uvedené žádosti se podávají
-předsednictvu příslušného
-<a href="https://wiki.pirati.cz/regiony/start">oblastního sdružení</a> dle vašeho
-trvalého bydliště. V odůvodněných případech jinému (například pokud žijete jinde).
-</p>
+  <p>
+  Pirátská strana se organizačně dělí na
+  <a href="https://wiki.pirati.cz/regiony/start">oblastního sdružení</a>, což jsou
+  krajská sdružení a pod ně spadající místní sdružení. Níže uvedené žádosti se podávají
+  předsednictvu příslušného
+  <a href="https://wiki.pirati.cz/regiony/start">oblastního sdružení</a> dle vašeho
+  trvalého bydliště. V odůvodněných případech jinému (například pokud žijete jinde).
+  </p>
 
-<div class="card elevation-6 bg-grey-100">
-  <div class="card__body py-5">
-    <p>
-      Vaše oblastní sdružení:
-      {% if user.person.home_team %}
-        <b>{{ user.person.home_team_full_name }}</b>
-      {% else %}
-        <b class="text-red-600">není nastaveno</b>
-      {% endif %}
-    </p>
-    {% if not user.person.can_change_home_team %}
-      <p>
-        <em>Nemůžete si změnit oblastní sdružení. Vyplývá z vaší příslušnosti k oblastnímu sdružení, protože jste jeho
-        {% if user.person.is_member %}člen{% elif user.person.is_supporter %}registrovaný příznivec{% endif %}.</em>
-      </p>
-    {% elif user.person.home_team %}
-      <a href="#" id="home_team_change_button">změnit oblastní sdružení</a>
-    {% endif %}
-  </div>
-</div>
-
-{% if user.person.can_change_home_team %}
-  <div class="card elevation-6 bg-grey-100 my-6 {% if user.person.home_team %}hidden{% endif %}" id="home_team_change">
+  <div class="card elevation-6 bg-grey-100">
     <div class="card__body py-5">
-      <h3>Výběr oblastního sdružení</h3>
-      {% if verification_application or supporter_application or membership_application %}
-        <p><em>Máte aktivní žádost ověření totožnosti, stát se registrovaným příznivcem, nebo stát se členem. Proto nelze změnit oblastní sdružení.</em></p>
-      {% else %}
-        <p><a href="https://wiki.pirati.cz/regiony/start">Seznam oblastních sdružení a jejich územní působnost.</a></p>
-        <form class="mt-6" method="post">
-          {% csrf_token %}
-          <div class="grid grid-cols-2 gap-4 row-gap-6">
-            {% include "onboarding/select_field_snippet.html" with field=home_team_form.region %}
-            {% include "onboarding/select_field_snippet.html" with field=home_team_form.district %}
-            <div class="col-span-2">
-              <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="change_home_team">
-                <div class="btn__body">zvolit oblastní sdružení</div>
-              </button>
+      <p>
+        Vaše oblastní sdružení:
+        {% if user.person.home_team %}
+          <b>{{ user.person.home_team_full_name }}</b>
+        {% else %}
+          <b class="text-red-600">není nastaveno</b>
+        {% endif %}
+      </p>
+      {% if not user.person.can_change_home_team %}
+        <p>
+          <em>Nemůžete si změnit oblastní sdružení. Vyplývá z vaší příslušnosti k oblastnímu sdružení, protože jste jeho
+          {% if user.person.is_member %}člen{% elif user.person.is_supporter %}registrovaný příznivec{% endif %}.</em>
+        </p>
+      {% elif user.person.home_team %}
+        <a href="#" id="home_team_change_button">změnit oblastní sdružení</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if user.person.can_change_home_team %}
+    <div class="card elevation-6 bg-grey-100 my-6 {% if user.person.home_team %}hidden{% endif %}" id="home_team_change">
+      <div class="card__body py-5">
+        <h3>Výběr oblastního sdružení</h3>
+        {% if verification_application or supporter_application or membership_application %}
+          <p><em>Máte aktivní žádost ověření totožnosti, stát se registrovaným příznivcem, nebo stát se členem. Proto nelze změnit oblastní sdružení.</em></p>
+        {% else %}
+          <p><a href="https://wiki.pirati.cz/regiony/start">Seznam oblastních sdružení a jejich územní působnost.</a></p>
+          <form class="mt-6" method="post">
+            {% csrf_token %}
+            <div class="grid grid-cols-2 gap-4 row-gap-6">
+              {% include "onboarding/select_field_snippet.html" with field=home_team_form.region %}
+              {% include "onboarding/select_field_snippet.html" with field=home_team_form.district %}
+              <div class="col-span-2">
+                <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="change_home_team">
+                  <div class="btn__body">zvolit oblastní sdružení</div>
+                </button>
+              </div>
             </div>
-          </div>
-        </form>
-      {% endif %}
-    </div>
-  </div>
-{% endif %}
-
-<hr>
-
-<h2>Registrovaný příznivec</h2>
-
-<p>Dle <a href="https://wiki.pirati.cz/rules/st">stanov České pirátské strany</a>
-se registrovaným příznivcem může stát každý, kdo podporuje ideové cíle strany.
-Přijetí registrovaného příznivce provádí člen předsednictva příslušného
-oblastního sdružení. Registrovaný příznivec místního sdružení se zároveň stává i
-registrovaným příznivcem nadřazeného krajského sdružení a celé Pirátské strany.
-</p>
-
-{% if user.person.is_supporter %}
-
-  <div class="card elevation-6 bg-grey-100 my-6">
-    <div class="card__body py-5">
-      <h3>Žádost stát se registrovaným příznivcem</h3>
-      <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Již jste registrovaným příznivcem.</em></p>
-    </div>
-  </div>
-
-{% elif user.person.is_member %}
-
-  <div class="card elevation-6 bg-grey-100 my-6">
-    <div class="card__body py-5">
-      <h3>Žádost stát se registrovaným příznivcem</h3>
-      <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Již jste členem.</em></p>
-    </div>
-  </div>
-
-{% elif supporter_application %}
-
-  <div class="card elevation-6 bg-yellow-100 my-6">
-    <div class="card__body py-5">
-      <h3>Máte aktivní žádost stát se registrovaným příznivcem</h3>
-      <p>
-        Datum vytvoření žádosti: {{ supporter_application.created_at }}<br>
-      </p>
-      <form class="mt-6 flex justify-end" method="post">
-        {% csrf_token %}
-        <button class="btn btn--violet-400 btn--hoveractive" name="supporter_cancel">
-          <div class="btn__body">zrušit žádost</div>
-        </button>
-      </form>
-    </div>
-  </div>
-
-{% else %}
-
-  <div class="card elevation-6 bg-grey-100 my-6">
-    <div class="card__body py-5">
-      <h3>Žádost stát se registrovaným příznivcem</h3>
-      {% if user.person.can_apply_for_supporter %}
-        {% if user.person.home_team %}
-          {% if not user.person.is_verified and not verification_application %}
-            <p>Nemáte ověřenou identitu (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
-          {% endif %}
-          <form class="mt-6" method="post">
-            {% csrf_token %}
-            <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="supporter_apply">
-              <div class="btn__body">žádám stát se registrovaným příznivcem</div>
-            </button>
           </form>
-        {% else %}
-          <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
         {% endif %}
-      {% else %}
-        <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Pokud si
-          myslíte, že se jedná o chybu, kontaktujte
-          <a href="https://wiki.pirati.cz/po/start#koordinatori">koordinátora krajského sdružení</a>.
-        </em></p>
-      {% endif %}
+      </div>
     </div>
-  </div>
+  {% endif %}
 
-{% endif %}
+  <hr>
 
-<hr>
+  <h2>Registrovaný příznivec</h2>
 
-<h2>Člen České pirátské strany</h2>
+  <p>Dle <a href="https://wiki.pirati.cz/rules/st">stanov České pirátské strany</a>
+  se registrovaným příznivcem může stát každý, kdo podporuje ideové cíle strany.
+  Přijetí registrovaného příznivce provádí člen předsednictva příslušného
+  oblastního sdružení. Registrovaný příznivec místního sdružení se zároveň stává i
+  registrovaným příznivcem nadřazeného krajského sdružení a celé Pirátské strany.
+  </p>
 
-<p>Dle <a href="https://wiki.pirati.cz/rules/st">stanov České pirátské strany</a>
-se členem může stát občan (České republiky nebo Evropské unie, který má v České
-republice potvrzen přechodný pobyt nebo povolen trvalý pobyt), který:
-<ul>
-  <li>je starší 18 let,</li>
-  <li>je plně způsobilý k právním úkonům,</li>
-  <li>není členem jiné politické strany nebo politického hnutí,</li>
-  <li>souhlasí s programovými cíli České pirátské strany,</li>
-  <li>se zaváže podporovat základní programové cíle uvedené v čl. 2 stanov a</li>
-  <li>nestanovil-li republikový výbor jinak, nebyl ze strany v minulosti vyloučen.</li>
-</ul>
-</p>
+  {% if user.person.is_supporter %}
 
-<p>
-O přijetí člena hlasuje předsednictvo příslušného oblastního sdružení. Člen
-místního sdružení se zároveň stává i členem nadřazeného krajského sdružení
-a celostátního fóra Pirátské strany.
-</p>
-
-{% if user.person.is_member %}
-
-  <div class="card elevation-6 bg-grey-100 my-6">
-    <div class="card__body py-5">
-      <h3>Žádost stát se členem</h3>
-      <p><em>Nemůžete podat žádost stát se členem. Již jste členem.</em></p>
+    <div class="card elevation-6 bg-grey-100 my-6">
+      <div class="card__body py-5">
+        <h3>Žádost stát se registrovaným příznivcem</h3>
+        <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Již jste registrovaným příznivcem.</em></p>
+      </div>
     </div>
-  </div>
 
-{% elif membership_application %}
+  {% elif user.person.is_member %}
 
-  <div class="card elevation-6 bg-yellow-100 my-6">
-    <div class="card__body py-5">
-      <h3>Máte aktivní žádost stát se členem</h3>
-      <p>
-        Datum vytvoření žádosti: {{ membership_application.created_at }}<br>
-      </p>
-      {% if membership_application.status == membership_application.NEW %}
-        <form class="my-6 flex justify-end" method="post">
-          {% csrf_token %}
-          <button class="btn btn--violet-400 btn--hoveractive" name="membership_cancel">
-            <div class="btn__body">zrušit žádost</div>
-          </button>
-        </form>
-      {% elif membership_application.status == membership_application.APPROVED %}
-        <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
-      {% elif membership_application.status == membership_application.DONE %}
-        <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
-      {% endif %}
+    <div class="card elevation-6 bg-grey-100 my-6">
+      <div class="card__body py-5">
+        <h3>Žádost stát se registrovaným příznivcem</h3>
+        <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Již jste členem.</em></p>
+      </div>
     </div>
-  </div>
 
-{% else %}
+  {% elif supporter_application %}
 
-  <div class="card elevation-6 bg-grey-100 my-6">
-    <div class="card__body py-5">
-      <h3>Žádost stát se členem</h3>
-      {% if user.person.can_apply_for_membership %}
-        {% if user.person.home_team %}
-          {% if not user.person.is_verified and not verification_application %}
-            <p>Nemáte ověřenou identitu (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
-          {% endif %}
-          <form class="mt-6" method="post">
-            {% csrf_token %}
-            <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="membership_apply">
-              <div class="btn__body">žádám stát se členem</div>
-            </button>
-          </form>
-        {% else %}
-          <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
-        {% endif %}
-      {% else %}
-        <p><em>Nemůžete podat žádost stát se členem. Pokud si myslíte, že se jedná o chybu, kontaktujte
-          <a href="https://wiki.pirati.cz/po/start#koordinatori">koordinátora krajského sdružení</a>.
-        </em></p>
-      {% endif %}
-    </div>
-  </div>
-
-{% endif %}
-
-<hr>
-
-<h2>Ověření totožnosti</h2>
-
-<p>
-Ověření totožnosti se provádí proti průkazu totožnosti u zájemců o členství,
-zájemců stát se registrovaným příznivcem a v případě potřeby dalších osob. V
-případě změny úředního jména nebo příjmení je třeba požádat o nové ověření totožnosti.
-Ověření totožnosti provádí člen předsednictva příslušného oblastního sdružení.
-</p>
-
-<div class="card elevation-6 bg-grey-100">
-  <div class="card__body py-5">
-    <p>
-    Stav ověření:
-    {% if user.person.is_verified %}
-      <b class="text-green-400">totožnost je ověřena</b>
-    {% else %}
-      <b>totožnost není ověřena</b>
-    {% endif %}
-    </p>
-  </div>
-</div>
-
-{% if verification_application %}
-
-  <div class="card elevation-6 bg-yellow-100 my-6">
-    <div class="card__body py-5">
-      <h3>Máte aktivní žádost ověření totožnosti</h3>
-      <p>
-        Datum vytvoření žádosti: {{ verification_application.created_at }}<br>
-        Kód pro ověření: <b>{{ verification_application.secret_key }}</b>
-      </p>
-      <p>
-        Při ověření budete požádáni o sdělení výše uvedeného kódu a předložení
-        dokladu totožnosti (občanský průkaz, pas, apod.).
-      </p>
-      {% if supporter_application or membership_application %}
-        <p><em>Žádost nelze zrušit protože máte aktivní žádost stát se registrovaným příznivcem nebo členem.</em></p>
-      {% else %}
+    <div class="card elevation-6 bg-yellow-100 my-6">
+      <div class="card__body py-5">
+        <h3>Máte aktivní žádost stát se registrovaným příznivcem</h3>
+        <p>
+          Datum vytvoření žádosti: {{ supporter_application.created_at }}<br>
+        </p>
         <form class="mt-6 flex justify-end" method="post">
           {% csrf_token %}
-          <button class="btn btn--violet-400 btn--hoveractive" name="verification_cancel">
+          <button class="btn btn--violet-400 btn--hoveractive" name="supporter_cancel">
             <div class="btn__body">zrušit žádost</div>
           </button>
         </form>
-      {% endif %}
+      </div>
     </div>
-  </div>
 
-{% else %}
+  {% else %}
 
-  <div class="card elevation-6 bg-grey-100 my-6">
-    <div class="card__body py-5">
-      <h3>Žádost ověření totožnosti</h3>
-      {% if user.person.home_team %}
-        <form class="mt-6" method="post">
-          {% csrf_token %}
-          {% if user.person.is_verified %}
-            <p>Vaše totožnost je již ověřena. Znovu požádjete jen pokud došlo ke změně Vašeho úředního jména či příjmení.</p>
-            <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
-              <div class="btn__body">žádám o ověření nové totožnosti</div>
-            </button>
+    <div class="card elevation-6 bg-grey-100 my-6">
+      <div class="card__body py-5">
+        <h3>Žádost stát se registrovaným příznivcem</h3>
+        {% if user.person.can_apply_for_supporter %}
+          {% if user.person.home_team %}
+            {% if not user.person.is_verified and not verification_application %}
+              <p>Nemáte ověřenou identitu (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
+            {% endif %}
+            <form class="mt-6" method="post">
+              {% csrf_token %}
+              <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="supporter_apply">
+                <div class="btn__body">žádám stát se registrovaným příznivcem</div>
+              </button>
+            </form>
           {% else %}
-            <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
-              <div class="btn__body">žádám o ověření totožnosti</div>
-            </button>
+            <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
           {% endif %}
-        </form>
+        {% else %}
+          <p><em>Nemůžete podat žádost stát se registrovaným příznivcem. Pokud si
+            myslíte, že se jedná o chybu, kontaktujte
+            <a href="https://wiki.pirati.cz/po/start#koordinatori">koordinátora krajského sdružení</a>.
+          </em></p>
+        {% endif %}
+      </div>
+    </div>
+
+  {% endif %}
+
+  <hr>
+
+  <h2>Člen České pirátské strany</h2>
+
+  <p>Dle <a href="https://wiki.pirati.cz/rules/st">stanov České pirátské strany</a>
+  se členem může stát občan (České republiky nebo Evropské unie, který má v České
+  republice potvrzen přechodný pobyt nebo povolen trvalý pobyt), který:
+  <ul>
+    <li>je starší 18 let,</li>
+    <li>je plně způsobilý k právním úkonům,</li>
+    <li>není členem jiné politické strany nebo politického hnutí,</li>
+    <li>souhlasí s programovými cíli České pirátské strany,</li>
+    <li>se zaváže podporovat základní programové cíle uvedené v čl. 2 stanov a</li>
+    <li>nestanovil-li republikový výbor jinak, nebyl ze strany v minulosti vyloučen.</li>
+  </ul>
+  </p>
+
+  <p>
+  O přijetí člena hlasuje předsednictvo příslušného oblastního sdružení. Člen
+  místního sdružení se zároveň stává i členem nadřazeného krajského sdružení
+  a celostátního fóra Pirátské strany.
+  </p>
+
+  {% if user.person.is_member %}
+
+    <div class="card elevation-6 bg-grey-100 my-6">
+      <div class="card__body py-5">
+        <h3>Žádost stát se členem</h3>
+        <p><em>Nemůžete podat žádost stát se členem. Již jste členem.</em></p>
+      </div>
+    </div>
+
+  {% elif membership_application %}
+
+    <div class="card elevation-6 bg-yellow-100 my-6">
+      <div class="card__body py-5">
+        <h3>Máte aktivní žádost stát se členem</h3>
+        <p>
+          Datum vytvoření žádosti: {{ membership_application.created_at }}<br>
+        </p>
+        {% if membership_application.status == membership_application.NEW %}
+          <form class="my-6 flex justify-end" method="post">
+            {% csrf_token %}
+            <button class="btn btn--violet-400 btn--hoveractive" name="membership_cancel">
+              <div class="btn__body">zrušit žádost</div>
+            </button>
+          </form>
+        {% elif membership_application.status == membership_application.APPROVED %}
+          <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
+        {% elif membership_application.status == membership_application.DONE %}
+          <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
+        {% endif %}
+      </div>
+    </div>
+
+  {% else %}
+
+    <div class="card elevation-6 bg-grey-100 my-6">
+      <div class="card__body py-5">
+        <h3>Žádost stát se členem</h3>
+        {% if user.person.can_apply_for_membership %}
+          {% if user.person.home_team %}
+            {% if not user.person.is_verified and not verification_application %}
+              <p>Nemáte ověřenou identitu (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
+            {% endif %}
+            <form class="mt-6" method="post">
+              {% csrf_token %}
+              <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="membership_apply">
+                <div class="btn__body">žádám stát se členem</div>
+              </button>
+            </form>
+          {% else %}
+            <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
+          {% endif %}
+        {% else %}
+          <p><em>Nemůžete podat žádost stát se členem. Pokud si myslíte, že se jedná o chybu, kontaktujte
+            <a href="https://wiki.pirati.cz/po/start#koordinatori">koordinátora krajského sdružení</a>.
+          </em></p>
+        {% endif %}
+      </div>
+    </div>
+
+  {% endif %}
+
+  <hr>
+
+  <h2>Ověření totožnosti</h2>
+
+  <p>
+  Ověření totožnosti se provádí proti průkazu totožnosti u zájemců o členství,
+  zájemců stát se registrovaným příznivcem a v případě potřeby dalších osob. V
+  případě změny úředního jména nebo příjmení je třeba požádat o nové ověření totožnosti.
+  Ověření totožnosti provádí člen předsednictva příslušného oblastního sdružení.
+  </p>
+
+  <div class="card elevation-6 bg-grey-100">
+    <div class="card__body py-5">
+      <p>
+      Stav ověření:
+      {% if user.person.is_verified %}
+        <b class="text-green-400">totožnost je ověřena</b>
       {% else %}
-        <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
+        <b>totožnost není ověřena</b>
       {% endif %}
+      </p>
     </div>
   </div>
 
-{% endif %}
+  {% if verification_application %}
 
+    <div class="card elevation-6 bg-yellow-100 my-6">
+      <div class="card__body py-5">
+        <h3>Máte aktivní žádost ověření totožnosti</h3>
+        <p>
+          Datum vytvoření žádosti: {{ verification_application.created_at }}<br>
+          Kód pro ověření: <b>{{ verification_application.secret_key }}</b>
+        </p>
+        <p>
+          Při ověření budete požádáni o sdělení výše uvedeného kódu a předložení
+          dokladu totožnosti (občanský průkaz, pas, apod.).
+        </p>
+        {% if supporter_application or membership_application %}
+          <p><em>Žádost nelze zrušit protože máte aktivní žádost stát se registrovaným příznivcem nebo členem.</em></p>
+        {% else %}
+          <form class="mt-6 flex justify-end" method="post">
+            {% csrf_token %}
+            <button class="btn btn--violet-400 btn--hoveractive" name="verification_cancel">
+              <div class="btn__body">zrušit žádost</div>
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+
+  {% else %}
+
+    <div class="card elevation-6 bg-grey-100 my-6">
+      <div class="card__body py-5">
+        <h3>Žádost ověření totožnosti</h3>
+        {% if user.person.home_team %}
+          <form class="mt-6" method="post">
+            {% csrf_token %}
+            {% if user.person.is_verified %}
+              <p>Vaše totožnost je již ověřena. Znovu požádjete jen pokud došlo ke změně Vašeho úředního jména či příjmení.</p>
+              <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
+                <div class="btn__body">žádám o ověření nové totožnosti</div>
+              </button>
+            {% else %}
+              <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
+                <div class="btn__body">žádám o ověření totožnosti</div>
+              </button>
+            {% endif %}
+          </form>
+        {% else %}
+          <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
+        {% endif %}
+      </div>
+    </div>
+
+  {% endif %}
+
+</div>
 {% endblock %}

@@ -1,0 +1,57 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Osobní údaje | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Osobní údaje</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  {% for hidden_field in form.hidden_fields %}
+    {{ hidden_field.errors }}
+    {{ hidden_field }}
+  {% endfor %}
+
+  <h2 class="head-alt-sm mt-10 mb-4">úřední jméno a informace</h2>
+  <div class="content-block max-w-2xl">
+    <p>Oficiální údaje na kandidátní listiny, členskou přihlášku, smlouvy o darech, apod.</p>
+    {% if user.person.is_verified or user.person.is_member %}
+      <p>Pro změnu údajů totožnosti <a href="{% url "onboarding:applications" %}">požádejte o nové ověření totožnosti</a>.</p>
+    {% endif %}
+  </div>
+  <div class="grid grid-cols-2 gap-4 row-gap-6 max-w-2xl my-6">
+    {% include "onboarding/_form_field_half.html" with field=form.official_first_name %}
+    {% include "onboarding/_form_field_half.html" with field=form.official_last_name %}
+    {% include "onboarding/_form_field_half.html" with field=form.degree_before_name %}
+    {% include "onboarding/_form_field_half.html" with field=form.degree_after_name %}
+    {% include "onboarding/_form_field_half.html" with field=form.birth_date %}
+    {% include "onboarding/_form_field.html" with field=form.official_sex %}
+    {% include "onboarding/_form_field.html" with field=form.citizenship %}
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">zobrazované jméno</h2>
+  <div class="content-block max-w-2xl">
+    <p>Pokud máte více jmen nebo více příjmení, ale obvykle je všechny nepoužíváte, zvolte si, jakým jménem a příjmením budete neformálně vystupovat. Jinak ponechte prázdné.</p>
+  </div>
+  <div class="grid grid-cols-2 gap-4 row-gap-6 max-w-2xl my-6">
+    {% include "onboarding/_form_field_half.html" with field=form.display_first_name %}
+    {% include "onboarding/_form_field_half.html" with field=form.display_last_name %}
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">další informace</h2>
+  <div class="content-block max-w-2xl">
+    <p>Gender slouží pro statistické účely a pojmenování rolí (např. člen nebo členka).</p>
+  </div>
+  <div class="grid grid-cols-2 gap-4 row-gap-6 max-w-2xl my-6">
+    {% include "onboarding/_form_field.html" with field=form.gender %}
+  </div>
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+    <div class="btn__body">uložit</div>
+  </button>
+
+</form>
+
+{% endblock %}

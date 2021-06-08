@@ -61,11 +61,13 @@ class Person(models.Model):
     NONBINARY = "X"
 
     SEX_CHOICES = (
+        (None, "neuvedeno"),
         (MALE, "muž"),
         (FEMALE, "žena"),
     )
 
     GENDER_CHOICES = (
+        (None, "neuveden"),
         (MALE, "muž"),
         (FEMALE, "žena"),
         (NONBINARY, "nebinární"),
@@ -166,7 +168,7 @@ class Person(models.Model):
         "trvalá adresa ulice a č.p.", max_length=255, null=True, blank=True
     )
     permanent_address_city = models.CharField(
-        "trvalá adresa město", max_length=255, null=True, blank=True
+        "trvalá adresa obec", max_length=255, null=True, blank=True
     )
     permanent_address_zip = models.CharField(
         "trvalá adresa PSČ", max_length=255, null=True, blank=True
@@ -178,7 +180,7 @@ class Person(models.Model):
         "kontaktní adresa ulice a č.p.", max_length=255, null=True, blank=True
     )
     contact_address_city = models.CharField(
-        "kontaktní adresa město", max_length=255, null=True, blank=True
+        "kontaktní adresa obec", max_length=255, null=True, blank=True
     )
     contact_address_zip = models.CharField(
         "kontaktní adresa PSČ", max_length=255, null=True, blank=True

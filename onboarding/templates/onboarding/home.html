@@ -3,14 +3,65 @@
 {% block content %}
 
 <h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte v Pirátském Profilu!</h1>
+<div class="content-block">
 
-<p>Můžete zde zažádat o ověření totožnosti nebo podat žádost stát se registrovaným příznivcem či členem Pirátů.</p>
-<p>Později zde budete moci spravovat své osobní informace a veřejné profily.</p>
+  {% if user.is_authenticated %}
 
-<p class="py-8">
-<a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}"><span class="btn__body">Přihlásit se Pirátskou identitou</span></a>
-</p>
+    {% if user.person.is_member %}
+      <p>Jako člen/ka zde můžete:</p>
+      <ul>
+        <li>
+          Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a> a <a href="{% url "onboarding:contacts" %}">kontakty</a>.
+        </li>
+        <li>
+          Vytvářet a měnit <a href="{% url "onboarding:profiles" %}">profily</a> pro veřejnost (kandidátské, osobní, apod.).
+        </li>
+        <li>
+          Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
+        </li>
+      </ul>
+    {% elif user.person.is_supporter %}
+      <p>Jako registrovaný/á příznivec/kyně zde můžete:</p>
+      <ul>
+        <li>
+          Podat <a href="{% url "onboarding:applications" %}">žádost</a> stát se členem Pirátské strany.
+        </li>
+        <li>
+          Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a> a <a href="{% url "onboarding:contacts" %}">kontakty</a>.
+        </li>
+        <li>
+          Vytvářet a měnit <a href="{% url "onboarding:profiles" %}">profily</a> pro veřejnost (kandidátské, osobní, apod.).
+        </li>
+        <li>
+          Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
+        </li>
+      </ul>
+    {% else %}
+      <p>Můžete zde:</p>
+      <ul>
+        <li>
+          Podat <a href="{% url "onboarding:applications" %}">žádost</a> stát se registrovaným příznivcem nebo členem Pirátské strany.
+        </li>
+        <li>
+          Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a> a <a href="{% url "onboarding:contacts" %}">kontakty</a>.
+        </li>
+        <li>
+          Vytvářet a měnit <a href="{% url "onboarding:profiles" %}">profily</a> pro veřejnost (kandidátské, osobní, apod.).
+        </li>
+        <li>
+          Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
+        </li>
+      </ul>
+    {% endif %}
 
-<p>Pokud nemáte Pirátskou identitu, můžete si ji registrovat na <a href="https://auth.pirati.cz">auth.pirati.cz</a> Umožní vám přihlášení do různých Pirátských systémů.</p>
+  {% else %}
+    <p>Můžete zde zažádat o ověření totožnosti nebo podat žádost stát se registrovaným příznivcem či členem Pirátů.</p>
+    <p>Později zde budete moci spravovat své osobní informace a veřejné profily.</p>
 
+    <p class="py-8"><a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}"><span class="btn__body">Přihlásit se Pirátskou identitou</span></a></p>
+
+    <p>Pokud nemáte Pirátskou identitu, můžete si ji registrovat na <a href="https://auth.pirati.cz">auth.pirati.cz</a> Umožní vám přihlášení do různých Pirátských systémů.</p>
+  {% endif %}
+
+</div>
 {% endblock %}
