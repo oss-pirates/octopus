@@ -88,6 +88,12 @@ class PersonDetailView(DetailView):
         context["profiles"] = self.object.profile_set.all()
         return context
 
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        if not self.object.is_visible_in_directory:
+            return redirect("directory:home")
+        return response
+
 
 class ProfileDetailView(DetailView):
     model = Profile

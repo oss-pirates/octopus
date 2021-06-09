@@ -75,7 +75,13 @@
     <p class="mb-8">{{ object.text_long|markdown }}</p>
   {% endif %}
 
-  <p class="mt-12"><a href="{% url "directory:person_detail" pk=object.person.pk %}">zpět na detail osoby</a></p>
+  {% if object.person.is_visible_in_directory %}
+    <p class="mt-12"><a href="{% url "directory:person_detail" pk=object.person.pk %}">zpět na detail osoby</a></p>
+  {% endif %}
+
+  <p class="alert alert--grey-125 alert--faded mt-16">
+    Informace zde uvedené si spravuje osoba sama. Česká pirátská strana neručí za jejich pravdivost a aktuálnost.
+  </p>
 </div>
 <div class="clear-both"></div>
 

@@ -365,6 +365,10 @@ class Person(models.Model):
         return self.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]
 
     @property
+    def is_visible_in_directory(self):
+        return any((self.is_member, self.is_supporter))
+
+    @property
     def forum_profile_url(self):
         return f"{settings.FORUM_PROFILE_URL}{self.forum_id}"
 
