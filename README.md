@@ -71,6 +71,8 @@ Různé:
 | `BANNED_REGISTRATION_EMAILS`| pirati.cz | zakázané domény pro registrační emaily (více hodnot oddělených čárkami) |
 | `ONBOARDING_MATOMO_ID` | | Matomo ID pro nalodění |
 | `DIRECTORY_MATOMO_ID` | | Matomo ID pro adresář |
+| `ONBOARDING_URL` | https://profil.pirati.cz | URL kde běží nalodění |
+| `DIRECTORY_URL` | https://lide.pirati.cz | URL kde běží adresář |
 
 ### Management commands
 
