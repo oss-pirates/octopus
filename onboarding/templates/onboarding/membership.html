@@ -1,0 +1,54 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Členství | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Členství</h1>
+
+<div class="content-block">
+  <p>Tato sekce slouží pro informace a nastavení související s členstvím.</p>
+</div>
+
+<h2 class="head-alt-sm mt-10 mb-4">Členský příspěvek</h2>
+<div class="content-block">
+  <p>Vaše údaje pro <a href="https://wiki.pirati.cz/fo/navody/prispevek">platbu členského příspěvku</a>:</p>
+</div>
+
+<table class="table table--bordered table--condensed my-3 content-block">
+  <tbody>
+    <tr><td>Číslo účtu</td><td>2600643105/2010</td></tr>
+    <tr><td>Variabilni symbol</td><td>{{ object.forum_id }}</td></tr>
+    <tr><td>Specifický symbol</td><td>{{ object.region.people_db_id }}</td></tr>
+    <tr><td>Poznámka pro příjemce</td><td>členský příspěvek, {{ object.display_name }}, {{ object.region }}</td></tr>
+  </tbody>
+</table>
+
+<h3 class="head-xs mt-6 mb-4">Informace o platbě</h3>
+<table class="table table--bordered table--condensed my-3 content-block">
+  <tbody>
+    <tr><td>Poslední platba</td><td>{{ object.last_payment }}</td></tr>
+    <tr><td>Příští platba do</td><td>{{ object.next_payment }}</td></tr>
+  </tbody>
+</table>
+
+<h2 class="head-alt-sm mt-10 mb-4">Nastavení upozornění</h2>
+<form method="post">
+  {% csrf_token %}
+
+  {% for hidden_field in form.hidden_fields %}
+    {{ hidden_field.errors }}
+    {{ hidden_field }}
+  {% endfor %}
+
+  <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+    {% include "onboarding/_form_field.html" with field=form.sms_notifications %}
+  </div>
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+    <div class="btn__body">uložit</div>
+  </button>
+
+</form>
+
+{% endblock %}

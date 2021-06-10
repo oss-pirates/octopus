@@ -12,5 +12,6 @@ urlpatterns = [
     path("profily/novy/", views.ProfileCreateView.as_view(), name="profile_create"),
     path("profily/<int:pk>/", views.ProfileUpdateView.as_view(), name="profile_update"),
     path("zadosti/", views.ApplicationsView.as_view(), name="applications"),
+    path("clenstvi/", views.MembershipView.as_view(), name="membership"),
     path("markdownx/", include("markdownx.urls")),
 ]

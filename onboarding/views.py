@@ -19,7 +19,13 @@ from organization.models import Team
 from people.models import Person
 from profiles.models import Profile
 
-from .forms import ContactsForm, HomeTeamForm, PersonalDetailsForm, ProfileForm
+from .forms import (
+    ContactsForm,
+    HomeTeamForm,
+    MembershipForm,
+    PersonalDetailsForm,
+    ProfileForm,
+)
 
 logger = logging.getLogger()
 
@@ -321,3 +327,22 @@ class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
             self.request, "Nelze uložit. Opravte prosím chybné údaje níže."
         )
         return super().form_invalid(form)
+
+
+class MembershipView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    template_name = "onboarding/membership.html"
+    model = Person
+    form_class = MembershipForm
+
+    def test_func(self):
+        return self.request.user.person.is_member
+
+    def get_success_url(self):
+        return reverse("onboarding:membership")
+
+    def get_object(self):
+        return self.request.user.person
+
+    def form_valid(self, form):
+        messages.success(self.request, "Nastavení byla uložena.")
+        return super().form_valid(form)

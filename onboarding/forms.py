@@ -142,3 +142,15 @@ class ProfileForm(forms.ModelForm):
         self.fields["photo"].validators += [photo_size_validator]
         if kind_choices:
             self.fields["kind"].choices = kind_choices
+
+
+class MembershipForm(forms.ModelForm):
+    class Meta:
+        model = Person
+        fields = ["sms_notifications"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields[
+            "sms_notifications"
+        ].label = "Chci dostávat SMS upozornění na hlasování"
