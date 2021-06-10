@@ -43,7 +43,13 @@ class AreaDetailView(DetailView):
         context["leaders"] = TeamMembership.sort_members(leaders)
 
         context["members"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.KF)
+            teammembership__team=self.object.children.get(type=Team.KF),
+            status=Person.MEMBER,
+        )
+
+        context["suspended_members"] = Person.objects.filter(
+            teammembership__team=self.object.children.get(type=Team.KF),
+            status=Person.SUSPENDED_MEMBER,
         )
 
         context["supporters"] = Person.objects.filter(
@@ -57,7 +63,13 @@ class AreaDetailView(DetailView):
         context["leaders"] = TeamMembership.sort_members(leaders)
 
         context["members"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.MF)
+            teammembership__team=self.object.children.get(type=Team.MF),
+            status=Person.MEMBER,
+        )
+
+        context["suspended_members"] = Person.objects.filter(
+            teammembership__team=self.object.children.get(type=Team.MF),
+            status=Person.SUSPENDED_MEMBER,
         )
 
         context["supporters"] = Person.objects.filter(
