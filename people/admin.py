@@ -83,6 +83,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "is_verified",
                     "has_nda",
                     "can_be_contacted",
+                    "sms_notifications",
                 ),
             },
         ),
@@ -295,6 +296,7 @@ class MembersAdmin(PeopleAdmin):
         DistrictListFilter,
         "is_verified",
         "has_nda",
+        "sms_notifications",
     )
 
     def get_queryset(self, request):

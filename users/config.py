@@ -209,6 +209,7 @@ person_row_permissions = (
     ("phone_visibility",            R,  R,  W,  R,  R,  R),
     ("registration_email",          R,  W,  W,  R,  _,  _),
     ("registration_email_link",     R,  R,  R,  R,  R,  R),
+    ("sms_notifications",           R,  R,  W,  R,  R,  R),
     ("team_info",                   R,  R,  R,  R,  R,  R),
     ("username",                    R,  W,  W,  R,  R,  R),
 )
