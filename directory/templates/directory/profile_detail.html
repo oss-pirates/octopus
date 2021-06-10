@@ -3,7 +3,7 @@
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4"><span class="head-alt-md">{{ object.get_kind_display }} profil:</span> {{ object.person.display_name }}</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4"><span class="head-alt-md">{{ object.get_kind_display }} profil:</span> {{ object.person.official_name }}</h1>
 
 <div class="content-block">
   {% if object.photo %}

@@ -98,6 +98,11 @@ class ContactsForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["username"].disabled = True
         self.fields["registration_email"].disabled = True
+        # TODO
+        self.fields["contact_email"].disabled = True
+        self.fields[
+            "contact_email"
+        ].help_text = "Z technických důvodů dočasně nelze změnit."
         if is_member:
             self.fields["permanent_address_name"].disabled = True
             self.fields["permanent_address_street"].disabled = True

@@ -18,6 +18,12 @@
 
 <table class="table table--bordered table--condensed my-3">
   <tbody>
+    {% if object.official_name != object.display_name %}
+      <tr>
+        <td>Občanským jménem</td>
+        <td>{{ object.official_name }}</td>
+      </tr>
+    {% endif %}
     {% if object.home_team %}
       <tr>
         <td>Zařazení</td>
@@ -29,12 +35,6 @@
         </td>
       </tr>
     {% endif %}
-    <tr>
-      <td>Uživatelské jméno</td>
-      <td>
-        {{ object.username }}
-      </td>
-    </tr>
     {% if object.contact_email and object.contact_email_visibility == object.SHOW_TO_ANYONE %}
       <tr>
         <td>Email</td>
@@ -47,6 +47,12 @@
         <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
       </tr>
     {% endif %}
+    <tr>
+      <td>Uživatelské jméno</td>
+      <td>
+        {{ object.username }}
+      </td>
+    </tr>
     {% if object.forum_id %}
       <tr>
         <td>Profil na fóru</td>
@@ -57,9 +63,9 @@
     {% endif %}
     {% if object.is_verified or object.is_member or object.is_supporter %}
       <tr>
-        <td>Ověření totožnosti</td>
+        <td>Totožnost ověřena</td>
         <td>
-          {{ object.is_verified|yesno:"ano,neprovedeno" }}
+          {{ object.is_verified|yesno:"ano,ne" }}
         </td>
       </tr>
     {% endif %}
