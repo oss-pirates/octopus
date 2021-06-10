@@ -41,6 +41,38 @@ def to_markdown(value):
     return value
 
 
+def fill_degrees(person, profile, changed=False):
+    if not person.degree_before_name and profile.deg_before:
+        person.degree_before_name = profile.deg_before
+        changed = True
+
+    if not person.degree_after_name and profile.deg_after:
+        person.degree_after_name = profile.deg_after
+        changed = True
+
+    return changed
+
+
+def fill_contacts(person, profile, changed=False):
+    if not person.phone and profile.phone:
+        person.phone = profile.phone
+        person.phone_visibility = Person.SHOW_TO_ANYONE
+        changed = True
+    elif person.phone and person.phone == profile.phone:
+        person.phone_visibility = Person.SHOW_TO_ANYONE
+        changed = True
+
+    if not person.contact_email and profile.email:
+        person.contact_email = profile.email
+        person.contact_email_visibility = Person.SHOW_TO_ANYONE
+        changed = True
+    elif person.contact_email and person.contact_email == profile.email:
+        person.contact_email_visibility = Person.SHOW_TO_ANYONE
+        changed = True
+
+    return changed
+
+
 class Command(BaseCommand):
     help = "Naimportuje profily z lidé."
 
@@ -88,6 +120,12 @@ class Command(BaseCommand):
                         report["failed_photo"].add(
                             f"Profile ID {old.id} photo: {old.photo}"
                         )
+
+                changed = fill_degrees(person, profile)
+                changed = fill_contacts(person, profile, changed)
+                if changed:
+                    person.save()
+
             else:
                 self.stdout.write(f" . skipped existing {old.id}")
 

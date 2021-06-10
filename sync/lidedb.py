@@ -71,5 +71,5 @@ class LideDB(ExecuteMixin):
         return [self.to_namespace(p) for p in self.fetchall(statement)]
 
     def get_all_personprofiles(self):
-        statement = select(self.personprofile)
+        statement = select(self.personprofile).order_by(self.personprofile.c.kind)
         return [self.to_namespace(p) for p in self.fetchall(statement)]
