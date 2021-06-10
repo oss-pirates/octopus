@@ -245,7 +245,7 @@ LDAP_PASSWORD = env.str("LDAP_PASSWORD", default="")
 ONBOARDING_MATOMO_ID = env.str("ONBOARDING_MATOMO_ID", default="")
 DIRECTORY_MATOMO_ID = env.str("DIRECTORY_MATOMO_ID", default="")
 
-ONBOARDING_URL = env.str("ONBOARDING_URL", default="https://profil.pirati.cz ")
-DIRECTORY_URL = env.str("DIRECTORY_URL", default="https://lide.pirati.cz ")
+ONBOARDING_URL = env.str("ONBOARDING_URL", default="https://profil.pirati.cz")
+DIRECTORY_URL = env.str("DIRECTORY_URL", default="https://lide.pirati.cz")
 
 SETTINGS_EXPORT = ["OCTOPUS_ENV", "ONBOARDING_MATOMO_ID", "DIRECTORY_MATOMO_ID"]

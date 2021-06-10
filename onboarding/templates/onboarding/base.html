@@ -60,18 +60,20 @@
         <div class="navbar__main navbar__section navbar__section--expandable container-padding--zero lg:container-padding--auto flex items-center">
           <div class="flex-grow">
             <ul class="navbar-menu text-white">
-              <li class="navbar-menu__item">
-                <a href="{% url "onboarding:personal_details" %}" class="navbar-menu__link">osobní údaje</a>
-              </li>
-              <li class="navbar-menu__item">
-                <a href="{% url "onboarding:contacts" %}" class="navbar-menu__link">kontakty</a>
-              </li>
-              <li class="navbar-menu__item">
-                <a href="{% url "onboarding:profiles" %}" class="navbar-menu__link">profily</a>
-              </li>
-              <li class="navbar-menu__item">
-                <a href="{% url "onboarding:applications" %}" class="navbar-menu__link">žádosti</a>
-              </li>
+              {% if user.is_authenticated %}
+                <li class="navbar-menu__item">
+                  <a href="{% url "onboarding:personal_details" %}" class="navbar-menu__link">osobní údaje</a>
+                </li>
+                <li class="navbar-menu__item">
+                  <a href="{% url "onboarding:contacts" %}" class="navbar-menu__link">kontakty</a>
+                </li>
+                <li class="navbar-menu__item">
+                  <a href="{% url "onboarding:profiles" %}" class="navbar-menu__link">profily</a>
+                </li>
+                <li class="navbar-menu__item">
+                  <a href="{% url "onboarding:applications" %}" class="navbar-menu__link">žádosti</a>
+                </li>
+              {% endif %}
             </ul>
           </div>
           <div class="flex items-center space-x-4">
