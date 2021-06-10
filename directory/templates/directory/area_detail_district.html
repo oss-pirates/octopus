@@ -16,11 +16,6 @@
   <h2 class="head-alt-sm">členové ({{ members|length }})</h2>
   {% include "directory/_members.html" with members=members %}
 
-  {% if suspended_members %}
-    <h2 class="head-alt-sm">pozastavené členství ({{ suspended_members|length }})</h2>
-    {% include "directory/_members.html" with members=suspended_members %}
-  {% endif %}
-
   {% if supporters %}
     <h2 class="head-alt-sm">registrovaní příznivci ({{ supporters|length }})</h2>
     {% include "directory/_members.html" with members=supporters %}

@@ -47,13 +47,9 @@ class AreaDetailView(DetailView):
             status=Person.MEMBER,
         )
 
-        context["suspended_members"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.KF),
-            status=Person.SUSPENDED_MEMBER,
-        )
-
         context["supporters"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.KS_REGP)
+            teammembership__team=self.object.children.get(type=Team.KS_REGP),
+            status=Person.SUPPORTER,
         )
 
     def set_district_context(self, context):
@@ -67,13 +63,9 @@ class AreaDetailView(DetailView):
             status=Person.MEMBER,
         )
 
-        context["suspended_members"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.MF),
-            status=Person.SUSPENDED_MEMBER,
-        )
-
         context["supporters"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.MS_REGP)
+            teammembership__team=self.object.children.get(type=Team.MS_REGP),
+            status=Person.SUPPORTER,
         )
 
     def get_context_data(self, **kwargs):
