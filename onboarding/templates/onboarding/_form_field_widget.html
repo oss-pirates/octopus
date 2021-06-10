@@ -47,6 +47,11 @@
       <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
     </div>
   </div>
+{% elif field.widget_type == "photo" %}
+  <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="form-field__wrapper form-field__wrapper--shadowed {% if field.errors %}bg-orange-100{% else %}bg-grey-100{% endif %}">
+    {{ field }}
+  </div>
 {% else %}
   <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
   <div class="form-field__wrapper form-field__wrapper--shadowed">

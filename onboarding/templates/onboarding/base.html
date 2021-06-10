@@ -19,8 +19,9 @@
     .head-alt-md, .head-alt-lg {
       line-height: 1.25;
     }
-    .content-block a {
+    .content-block a, .table a {
       color: #004958;
+      text-decoration: underline;
     }
     .text-white a {
       color: #FFFFFF;
@@ -112,8 +113,11 @@
             <a href="https://www.pirati.cz">
               <img src="https://styleguide.pir-test.eu/2.3.x/images/logo-full-white.svg" alt="logo pirátské strany" class="w-32 md:w-40 pb-6" />
             </a>
-            <p class="para hidden md:block md:mb-4 lg:mb-0 text-grey-200">
+            <p class="para mb-4 text-grey-200">
               <span class="copyleft inline-block">&copy;</span> {% now "Y" %} Piráti. Všechna práva vyhlazena. Sdílejte a nechte ostatní sdílet za stejných podmínek.
+            </p>
+            <p class="para mb-6 lg:mb-0 text-grey-200">
+              <a href="https://www.pirati.cz/o-nas/ochrana-osobnich-udaju/"><span class="text-grey-200">Zásady ochrany osobních údajů</span></a>
             </p>
           </section>
           <section class="footer__social lg:text-right">
@@ -154,6 +158,7 @@
   <script src="{% static "shared/vendor/vue/vue.2.6.11.js" %}"></script>
   <script src="https://styleguide.pir-test.eu/2.3.x/js/main.bundle.js"></script>
   <script src="{% static "shared/vendor/jquery/jquery-3.4.1.min.js" %}"></script>
+  <script src="{% static "onboarding/js/onboarding.js" %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

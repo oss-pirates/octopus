@@ -68,7 +68,7 @@ class Command(BaseCommand):
                     "facebook_url": old.facebook,
                     "twitter_url": old.twitter,
                     "instagram_url": old.instagram,
-                    "office_address": old.off_addr,
+                    "office_street": old.off_addr,
                     "office_city": old.off_city,
                     "office_country": old.off_country,
                     "office_zip": old.off_zip,

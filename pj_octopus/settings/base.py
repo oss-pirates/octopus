@@ -50,7 +50,6 @@ INSTALLED_APPS = [
     "widget_tweaks",
     "rangefilter",
     "sorl.thumbnail",
-    "markdownx",
     "pirates",
     "shared",
     "octopus",
@@ -64,6 +63,8 @@ INSTALLED_APPS = [
     "profiles",
     "onboarding",
     "directory",
+    # must be after onboarding so we can override widget template
+    "markdownx",
 ]
 
 # AUTHENTICATION
@@ -193,11 +194,16 @@ if SENTRY_DSN:
         send_default_pii=True,
     )
 
-# CUSTOM SETTINGS
+# 3RD PARTY APPS SETTINGS
 # ------------------------------------------------------------------------------
 
 SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
 SIMPLE_HISTORY_REVERT_DISABLED = True
+
+MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown"]
+
+# CUSTOM SETTINGS
+# ------------------------------------------------------------------------------
 
 OCTOPUS_ENV = env.str("OCTOPUS_ENV", default="prod")
 

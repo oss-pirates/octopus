@@ -1,11 +1,25 @@
 from django import forms
+from django.core.exceptions import ValidationError
+from markdownx.fields import MarkdownxFormField
 
 from organization.models import Team
 from people.models import Person
+from profiles.models import Profile
+
+PHOTO_UPLOAD_LIMIT = 2 * 1024 * 1024
+
+
+def photo_size_validator(value):
+    if value.size > PHOTO_UPLOAD_LIMIT:
+        raise ValidationError("Fotografie je větší než limit 2MB.")
 
 
 class InlineRadioSelect(forms.RadioSelect):
     pass
+
+
+class PhotoInput(forms.ClearableFileInput):
+    template_name = "onboarding/_photo_widget.html"
 
 
 class HomeTeamForm(forms.Form):
@@ -47,7 +61,7 @@ class PersonalDetailsForm(forms.ModelForm):
             "gender": InlineRadioSelect(),
         }
 
-    def __init__(self, is_verified=False, is_member=False, *args, **kwargs):
+    def __init__(self, *args, is_verified=False, is_member=False, **kwargs):
         super().__init__(*args, **kwargs)
         if is_verified or is_member:
             self.fields["official_first_name"].disabled = True
@@ -80,7 +94,7 @@ class ContactsForm(forms.ModelForm):
             "contact_address_visibility",
         ]
 
-    def __init__(self, is_member=False, *args, **kwargs):
+    def __init__(self, *args, is_member=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].disabled = True
         self.fields["registration_email"].disabled = True
@@ -89,3 +103,37 @@ class ContactsForm(forms.ModelForm):
             self.fields["permanent_address_street"].disabled = True
             self.fields["permanent_address_city"].disabled = True
             self.fields["permanent_address_zip"].disabled = True
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = [
+            "kind",
+            "text_short",
+            "text_why",
+            "text_long",
+            "email",
+            "phone",
+            "facebook_url",
+            "twitter_url",
+            "instagram_url",
+            "photo",
+            "office_name",
+            "office_street",
+            "office_city",
+            "office_zip",
+            "office_country",
+        ]
+        widgets = {
+            "text_short": MarkdownxFormField(),
+            "text_why": MarkdownxFormField(),
+            "text_long": MarkdownxFormField(),
+            "photo": PhotoInput(),
+        }
+
+    def __init__(self, *args, kind_choices=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["photo"].validators += [photo_size_validator]
+        if kind_choices:
+            self.fields["kind"].choices = kind_choices

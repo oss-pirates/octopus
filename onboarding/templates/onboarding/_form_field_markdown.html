@@ -1,0 +1,19 @@
+{% load widget_tweaks %}
+<div class="form-field markdownx flex flex-col md:flex-row {% if field.errors %}form-field--error{% endif %}">
+  <div class="md:w-1/2 my-4">
+    <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div class="form-field__wrapper form-field__wrapper--shadowed">
+      {{ field|add_class:"text-input form-field__control" }}
+    </div>
+    {% if field.help_text %}
+      <div class="form-field__help-text">{{ field.help_text }}</div>
+    {% endif %}
+    {% if field.errors %}
+      <div class="form-field__error">{{ field.errors }}</div>
+    {% endif %}
+  </div>
+  <div class="md:w-1/2 md:ml-8 my-4">
+    <div class="mb-2">náhled zobrazení</div>
+    <div class="markdownx-preview content-block bg-grey-100 p-4"></div>
+  </div>
+</div>

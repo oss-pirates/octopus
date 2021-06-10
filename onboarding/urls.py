@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from . import views
 
@@ -9,5 +9,8 @@ urlpatterns = [
     path("osobni-udaje/", views.PersonalDetailsView.as_view(), name="personal_details"),
     path("kontakty/", views.ContactsView.as_view(), name="contacts"),
     path("profily/", views.ProfilesView.as_view(), name="profiles"),
+    path("profily/novy/", views.ProfileCreateView.as_view(), name="profile_create"),
+    path("profily/<int:pk>/", views.ProfileUpdateView.as_view(), name="profile_update"),
     path("zadosti/", views.ApplicationsView.as_view(), name="applications"),
+    path("markdownx/", include("markdownx.urls")),
 ]

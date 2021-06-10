@@ -1,0 +1,23 @@
+<div class="grid grid-cols-5 gap-4 my-2 px-4 py-2 content-block">
+  {% if widget.is_initial %}
+    <div class="col-span-1">{{ widget.initial_text }}:</div>
+    <div class="col-span-4"><a href="{{ widget.value.url }}">zobrazit fotku</a></div>
+    {% if not widget.required %}
+      <div class="col-span-1"></div>
+      <div class="col-span-4">
+        <div class="checkbox form-field__control">
+          <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}>
+          <label class="form-field__label" for="{{ widget.checkbox_id }}">{{ widget.clear_checkbox_label }}</label>
+        </div>
+      </div>
+    {% endif %}
+    <div class="col-span-1">{{ widget.input_text }}:</div>
+    <div class="col-span-4">
+      <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+    </div>
+  {% else %}
+    <div class="col-span-5">
+      <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+    </div>
+  {% endif %}
+</div>

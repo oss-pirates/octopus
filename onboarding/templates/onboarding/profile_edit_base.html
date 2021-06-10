@@ -1,0 +1,88 @@
+{% extends "onboarding/base.html" %}
+
+{% block content %}
+<form method="post" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+  {% csrf_token %}
+
+  {% for hidden_field in form.hidden_fields %}
+    {{ hidden_field.errors }}
+    {{ hidden_field }}
+  {% endfor %}
+
+  <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+    {% include "onboarding/_form_field_half.html" with field=form.kind %}
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">textový obsah</h2>
+  <div class="content-block my-4">
+    <p>
+      K formátování textů můžete použít některé prvky Markdown.
+      <a id="show-md-help" href="#">Zobrazit nápovědu</a>
+      <a id="hide-md-help" href="#" class="hidden">Skrýt nápovědu</a>
+    </p>
+  </div>
+
+  <table id="md-help" class="hidden table table--bordered content-block sm:mx-8 my-8">
+    <thead>
+      <tr><td>formátování Markdown</td><td>výsledné zobrazení</td></tr>
+    </thead>
+    <tbody>
+      <tr><td>**tučné písmo**</td><td><b>tučné písmo</b></td></tr>
+      <tr><td>_kurzíva_</td><td><i>kurzíva</i></td></tr>
+      <tr><td>&lt;https://www.pirati.cz&gt;</td><td><a href="https://www.pirati.cz">https://www.pirati.cz</a></td></tr>
+      <tr><td>[Piráti](https://www.pirati.cz)</td><td><a href="https://www.pirati.cz">Piráti</a></td></tr>
+      <tr><td><p>- členové<br>- příznivci<br>- kandidáti</p></td><td><ul><li>členové</li><li>příznivci</li><li>kandidáti</li></ul></td></tr>
+      <tr><td><p>1. členové<br>2. příznivci<br>3. kandidáti</p></td><td><ol><li>členové</li><li>příznivci</li><li>kandidáti</li></ol></td></tr>
+    </tbody>
+  </table>
+
+  <div class="my-4">
+    {% include "onboarding/_form_field_markdown.html" with field=form.text_short %}
+    {% include "onboarding/_form_field_markdown.html" with field=form.text_long %}
+    {% include "onboarding/_form_field_markdown.html" with field=form.text_why %}
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">fotografie</h2>
+  <div class="flex flex-col">
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field.html" with field=form.photo %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">kontaktní údaje</h2>
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      <p>Všechny údaje v profilech jsou veřejně dostupné.</p>
+      <p>Nechcete-li svoje kontaktní údaje sdílet veřejně, <a href="{% url "onboarding:contacts" %}">nastavte si osobní kontakty</a> a jejich viditelnost.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field_half.html" with field=form.email %}
+      {% include "onboarding/_form_field_half.html" with field=form.phone %}
+      {% include "onboarding/_form_field.html" with field=form.facebook_url %}
+      {% include "onboarding/_form_field.html" with field=form.twitter_url %}
+      {% include "onboarding/_form_field.html" with field=form.instagram_url %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">adresa kanceláře</h2>
+  <div class="flex flex-col">
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field.html" with field=form.office_name %}
+      {% include "onboarding/_form_field.html" with field=form.office_street %}
+      {% include "onboarding/_form_field_half.html" with field=form.office_zip %}
+      {% include "onboarding/_form_field_half.html" with field=form.office_city %}
+      {% include "onboarding/_form_field_half.html" with field=form.office_country %}
+    </div>
+  </div>
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+    <div class="btn__body">uložit</div>
+  </button>
+
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ form.media }}
+{% endblock %}

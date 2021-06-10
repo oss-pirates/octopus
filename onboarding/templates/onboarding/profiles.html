@@ -1,9 +1,34 @@
 {% extends "onboarding/base.html" %}
 
-{% block title %}Profily | {{ block.super }}{% endblock %}
+{% block title %}Veřejné profily | {{ block.super }}{% endblock %}
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4">Profily</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4">Veřejné profily</h1>
+<div class="content-block">
 
+  <p>Profily slouží jako veřejné prezentace na <a href="http://lide.pirati.cz">lide.pirati.cz</a> pro členy strany, kandidáty do veřejných funkcí, registrované příznivce, spolupracovníky, kandidáty do vnitrostranických funkcí, apod.</p>
+
+  <h2 class="head-alt-sm mt-10 mb-4">Vaše profily</h2>
+  <p>
+    {% if profiles %}
+      <ul>
+        {% for profile in profiles %}
+          <li><b>{{ profile.get_kind_display }}</b> - <a href="{% url "onboarding:profile_update" pk=profile.pk %}">upravit</a> - <a href="{{ profile.directory_url }}">veřejná adresa</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <em>Nemáte vytvořen žádný veřejný profil.</em>
+    {% endif %}
+  </p>
+
+  {% if can_add_profile %}
+    <p><a href="{% url "onboarding:profile_create" %}">vytvořit nový profil</a></p>
+  {% endif %}
+
+  <p class="alert alert--grey-125 alert--faded mt-16">
+    Tento systém profilů je zastaralý. Chystáme vylepšení pro lepší integraci s weby apod.
+  </p>
+
+</div>
 {% endblock %}

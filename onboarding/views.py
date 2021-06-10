@@ -4,11 +4,11 @@ from collections import defaultdict
 
 from django.contrib import messages
 from django.contrib.auth import logout
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import TemplateView
-from django.views.generic.edit import FormView, UpdateView
+from django.views.generic.edit import CreateView, UpdateView
 
 from applications.models import (
     MembershipApplication,
@@ -17,8 +17,9 @@ from applications.models import (
 )
 from organization.models import Team
 from people.models import Person
+from profiles.models import Profile
 
-from .forms import ContactsForm, HomeTeamForm, PersonalDetailsForm
+from .forms import ContactsForm, HomeTeamForm, PersonalDetailsForm, ProfileForm
 
 logger = logging.getLogger()
 
@@ -248,3 +249,75 @@ class ContactsView(LoginRequiredMixin, UpdateView):
 
 class ProfilesView(LoginRequiredMixin, TemplateView):
     template_name = "onboarding/profiles.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        profiles = self.request.user.person.profile_set.all()
+        context["profiles"] = profiles
+        context["can_add_profile"] = profiles.count() < 4
+        return context
+
+
+class ProfileCreateView(LoginRequiredMixin, CreateView):
+    template_name = "onboarding/profile_create.html"
+    model = Profile
+    form_class = ProfileForm
+
+    def get(self, request, *args, **kwargs):
+        if self.request.user.person.profile_set.count() >= 4:
+            return redirect("onboarding:profiles")
+        return super().get(request, *args, **kwargs)
+
+    def get_success_url(self):
+        return reverse("onboarding:profile_update", args=(self.object.pk,))
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        used_kinds = self.request.user.person.profile_set.values_list("kind", flat=True)
+        kwargs["kind_choices"] = [
+            ch for ch in Profile.KIND_CHOICES if ch[0] not in used_kinds
+        ]
+        return kwargs
+
+    def form_valid(self, form):
+        form.instance.person = self.request.user.person
+        messages.success(self.request, "Profil byl vytvořen.")
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        messages.warning(
+            self.request, "Nelze vytvořit. Opravte prosím chybné údaje níže."
+        )
+        return super().form_invalid(form)
+
+
+class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    template_name = "onboarding/profile_update.html"
+    model = Profile
+    form_class = ProfileForm
+
+    def test_func(self):
+        return self.request.user.person == self.get_object().person
+
+    def get_success_url(self):
+        return reverse("onboarding:profile_update", args=(self.object.pk,))
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        used_kinds = self.request.user.person.profile_set.exclude(
+            id=self.object.id
+        ).values_list("kind", flat=True)
+        kwargs["kind_choices"] = [
+            ch for ch in Profile.KIND_CHOICES if ch[0] not in used_kinds
+        ]
+        return kwargs
+
+    def form_valid(self, form):
+        messages.success(self.request, "Profil byl uložen.")
+        return super().form_valid(form)
+
+    def form_invalid(self, form):
+        messages.warning(
+            self.request, "Nelze uložit. Opravte prosím chybné údaje níže."
+        )
+        return super().form_invalid(form)

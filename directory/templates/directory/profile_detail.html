@@ -3,9 +3,9 @@
 
 {% block content %}
 
-<div class="content-block">
-  <h1 class="head-alt-md md:head-alt-lg mb-4"><span class="head-alt-md">{{ object.get_kind_display }} profil:</span> {{ object.person.display_name }}</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4"><span class="head-alt-md">{{ object.get_kind_display }} profil:</span> {{ object.person.display_name }}</h1>
 
+<div class="content-block">
   {% if object.photo %}
     {% thumbnail object.photo "300" as im %}
       <img class="md:float-right ml-8 mb-8" src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
@@ -13,26 +13,24 @@
   {% endif %}
 
   {% if object.text_short %}
-    <p class="mb-8">{{ object.text_short|markdown }}</p>
+    <p class="mb-12">{{ object.text_short|markdown }}</p>
   {% endif %}
 </div>
 
 {% if object.email or object.phone or object.facebook_url or object.twitter_url or object.instagram_url or object.office %}
-  <div class="content-block">
-    <h2 class="head-alt-sm">kontakty</h2>
-  </div>
+  <h2 class="head-alt-sm mt-12 mb-4">kontakty</h2>
 
-  <table class="table table--bordered table--condensed mt-4 mb-8">
+  <table class="table table--bordered table--condensed mt-4 mb-12 content-block">
     <tbody>
       {% if object.email %}
         <tr>
-          <td>email</td>
+          <td>Email</td>
           <td><a href="mailto:{{ object.email }}">{{ object.email }}</a></td>
         </tr>
       {% endif %}
       {% if object.phone %}
         <tr>
-          <td>telefon</td>
+          <td>Telefon</td>
           <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
         </tr>
       {% endif %}
@@ -56,29 +54,35 @@
       {% endif %}
       {% if object.office %}
         <tr>
-          <td>kacelář</td>
-          <td class="content-block">{{ object.office|linebreaks }}</td>
+          <td>Kacelář</td>
+          <td>{{ object.office|linebreaks }}</td>
         </tr>
       {% endif %}
     </tbody>
   </table>
 {% endif %}
 
-<div class="content-block">
-  {% if object.text_why %}
-    <h2 class="head-alt-sm my-4">kam kandiduji a proč</h2>
-    <p class="mb-8">{{ object.text_why|markdown }}</p>
-  {% endif %}
+{% if object.text_why %}
+  <h2 class="head-alt-sm mt-12 mb-4">kam kandiduji a proč</h2>
+  <div class="content-block">
+    <p class="mb-12">{{ object.text_why|markdown }}</p>
+  </div>
+{% endif %}
 
-  {% if object.text_long %}
-    <h2 class="head-alt-sm my-4">více informací</h2>
-    <p class="mb-8">{{ object.text_long|markdown }}</p>
-  {% endif %}
+{% if object.text_long %}
+  <h2 class="head-alt-sm mt-12 mb-4">více informací</h2>
+  <div class="content-block">
+    <p class="mb-12">{{ object.text_long|markdown }}</p>
+  </div>
+{% endif %}
 
-  {% if object.person.is_visible_in_directory %}
+{% if object.person.is_visible_in_directory %}
+  <div class="content-block">
     <p class="mt-12"><a href="{% url "directory:person_detail" pk=object.person.pk %}">zpět na detail osoby</a></p>
-  {% endif %}
+  </div>
+{% endif %}
 
+<div class="content-block">
   <p class="alert alert--grey-125 alert--faded mt-16">
     Informace zde uvedené si spravuje osoba sama. Česká pirátská strana neručí za jejich pravdivost a aktuálnost.
   </p>
