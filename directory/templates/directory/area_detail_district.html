@@ -1,10 +1,11 @@
 {% extends "directory/base.html" %}
 
+{% block title %}{{ object.name }} | {{ block.super }}{% endblock %}
+
 {% block content %}
 
+<h1 class="head-alt-md md:head-alt-lg my-4">{{ object.name }}</h1>
 <div class="content-block">
-  <h1 class="head-alt-md md:head-alt-lg my-4">{{ object.name }}</h1>
-
   <p>patří pod <a href="{% url "directory:area_detail" object.parent.id %}">{{ object.parent.name }}</a></p>
 
   <h2 class="head-alt-sm">předsednictvo</h2>

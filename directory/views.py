@@ -1,3 +1,9 @@
+from functools import reduce
+from operator import and_
+
+from django.contrib.postgres.search import SearchVector
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import DetailView, RedirectView, TemplateView
@@ -5,6 +11,9 @@ from django.views.generic import DetailView, RedirectView, TemplateView
 from organization.models import Team, TeamMembership
 from people.models import Person
 from profiles.models import Profile
+from shared.sanitizers import extract_text
+
+from .forms import SearchForm
 
 
 class HomeView(TemplateView):
@@ -102,6 +111,51 @@ class PersonDetailView(DetailView):
 class ProfileDetailView(DetailView):
     model = Profile
     template_name = "directory/profile_detail.html"
+
+
+class SearchView(TemplateView):
+    template_name = "directory/search.html"
+    paginate_by = 25
+    orphans = 3
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        query = extract_text(self.request.GET.get("q", ""))
+        if query:
+            form = SearchForm({"q": query})
+        else:
+            form = SearchForm()
+
+        if form.is_valid():
+            words = form.cleaned_data["q"].split(" ")
+            condition = reduce(and_, (Q(search__icontains=word) for word in words))
+            search_vector = SearchVector(
+                "official_last_name",
+                "official_first_name",
+                "display_last_name",
+                "display_first_name",
+                "username",
+            )
+            people = (
+                Person.objects.filter(status__in=[Person.MEMBER, Person.SUPPORTER])
+                .annotate(search=search_vector)
+                .filter(condition)
+            )
+        else:
+            people = Person.objects.none()
+
+        try:
+            page_num = int(self.request.GET.get("p", 1))
+        except ValueError:
+            page_num = 1
+
+        paginator = Paginator(people, self.paginate_by, orphans=self.orphans)
+
+        context["form"] = form
+        context["query"] = query
+        context["people"] = paginator.get_page(page_num)
+        return context
 
 
 class OldInstitutionRedirectView(RedirectView):

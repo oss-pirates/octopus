@@ -20,3 +20,4 @@ fiobank
 pillow
 sorl-thumbnail
 markdownify
+bleach

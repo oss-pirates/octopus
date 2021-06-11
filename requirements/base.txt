@@ -12,6 +12,8 @@ backcall==0.2.0
     # via ipython
 beautifulsoup4==4.9.3
     # via markdownify
+bleach==3.3.0
+    # via -r base.in
 certifi==2021.5.30
     # via
     #   requests
@@ -82,6 +84,8 @@ mozilla-django-oidc==1.2.4
     # via pirates
 mysqlclient==2.0.3
     # via -r base.in
+packaging==20.9
+    # via bleach
 parso==0.8.2
     # via jedi
 pexpect==4.8.0
@@ -112,6 +116,8 @@ pygments==2.9.0
     # via ipython
 pyopenssl==20.0.1
     # via josepy
+pyparsing==2.4.7
+    # via packaging
 python-ldap==3.3.1
     # via -r base.in
 pytz==2021.1
@@ -124,6 +130,7 @@ sentry-sdk==1.1.0
     # via -r base.in
 six==1.16.0
     # via
+    #   bleach
     #   django-admin-interface
     #   markdownify
     #   mozilla-django-oidc
@@ -146,6 +153,8 @@ urllib3==1.26.5
     #   sentry-sdk
 wcwidth==0.2.5
     # via prompt-toolkit
+webencodings==0.5.1
+    # via bleach
 whitenoise==5.2.0
     # via -r base.in
 

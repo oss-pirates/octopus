@@ -1,0 +1,79 @@
+{% extends "directory/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Hledání | {{ block.super }}{% endblock %}
+
+{% block content %}
+<h1 class="head-alt-md md:head-alt-lg mb-4">Hledání</h1>
+
+<form method="get">
+  <div class="flex flex-wrap gap-4 items-center">
+    <div class="form-field w-1/3 {% if form.q.errors %}form-field--error{% endif %}">
+      <div class="form-field__wrapper form-field__wrapper--shadowed">
+        {{ form.q|add_class:"text-input form-field__control" }}
+      </div>
+      {% if form.q.errors %}
+        <div class="form-field__error">{{ form.q.errors }}</div>
+      {% endif %}
+    </div>
+    <div>
+      <button class="btn btn--blue-300 btn--hoveractive btn--to-black text-lg">
+        <div class="btn__body">najít</div>
+      </button>
+    </div>
+  </div>
+</form>
+
+{% if people %}
+  <h2 class="head-alt-sm mt-10 mb-4">Nalezené osoby</h2>
+  <div class="content-block">
+    <ul>
+      {% for person in people %}
+        <li><a href="{% url "directory:person_detail" person.id %}">{{ person.display_name }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if people.has_other_pages %}
+    <div class="pagination-container">
+      <nav class="pagination space-x-1">
+
+        {% if people.has_previous %}
+          <a href="?q={{ query }}&p={{ people.previous_page_number }}" class="btn btn--icon btn--grey-125 btn--hoveractive btn--to-black btn--condensed btn--inverted-icon">
+            <div class="btn__body-wrap">
+              <div class="btn__body ">Předchozí</div>
+              <div class="btn__icon ">
+                <i class="ico--chevron-left"></i>
+              </div>
+            </div>
+          </a>
+        {% endif %}
+
+        {% for num in people.paginator.page_range %}
+          {% if num == people.number %}
+            <a href="?q={{ query }}&p={{ num }}" class="btn btn--grey-500 btn--condensed hidden md:inline-block">
+          {% else %}
+            <a href="?q={{ query }}&p={{ num }}" class="btn btn--grey-125 btn--hoveractive btn--to-black btn--condensed hidden md:inline-block">
+          {% endif %}
+              <div class="btn__body ">{{ num }}</div>
+            </a>
+        {% endfor %}
+
+        {% if people.has_next %}
+        <a href="?q={{ query }}&p={{ people.next_page_number }}" class="btn btn--icon btn--grey-125 btn--hoveractive btn--to-black btn--condensed">
+            <div class="btn__body-wrap">
+              <div class="btn__body ">Další</div>
+              <div class="btn__icon ">
+                <i class="ico--chevron-right"></i>
+              </div>
+            </div>
+          </a>
+        {% endif %}
+
+      </nav>
+    </div>
+  {% endif %}
+
+{% endif %}
+
+{% endblock %}
