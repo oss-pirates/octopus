@@ -11,6 +11,11 @@ urlpatterns = [
     path("profily/", views.ProfilesView.as_view(), name="profiles"),
     path("profily/novy/", views.ProfileCreateView.as_view(), name="profile_create"),
     path("profily/<int:pk>/", views.ProfileUpdateView.as_view(), name="profile_update"),
+    path(
+        "profily/<int:pk>/smazat/",
+        views.ProfileDeleteView.as_view(),
+        name="profile_delete",
+    ),
     path("zadosti/", views.ApplicationsView.as_view(), name="applications"),
     path("clenstvi/", views.MembershipView.as_view(), name="membership"),
     path("markdownx/", include("markdownx.urls")),

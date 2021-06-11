@@ -9,3 +9,16 @@
 {{ block.super }}
 
 {% endblock %}
+
+{% block form_controls %}
+<div class="flex justify-between items-center mt-6 mb-4 md:w-3/5">
+  <div>
+    <button class="btn btn--blue-300 btn--hoveractive btn--to-black">
+      <div class="btn__body">uložit</div>
+    </button>
+  </div>
+  <div class="content-block">
+    <a href="{% url "onboarding:profile_delete" pk=object.pk %}"><span class="text-violet-400">smazat profil</span></a>
+  </div>
+</div>
+{% endblock %}

@@ -6,9 +6,9 @@ from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import redirect
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.views.generic import TemplateView
-from django.views.generic.edit import CreateView, UpdateView
+from django.views.generic.edit import CreateView, DeleteView, UpdateView
 
 from applications.models import (
     MembershipApplication,
@@ -214,9 +214,7 @@ class PersonalDetailsView(LoginRequiredMixin, UpdateView):
     template_name = "onboarding/personal_details.html"
     model = Person
     form_class = PersonalDetailsForm
-
-    def get_success_url(self):
-        return reverse("onboarding:personal_details")
+    success_url = reverse_lazy("onboarding:personal_details")
 
     def get_object(self):
         return self.request.user.person
@@ -228,17 +226,16 @@ class PersonalDetailsView(LoginRequiredMixin, UpdateView):
         return kwargs
 
     def form_valid(self, form):
+        result = super().form_valid(form)
         messages.success(self.request, "Osobní údaje byly uloženy.")
-        return super().form_valid(form)
+        return result
 
 
 class ContactsView(LoginRequiredMixin, UpdateView):
     template_name = "onboarding/contacts.html"
     model = Person
     form_class = ContactsForm
-
-    def get_success_url(self):
-        return reverse("onboarding:contacts")
+    success_url = reverse_lazy("onboarding:contacts")
 
     def get_object(self):
         return self.request.user.person
@@ -249,8 +246,9 @@ class ContactsView(LoginRequiredMixin, UpdateView):
         return kwargs
 
     def form_valid(self, form):
+        result = super().form_valid(form)
         messages.success(self.request, "Kontakty byly uloženy.")
-        return super().form_valid(form)
+        return result
 
 
 class ProfilesView(LoginRequiredMixin, TemplateView):
@@ -287,14 +285,16 @@ class ProfileCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.person = self.request.user.person
+        result = super().form_valid(form)
         messages.success(self.request, "Profil byl vytvořen.")
-        return super().form_valid(form)
+        return result
 
     def form_invalid(self, form):
+        result = super().form_invalid(form)
         messages.warning(
             self.request, "Nelze vytvořit. Opravte prosím chybné údaje níže."
         )
-        return super().form_invalid(form)
+        return result
 
 
 class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
@@ -319,30 +319,45 @@ class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return kwargs
 
     def form_valid(self, form):
+        result = super().form_valid(form)
         messages.success(self.request, "Profil byl uložen.")
-        return super().form_valid(form)
+        return result
 
     def form_invalid(self, form):
+        result = super().form_invalid(form)
         messages.warning(
             self.request, "Nelze uložit. Opravte prosím chybné údaje níže."
         )
-        return super().form_invalid(form)
+        return result
+
+
+class ProfileDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    template_name = "onboarding/profile_delete.html"
+    model = Profile
+    success_url = reverse_lazy("onboarding:profiles")
+
+    def test_func(self):
+        return self.request.user.person == self.get_object().person
+
+    def delete(self, *args, **kwargs):
+        result = super().delete(*args, **kwargs)
+        messages.success(self.request, "Profil byl smazán.")
+        return result
 
 
 class MembershipView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     template_name = "onboarding/membership.html"
     model = Person
     form_class = MembershipForm
+    success_url = reverse_lazy("onboarding:membership")
 
     def test_func(self):
         return self.request.user.person.is_member
-
-    def get_success_url(self):
-        return reverse("onboarding:membership")
 
     def get_object(self):
         return self.request.user.person
 
     def form_valid(self, form):
+        result = super().form_valid(form)
         messages.success(self.request, "Nastavení byla uložena.")
-        return super().form_valid(form)
+        return result
