@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.db.models.functions import Coalesce
 from django.utils.html import format_html
 
 from octopus.utils import Color
@@ -263,10 +264,8 @@ class Person(models.Model):
         verbose_name = "osoba"
         verbose_name_plural = "lidé"
         ordering = (
-            "display_last_name",
-            "display_first_name",
-            "official_last_name",
-            "official_first_name",
+            Coalesce("display_last_name", "official_last_name"),
+            Coalesce("display_first_name", "official_first_name"),
             "id",
         )
 
