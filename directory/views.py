@@ -19,6 +19,11 @@ from .forms import SearchForm
 class HomeView(TemplateView):
     template_name = "directory/home.html"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["members_count"] = Person.objects.filter(status=Person.MEMBER).count()
+        return context
+
 
 class AreaIndexView(TemplateView):
     template_name = "directory/area_index.html"
