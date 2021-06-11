@@ -200,7 +200,7 @@ if SENTRY_DSN:
 SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
 SIMPLE_HISTORY_REVERT_DISABLED = True
 
-MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown"]
+MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown", "nl2br"]
 
 # CUSTOM SETTINGS
 # ------------------------------------------------------------------------------

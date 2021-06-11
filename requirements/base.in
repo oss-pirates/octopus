@@ -1,4 +1,4 @@
-django<3.2
+django
 django-admin-interface
 django-apptemplates
 django-environ
