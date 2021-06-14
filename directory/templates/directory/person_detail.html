@@ -18,61 +18,63 @@
   {% endif %}
 </div>
 
-<table class="table table--bordered table--condensed my-3">
-  <tbody>
-    {% if object.official_name != object.display_name %}
+<div class="overflow-x-auto">
+  <table class="table table--bordered table--condensed my-3">
+    <tbody>
+      {% if object.official_name != object.display_name %}
+        <tr>
+          <td>Občanské jméno</td>
+          <td>{{ object.official_name }}</td>
+        </tr>
+      {% endif %}
+      {% if object.home_team %}
+        <tr>
+          <td>Zařazení</td>
+          <td>
+            <a href="{% url "directory:area_detail" object.region.id %}">{{ object.region.name }}</a>
+            {% if object.district %}
+              — <a href="{% url "directory:area_detail" object.district.id %}">{{ object.district.name }}</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+      {% if object.contact_email and object.contact_email_visibility == object.SHOW_TO_ANYONE %}
+        <tr>
+          <td>Email</td>
+          <td><a href="mailto:{{ object.contact_email }}">{{ object.contact_email }}</a></td>
+        </tr>
+      {% endif %}
+      {% if object.phone and object.phone_visibility == object.SHOW_TO_ANYONE %}
+        <tr>
+          <td>Telefon</td>
+          <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
+        </tr>
+      {% endif %}
       <tr>
-        <td>Občanské jméno</td>
-        <td>{{ object.official_name }}</td>
-      </tr>
-    {% endif %}
-    {% if object.home_team %}
-      <tr>
-        <td>Zařazení</td>
+        <td>Uživatelské jméno</td>
         <td>
-          <a href="{% url "directory:area_detail" object.region.id %}">{{ object.region.name }}</a>
-          {% if object.district %}
-            — <a href="{% url "directory:area_detail" object.district.id %}">{{ object.district.name }}</a>
-          {% endif %}
+          {{ object.username }}
         </td>
       </tr>
-    {% endif %}
-    {% if object.contact_email and object.contact_email_visibility == object.SHOW_TO_ANYONE %}
-      <tr>
-        <td>Email</td>
-        <td><a href="mailto:{{ object.contact_email }}">{{ object.contact_email }}</a></td>
-      </tr>
-    {% endif %}
-    {% if object.phone and object.phone_visibility == object.SHOW_TO_ANYONE %}
-      <tr>
-        <td>Telefon</td>
-        <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
-      </tr>
-    {% endif %}
-    <tr>
-      <td>Uživatelské jméno</td>
-      <td>
-        {{ object.username }}
-      </td>
-    </tr>
-    {% if object.forum_id %}
-      <tr>
-        <td>Profil na fóru</td>
-        <td>
-          <a href="{{ object.forum_profile_url }}">{{ object.username }}</a>
-        </td>
-      </tr>
-    {% endif %}
-    {% if object.is_verified or object.is_member or object.is_supporter %}
-      <tr>
-        <td>Totožnost ověřena</td>
-        <td>
-          {{ object.is_verified|yesno:"ano,ne" }}
-        </td>
-      </tr>
-    {% endif %}
-  </tbody>
-</table>
+      {% if object.forum_id %}
+        <tr>
+          <td>Profil na fóru</td>
+          <td>
+            <a href="{{ object.forum_profile_url }}">{{ object.username }}</a>
+          </td>
+        </tr>
+      {% endif %}
+      {% if object.is_verified or object.is_member or object.is_supporter %}
+        <tr>
+          <td>Totožnost ověřena</td>
+          <td>
+            {{ object.is_verified|yesno:"ano,ne" }}
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
 
 {% if profiles %}
   <div class="content-block">

@@ -19,7 +19,7 @@
   </div>
 {% elif field.widget_type == "inlineradioselect" %}
   <label class="form-field__label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-  <div class="form-field__wrapper py-1 flex flex-row">
+  <div class="form-field__wrapper py-1 flex flex-row flex-wrap">
     {% for radio in field %}
       <div class="my-1 mr-5">
         <div class="radio form-field__control">
