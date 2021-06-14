@@ -68,7 +68,10 @@ $(function () {
       <div class="card__body py-5">
         <h3>Výběr oblastního sdružení</h3>
         {% if verification_application or supporter_application or membership_application %}
-          <p><em>Máte aktivní žádost ověření totožnosti, stát se registrovaným příznivcem, nebo stát se členem. Proto nelze změnit oblastní sdružení.</em></p>
+        <p><em>
+          Máte aktivní žádost ověření totožnosti, stát se registrovaným příznivcem, nebo stát se členem. Proto nelze změnit oblastní sdružení.<br>
+          Pokud chcete podat žádost v jiném oblastním sdružení, musíte aktivní žádosti zrušit. Poté si zde budete moct oblastní sdružení změnit.
+        </em></p>
         {% else %}
           <p><a href="https://wiki.pirati.cz/regiony/start">Seznam oblastních sdružení a jejich územní působnost.</a></p>
           <form class="mt-6" method="post">
