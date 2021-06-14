@@ -1,11 +1,11 @@
 {% extends "directory/base.html" %}
 {% load thumbnail shared_extras %}
 
-{% block title %}{{ object.person.official_name }} - {{ object.get_kind_display }} profil | {{ block.super }}{% endblock %}
+{% block title %}{{ object.person.display_name }} - {{ object.get_kind_display }} profil | {{ block.super }}{% endblock %}
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4"><span class="head-alt-md">{{ object.get_kind_display }} profil:</span> {{ object.person.official_name }}</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4"><span class="head-alt-md">{{ object.get_kind_display }} profil:</span> {{ object.person.display_name }}</h1>
 
 <div class="content-block">
   {% if object.photo %}
@@ -19,11 +19,17 @@
   {% endif %}
 </div>
 
-{% if object.email or object.phone or object.facebook_url or object.twitter_url or object.instagram_url or object.office %}
+{% if show_contacts %}
   <h2 class="head-alt-sm mt-12 mb-4">kontakty</h2>
 
   <table class="table table--bordered table--condensed mt-4 mb-12 content-block">
     <tbody>
+      {% if object.person.has_pseudonym %}
+        <tr>
+          <td>Občanské jméno</td>
+          <td>{{ object.person.official_name }}</td>
+        </tr>
+      {% endif %}
       {% if object.email %}
         <tr>
           <td>Email</td>

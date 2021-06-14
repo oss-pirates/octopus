@@ -117,6 +117,19 @@ class ProfileDetailView(DetailView):
     model = Profile
     template_name = "directory/profile_detail.html"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["show_contacts"] = (
+            self.object.email
+            or self.object.phone
+            or self.object.facebook_url
+            or self.object.twitter_url
+            or self.object.instagram_url
+            or self.object.office
+            or self.object.person.has_pseudonym
+        )
+        return context
+
 
 class SearchView(TemplateView):
     template_name = "directory/search.html"

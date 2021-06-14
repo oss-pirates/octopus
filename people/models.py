@@ -332,6 +332,10 @@ class Person(models.Model):
         ]
         return make_name(parts) or f"bezejmenný {self.id}"
 
+    @property
+    def has_pseudonym(self):
+        return self.official_name != self.display_name
+
     def can_event_happen(self, event):
         return self.status in EVENT_RESTRICTIONS[event]
 
