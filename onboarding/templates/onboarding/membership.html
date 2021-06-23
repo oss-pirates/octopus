@@ -15,14 +15,7 @@
   <p>Vaše údaje pro <a href="https://wiki.pirati.cz/fo/navody/prispevek">platbu členského příspěvku</a>:</p>
 </div>
 
-<table class="table table--bordered table--condensed my-3 content-block">
-  <tbody>
-    <tr><td>Číslo účtu</td><td>2600643105/2010</td></tr>
-    <tr><td>Variabilni symbol</td><td>{{ object.forum_id }}</td></tr>
-    <tr><td>Specifický symbol</td><td>{{ object.region.people_db_id }}</td></tr>
-    <tr><td>Poznámka pro příjemce</td><td>členský příspěvek, {{ object.display_name }}, {{ object.region }}</td></tr>
-  </tbody>
-</table>
+{% include "onboarding/_payment_instructions.html" with person=object %}
 
 <h3 class="head-xs mt-6 mb-4">Informace o platbě</h3>
 <table class="table table--bordered table--condensed my-3 content-block">

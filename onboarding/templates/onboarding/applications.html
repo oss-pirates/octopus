@@ -214,10 +214,10 @@ $(function () {
               <div class="btn__body">zrušit žádost</div>
             </button>
           </form>
-        {% elif membership_application.status == membership_application.APPROVED %}
+        {% elif membership_application.status == membership_application.APPROVED or membership_application.status == membership_application.DONE %}
           <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
-        {% elif membership_application.status == membership_application.DONE %}
-          <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
+          <p>Pokyny k platbě členského příspěvku:</p>
+          {% include "onboarding/_payment_instructions.html" with person=user.person %}
         {% endif %}
       </div>
     </div>
@@ -310,7 +310,7 @@ $(function () {
           <form class="mt-6" method="post">
             {% csrf_token %}
             {% if user.person.is_verified %}
-              <p>Vaše totožnost je již ověřena. Znovu požádjete jen pokud došlo ke změně Vašeho úředního jména či příjmení.</p>
+              <p>Vaše totožnost je již ověřena. Znovu požádejte jen pokud došlo ke změně Vašeho úředního jména či příjmení.</p>
               <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="verification_apply">
                 <div class="btn__body">žádám o ověření nové totožnosti</div>
               </button>
