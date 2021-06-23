@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
+from people.models import Person
+
 from .models import TeamMembership
 
 
@@ -13,7 +15,7 @@ class TeamMembershipAddInline(admin.TabularInline):
     model = TeamMembership
     verbose_name_plural = "přidání členů týmu"
     extra = 0
-    ordering = ("person",)
+    ordering = Person.get_related_ordering()
     fields = ("role", "person")
     autocomplete_fields = ("person",)
 
@@ -39,7 +41,7 @@ class TeamMembershipReadInline(admin.TabularInline):
 
     model = TeamMembership
     verbose_name_plural = "členové týmu"
-    ordering = ("person",)
+    ordering = Person.get_related_ordering()
 
     def has_add_permission(self, request, obj=None):
         return False

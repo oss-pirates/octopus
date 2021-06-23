@@ -376,6 +376,24 @@ class Person(models.Model):
     def forum_profile_url(self):
         return f"{settings.FORUM_PROFILE_URL}{self.forum_id}"
 
+    @staticmethod
+    def get_related_ordering(related_name="person"):
+        """
+        Helper function for making ordering rules for ordering by person in
+        related models.
+        """
+        return [
+            Coalesce(
+                f"{related_name}__display_last_name",
+                f"{related_name}__official_last_name",
+            ),
+            Coalesce(
+                f"{related_name}__display_first_name",
+                f"{related_name}__official_first_name",
+            ),
+            f"{related_name}__id",
+        ]
+
     # pomocné funkce pro admin
 
     def colored_status(self):
