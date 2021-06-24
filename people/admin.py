@@ -15,9 +15,12 @@ from octopus.utils import (
 
 from .filters import (
     DistrictListFilter,
+    MemberProblemTagListFilter,
     MemberStatusListFilter,
     PersonEventSyncEventsFilter,
+    ProblemTagListFilter,
     RegionListFilter,
+    SupporterProblemTagListFilter,
     SupporterStatusListFilter,
 )
 from .forms import HistoryPersonForm, MemberProxyForm, SupporterProxyForm
@@ -66,6 +69,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "is_verified",
         "has_nda",
         "can_be_contacted",
+        ProblemTagListFilter,
     )
 
     search_fields = PERSON_SEARCH_FIELDS
@@ -168,6 +172,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "forum_link",
                     "keycloak_id",
                     "keycloak_id_link",
+                    "system_tags",
                 ),
             },
         ),
@@ -185,6 +190,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
             "poznámka",
             {
                 "fields": (
+                    "problem_tags",
                     "note",
                     "history_change_reason",
                 ),
@@ -297,6 +303,7 @@ class MembersAdmin(PeopleAdmin):
         "is_verified",
         "has_nda",
         "sms_notifications",
+        MemberProblemTagListFilter,
     )
 
     def get_queryset(self, request):
@@ -323,6 +330,7 @@ class SupportersAdmin(PeopleAdmin):
         RegionListFilter,
         DistrictListFilter,
         "has_nda",
+        SupporterProblemTagListFilter,
     )
 
     def get_queryset(self, request):

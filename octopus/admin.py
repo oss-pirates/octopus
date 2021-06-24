@@ -10,7 +10,11 @@ from applications.views import (
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
 )
-from people.views import PersonActionsView
+from people.views import (
+    PersonActionsView,
+    ProblemTagAutocomplete,
+    SystemTagAutocomplete,
+)
 
 from .views import HelpView, LDAPGroupsView, UserGroupsChangeView
 
@@ -47,68 +51,64 @@ class OctopusAdminSite(AdminSite):
 
     def get_urls(self):
         urls = super().get_urls()
-        urls.append(
+        urls += [
             path(
                 "user_groups_change/",
                 self.admin_view(UserGroupsChangeView.as_view()),
                 {"admin_site": self},
                 name="user_groups_change",
-            )
-        )
-        urls.append(
+            ),
             path(
                 "help/",
                 self.admin_view(HelpView.as_view()),
                 {"admin_site": self},
                 name="help",
-            )
-        )
-        urls.append(
+            ),
             path(
                 "ldap_groups/",
                 self.admin_view(LDAPGroupsView.as_view()),
                 {"admin_site": self},
                 name="ldap_groups",
-            )
-        )
-        urls.append(
+            ),
             path(
                 "verification_process/<int:id>/",
                 self.admin_view(VerificationApplicationProcessView.as_view()),
                 {"admin_site": self},
                 name="verification_process",
-            )
-        )
-        urls.append(
+            ),
             path(
                 "supporter_application_process/<int:id>/",
                 self.admin_view(SupporterApplicationProcessView.as_view()),
                 {"admin_site": self},
                 name="supporter_application_process",
-            )
-        )
-        urls.append(
+            ),
             path(
                 "membership_application_process/<int:id>/",
                 self.admin_view(MembershipApplicationProcessView.as_view()),
                 {"admin_site": self},
                 name="membership_application_process",
-            )
-        )
-        urls.append(
+            ),
             path(
                 "membership_application_confirm/<int:id>/",
                 self.admin_view(MembershipApplicationConfirmView.as_view()),
                 {"admin_site": self},
                 name="membership_application_confirm",
-            )
-        )
-        urls.append(
+            ),
             path(
                 "person_actions/<int:pk>/",
                 self.admin_view(PersonActionsView.as_view()),
                 {"admin_site": self},
                 name="person_actions",
-            )
-        )
+            ),
+            path(
+                "_tags/person_system_tags/",
+                SystemTagAutocomplete.as_view(),
+                name="person-system-tags",
+            ),
+            path(
+                "_tags/person_problem_tags/",
+                ProblemTagAutocomplete.as_view(),
+                name="person-problem-tags",
+            ),
+        ]
         return urls

@@ -207,6 +207,8 @@ person_row_permissions = (
     ("permanent_address_zip",       R,  R,  W,  R,  _,  _),
     ("phone",                       R,  R,  W,  R,  R,  R),
     ("phone_visibility",            R,  R,  W,  R,  R,  R),
+    ("problem_tags",                R,  W,  W,  W,  W,  W),
+    ("system_tags",                 _,  W,  _,  _,  _,  _),
     ("registration_email",          R,  W,  W,  R,  _,  _),
     ("registration_email_link",     R,  R,  R,  R,  R,  R),
     ("sms_notifications",           R,  R,  W,  R,  R,  R),

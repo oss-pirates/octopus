@@ -1,3 +1,4 @@
+from dal import autocomplete
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
@@ -12,7 +13,7 @@ from octopus.utils import running_in_test_env
 from organization.utils import transfer_person
 
 from .forms import PersonTransferForm
-from .models import Person
+from .models import Person, ProblemTag, SystemTag
 
 
 class PersonActionsView(SingleObjectMixin, TemplateView):
@@ -97,3 +98,23 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             return redirect("admin:person_actions", pk=person.id)
 
         raise NotImplementedError()
+
+
+class SystemTagAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return SystemTag.objects.none()
+        qs = SystemTag.objects.all()
+        if self.q:
+            qs = qs.filter(name__istartswith=self.q)
+        return qs
+
+
+class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return ProblemTag.objects.none()
+        qs = ProblemTag.objects.all()
+        if self.q:
+            qs = qs.filter(name__istartswith=self.q)
+        return qs

@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.db.models.functions import Coalesce
 from django.utils.html import format_html
+from taggit.managers import TaggableManager
+from taggit.models import ItemBase, TagBase
 
 from octopus.utils import Color
 from organization.automation import process_team_membership
@@ -15,6 +17,28 @@ NOTE_SUPPORTER_END_UNVERIFIED = (
 NOTE_MEMBERSHIP_BEGIN = "Splněny podmínky členství (přijetí, přihláška a platba)."
 NOTE_MEMBERSHIP_EXPULSED = "Na základě vyloučení člena."
 NOTE_SUSPENSION_PAYMENT_END = "Obnova členství po zaplacení příspěvku."
+
+
+class SystemTag(TagBase):
+    class Meta:
+        verbose_name = "Systémový tag"
+        verbose_name_plural = "Systémové tagy"
+
+
+class ProblemTag(TagBase):
+    class Meta:
+        verbose_name = "Problémový tag"
+        verbose_name_plural = "Problémové tagy"
+
+
+class PersonSystemTags(ItemBase):
+    tag = models.ForeignKey(SystemTag, on_delete=models.CASCADE)
+    content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
+
+
+class PersonProblemTags(ItemBase):
+    tag = models.ForeignKey(ProblemTag, on_delete=models.CASCADE)
+    content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
 
 
 class Person(models.Model):
@@ -252,6 +276,11 @@ class Person(models.Model):
     )
 
     # ostatní
+
+    system_tags = TaggableManager(
+        "systémové tagy", through=PersonSystemTags, blank=True
+    )
+    problem_tags = TaggableManager("problémy", through=PersonProblemTags, blank=True)
 
     # TODO tohle je z People, konsolidovat s údaji z nalodění
     knowledge = models.CharField("znalosti", max_length=255, null=True, blank=True)

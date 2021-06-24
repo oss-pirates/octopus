@@ -1,8 +1,9 @@
 from django.contrib import admin
+from django.db.models import Count, Q
 
 from organization.models import Team
 
-from .models import Person
+from .models import Person, ProblemTag
 
 NONE = "none"
 NO_TEAM_LABEL = "bez zařazení"
@@ -121,3 +122,42 @@ class PersonEventSyncEventsFilter(admin.SimpleListFilter):
         if self.value():
             return queryset.filter(event=self.value())
         return queryset
+
+
+class ProblemTagListFilter(admin.SimpleListFilter):
+    title = "problém"
+    parameter_name = "problem_tag"
+    template = "admin_interface/dropdown_filter.html"
+
+    def get_tags(self):
+        return ProblemTag.objects.annotate(count=Count("person")).filter(count__gt=0)
+
+    def lookups(self, request, model_admin):
+        return [(t.slug, f"{t.name} ({t.count})") for t in self.get_tags()]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(problem_tags__slug__exact=self.value())
+        return queryset
+
+
+class MemberProblemTagListFilter(ProblemTagListFilter):
+    def get_tags(self):
+        return ProblemTag.objects.annotate(
+            count=Count(
+                "person",
+                filter=Q(person__status__in=[Person.MEMBER, Person.SUSPENDED_MEMBER]),
+            )
+        ).filter(count__gt=0)
+
+
+class SupporterProblemTagListFilter(ProblemTagListFilter):
+    def get_tags(self):
+        return ProblemTag.objects.annotate(
+            count=Count(
+                "person",
+                filter=Q(
+                    person__status__in=[Person.SUPPORTER, Person.SUSPENDED_SUPPORTER]
+                ),
+            )
+        ).filter(count__gt=0)

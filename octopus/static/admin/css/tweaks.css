@@ -37,3 +37,6 @@ fieldset.module {
 .button-grey:hover {
     background: #333333 !important;
 }
+.wide-input {
+    width: 48em;
+}

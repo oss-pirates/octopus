@@ -35,6 +35,8 @@ django-admin-rangefilter==0.8.1
     # via -r base.in
 django-apptemplates==1.5
     # via -r base.in
+django-autocomplete-light==3.8.2
+    # via -r base.in
 django-colorfield==0.4.1
     # via django-admin-interface
 django-environ==0.4.5
@@ -51,6 +53,8 @@ django-settings-export==1.2.1
     # via -r base.in
 django-simple-history==3.0.0
     # via -r base.in
+django-taggit==1.4.0
+    # via -r base.in
 django-widget-tweaks==1.4.8
     # via -r base.in
 django==3.1.12
@@ -59,6 +63,7 @@ django==3.1.12
     #   django-extensions
     #   django-markdownx
     #   django-settings-export
+    #   django-taggit
     #   mozilla-django-oidc
 fiobank==3.0.0
     # via -r base.in
@@ -132,6 +137,7 @@ six==1.16.0
     # via
     #   bleach
     #   django-admin-interface
+    #   django-autocomplete-light
     #   markdownify
     #   mozilla-django-oidc
     #   pyopenssl
