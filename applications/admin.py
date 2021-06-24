@@ -77,6 +77,7 @@ class VerificationApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
+    list_select_related = ("person", "team__parent", "created_by", "approved_by")
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
@@ -165,6 +166,7 @@ class SupporterApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
+    list_select_related = ("person", "team__parent", "created_by", "approved_by")
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
@@ -268,6 +270,7 @@ class MembershipApplicationAdmin(
         "changed_at",
     )
     list_display_links = ("detail_link",)
+    list_select_related = ("person", "team__parent", "created_by", "approved_by")
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",

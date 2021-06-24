@@ -40,6 +40,7 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
         "is_paired_automatically",
     )
     list_display_links = ("transaction_id",)
+    list_select_related = ("person",)
     list_filter = (("date", DateRangeFilter), "status", "is_paired_automatically")
     search_fields = RELATED_PERSON_SEARCH_FIELDS + [
         "transaction_id__exact",
