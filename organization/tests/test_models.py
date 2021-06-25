@@ -43,8 +43,8 @@ def test_team__available_roles(team_factory, type, expected):
         (Team.CF, Team.PARTY),
         (Team.RP, Team.CF),
         (Team.KK, Team.CF),
-        (Team.PKS, Team.KS),
-        (Team.PMS, Team.MS),
+        (Team.PKS, Team.KF),
+        (Team.PMS, Team.MF),
     ],
 )
 def test_team__is_singleton(team_factory, type, parent_type):
@@ -61,8 +61,8 @@ def test_team__is_singleton(team_factory, type, parent_type):
         (Team.CF, Team.PARTY),
         (Team.RP, Team.CF),
         (Team.KK, Team.CF),
-        (Team.PKS, Team.KS),
-        (Team.PMS, Team.MS),
+        (Team.PKS, Team.KF),
+        (Team.PMS, Team.MF),
     ],
 )
 def test_team__is_singleton__can_be_saved(team_factory, type, parent_type):
@@ -187,3 +187,19 @@ def test_team__manager__live(team_factory):
     t2 = team_factory(is_terminated=True)
     t3 = team_factory(is_terminated=False)
     assert set(Team.objects.live()) == {t1, t3}
+
+
+@pytest.mark.parametrize(
+    "type, parent_type",
+    [
+        # namátkový check několika variant
+        (Team.KF, Team.PARTY),
+        (Team.PMS, Team.CF),
+        (Team.KK, Team.KS),
+        (Team.MS_TEAM, Team.KS),
+    ],
+)
+def test_team__wrong_parent(team_factory, type, parent_type):
+    parent = team_factory(type=parent_type)
+    with pytest.raises(ValueError):
+        team_factory(type=type, parent=parent)

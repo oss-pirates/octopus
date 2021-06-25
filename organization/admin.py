@@ -23,10 +23,10 @@ class TeamAdmin(SimpleHistoryAdmin):
     readonly_fields = ("members_count", "level", "people_db_id")
     autocomplete_fields = ("parent",)
     fields = (
+        "parent",
+        "type",
         "name",
         "shortcut",
-        "type",
-        "parent",
         "level",
         "forum_id",
         "is_terminated",

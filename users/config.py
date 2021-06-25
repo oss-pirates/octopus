@@ -298,6 +298,7 @@ GROUPS = {
                     "change_theme",
                     "delete_theme",
                     "view_personeventsyncproxy",
+                    "add_team",
                 ]
             ),
             table_column=COL_TO,
@@ -321,6 +322,7 @@ GROUPS = {
                     "change_paperapplication",
                     "view_personeventsyncproxy",
                     "transfer_person",
+                    "add_team",
                 ]
             ),
             table_column=COL_AO,

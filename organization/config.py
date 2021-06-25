@@ -1,3 +1,4 @@
+from collections import defaultdict
 from dataclasses import dataclass
 
 # definice úrovní
@@ -100,6 +101,7 @@ class TeamTypeConfig:
     hide_members: bool = False
     auto_members: bool = False
     suspendable: bool = False
+    name_prefix: str = None
 
 
 TYPE_CONFIGS = {
@@ -112,7 +114,7 @@ TYPE_CONFIGS = {
             type=PARTY,
             name="(ce) strana",
             level=ROOT,
-            subtypes=(KS, CF, TEAM),
+            subtypes=(KS, CF, REGP, TEAM),
             is_singleton=True,
         ),
         TeamTypeConfig(
@@ -233,6 +235,7 @@ TYPE_CONFIGS = {
             name="(ks) KS",
             level=REGION,
             subtypes=(MS, KF, KS_REGP, KOKS, KS_TEAM),
+            name_prefix="KS ",
         ),
         TeamTypeConfig(
             type=KF,
@@ -243,6 +246,7 @@ TYPE_CONFIGS = {
             roles=roles_forum,
             auto_members=True,
             suspendable=True,
+            name_prefix="KF ",
         ),
         TeamTypeConfig(
             type=PKS,
@@ -251,6 +255,7 @@ TYPE_CONFIGS = {
             subtypes=(KS_VS, KS_VK, KS_VV, KS_TEAM),
             is_singleton=True,
             roles=roles_presidium,
+            name_prefix="PKS ",
         ),
         TeamTypeConfig(
             type=KS_REGP,
@@ -260,6 +265,7 @@ TYPE_CONFIGS = {
             roles=roles_regp,
             auto_members=True,
             suspendable=True,
+            name_prefix="RegP ",
         ),
         TeamTypeConfig(
             type=KOKS,
@@ -268,6 +274,7 @@ TYPE_CONFIGS = {
             subtypes=(KS_TEAM,),
             is_singleton=True,
             roles={MEMBER: "koordinátor/ka"},
+            name_prefix="KoKs ",
         ),
         TeamTypeConfig(
             type=KS_DEPARTMENT,
@@ -322,6 +329,7 @@ TYPE_CONFIGS = {
             name="(ms) MS",
             level=DISTRICT,
             subtypes=(MF, MS_REGP, MS_TEAM),
+            name_prefix="MS ",
         ),
         TeamTypeConfig(
             type=MF,
@@ -332,6 +340,7 @@ TYPE_CONFIGS = {
             roles=roles_forum,
             auto_members=True,
             suspendable=True,
+            name_prefix="MF ",
         ),
         TeamTypeConfig(
             type=PMS,
@@ -340,6 +349,7 @@ TYPE_CONFIGS = {
             subtypes=(MS_VS, MS_VV, MS_VK, MS_TEAM),
             is_singleton=True,
             roles=roles_presidium,
+            name_prefix="PMS ",
         ),
         TeamTypeConfig(
             type=MS_REGP,
@@ -349,6 +359,7 @@ TYPE_CONFIGS = {
             roles=roles_regp,
             auto_members=True,
             suspendable=True,
+            name_prefix="RegP ",
         ),
         TeamTypeConfig(
             type=MS_VS,
@@ -388,3 +399,9 @@ TYPE_CONFIGS = {
 ROOT_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == ROOT)
 REGION_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == REGION)
 DISTRICT_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == DISTRICT)
+
+VALID_PARENT_TYPES = defaultdict(set)
+for conf in TYPE_CONFIGS.values():
+    if conf.subtypes:
+        for subtype in conf.subtypes:
+            VALID_PARENT_TYPES[subtype].add(conf.type)
