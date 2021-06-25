@@ -2,7 +2,8 @@ import pytest
 
 from people.models import PersonEvent
 
-from ..utils import transfer_person
+from ..models import Team
+from ..utils import create_default_district_teams, transfer_person
 
 pytestmark = pytest.mark.django_db
 
@@ -139,3 +140,28 @@ def test_transfer_person__keep_done_membership_application(
     transfer_person(person, teams_set["ms_b"])
     application.refresh_from_db(fields=["team"])
     assert application.team == teams_set["ms_a"]
+
+
+# namátkový test několika variant
+@pytest.mark.parametrize("type", [Team.KS, Team.MF, Team.TEAM])
+def test_create_default_district_teams__wrong_type(type, team_factory):
+    team = team_factory(type=type)
+    with pytest.raises(ValueError):
+        create_default_district_teams(team)
+
+
+def test_create_default_district_teams__wrong_prefix(team_factory):
+    team = team_factory(type=Team.MS, name="MSko Nové")
+    with pytest.raises(ValueError):
+        create_default_district_teams(team)
+
+
+def test_create_default_district_teams(team_factory):
+    team = team_factory(type=Team.MS, name="MS Nové")
+    create_default_district_teams(team)
+    assert Team.objects.filter(type=Team.MF, parent=team, name="MF Nové").exists()
+    mf = Team.objects.get(type=Team.MF, parent=team, name="MF Nové")
+    assert Team.objects.filter(type=Team.PMS, parent=mf, name="PMS Nové").exists()
+    assert Team.objects.filter(
+        type=Team.MS_REGP, parent=team, name="RegP Nové"
+    ).exists()

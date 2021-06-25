@@ -111,6 +111,22 @@ def test_team__full_name__wrong_type(team_factory):
 
 
 @pytest.mark.parametrize(
+    "type, parent_type",
+    [
+        # namátkový check několika variant
+        (Team.KF, Team.PARTY),
+        (Team.PMS, Team.CF),
+        (Team.KK, Team.KS),
+        (Team.MS_TEAM, Team.KS),
+    ],
+)
+def test_team__wrong_parent(team_factory, type, parent_type):
+    parent = team_factory(type=parent_type)
+    with pytest.raises(ValueError):
+        team_factory(type=type, parent=parent)
+
+
+@pytest.mark.parametrize(
     "type, role",
     [
         # namátkový check několika variant
@@ -187,19 +203,3 @@ def test_team__manager__live(team_factory):
     t2 = team_factory(is_terminated=True)
     t3 = team_factory(is_terminated=False)
     assert set(Team.objects.live()) == {t1, t3}
-
-
-@pytest.mark.parametrize(
-    "type, parent_type",
-    [
-        # namátkový check několika variant
-        (Team.KF, Team.PARTY),
-        (Team.PMS, Team.CF),
-        (Team.KK, Team.KS),
-        (Team.MS_TEAM, Team.KS),
-    ],
-)
-def test_team__wrong_parent(team_factory, type, parent_type):
-    parent = team_factory(type=parent_type)
-    with pytest.raises(ValueError):
-        team_factory(type=type, parent=parent)

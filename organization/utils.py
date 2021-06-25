@@ -8,6 +8,8 @@ from applications.models import (
 from people.models import PersonEvent
 
 from .automation import transfer_membership
+from .config import TYPE_CONFIGS
+from .models import Team
 
 
 def transfer_person(person, team, user=None):
@@ -47,3 +49,32 @@ def transfer_person(person, team, user=None):
     ):
         application.team = team
         application.save()
+
+
+def create_default_district_teams(district):
+    if district.type != Team.MS:
+        raise ValueError(f"Wrong team type '{district.type}'. Expected '{Team.MS}'.")
+
+    prefix = district.type_config.name_prefix
+    if not district.name.startswith(prefix):
+        raise ValueError(
+            f"Wrong prefix in team name '{district.name}'. Expected '{prefix}'."
+        )
+
+    name = district.name[len(prefix) :]
+
+    mf = Team.objects.create(
+        type=Team.MF,
+        parent=district,
+        name=f"{TYPE_CONFIGS[Team.MF].name_prefix}{name}",
+    )
+    Team.objects.create(
+        type=Team.PMS,
+        parent=mf,
+        name=f"{TYPE_CONFIGS[Team.PMS].name_prefix}{name}",
+    )
+    Team.objects.create(
+        type=Team.MS_REGP,
+        parent=district,
+        name=f"{TYPE_CONFIGS[Team.MS_REGP].name_prefix}{name}",
+    )
