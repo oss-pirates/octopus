@@ -4,7 +4,7 @@ from django.utils.html import format_html
 
 from people.models import Person
 
-from .models import TeamMembership
+from .models import Team, TeamMembership
 
 
 class TeamMembershipAddInline(admin.TabularInline):
@@ -73,3 +73,19 @@ class TeamMembershipReadInline(admin.TabularInline):
         return format_html('<a href="{}">{}</a>', url, obj.person)
 
     person_link.short_description = "osoba"
+
+
+class ChildTeamsInline(admin.TabularInline):
+    model = Team
+    verbose_name_plural = "podřazené týmy"
+    extra = 0
+    fields = ("change_link", "type", "is_terminated")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_readonly_fields(self, request, obj=None):
+        return self.get_fields(request, obj)

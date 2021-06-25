@@ -231,21 +231,12 @@ class PeopleAdmin(SimpleHistoryAdmin):
         formset.save_m2m()
 
     def team_info(self, obj):
-        links = []
-        params = []
+        items = []
         if obj.region:
-            links.append('<a href="{}">{}</a>')
-            params.append(
-                reverse("admin:organization_team_change", args=(obj.region.id,))
-            )
-            params.append(obj.region.name)
+            items.append(obj.region.change_link())
         if obj.district:
-            links.append('<a href="{}">{}</a>')
-            params.append(
-                reverse("admin:organization_team_change", args=(obj.district.id,))
-            )
-            params.append(obj.district.name)
-        return format_html(" — ".join(links), *params)
+            items.append(obj.district.change_link())
+        return format_html(" — ".join(items))
 
     team_info.short_description = "sdružení"
 

@@ -4,7 +4,7 @@ from simple_history.admin import SimpleHistoryAdmin
 
 from .filters import TerminatedFilter
 from .forms import HistoryTeamForm
-from .inlines import TeamMembershipAddInline, TeamMembershipReadInline
+from .inlines import ChildTeamsInline, TeamMembershipAddInline, TeamMembershipReadInline
 from .models import Team
 from .utils import create_default_district_teams
 
@@ -21,10 +21,11 @@ class TeamAdmin(SimpleHistoryAdmin):
     list_filter = (TerminatedFilter, "level", "type")
     search_fields = ("name",)
 
-    readonly_fields = ("members_count", "level", "people_db_id")
+    readonly_fields = ("members_count", "level", "people_db_id", "parent_link")
     autocomplete_fields = ("parent",)
     fields = (
         "parent",
+        "parent_link",
         "type",
         "name",
         "shortcut",
@@ -50,17 +51,24 @@ class TeamAdmin(SimpleHistoryAdmin):
         )
 
     def get_inlines(self, request, obj=None):
-        if obj and obj.available_roles and not obj.type_config.hide_members:
-            if (
-                self.has_change_permission(request, obj)
-                and not obj.type_config.auto_members
-            ):
-                return (TeamMembershipReadInline, TeamMembershipAddInline)
-            return (TeamMembershipReadInline,)
-        return []
+        inlines = []
+        if obj:
+            inlines.append(ChildTeamsInline)
+            if obj.available_roles and not obj.type_config.hide_members:
+                inlines.append(TeamMembershipReadInline)
+                if (
+                    self.has_change_permission(request, obj)
+                    and not obj.type_config.auto_members
+                ):
+                    inlines.append(TeamMembershipAddInline)
+        return inlines
 
     def get_fields(self, request, obj=None):
         fields = list(super().get_fields(request, obj))
+        if not obj:
+            fields.remove("parent_link")
+            fields.remove("level")
+            fields.remove("is_terminated")
         if obj and obj.type in [Team.KS, Team.MS]:
             fields += ["people_db_id"]
         if obj and obj.available_roles:

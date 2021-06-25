@@ -1,6 +1,8 @@
 import logging
 
 from django.db import models
+from django.urls import reverse
+from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
 from . import config
@@ -147,6 +149,22 @@ class Team(models.Model):
         if self.type == Team.KS:
             return self.name
         raise NotImplementedError("Team.full_name works now only for type KS or MS.")
+
+    # pomocné funkce pro admin
+
+    def change_link(self):
+        url = reverse("admin:organization_team_change", args=(self.id,))
+        return format_html('<a href="{}">{}</a>', url, self.name)
+
+    change_link.short_description = "název"
+
+    def parent_link(self):
+        if self.parent:
+            url = reverse("admin:organization_team_change", args=(self.parent.id,))
+            return format_html('<a href="{}">{}</a>', url, self.parent.name)
+        return "-"
+
+    parent_link.short_description = "nadřazený tým"
 
 
 class TeamMembership(models.Model):
