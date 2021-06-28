@@ -4,11 +4,11 @@ from django.utils.html import format_html
 
 
 class Color:
-    GREEN = "008800"
+    GREEN = "009900"
     ORANGE = "EE8800"
     GREY = "888888"
     DARK_GREY = "333333"
-    BLUE = "0000AA"
+    BLUE = "0000FF"
     PURPLE = "FF0088"
     RED = "AA0000"
 
@@ -21,7 +21,8 @@ class PersonLinkMixin:
     def person_link(self, obj):
         if obj.person:
             return format_html(
-                '<a href="{}">{}</a>',
+                '{} <a href="{}">{}</a>',
+                obj.person.status_mark(),
                 reverse("admin:people_person_change", args=(obj.person.id,)),
                 obj.person,
             )

@@ -72,6 +72,15 @@ class Person(models.Model):
         DEAD: Color.GREY,
     }
 
+    STATUS_MARKS = {
+        PERSON: "○",
+        SUPPORTER: "●",
+        MEMBER: "●",
+        SUSPENDED_MEMBER: "●",
+        SUSPENDED_SUPPORTER: "●",
+        DEAD: "✝",
+    }
+
     NO = "no"
     YES = "yes"
     SCAN = "scan"
@@ -430,13 +439,21 @@ class Person(models.Model):
 
     def colored_status(self):
         return format_html(
-            '<span style="color: #{};">{}</span>',
+            '<span style="color: #{};">{} {}</span>',
             self.STATUS_COLORS[self.status],
+            self.STATUS_MARKS[self.status],
             self.get_status_display(),
         )
 
     colored_status.short_description = "status"
     colored_status.admin_order_field = "status"
+
+    def status_mark(self):
+        return format_html(
+            '<span style="color: #{};">{}</span>',
+            self.STATUS_COLORS[self.status],
+            self.STATUS_MARKS[self.status],
+        )
 
     def forum_link(self):
         if self.forum_id:
