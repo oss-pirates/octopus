@@ -4,12 +4,8 @@ from django.contrib import admin
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import (
-    RELATED_PERSON_SEARCH_FIELDS,
-    Color,
-    ColoredStatusMixin,
-    PersonLinkMixin,
-)
+from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
+from people.search import RELATED_PERSON_SEARCH_FIELDS
 
 from .models import Payment
 

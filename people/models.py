@@ -8,6 +8,7 @@ from taggit.models import ItemBase, TagBase
 from octopus.utils import Color
 from organization.automation import process_team_membership
 
+from .managers import PersonQuerySet
 from .utils import ProxyAwareHistoricalRecords, make_name
 
 NOTE_SUPPORTER_BEGIN = "Splněny podmínky RegP (ověření a přijetí)."
@@ -288,6 +289,8 @@ class Person(models.Model):
     history = ProxyAwareHistoricalRecords(
         inherit=True, table_name="people_historicalperson"
     )
+
+    objects = PersonQuerySet.as_manager()
 
     class Meta:
         verbose_name = "osoba"

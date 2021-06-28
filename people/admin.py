@@ -2,16 +2,11 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import admin
-from django.urls import reverse
 from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import (
-    PERSON_SEARCH_FIELDS,
-    RELATED_PERSON_SEARCH_FIELDS,
-    PersonLinkMixin,
-)
+from octopus.utils import PersonLinkMixin
 
 from .filters import (
     DistrictListFilter,
@@ -32,6 +27,7 @@ from .models import (
     PersonEventSyncProxy,
     SupporterProxy,
 )
+from .search import PERSON_SEARCH_FIELDS, RELATED_PERSON_SEARCH_FIELDS
 
 
 @admin.register(Person)

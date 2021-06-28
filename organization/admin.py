@@ -80,7 +80,7 @@ class TeamAdmin(SimpleHistoryAdmin):
         if not change and obj.type == Team.MS:
             create_default_district_teams(obj)
             messages.success(
-                request, f"Pod {obj.name} byly vytvořeny podřazené týmy MF, PKS a RegP."
+                request, f"Pod {obj.name} byly vytvořeny podřazené týmy MF, PMS a RegP."
             )
 
     def members_count(self, obj):

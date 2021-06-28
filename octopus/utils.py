@@ -2,16 +2,6 @@ from django.conf import settings
 from django.urls import reverse
 from django.utils.html import format_html
 
-PERSON_SEARCH_FIELDS = [
-    "official_first_name",
-    "official_last_name",
-    "display_first_name",
-    "display_last_name",
-    "registration_email",
-    "username",
-]
-RELATED_PERSON_SEARCH_FIELDS = [f"person__{field}" for field in PERSON_SEARCH_FIELDS]
-
 
 class Color:
     GREEN = "008800"

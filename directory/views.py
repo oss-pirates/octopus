@@ -136,6 +136,14 @@ class SearchView(TemplateView):
     paginate_by = 25
     orphans = 3
 
+    SEARCH_FIELDS = (
+        "official_last_name",
+        "official_first_name",
+        "display_last_name",
+        "display_first_name",
+        "username",
+    )
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
@@ -146,20 +154,9 @@ class SearchView(TemplateView):
             form = SearchForm()
 
         if form.is_valid():
-            words = form.cleaned_data["q"].split(" ")
-            condition = reduce(and_, (Q(search__icontains=word) for word in words))
-            search_vector = SearchVector(
-                "official_last_name",
-                "official_first_name",
-                "display_last_name",
-                "display_first_name",
-                "username",
-            )
-            people = (
-                Person.objects.filter(status__in=[Person.MEMBER, Person.SUPPORTER])
-                .annotate(search=search_vector)
-                .filter(condition)
-            )
+            people = Person.objects.filter(
+                status__in=[Person.MEMBER, Person.SUPPORTER]
+            ).simple_search(form.cleaned_data["q"], self.SEARCH_FIELDS)
         else:
             people = Person.objects.none()
 

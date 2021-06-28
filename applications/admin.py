@@ -7,13 +7,9 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import (
-    RELATED_PERSON_SEARCH_FIELDS,
-    Color,
-    ColoredStatusMixin,
-    PersonLinkMixin,
-)
+from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
 from people.models import Person
+from people.search import RELATED_PERSON_SEARCH_FIELDS
 
 from .filters import (
     PersonRegionListFilter,
