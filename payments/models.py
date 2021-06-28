@@ -84,6 +84,7 @@ class Payment(models.Model):
         verbose_name = "platba"
         verbose_name_plural = "platby"
         ordering = ("-date",)
+        permissions = [("can_pair_payments", "Může párovat platby")]
 
     def __str__(self):
         return self.transaction_id
@@ -160,3 +161,10 @@ class Payment(models.Model):
             self.pair_with_person(person, auto=True)
             return True
         return False
+
+    # pomocné funkce pro admin
+
+    def amount_with_currency(self):
+        return f"{self.amount} {self.currency}"
+
+    amount_with_currency.short_description = "částka"

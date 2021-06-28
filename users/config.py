@@ -323,6 +323,7 @@ GROUPS = {
                     "view_personeventsyncproxy",
                     "transfer_person",
                     "add_team",
+                    "can_pair_payments",
                 ]
             ),
             table_column=COL_AO,
@@ -337,6 +338,7 @@ GROUPS = {
             + [
                 "add_paperapplication",
                 "change_paperapplication",
+                "can_pair_payments",
             ],
             table_column=COL_KAS,
         ),

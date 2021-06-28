@@ -1,0 +1,116 @@
+{% extends "admin/base_site.html" %}
+{% load static i18n %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  {{ form.media }}
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
+  &rsaquo; <a href="{% url "admin:app_list" "payments" %}">platby</a>
+  &rsaquo; <a href="{% url "admin:payments_payment_changelist" %}">Platby</a>
+  &rsaquo; <a href="{% url "admin:payments_payment_change" object_id=payment.id %}">{{ payment }}</a>
+  &rsaquo; Párování
+</div>
+{% endblock %}
+
+{% block content %}
+
+<h1>Ruční párování platby</h1>
+
+<div id="content-main">
+  <form method="post">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="errornote">
+      {{ form.non_field_errors }}
+    </div>
+    {% endif %}
+
+    <div>
+      <fieldset class="module aligned">
+
+        <div class="form-row">
+          <div>
+            <label for="">ID transakce</label>
+            <div class="readonly">{{ payment.transaction_id }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Datum platby</label>
+            <div class="readonly">{{ payment.date }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Částka</label>
+            <div class="readonly">{{ payment.amount_with_currency }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Variabilní symbol</label>
+            <div class="readonly">{{ payment.variable_symbol }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Specifický symbol</label>
+            <div class="readonly">{{ payment.specific_symbol }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Zpráva pro příjemce</label>
+            <div class="readonly">{{ payment.recipient_message }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Protiúčet</label>
+            <div class="readonly">{{ payment.account_number_full }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Název účtu</label>
+            <div class="readonly">{{ payment.account_name }}</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="">Uživatelská identifikace</label>
+            <div class="readonly">{{ payment.user_identification }}</div>
+          </div>
+        </div>
+
+        {% for field in form %}
+          {% include "admin/includes/field.html" %}
+        {% endfor %}
+      </fieldset>
+
+      <div class="submit-row">
+        <input type="submit" value="spárovat platbu">
+      </div>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

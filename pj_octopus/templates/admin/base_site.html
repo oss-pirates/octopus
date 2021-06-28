@@ -6,6 +6,11 @@
 <link rel="stylesheet" type="text/css" href="{% static "admin/css/tweaks.css" %}">
 {% endblock %}
 
+{% block extrahead %}
+{{ block.super }}
+<script type="text/javascript" src="{% static "admin/js/vendor/jquery/jquery.js" %}"></script>
+{% endblock %}
+
 {% block welcome-msg %}
 {% get_admin_interface_theme as theme %}
 {% if theme.env_visible_in_header %}<span class="environment-label {{ theme.env_name }}"></span><br>{% endif %}

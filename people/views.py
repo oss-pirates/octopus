@@ -1,6 +1,7 @@
 from dal import autocomplete
 from django.contrib import messages
 from django.shortcuts import redirect
+from django.utils.html import format_html
 from django.views.generic import TemplateView
 from django.views.generic.detail import SingleObjectMixin
 
@@ -118,3 +119,22 @@ class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
         if self.q:
             qs = qs.filter(name__istartswith=self.q)
         return qs
+
+
+class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Person.objects.none()
+        qs = Person.objects.all().select_related("home_team__parent")
+        if self.q:
+            qs = qs.simple_search(self.q)
+        return qs
+
+    def get_result_label(self, item):
+        return format_html(
+            "{} {} &nbsp;|&nbsp; VS {} &nbsp;|&nbsp; {}",
+            item.status_mark(),
+            item,
+            item.forum_id,
+            item.home_team_full_name(),
+        )

@@ -20,6 +20,8 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
         Payment.OUTGOING: Color.GREY,
     }
 
+    change_form_template = "admin/payment_change_form.html"
+
     actions = None
     preserve_filters = True
 
@@ -70,8 +72,7 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
             {
                 "fields": (
                     "date",
-                    "amount",
-                    "currency",
+                    "amount_with_currency",
                     "variable_symbol",
                     "specific_symbol",
                     "recipient_message",
@@ -109,3 +110,13 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
 
     def get_rangefilter_date_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        extra_context = extra_context or {}
+        extra_context["show_pairing_button"] = False
+        if request.user.has_perm("payments.can_pair_payments"):
+            if Payment.objects.filter(id=object_id, status=Payment.NEW).exists():
+                extra_context["show_pairing_button"] = True
+        return super().change_view(
+            request, object_id, form_url, extra_context=extra_context
+        )

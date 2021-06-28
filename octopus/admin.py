@@ -10,8 +10,10 @@ from applications.views import (
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
 )
+from payments.views import PaymentPairingView
 from people.views import (
     PersonActionsView,
+    PersonExtendedAutocomplete,
     ProblemTagAutocomplete,
     SystemTagAutocomplete,
 )
@@ -101,14 +103,25 @@ class OctopusAdminSite(AdminSite):
                 name="person_actions",
             ),
             path(
+                "payment_pairing/<int:id>/",
+                self.admin_view(PaymentPairingView.as_view()),
+                {"admin_site": self},
+                name="payment_pairing",
+            ),
+            path(
                 "_tags/person_system_tags/",
                 SystemTagAutocomplete.as_view(),
-                name="person-system-tags",
+                name="person_system_tags",
             ),
             path(
                 "_tags/person_problem_tags/",
                 ProblemTagAutocomplete.as_view(),
-                name="person-problem-tags",
+                name="person_problem_tags",
+            ),
+            path(
+                "_autocomplete/person_extended/",
+                PersonExtendedAutocomplete.as_view(),
+                name="person_extended_autocomplete",
             ),
         ]
         return urls

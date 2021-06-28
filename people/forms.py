@@ -12,10 +12,10 @@ class HistoryPersonForm(autocomplete.FutureModelForm, HistoryForm):
         model = Person
         widgets = {
             "problem_tags": autocomplete.TaggitSelect2(
-                url="admin:person-problem-tags", attrs={"class": "wide-input"}
+                url="admin:person_problem_tags", attrs={"class": "wide-input"}
             ),
             "system_tags": autocomplete.TaggitSelect2(
-                url="admin:person-system-tags", attrs={"class": "wide-input"}
+                url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
 
@@ -25,10 +25,10 @@ class MemberProxyForm(autocomplete.FutureModelForm, HistoryForm):
         model = MemberProxy
         widgets = {
             "problem_tags": autocomplete.TaggitSelect2(
-                url="admin:person-problem-tags", attrs={"class": "wide-input"}
+                url="admin:person_problem_tags", attrs={"class": "wide-input"}
             ),
             "system_tags": autocomplete.TaggitSelect2(
-                url="admin:person-system-tags", attrs={"class": "wide-input"}
+                url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
 
@@ -38,10 +38,10 @@ class SupporterProxyForm(autocomplete.FutureModelForm, HistoryForm):
         model = SupporterProxy
         widgets = {
             "problem_tags": autocomplete.TaggitSelect2(
-                url="admin:person-problem-tags", attrs={"class": "wide-input"}
+                url="admin:person_problem_tags", attrs={"class": "wide-input"}
             ),
             "system_tags": autocomplete.TaggitSelect2(
-                url="admin:person-system-tags", attrs={"class": "wide-input"}
+                url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
 
@@ -62,7 +62,4 @@ class PersonTransferForm(forms.Form):
 
     class Media:
         css = {"all": ("/static/admin/css/vendor/select2/select2.css",)}
-        js = (
-            "/static/admin/js/vendor/jquery/jquery.js",
-            "/static/admin/js/vendor/select2/select2.full.js",
-        )
+        js = ("/static/admin/js/vendor/select2/select2.full.js",)
