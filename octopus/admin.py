@@ -40,6 +40,7 @@ class OctopusAdminSite(AdminSite):
     site_title = "Chobotnice"
     site_url = None
     index_title = "Vítejte v chobotnici"
+    final_catch_all_view = False
 
     def get_app_list(self, request):
         app_list = super().get_app_list(request)
@@ -52,8 +53,7 @@ class OctopusAdminSite(AdminSite):
         return app_list
 
     def get_urls(self):
-        urls = super().get_urls()
-        urls += [
+        urls = [
             path(
                 "user_groups_change/",
                 self.admin_view(UserGroupsChangeView.as_view()),
@@ -124,4 +124,4 @@ class OctopusAdminSite(AdminSite):
                 name="person_extended_autocomplete",
             ),
         ]
-        return urls
+        return urls + super().get_urls()

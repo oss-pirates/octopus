@@ -34,6 +34,8 @@ FORMAT_MODULE_PATH = ("octopus.formats",)
 DATABASES = {"default": env.db("DATABASE_URL")}
 DATABASES["default"]["ATOMIC_REQUESTS"] = True
 
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+
 # APPS
 # ------------------------------------------------------------------------------
 INSTALLED_APPS = [
@@ -55,9 +57,9 @@ INSTALLED_APPS = [
     "dal",
     "dal_select2",
     "pirates",
+    "pj_octopus.apps.OctopusAdminConfig",
     "shared",
     "octopus",
-    "octopus.apps.OctopusAdminConfig",
     "users",
     "people",
     "organization",
