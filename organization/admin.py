@@ -83,12 +83,10 @@ class TeamAdmin(SimpleHistoryAdmin):
                 request, f"Pod {obj.name} byly vytvořeny podřazené týmy MF, PMS a RegP."
             )
 
+    @admin.display(description="osob v týmu", ordering="members_count")
     def members_count(self, obj):
         if obj.available_roles:
             if obj.suspended_count > 0:
                 return f"{obj.members_count} (+{obj.suspended_count} poz.)"
             return obj.members_count
         return "-"
-
-    members_count.short_description = "osob v týmu"
-    members_count.admin_order_field = "members_count"

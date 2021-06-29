@@ -25,27 +25,21 @@ from .models import (
 
 
 class ExtraFieldsMixin:
+    @admin.display(description="detail")
     def detail_link(self, obj):
         return "detail"
 
-    detail_link.short_description = "detail"
-
+    @admin.display(description="ověřena", boolean=True)
     def is_verified(self, obj):
         return obj.person.is_verified
 
-    is_verified.short_description = "ověřena"
-    is_verified.boolean = True
-
+    @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):
         return obj.team.full_name()
 
-    team_name.short_description = "oblastní sdružení"
-    team_name.admin_order_field = "team"
-
+    @admin.display(description="ID ve fóru")
     def forum_link(self, obj):
         return obj.person.forum_link()
-
-    forum_link.short_description = Person.forum_link.short_description
 
 
 @admin.register(VerificationApplication)
@@ -133,6 +127,7 @@ class VerificationApplicationAdmin(
             return list(fields) + ["process_link"]
         return fields
 
+    @admin.display(description="akce")
     def process_link(self, obj):
         if obj.status == VerificationApplication.NEW:
             if obj.person == self.request.user.person:
@@ -142,8 +137,6 @@ class VerificationApplicationAdmin(
                 reverse("admin:verification_process", args=(obj.id,)),
             )
         return "-"
-
-    process_link.short_description = "akce"
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
@@ -247,6 +240,7 @@ class SupporterApplicationAdmin(
             return list(fields) + ["process_link"]
         return fields
 
+    @admin.display(description="akce")
     def process_link(self, obj):
         if obj.status == SupporterApplication.NEW:
             if self._process_teams is None or obj.team in self._process_teams:
@@ -255,8 +249,6 @@ class SupporterApplicationAdmin(
                     reverse("admin:supporter_application_process", args=(obj.id,)),
                 )
         return "-"
-
-    process_link.short_description = "akce"
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
@@ -389,6 +381,7 @@ class MembershipApplicationAdmin(
 
         return qs
 
+    @admin.display(description="odkaz na zápis či jednání o přijetí")
     def acceptation_link(self, obj):
         if obj.acceptation_url:
             return format_html(
@@ -398,8 +391,7 @@ class MembershipApplicationAdmin(
             )
         return "-"
 
-    acceptation_link.short_description = "odkaz na zápis či jednání o přijetí"
-
+    @admin.display(description="schválena")
     def is_approved_with_link(self, obj):
         if obj.is_approved:
             return format_html('<img src="/static/admin/img/icon-yes.svg">')
@@ -413,8 +405,7 @@ class MembershipApplicationAdmin(
 
         return format_html('<img src="/static/admin/img/icon-no.svg">')
 
-    is_approved_with_link.short_description = "schválena"
-
+    @admin.display(description="potvrzena")
     def is_confirmed_with_link(self, obj):
         if obj.is_confirmed:
             return format_html('<img src="/static/admin/img/icon-yes.svg">')
@@ -427,8 +418,6 @@ class MembershipApplicationAdmin(
                 )
 
         return format_html('<img src="/static/admin/img/icon-no.svg">')
-
-    is_confirmed_with_link.short_description = "potvrzena"
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)

@@ -63,16 +63,14 @@ class TeamMembershipReadInline(admin.TabularInline):
     def get_readonly_fields(self, request, obj=None):
         return self.get_fields(request, obj)
 
+    @admin.display(description="role")
     def role_display(self, obj):
         return obj.get_role_display()
 
-    role_display.short_description = "role"
-
+    @admin.display(description="osoba")
     def person_link(self, obj):
         url = reverse("admin:people_person_change", args=(obj.person.id,))
         return format_html('<a href="{}">{}</a>', url, obj.person)
-
-    person_link.short_description = "osoba"
 
 
 class ChildTeamsInline(admin.TabularInline):

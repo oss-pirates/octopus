@@ -2,6 +2,7 @@ import logging
 from datetime import date
 
 from django.conf import settings
+from django.contrib import admin
 from django.db import models
 from simple_history.models import HistoricalRecords
 
@@ -164,7 +165,6 @@ class Payment(models.Model):
 
     # pomocné funkce pro admin
 
+    @admin.display(description="částka")
     def amount_with_currency(self):
         return f"{self.amount} {self.currency}"
-
-    amount_with_currency.short_description = "částka"

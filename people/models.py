@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib import admin
 from django.db import models
 from django.db.models.functions import Coalesce
 from django.utils.html import format_html
@@ -437,6 +438,7 @@ class Person(models.Model):
 
     # pomocné funkce pro admin
 
+    @admin.display(description="status", ordering="status")
     def colored_status(self):
         return format_html(
             '<span style="color: #{};">{} {}</span>',
@@ -445,9 +447,6 @@ class Person(models.Model):
             self.get_status_display(),
         )
 
-    colored_status.short_description = "status"
-    colored_status.admin_order_field = "status"
-
     def status_mark(self):
         return format_html(
             '<span style="color: #{};">{}</span>',
@@ -455,6 +454,7 @@ class Person(models.Model):
             self.STATUS_MARKS[self.status],
         )
 
+    @admin.display(description="ID ve fóru", ordering="forum_id")
     def forum_link(self):
         if self.forum_id:
             return format_html(
@@ -463,9 +463,6 @@ class Person(models.Model):
                 self.forum_id,
             )
         return "-"
-
-    forum_link.short_description = "ID ve fóru"
-    forum_link.admin_order_field = "forum_id"
 
 
 class MemberProxy(Person):

@@ -1,5 +1,6 @@
 import logging
 
+from django.contrib import admin
 from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
@@ -152,19 +153,17 @@ class Team(models.Model):
 
     # pomocné funkce pro admin
 
+    @admin.display(description="název")
     def change_link(self):
         url = reverse("admin:organization_team_change", args=(self.id,))
         return format_html('<a href="{}">{}</a>', url, self.name)
 
-    change_link.short_description = "název"
-
+    @admin.display(description="nadřazený tým")
     def parent_link(self):
         if self.parent:
             url = reverse("admin:organization_team_change", args=(self.parent.id,))
             return format_html('<a href="{}">{}</a>', url, self.parent.name)
         return "-"
-
-    parent_link.short_description = "nadřazený tým"
 
 
 class TeamMembership(models.Model):

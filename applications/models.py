@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib import admin
 from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
@@ -522,6 +523,7 @@ class MembershipApplication(models.Model):
         paper = PaperApplication.get_for_person(self.person)
         return self.is_approved and paper and paper.status == PaperApplication.VALID
 
+    @admin.display(description="přihláška")
     def paper_application_status(self):
         paper = PaperApplication.get_for_person(self.person)
 
@@ -542,8 +544,6 @@ class MembershipApplication(models.Model):
             reverse("admin:applications_paperapplication_add"),
             self.person.id,
         )
-
-    paper_application_status.short_description = "přihláška"
 
 
 class PaperApplication(models.Model):
@@ -595,8 +595,6 @@ class PaperApplication(models.Model):
             .first()
         )
 
+    @admin.display(description="scan v příloze", boolean=True)
     def has_scan(self):
         return bool(self.scan_file)
-
-    has_scan.short_description = "scan v příloze"
-    has_scan.boolean = True

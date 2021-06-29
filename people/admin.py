@@ -231,6 +231,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
             instance.save()
         formset.save_m2m()
 
+    @admin.display(description="sdružení")
     def team_info(self, obj):
         items = []
         if obj.region:
@@ -239,8 +240,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
             items.append(obj.district.change_link())
         return format_html(" — ".join(items))
 
-    team_info.short_description = "sdružení"
-
+    @admin.display(description="Registrační email")
     def registration_email_link(self, obj):
         return format_html(
             '<a href="mailto:{}" target="_blank">{}</a>',
@@ -248,8 +248,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
             obj.registration_email,
         )
 
-    registration_email_link.short_description = "Registrační email"
-
+    @admin.display(description="Kontaktní email")
     def contact_email_link(self, obj):
         if obj.contact_email:
             return format_html(
@@ -259,8 +258,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
             )
         return "-"
 
-    contact_email_link.short_description = "Kontaktní email"
-
+    @admin.display(description="Keycloak ID")
     def keycloak_id_link(self, obj):
         if obj.keycloak_id:
             return format_html(
@@ -270,8 +268,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 obj.keycloak_id,
             )
         return "-"
-
-    keycloak_id_link.short_description = "Keycloak ID"
 
 
 @admin.register(MemberProxy)

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
@@ -18,6 +19,7 @@ def running_in_test_env():
 
 
 class PersonLinkMixin:
+    @admin.display(description="osoba")
     def person_link(self, obj):
         if obj.person:
             return format_html(
@@ -28,16 +30,12 @@ class PersonLinkMixin:
             )
         return "-"
 
-    person_link.short_description = "osoba"
-
 
 class ColoredStatusMixin:
+    @admin.display(description="status", ordering="status")
     def colored_status(self, obj):
         return format_html(
             '<span style="color: #{};">{}</span>',
             self.STATUS_COLORS[obj.status],
             obj.get_status_display(),
         )
-
-    colored_status.short_description = "status"
-    colored_status.admin_order_field = "status"
