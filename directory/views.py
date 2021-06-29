@@ -156,7 +156,7 @@ class SearchView(TemplateView):
         if form.is_valid():
             people = Person.objects.filter(
                 status__in=[Person.MEMBER, Person.SUPPORTER]
-            ).simple_search(form.cleaned_data["q"], self.SEARCH_FIELDS)
+            ).search(form.cleaned_data["q"], self.SEARCH_FIELDS)
         else:
             people = Person.objects.none()
 

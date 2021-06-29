@@ -5,7 +5,7 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
-from people.search import RELATED_PERSON_SEARCH_FIELDS
+from people.search import related_person_search
 
 from .models import Payment
 
@@ -37,23 +37,12 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
         "created_at",
         "is_paired_automatically",
     )
+
     list_display_links = ("transaction_id",)
+
     list_select_related = ("person",)
+
     list_filter = (("date", DateRangeFilter), "status", "is_paired_automatically")
-    search_fields = RELATED_PERSON_SEARCH_FIELDS + [
-        "transaction_id__exact",
-        "variable_symbol__exact",
-        "specific_symbol__exact",
-        "account_number_full__exact",
-        "recipient_message",
-        "account_name",
-        "bank_name",
-        "user_identification",
-        "comment",
-        "specification",
-        "executor",
-        "reference",
-    ]
 
     fieldsets = (
         (
@@ -107,6 +96,28 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
             },
         ),
     )
+
+    search_fields = [
+        "transaction_id__exact",
+        "variable_symbol__exact",
+        "specific_symbol__exact",
+        "account_number_full__exact",
+        "recipient_message",
+        "account_name",
+        "bank_name",
+        "user_identification",
+        "comment",
+        "specification",
+        "executor",
+        "reference",
+    ]
+
+    def get_search_results(self, request, queryset, search_term):
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
+        )
+        qs |= related_person_search(queryset.all(), search_term)
+        return qs, may_have_duplicates
 
     def get_rangefilter_date_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)

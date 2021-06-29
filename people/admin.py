@@ -27,7 +27,7 @@ from .models import (
     PersonEventSyncProxy,
     SupporterProxy,
 )
-from .search import PERSON_SEARCH_FIELDS, RELATED_PERSON_SEARCH_FIELDS
+from .search import related_person_search
 
 
 @admin.register(Person)
@@ -67,8 +67,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "can_be_contacted",
         ProblemTagListFilter,
     )
-
-    search_fields = PERSON_SEARCH_FIELDS
 
     fieldsets = (
         (
@@ -195,6 +193,13 @@ class PeopleAdmin(SimpleHistoryAdmin):
     )
 
     inlines = (PersonEventInline,)
+
+    # to show search box
+    search_fields = ["id"]
+
+    def get_search_results(self, request, queryset, search_term):
+        queryset = queryset.search(search_term)
+        return queryset, False
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -341,7 +346,12 @@ class PersonEventAdmin(admin.ModelAdmin, PersonLinkMixin):
     )
     list_filter = (("date", DateRangeFilter), "event", "is_auto")
 
-    search_fields = RELATED_PERSON_SEARCH_FIELDS
+    # to show search box
+    search_fields = ["id"]
+
+    def get_search_results(self, request, queryset, search_term):
+        queryset = related_person_search(queryset, search_term)
+        return queryset, False
 
     def has_add_permission(self, request):
         return False

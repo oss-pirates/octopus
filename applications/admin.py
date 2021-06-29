@@ -9,7 +9,7 @@ from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
 from people.models import Person
-from people.search import RELATED_PERSON_SEARCH_FIELDS
+from people.search import related_person_search
 
 from .filters import (
     PersonRegionListFilter,
@@ -60,7 +60,9 @@ class VerificationApplicationAdmin(
 
     actions = None
     preserve_filters = True
+
     history_list_display = ("colored_status",)
+
     list_display = (
         "detail_link",
         "colored_status",
@@ -72,15 +74,18 @@ class VerificationApplicationAdmin(
         "created_at",
         "changed_at",
     )
+
     list_display_links = ("detail_link",)
+
     list_select_related = ("person", "team__parent", "created_by", "approved_by")
+
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
         TeamRegionListFilter,
         TeamDistrictListFilter,
     )
-    search_fields = RELATED_PERSON_SEARCH_FIELDS
+
     fields = (
         "colored_status",
         "created_by",
@@ -91,7 +96,15 @@ class VerificationApplicationAdmin(
         "approved_by",
         "changed_at",
     )
+
     readonly_fields = fields
+
+    # to show search box
+    search_fields = ["id"]
+
+    def get_search_results(self, request, queryset, search_term):
+        queryset = related_person_search(queryset, search_term)
+        return queryset, False
 
     def get_queryset(self, request):
         # poznačíme si request kvůli generování process_link
@@ -148,7 +161,9 @@ class SupporterApplicationAdmin(
 
     actions = None
     preserve_filters = True
+
     history_list_display = ("colored_status",)
+
     list_display = (
         "detail_link",
         "colored_status",
@@ -161,15 +176,18 @@ class SupporterApplicationAdmin(
         "created_at",
         "changed_at",
     )
+
     list_display_links = ("detail_link",)
+
     list_select_related = ("person", "team__parent", "created_by", "approved_by")
+
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
         TeamRegionListFilter,
         TeamDistrictListFilter,
     )
-    search_fields = RELATED_PERSON_SEARCH_FIELDS
+
     fields = (
         "colored_status",
         "created_by",
@@ -181,7 +199,15 @@ class SupporterApplicationAdmin(
         "approved_by",
         "changed_at",
     )
+
     readonly_fields = fields
+
+    # to show search box
+    search_fields = ["id"]
+
+    def get_search_results(self, request, queryset, search_term):
+        queryset = related_person_search(queryset, search_term)
+        return queryset, False
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -249,7 +275,9 @@ class MembershipApplicationAdmin(
 
     actions = None
     preserve_filters = True
+
     history_list_display = ("colored_status",)
+
     list_display = (
         "detail_link",
         "colored_status",
@@ -265,15 +293,18 @@ class MembershipApplicationAdmin(
         "created_at",
         "changed_at",
     )
+
     list_display_links = ("detail_link",)
+
     list_select_related = ("person", "team__parent", "created_by", "approved_by")
+
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
         TeamRegionListFilter,
         TeamDistrictListFilter,
     )
-    search_fields = RELATED_PERSON_SEARCH_FIELDS
+
     fieldsets = (
         (
             None,
@@ -318,6 +349,13 @@ class MembershipApplicationAdmin(
             },
         ),
     )
+
+    # to show search box
+    search_fields = ["id"]
+
+    def get_search_results(self, request, queryset, search_term):
+        queryset = related_person_search(queryset, search_term)
+        return queryset, False
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -425,7 +463,13 @@ class PaperApplicationAdmin(
     )
     autocomplete_fields = ("person",)
     list_filter = (("created_at", DateRangeFilter), "status", PersonRegionListFilter)
-    search_fields = RELATED_PERSON_SEARCH_FIELDS
+
+    # to show search box
+    search_fields = ["id"]
+
+    def get_search_results(self, request, queryset, search_term):
+        queryset = related_person_search(queryset, search_term)
+        return queryset, False
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

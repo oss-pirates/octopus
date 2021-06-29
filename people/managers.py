@@ -1,6 +1,6 @@
 from django.db.models import QuerySet
 
-from .search import person_simple_search
+from .search import person_search
 
 
 class PersonQuerySet(QuerySet):
@@ -9,5 +9,5 @@ class PersonQuerySet(QuerySet):
         objects = PersonQuerySet.as_manager()
     """
 
-    def simple_search(self, query_string, fields=None):
-        return person_simple_search(self, query_string, fields)
+    def search(self, query_string, fields=None):
+        return person_search(self, query_string, fields)

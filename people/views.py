@@ -127,7 +127,7 @@ class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
             return Person.objects.none()
         qs = Person.objects.all().select_related("home_team__parent")
         if self.q:
-            qs = qs.simple_search(self.q)
+            qs = qs.search(self.q)
         return qs
 
     def get_result_label(self, item):
