@@ -103,8 +103,6 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
 
 class SystemTagAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        if not self.request.user.is_authenticated:
-            return SystemTag.objects.none()
         qs = SystemTag.objects.all()
         if self.q:
             qs = qs.filter(name__istartswith=self.q)
@@ -113,8 +111,6 @@ class SystemTagAutocomplete(autocomplete.Select2QuerySetView):
 
 class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        if not self.request.user.is_authenticated:
-            return ProblemTag.objects.none()
         qs = ProblemTag.objects.all()
         if self.q:
             qs = qs.filter(name__istartswith=self.q)
@@ -123,8 +119,6 @@ class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
 
 class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        if not self.request.user.is_authenticated:
-            return Person.objects.none()
         qs = Person.objects.all().select_related("home_team__parent")
         if self.q:
             qs = qs.search(self.q)

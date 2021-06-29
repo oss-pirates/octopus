@@ -52,76 +52,56 @@ class OctopusAdminSite(AdminSite):
                 app["models"].sort(key=partial(models_sort, priority_list))
         return app_list
 
+    def make_url(self, url, view_class, name):
+        return path(
+            url, self.admin_view(view_class.as_view()), {"admin_site": self}, name=name
+        )
+
     def get_urls(self):
         urls = [
-            path(
-                "user_groups_change/",
-                self.admin_view(UserGroupsChangeView.as_view()),
-                {"admin_site": self},
-                name="user_groups_change",
+            self.make_url(
+                "user_groups_change/", UserGroupsChangeView, "user_groups_change"
             ),
-            path(
-                "help/",
-                self.admin_view(HelpView.as_view()),
-                {"admin_site": self},
-                name="help",
-            ),
-            path(
-                "ldap_groups/",
-                self.admin_view(LDAPGroupsView.as_view()),
-                {"admin_site": self},
-                name="ldap_groups",
-            ),
-            path(
+            self.make_url("help/", HelpView, "help"),
+            self.make_url("ldap_groups/", LDAPGroupsView, "ldap_groups"),
+            self.make_url(
                 "verification_process/<int:id>/",
-                self.admin_view(VerificationApplicationProcessView.as_view()),
-                {"admin_site": self},
-                name="verification_process",
+                VerificationApplicationProcessView,
+                "verification_process",
             ),
-            path(
+            self.make_url(
                 "supporter_application_process/<int:id>/",
-                self.admin_view(SupporterApplicationProcessView.as_view()),
-                {"admin_site": self},
-                name="supporter_application_process",
+                SupporterApplicationProcessView,
+                "supporter_application_process",
             ),
-            path(
+            self.make_url(
                 "membership_application_process/<int:id>/",
-                self.admin_view(MembershipApplicationProcessView.as_view()),
-                {"admin_site": self},
-                name="membership_application_process",
+                MembershipApplicationProcessView,
+                "membership_application_process",
             ),
-            path(
+            self.make_url(
                 "membership_application_confirm/<int:id>/",
-                self.admin_view(MembershipApplicationConfirmView.as_view()),
-                {"admin_site": self},
-                name="membership_application_confirm",
+                MembershipApplicationConfirmView,
+                "membership_application_confirm",
             ),
-            path(
-                "person_actions/<int:pk>/",
-                self.admin_view(PersonActionsView.as_view()),
-                {"admin_site": self},
-                name="person_actions",
+            self.make_url(
+                "person_actions/<int:pk>/", PersonActionsView, "person_actions"
             ),
-            path(
-                "payment_pairing/<int:id>/",
-                self.admin_view(PaymentPairingView.as_view()),
-                {"admin_site": self},
-                name="payment_pairing",
+            self.make_url(
+                "payment_pairing/<int:id>/", PaymentPairingView, "payment_pairing"
             ),
-            path(
-                "_tags/person_system_tags/",
-                SystemTagAutocomplete.as_view(),
-                name="person_system_tags",
+            self.make_url(
+                "_tags/person_system_tags/", SystemTagAutocomplete, "person_system_tags"
             ),
-            path(
+            self.make_url(
                 "_tags/person_problem_tags/",
-                ProblemTagAutocomplete.as_view(),
-                name="person_problem_tags",
+                ProblemTagAutocomplete,
+                "person_problem_tags",
             ),
-            path(
+            self.make_url(
                 "_autocomplete/person_extended/",
-                PersonExtendedAutocomplete.as_view(),
-                name="person_extended_autocomplete",
+                PersonExtendedAutocomplete,
+                "person_extended_autocomplete",
             ),
         ]
         return urls + super().get_urls()
