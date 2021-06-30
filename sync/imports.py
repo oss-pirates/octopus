@@ -1,6 +1,7 @@
 import logging
 from datetime import datetime
 
+from organization.models import Team
 from people.models import Person, PersonEvent
 
 logger = logging.getLogger()
@@ -56,6 +57,15 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
         logger.warning("Email not verified in Keycloak for username '%s'.", username)
         return None
 
+    # získání home team dle skupin na fóru
+
+    forum_group_ids = forum.get_user_groups(forum_user.user_id)
+    team = Team.objects.filter(
+        forum_id__in=forum_group_ids,
+        type__in=[Team.KF, Team.MF, Team.KS_REGP, Team.MS_REGP],
+    ).first()
+    home_team = team.parent if team else None
+
     # uložení do DB
 
     person = Person()
@@ -63,6 +73,7 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
     person.forum_id = forum_user.user_id
     person.username = forum_user.username
     person.registration_email = forum_user.user_email
+    person.home_team = home_team
 
     person.keycloak_id = key_user.id
     if key_user.first_name != "Pirát":

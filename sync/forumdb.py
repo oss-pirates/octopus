@@ -49,3 +49,10 @@ class ForumDB(ExecuteMixin):
             self.phpbb_user_group.c.user_pending == 0,
         )
         return [row[0] for row in self.fetchall(statement)]
+
+    def get_user_groups(self, id):
+        statement = select(self.phpbb_user_group.c.group_id).where(
+            self.phpbb_user_group.c.user_id == id,
+            self.phpbb_user_group.c.user_pending == 0,
+        )
+        return [row[0] for row in self.fetchall(statement)]

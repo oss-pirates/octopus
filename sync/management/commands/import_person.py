@@ -28,6 +28,7 @@ class Command(BaseCommand):
             person = import_person(keycloak, forum, username=username)
             if person:
                 self.stdout.write(" + imported")
+                person.system_tags.add("manual import")
             else:
                 self.stdout.write(" - import failed")
 
