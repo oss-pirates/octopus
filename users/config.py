@@ -338,7 +338,6 @@ GROUPS = {
             + [
                 "add_paperapplication",
                 "change_paperapplication",
-                "can_pair_payments",
             ],
             table_column=COL_KAS,
         ),
