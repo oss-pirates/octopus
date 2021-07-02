@@ -275,6 +275,11 @@ teams_persmissions = [
     "delete_teammembership",
 ]
 
+email_template_permissions = [
+    "add_emailtemplate",
+    "change_emailtemplate",
+]
+
 
 ###############################################################################
 # Konfigurace Django Group pro oprávnění
@@ -292,6 +297,7 @@ GROUPS = {
             permissions=(
                 default_permissions
                 + teams_persmissions
+                + email_template_permissions
                 + [
                     "add_theme",
                     "view_theme",
@@ -312,6 +318,7 @@ GROUPS = {
             permissions=(
                 default_permissions
                 + teams_persmissions
+                + email_template_permissions
                 + [
                     "add_personevent",
                     "process_verification",
