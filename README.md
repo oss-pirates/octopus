@@ -12,6 +12,7 @@ Aplikace na správu lidí a organizační struktury Pirátské strany.
     .
     ├── applications    = app na žádosti o ověření, členství, atd.
     ├── directory       = app na web adresáře
+    ├── notifications   = app na emailové a jiné notifikace
     ├── octopus         = app na admin rozhraní chobotnice
     ├── onboarding      = app na web nalodění
     ├── organization    = app na týmy a skupiny

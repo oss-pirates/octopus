@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "sync",
     "payments",
     "profiles",
+    "notifications",
     "onboarding",
     "directory",
     # must be after onboarding so we can override widget template
