@@ -4,25 +4,25 @@
 #
 #    pip-compile dev.in
 #
-asgiref==3.4.0
+asgiref==3.4.1
     # via django
 attrs==21.2.0
     # via pytest
 coverage==5.5
     # via pytest-cov
-django-debug-toolbar==3.2.1
+django-debug-toolbar==3.2.2
     # via -r dev.in
-django==3.2.4
+django==3.2.6
     # via django-debug-toolbar
 factory-boy==3.2.0
     # via pytest-factoryboy
-faker==8.8.2
+faker==8.11.0
     # via factory-boy
 inflection==0.5.1
     # via pytest-factoryboy
 iniconfig==1.1.1
     # via pytest
-packaging==20.9
+packaging==21.0
     # via
     #   pytest
     #   pytest-sugar
@@ -50,7 +50,7 @@ pytest==6.2.4
     #   pytest-factoryboy
     #   pytest-mock
     #   pytest-sugar
-python-dateutil==2.8.1
+python-dateutil==2.8.2
     # via faker
 pytz==2021.1
     # via django
