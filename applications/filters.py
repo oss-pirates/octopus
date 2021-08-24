@@ -1,6 +1,7 @@
 from django.db.models import Q
 
-from people.filters import NONE, DistrictListFilter, RegionListFilter
+from organization.models import Team
+from people.filters import NO_TEAM_LABEL, NONE, DistrictListFilter, RegionListFilter
 
 
 class PersonRegionListFilter(RegionListFilter):
@@ -24,10 +25,35 @@ class TeamRegionListFilter(RegionListFilter):
 
 
 class TeamDistrictListFilter(DistrictListFilter):
+    def lookups(self, request, model_admin):
+        config = request.user.get_active_group_config()
+        choices = None
+
+        if "region" in request.GET:
+            region_id = request.GET["region"]
+            if region_id != NONE:
+                choices = Team.objects.filter(type=Team.MS, parent_id=region_id)
+
+        elif config.limit_by_region:
+            regions = config.get_user_regions(request.user)
+            if len(regions) == 1:
+                choices = Team.objects.filter(type=Team.MS, parent=regions[0])
+
+        # u žádostí vidí všichni celé KS, proto vždy přidáváme filtr na MS
+        elif config.limit_by_district:
+            districts = config.get_user_districts(request.user)
+            regions = [d.parent for d in districts]
+            choices = Team.objects.filter(type=Team.MS, parent__in=regions)
+
+        if choices:
+            return list(choices.values_list("id", "name")) + [(NONE, NO_TEAM_LABEL)]
+
+        return []
+
     def queryset(self, request, queryset):
         if self.value():
             if self.value() == NONE:
-                return queryset.filter(team_id__isnull=True)
+                return queryset.filter(team__type=Team.KS)
             # při přepínání region tu zůstane ID district z jiného kraje
             available = [str(ch[0]) for ch in self.lookups(request, None)]
             if self.value() in available:
