@@ -65,6 +65,10 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     def get_fields(self, request, obj=None):
         fields = list(super().get_fields(request, obj))
+        if not (
+            self.has_change_permission(request) or self.has_add_permission(request)
+        ):
+            fields.remove("parent")
         if not obj:
             fields.remove("parent_link")
             fields.remove("level")

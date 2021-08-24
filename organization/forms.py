@@ -10,7 +10,8 @@ class HistoryTeamForm(HistoryForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["parent"].required = True
+        if "parent" in self.fields:
+            self.fields["parent"].required = True
 
     def clean(self):
         cleaned_data = super().clean()
