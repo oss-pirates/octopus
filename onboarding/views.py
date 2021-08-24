@@ -92,7 +92,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
         district_initial_option = (None, "--- vyberte místní sdružení ---")
         district_none_option = (
             HomeTeamForm.NO_DISTRICT,
-            "nebydlím v oblasti kde působí místní sdružení",
+            "nechci si zvolit místní sdružení",
         )
 
         context["js_districts"] = json.dumps(districts)
