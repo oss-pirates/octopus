@@ -9,7 +9,7 @@ from applications.tests.factories import (
     SupporterApplicationFactory,
     VerificationApplicationFactory,
 )
-from notifications.tests.factories import EmailTemplateFactory
+from notifications.tests.factories import EmailTemplateFactory, NotificationFactory
 from organization.models import Team
 from organization.tests.factories import TeamFactory, TeamMembershipFactory
 from payments.tests.factories import PaymentFactory
@@ -18,6 +18,7 @@ from users.tests.factories import UserFactory
 
 register(EmailTemplateFactory)
 register(MembershipApplicationFactory)
+register(NotificationFactory)
 register(PaymentFactory)
 register(PersonEventFactory)
 register(PersonFactory)

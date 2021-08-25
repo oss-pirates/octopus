@@ -1,5 +1,7 @@
+from django.core.mail import EmailMessage
 from django.db import models
 from django.template import engines
+from django.utils.timezone import now
 from simple_history.models import HistoricalRecords
 
 
@@ -56,3 +58,54 @@ class EmailTemplate(models.Model):
         django_engine = engines["django"]
         template = django_engine.from_string(self.body)
         return template.render(context)
+
+
+class Notification(models.Model):
+    EMAIL = "email"
+    TYPE_CHOICES = ((EMAIL, "email"),)
+
+    type = models.CharField(
+        "typ", max_length=20, choices=TYPE_CHOICES, default=EMAIL, db_index=True
+    )
+    created_at = models.DateTimeField("vytvořena", auto_now_add=True)
+    sent_at = models.DateTimeField("odeslána", null=True, blank=True)
+    body = models.TextField("obsah")
+    subject = models.CharField("předmět", max_length=255, null=True, blank=True)
+    recipient = models.CharField("příjemce", max_length=255, null=True, blank=True)
+    copy_recipient = models.CharField(
+        "příjemce kopie", max_length=255, null=True, blank=True
+    )
+    hidden_recipient = models.CharField(
+        "příjemce skryté kopie", max_length=255, null=True, blank=True
+    )
+    is_html = models.BooleanField("formát HTML", default=False)
+
+    class Meta:
+        verbose_name = "notifikace"
+        verbose_name_plural = "notifikace"
+        ordering = ("-created_at",)
+
+    def send(self):
+        """
+        Returns True on success.
+        """
+        if self.type == Notification.EMAIL:
+            success = self._send_email()
+            if success:
+                self.sent_at = now()
+                self.save()
+            return success
+        raise NotImplementedError()
+
+    def _send_email(self):
+        msg = EmailMessage(
+            subject=self.subject,
+            body=self.body,
+            to=self.recipient.split(",") if self.recipient else [],
+            cc=self.copy_recipient.split(",") if self.copy_recipient else [],
+            bcc=self.hidden_recipient.split(",") if self.hidden_recipient else [],
+        )
+        if self.is_html:
+            msg.content_subtype = "html"
+        status = msg.send()
+        return status == 1

@@ -1,7 +1,7 @@
 from factory import Faker
 from factory.django import DjangoModelFactory
 
-from ..models import EmailTemplate
+from ..models import EmailTemplate, Notification
 
 
 class EmailTemplateFactory(DjangoModelFactory):
@@ -11,3 +11,12 @@ class EmailTemplateFactory(DjangoModelFactory):
 
     class Meta:
         model = EmailTemplate
+
+
+class NotificationFactory(DjangoModelFactory):
+    subject = "Test email"
+    body = "Test body."
+    recipient = "test@localhost"
+
+    class Meta:
+        model = Notification
