@@ -436,6 +436,16 @@ class Person(models.Model):
             f"{related_name}__id",
         ]
 
+    def payment_instructions(self):
+        return {
+            "last_payment": self.last_payment,
+            "next_payment": self.next_payment,
+            "variable_symbol": self.forum_id,
+            "specific_symbol": self.region.people_db_id,
+            "note": f"členský příspěvek, {self.display_name}, {self.region}",
+            "account_number": settings.PAYMENTS_ACCOUNT_NUMBER,
+        }
+
     # pomocné funkce pro admin
 
     @admin.display(description="status", ordering="status")

@@ -222,8 +222,11 @@ LIDE_DB_DSN = env.str("LIDE_DB_DSN", default="")
 
 FIO_TOKEN = env.str("FIO_TOKEN", default="")
 
+PAYMENTS_ACCOUNT_NUMBER = "2600643105/2010"
 # minimální částka pro párování plateb
 PAYMENTS_MIN_AMOUNT = 200
+# doba kdy má být odesláno upozornění na blížící se platbu
+PAYMENT_NOTIFICATION_DAYS = 14
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 KEYCLOAK_PROFILE_URL = (

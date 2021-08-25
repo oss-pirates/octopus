@@ -15,7 +15,7 @@
   <p>Vaše údaje pro <a href="https://wiki.pirati.cz/fo/navody/prispevek">platbu členského příspěvku</a>:</p>
 </div>
 
-{% include "onboarding/_payment_instructions.html" with person=object %}
+{% include "onboarding/_payment_instructions.html" with payment_instructions=object.payment_instructions %}
 
 <h3 class="head-xs mt-6 mb-4">Informace o platbě</h3>
 <table class="table table--bordered table--condensed my-3 content-block">

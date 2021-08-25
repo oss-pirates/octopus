@@ -1,8 +1,8 @@
 <table class="table table--bordered table--condensed my-3 content-block">
   <tbody>
-    <tr><td>Číslo účtu</td><td>2600643105/2010</td></tr>
-    <tr><td>Variabilní symbol</td><td>{{ person.forum_id }}</td></tr>
-    <tr><td>Specifický symbol</td><td>{{ person.region.people_db_id }}</td></tr>
-    <tr><td>Poznámka pro příjemce</td><td>členský příspěvek, {{ person.display_name }}, {{ person.region }}</td></tr>
+    <tr><td>Číslo účtu</td><td>{{ payment_instructions.account_number }}</td></tr>
+    <tr><td>Variabilní symbol</td><td>{{ payment_instructions.variable_symbol }}</td></tr>
+    <tr><td>Specifický symbol</td><td>{{ payment_instructions.specific_symbol }}</td></tr>
+    <tr><td>Poznámka pro příjemce</td><td>{{ payment_instructions.note }}</td></tr>
   </tbody>
 </table>

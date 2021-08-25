@@ -217,7 +217,7 @@ $(function () {
         {% elif membership_application.status == membership_application.APPROVED or membership_application.status == membership_application.DONE %}
           <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
           <p>Pokyny k platbě členského příspěvku:</p>
-          {% include "onboarding/_payment_instructions.html" with person=user.person %}
+          {% include "onboarding/_payment_instructions.html" with payment_instructions=user.person.payment_instructions %}
         {% endif %}
       </div>
     </div>
