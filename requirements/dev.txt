@@ -16,8 +16,10 @@ django==3.2.6
     # via django-debug-toolbar
 factory-boy==3.2.0
     # via pytest-factoryboy
-faker==8.11.0
+faker==8.12.1
     # via factory-boy
+freezegun==1.1.0
+    # via pytest-freezegun
 inflection==0.5.1
     # via pytest-factoryboy
 iniconfig==1.1.1
@@ -38,6 +40,8 @@ pytest-django==4.4.0
     # via -r dev.in
 pytest-factoryboy==2.1.0
     # via -r dev.in
+pytest-freezegun==0.4.2
+    # via -r dev.in
 pytest-mock==3.6.1
     # via -r dev.in
 pytest-sugar==0.9.4
@@ -48,10 +52,13 @@ pytest==6.2.4
     #   pytest-cov
     #   pytest-django
     #   pytest-factoryboy
+    #   pytest-freezegun
     #   pytest-mock
     #   pytest-sugar
 python-dateutil==2.8.2
-    # via faker
+    # via
+    #   faker
+    #   freezegun
 pytz==2021.1
     # via django
 six==1.16.0
