@@ -278,6 +278,7 @@ class MembershipApplicationAdmin(
         "is_verified",
         "paper_application_status",
         "is_approved_with_link",
+        "has_payment",
         "is_confirmed_with_link",
         "team_name",
         "created_by",
@@ -308,6 +309,7 @@ class MembershipApplicationAdmin(
                     "is_verified",
                     "team_name",
                     "paper_application_status",
+                    "has_payment",
                 ),
             },
         ),
@@ -418,6 +420,10 @@ class MembershipApplicationAdmin(
                 )
 
         return format_html('<img src="/static/admin/img/icon-no.svg">')
+
+    @admin.display(description="platba", boolean=True)
+    def has_payment(self, obj):
+        return obj.person.last_payment is not None
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
