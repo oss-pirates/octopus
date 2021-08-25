@@ -1,0 +1,39 @@
+import pytest
+
+pytestmark = pytest.mark.django_db
+
+from ..models import Person
+
+
+@pytest.fixture
+def people(person_factory):
+    return {
+        "person": person_factory(status=Person.PERSON),
+        "supporter": person_factory(status=Person.SUPPORTER),
+        "member": person_factory(status=Person.MEMBER),
+        "suspended_member": person_factory(status=Person.SUSPENDED_MEMBER),
+        "suspended_supporter": person_factory(status=Person.SUSPENDED_SUPPORTER),
+        "dead": person_factory(status=Person.DEAD),
+    }
+
+
+def test_person__members_like(people):
+    assert set(Person.objects.members_like()) == {
+        people["member"],
+        people["suspended_member"],
+    }
+
+
+def test_person__supporters_like(people):
+    assert set(Person.objects.supporters_like()) == {
+        people["supporter"],
+        people["suspended_supporter"],
+    }
+
+
+def test_person__members(people):
+    assert set(Person.objects.members()) == {people["member"]}
+
+
+def test_person__supporters(people):
+    assert set(Person.objects.supporters()) == {people["supporter"]}
