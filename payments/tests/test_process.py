@@ -1,0 +1,108 @@
+from datetime import date, datetime
+
+import pytest
+import pytz
+from django.conf import settings
+
+pytestmark = pytest.mark.django_db
+
+from notifications.models import EmailTemplate, Notification
+from organization.models import Team
+from people.models import Person, PersonEvent
+from people.tests.test_events_scenarios import create_member
+
+from ..process import people_to_be_notified, process_payment_notification
+
+
+def dttm(*args):
+    return datetime(*args, tzinfo=pytz.UTC)
+
+
+@pytest.mark.freeze_time("2020-06-10")
+def test_people_to_be_notified__filtered_by_timeframe(person_factory):
+    person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 9))
+    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 10))
+    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 24))
+    person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 25))
+    assert set(people_to_be_notified()) == {p1, p2}
+
+
+@pytest.mark.freeze_time("2020-06-10")
+def test_people_to_be_notified__filtered_members(person_factory):
+    person_factory(status=Person.SUPPORTER, next_payment=dttm(2020, 6, 15))
+    person_factory(status=Person.DEAD, next_payment=dttm(2020, 6, 15))
+    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 15))
+    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=dttm(2020, 6, 15))
+    assert set(people_to_be_notified()) == {p1, p2}
+
+
+@pytest.mark.freeze_time("2020-06-10")
+def test_people_to_be_notified__already_notified(
+    person_factory, person_event_factory, date_gen
+):
+    p1 = person_factory(next_payment=dttm(2020, 6, 15))
+    create_member(p1, person_event_factory, date_gen)
+    person_event_factory(
+        person=p1, date=date(2020, 6, 5), event=PersonEvent.PAYMENT_NOTIFICATION
+    )
+    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 15))
+    assert set(people_to_be_notified()) == {p2}
+
+
+@pytest.mark.freeze_time("2020-8-1")
+def test_process_payment_notification(
+    teams_set,
+    person_factory,
+    person_event_factory,
+    date_gen,
+    email_template_factory,
+    mailoutbox,
+    snapshot,
+):
+    # prepare person
+    teams_set["ks_a"].people_db_id = 42
+    teams_set["ks_a"].save()
+    person = person_factory(
+        next_payment=dttm(2020, 8, 10), home_team=teams_set["ks_a"], forum_id=666
+    )
+    create_member(person, person_event_factory, date_gen)
+    # prepare email template
+    body = """
+    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
+    next: {{ next_payment|date:"d.m.Y" }}
+    acccount: {{ account_number }}
+    variable: {{ variable_symbol }}
+    specific: {{ specific_symbol }}
+    note: "{{ note }}"
+    """
+    template = email_template_factory(
+        type=EmailTemplate.PAYMENT_NOTIFICATION, body=body
+    )
+
+    process_payment_notification(person)
+
+    # check notification
+    notification = Notification.objects.get(
+        type=Notification.EMAIL,
+        recipient=person.registration_email,
+        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
+        subject=template.subject,
+    )
+    assert notification.sent_at == dttm(2020, 8, 1)
+    # check person event
+    assert PersonEvent.objects.filter(
+        person=person,
+        event=PersonEvent.PAYMENT_NOTIFICATION,
+        date=date(2020, 8, 1),
+        is_auto=True,
+    ).exists()
+    # check sent email
+    assert len(mailoutbox) == 1
+    msg = mailoutbox[0]
+    assert msg.subject == notification.subject
+    assert msg.body == notification.body
+    assert msg.from_email == settings.DEFAULT_FROM_EMAIL
+    assert list(msg.to) == [notification.recipient]
+    assert list(msg.cc) == []
+    assert list(msg.bcc) == [settings.DEFAULT_FROM_EMAIL]
+    snapshot.assert_match(msg.body)

@@ -102,6 +102,9 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 * `clearsessions` - maže expirované sessions (denně až týdně)
 * `clean_duplicate_history --auto` - maže duplicitní záznamy v historii, viz
   dokumentace [django-simple-history](https://django-simple-history.readthedocs.io/en/latest/utils.html)
+* `fetch_payments` - stahuje platby členských příspěvků z API Fio banky
+* `process_payments` - zpracovává notifikace a události plateb
+* `send_notifications` - odesílá notifikace (jejichž odeslání selhalo)
 
 ### Téma pro admin
 
