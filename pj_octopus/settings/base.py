@@ -227,6 +227,10 @@ PAYMENTS_ACCOUNT_NUMBER = "2600643105/2010"
 PAYMENTS_MIN_AMOUNT = 200
 # doba kdy má být odesláno upozornění na blížící se platbu
 PAYMENT_NOTIFICATION_DAYS = 14
+# doba kdy má být odeslána upomínka na splatnost platby
+PAYMENT_REMINDER_DAYS = 7
+# doba po které bude pozastaveno členství pro nezaplacení
+PAYMENT_SUSPENSION_DAYS = 14
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 KEYCLOAK_PROFILE_URL = (

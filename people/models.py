@@ -437,12 +437,18 @@ class Person(models.Model):
         ]
 
     def payment_instructions(self):
+        if self.region:
+            specific_symbol = self.region.people_db_id
+            note = f"členský příspěvek, {self.display_name}, {self.region}"
+        else:
+            specific_symbol = 0
+            note = f"členský příspěvek, {self.display_name}"
         return {
             "last_payment": self.last_payment,
             "next_payment": self.next_payment,
             "variable_symbol": self.forum_id,
-            "specific_symbol": self.region.people_db_id,
-            "note": f"členský příspěvek, {self.display_name}, {self.region}",
+            "specific_symbol": specific_symbol,
+            "note": note,
             "account_number": settings.PAYMENTS_ACCOUNT_NUMBER,
         }
 

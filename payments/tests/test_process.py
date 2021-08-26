@@ -11,7 +11,12 @@ from organization.models import Team
 from people.models import Person, PersonEvent
 from people.tests.test_events_scenarios import create_member
 
-from ..process import people_to_be_notified, process_payment_notification
+from ..process import (
+    people_to_be_notified,
+    people_to_be_reminded,
+    process_payment_notification,
+    process_payment_reminder,
+)
 
 
 def dttm(*args):
@@ -49,6 +54,36 @@ def test_people_to_be_notified__already_notified(
     assert set(people_to_be_notified()) == {p2}
 
 
+@pytest.mark.freeze_time("2020-07-17")
+def test_people_to_be_reminded__filtered_by_timeframe(person_factory):
+    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 1))
+    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 10))
+    person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 11))
+    assert set(people_to_be_reminded()) == {p1, p2}
+
+
+@pytest.mark.freeze_time("2020-07-17")
+def test_people_to_be_reminded__filtered_members(person_factory):
+    person_factory(status=Person.SUPPORTER, next_payment=dttm(2020, 7, 1))
+    person_factory(status=Person.DEAD, next_payment=dttm(2020, 7, 1))
+    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 1))
+    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=dttm(2020, 7, 1))
+    assert set(people_to_be_reminded()) == {p1, p2}
+
+
+@pytest.mark.freeze_time("2020-07-17")
+def test_people_to_be_reminded__already_notified(
+    person_factory, person_event_factory, date_gen
+):
+    p1 = person_factory(next_payment=dttm(2020, 7, 1))
+    create_member(p1, person_event_factory, date_gen)
+    person_event_factory(
+        person=p1, date=date(2020, 7, 8), event=PersonEvent.PAYMENT_REMINDER
+    )
+    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 1))
+    assert set(people_to_be_reminded()) == {p2}
+
+
 @pytest.mark.freeze_time("2020-8-1")
 def test_process_payment_notification(
     teams_set,
@@ -63,7 +98,11 @@ def test_process_payment_notification(
     teams_set["ks_a"].people_db_id = 42
     teams_set["ks_a"].save()
     person = person_factory(
-        next_payment=dttm(2020, 8, 10), home_team=teams_set["ks_a"], forum_id=666
+        next_payment=dttm(2020, 8, 10),
+        home_team=teams_set["ks_a"],
+        forum_id=666,
+        display_first_name="Freddy",
+        display_last_name="Kruger",
     )
     create_member(person, person_event_factory, date_gen)
     # prepare email template
@@ -94,6 +133,68 @@ def test_process_payment_notification(
         person=person,
         event=PersonEvent.PAYMENT_NOTIFICATION,
         date=date(2020, 8, 1),
+        is_auto=True,
+    ).exists()
+    # check sent email
+    assert len(mailoutbox) == 1
+    msg = mailoutbox[0]
+    assert msg.subject == notification.subject
+    assert msg.body == notification.body
+    assert msg.from_email == settings.DEFAULT_FROM_EMAIL
+    assert list(msg.to) == [notification.recipient]
+    assert list(msg.cc) == []
+    assert list(msg.bcc) == [settings.DEFAULT_FROM_EMAIL]
+    snapshot.assert_match(msg.body)
+
+
+@pytest.mark.freeze_time("2020-8-7")
+def test_process_payment_reminder(
+    teams_set,
+    person_factory,
+    person_event_factory,
+    date_gen,
+    email_template_factory,
+    mailoutbox,
+    snapshot,
+):
+    # prepare person
+    teams_set["ks_a"].people_db_id = 13
+    teams_set["ks_a"].save()
+    person = person_factory(
+        next_payment=dttm(2020, 8, 1),
+        home_team=teams_set["ks_a"],
+        forum_id=1234,
+        display_first_name="Molotov",
+        display_last_name="Girl",
+    )
+    create_member(person, person_event_factory, date_gen)
+    # prepare email template
+    body = """
+    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
+    next: {{ next_payment|date:"d.m.Y" }}
+    acccount: {{ account_number }}
+    variable: {{ variable_symbol }}
+    specific: {{ specific_symbol }}
+    note: "{{ note }}"
+    deadline: {{ deadline|date:"d.m.Y" }}
+    """
+    template = email_template_factory(type=EmailTemplate.PAYMENT_REMINDER, body=body)
+
+    process_payment_reminder(person)
+
+    # check notification
+    notification = Notification.objects.get(
+        type=Notification.EMAIL,
+        recipient=person.registration_email,
+        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
+        subject=template.subject,
+    )
+    assert notification.sent_at == dttm(2020, 8, 7)
+    # check person event
+    assert PersonEvent.objects.filter(
+        person=person,
+        event=PersonEvent.PAYMENT_REMINDER,
+        date=date(2020, 8, 7),
         is_auto=True,
     ).exists()
     # check sent email
