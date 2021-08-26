@@ -85,6 +85,9 @@ class Notification(models.Model):
         verbose_name_plural = "notifikace"
         ordering = ("-created_at",)
 
+    def __str__(self):
+        return f"'{self.subject}' to '{self.recipient}'"
+
     def send(self):
         """
         Returns True on success.
