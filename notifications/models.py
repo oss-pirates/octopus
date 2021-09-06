@@ -12,20 +12,23 @@ class EmailTemplate(models.Model):
 
     PAYMENT_NOTIFICATION = "payment_notification"
     PAYMENT_REMINDER = "payment_reminder"
-    LATE_PAYMENTS_TO_AO = "late_payments_to_ao"
-    LATE_PAYMENTS_TO_KOKS = "late_payments_to_koks"
-    LATE_PAYMENTS_TO_PRESIDIUM = "late_payments_to_presidium"
+    OVERDUE_PAYMENTS_TO_AO = "overdue_payments_to_ao"
+    OVERDUE_PAYMENTS_TO_KOKS = "overdue_payments_to_koks"
+    OVERDUE_PAYMENTS_TO_POS = "overdue_payments_to_pos"
 
     TYPE_CHOICES = (
         (PAYMENT_NOTIFICATION, "notifikace blížící se splatnosti příspěvku pro člena"),
         (PAYMENT_REMINDER, "upomínka platby příspěvku pro člena"),
-        (LATE_PAYMENTS_TO_AO, "upozornění na členy s příspěvkem po splatnosti pro AO"),
         (
-            LATE_PAYMENTS_TO_KOKS,
+            OVERDUE_PAYMENTS_TO_AO,
+            "upozornění na členy s příspěvkem po splatnosti pro AO",
+        ),
+        (
+            OVERDUE_PAYMENTS_TO_KOKS,
             "upozornění na členy s příspěvkem po splatnosti pro KoKs",
         ),
         (
-            LATE_PAYMENTS_TO_PRESIDIUM,
+            OVERDUE_PAYMENTS_TO_POS,
             "upozornění na členy s příspěvkem po splatnosti pro PKS/PMS",
         ),
     )
@@ -79,6 +82,7 @@ class Notification(models.Model):
         "příjemce skryté kopie", max_length=255, null=True, blank=True
     )
     is_html = models.BooleanField("formát HTML", default=False)
+    mark = models.CharField("systémová značka", max_length=255, null=True, blank=True)
 
     class Meta:
         verbose_name = "notifikace"

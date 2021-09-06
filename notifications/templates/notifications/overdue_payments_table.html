@@ -5,6 +5,8 @@
     <th>Uživatelské jméno</th>
     <th>Sdružení</th>
     <th>E-mail</th>
+    <th>VS</th>
+    <th>SS</th>
     <th>Datum notifikace</th>
     <th>Datum upomínky</th>
   </tr>
@@ -15,6 +17,8 @@
       <td>{{ person.username }}</td>
       <td>{{ person.home_team_full_name }}</td>
       <td><a href="mailto:{{ person.registration_email }}">{{ person.registration_email }}</a></td>
+      <td>{{ person.payment_instructions.variable_symbol }}</td>
+      <td>{{ person.payment_instructions.specific_symbol }}</td>
       {% if person.payment_notification_date %}
         <td>{{ person.payment_notification_date|date:"d.m.Y" }}</td>
       {% else %}

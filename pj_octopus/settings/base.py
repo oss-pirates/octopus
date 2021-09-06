@@ -231,6 +231,16 @@ PAYMENT_NOTIFICATION_DAYS = 14
 PAYMENT_REMINDER_DAYS = 7
 # doba po které bude pozastaveno členství pro nezaplacení
 PAYMENT_SUSPENSION_DAYS = 14
+# dny ve kterých se posílají přehledy členů s příspěvkem po splatnosti
+PAYMENT_EMAIL_AO_WEEKDAYS = [3, 7]
+PAYMENT_EMAIL_KOKS_WEEKDAYS = [3, 7]
+PAYMENT_EMAIL_POS_WEEKDAYS = [7]
+
+PAYMENT_EMAIL_KOKS_RECIPIENT = env.str(
+    "PAYMENT_EMAIL_KOKS_RECIPIENT", default="koordinatori@pirati.cz"
+)
+
+EMAIL_DOMAIN = "pirati.cz"
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 KEYCLOAK_PROFILE_URL = (
