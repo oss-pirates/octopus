@@ -14,6 +14,7 @@ from people.tests.test_events_scenarios import create_member
 from ..process import (
     people_to_be_notified,
     people_to_be_reminded,
+    people_with_overdue_payment,
     process_payment_notification,
     process_payment_reminder,
 )
@@ -207,3 +208,72 @@ def test_process_payment_reminder(
     assert list(msg.cc) == []
     assert list(msg.bcc) == [settings.DEFAULT_FROM_EMAIL]
     snapshot.assert_match(msg.body)
+
+
+@pytest.mark.freeze_time("2020-01-20")
+def test_people_with_overdue_payment__filtered_by_timeframe(person_factory):
+    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 1, 1))
+    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 1, 4))
+    person_factory(status=Person.MEMBER, next_payment=dttm(2020, 1, 10))
+    assert list(people_with_overdue_payment()) == [p2, p1]
+
+
+@pytest.mark.freeze_time("2020-01-20")
+def test_people_with_overdue_payment__filtered_members(person_factory):
+    person_factory(status=Person.SUPPORTER, next_payment=dttm(2020, 1, 1))
+    person_factory(status=Person.DEAD, next_payment=dttm(2020, 1, 1))
+    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 1, 1))
+    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=dttm(2020, 1, 1))
+    assert set(people_with_overdue_payment()) == {p1, p2}
+
+
+@pytest.mark.freeze_time("2020-02-10")
+def test_people_with_overdue_payment__annotated_with_dates(
+    person_factory, person_event_factory, date_gen
+):
+    person = person_factory(next_payment=dttm(2020, 1, 20))
+    create_member(person, person_event_factory, date_gen)
+    person_event_factory(
+        person=person, event=PersonEvent.PAYMENT_NOTIFICATION, date=date(2020, 1, 4)
+    )
+    person_event_factory(
+        person=person, event=PersonEvent.PAYMENT_REMINDER, date=date(2020, 1, 27)
+    )
+    result = people_with_overdue_payment()
+    assert set(result) == {person}
+    assert result[0].payment_notification_date == date(2020, 1, 4)
+    assert result[0].payment_reminder_date == date(2020, 1, 27)
+
+
+@pytest.mark.freeze_time("2020-02-10")
+def test_people_with_overdue_payment__annotated_with_dates__missing_notifications(
+    person_factory, person_event_factory, date_gen
+):
+    person = person_factory(next_payment=dttm(2020, 1, 20))
+    create_member(person, person_event_factory, date_gen)
+    result = people_with_overdue_payment()
+    assert set(result) == {person}
+    assert result[0].payment_notification_date is None
+    assert result[0].payment_reminder_date is None
+
+
+@pytest.mark.freeze_time("2020-01-20")
+def test_people_with_overdue_payment__filter_by_region(person_factory, teams_set):
+    p1 = person_factory(
+        status=Person.MEMBER, next_payment=dttm(2020, 1, 1), home_team=teams_set["ks_a"]
+    )
+    person_factory(
+        status=Person.MEMBER, next_payment=dttm(2020, 1, 1), home_team=teams_set["ks_b"]
+    )
+    assert set(people_with_overdue_payment(region=teams_set["ks_a"])) == {p1}
+
+
+@pytest.mark.freeze_time("2020-01-20")
+def test_people_with_overdue_payment__filter_by_district(person_factory, teams_set):
+    p1 = person_factory(
+        status=Person.MEMBER, next_payment=dttm(2020, 1, 1), home_team=teams_set["ms_a"]
+    )
+    person_factory(
+        status=Person.MEMBER, next_payment=dttm(2020, 1, 1), home_team=teams_set["ms_b"]
+    )
+    assert set(people_with_overdue_payment(district=teams_set["ms_a"])) == {p1}

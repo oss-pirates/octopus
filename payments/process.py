@@ -30,14 +30,14 @@ def people_to_be_notified():
 def people_to_be_reminded():
     past = now() - timedelta(days=settings.PAYMENT_REMINDER_DAYS)
 
-    notified = PersonEvent.objects.filter(
+    reminded = PersonEvent.objects.filter(
         event=PersonEvent.PAYMENT_REMINDER, date__gte=F("person__next_payment")
     ).values_list("person_id", flat=True)
 
     return (
         Person.objects.members_like()
         .filter(next_payment__lte=past)
-        .exclude(id__in=notified)
+        .exclude(id__in=reminded)
     )
 
 
@@ -98,3 +98,31 @@ def process_payment_reminder(person):
         email.send()
     except Exception:
         logger.error("Payment reminder email send failed.")
+
+
+def people_with_overdue_payment(region=None, district=None):
+    past = now() - timedelta(days=settings.PAYMENT_SUSPENSION_DAYS)
+    people = (
+        Person.objects.members_like()
+        .filter(next_payment__lte=past)
+        .order_by("-next_payment")
+    )
+
+    if region is not None:
+        people = people.filter(region=region)
+
+    if district is not None:
+        people = people.filter(district=district)
+
+    for person in people:
+        notification = person.personevent_set.filter(
+            event=PersonEvent.PAYMENT_NOTIFICATION
+        ).first()
+        person.payment_notification_date = notification.date if notification else None
+
+        reminder = person.personevent_set.filter(
+            event=PersonEvent.PAYMENT_REMINDER
+        ).first()
+        person.payment_reminder_date = reminder.date if reminder else None
+
+    return people

@@ -260,6 +260,7 @@ LDAP_PASSWORD = env.str("LDAP_PASSWORD", default="")
 ONBOARDING_MATOMO_ID = env.str("ONBOARDING_MATOMO_ID", default="")
 DIRECTORY_MATOMO_ID = env.str("DIRECTORY_MATOMO_ID", default="")
 
+OCTOPUS_URL = env.str("OCTOPUS_URL", default="https://chobotnice.pirati.cz")
 ONBOARDING_URL = env.str("ONBOARDING_URL", default="https://profil.pirati.cz")
 DIRECTORY_URL = env.str("DIRECTORY_URL", default="https://lide.pirati.cz")
 

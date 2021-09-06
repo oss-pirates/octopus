@@ -1,0 +1,31 @@
+<table>
+  <tr>
+    <th>Datum příští platby</th>
+    <th>Jméno a příjmení</th>
+    <th>Uživatelské jméno</th>
+    <th>Sdružení</th>
+    <th>E-mail</th>
+    <th>Datum notifikace</th>
+    <th>Datum upomínky</th>
+  </tr>
+  {% for person in people %}
+    <tr>
+      <td>{{ person.next_payment|date:"d.m.Y" }}</td>
+      <td><a href="{{ octopus_url }}/people/person/{{ person.id }}/change/">{{ person.display_name }}</a></td>
+      <td>{{ person.username }}</td>
+      <td>{{ person.home_team_full_name }}</td>
+      <td><a href="mailto:{{ person.registration_email }}">{{ person.registration_email }}</a></td>
+      {% if person.payment_notification_date %}
+        <td>{{ person.payment_notification_date|date:"d.m.Y" }}</td>
+      {% else %}
+        <td><i>neodeslána</i></td>
+      {% endif %}
+      {% if person.payment_reminder_date %}
+        <td>{{ person.payment_reminder_date|date:"d.m.Y" }}</td>
+      {% else %}
+        <td><i>neodeslána</i></td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+</table>
+<style type="text/css">th {text-align:left;}</style>
