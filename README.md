@@ -106,6 +106,7 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 * `fetch_payments` - stahuje platby členských příspěvků z API Fio banky
 * `process_payments` - zpracovává notifikace a události plateb
 * `send_notifications` - odesílá notifikace (jejichž odeslání selhalo)
+* `payments_summary` - notifikace AO, KoKs a POS na členy po splatnosti
 
 ### Téma pro admin
 

@@ -19,16 +19,8 @@
       <td><a href="mailto:{{ person.registration_email }}">{{ person.registration_email }}</a></td>
       <td>{{ person.payment_instructions.variable_symbol }}</td>
       <td>{{ person.payment_instructions.specific_symbol }}</td>
-      {% if person.payment_notification_date %}
-        <td>{{ person.payment_notification_date|date:"d.m.Y" }}</td>
-      {% else %}
-        <td><i>neodeslána</i></td>
-      {% endif %}
-      {% if person.payment_reminder_date %}
-        <td>{{ person.payment_reminder_date|date:"d.m.Y" }}</td>
-      {% else %}
-        <td><i>neodeslána</i></td>
-      {% endif %}
+      <td>{% if person.payment_notification_date %}{{ person.payment_notification_date|date:"d.m.Y" }}{% else %}<i>neodeslána</i>{% endif %}</td>
+      <td>{% if person.payment_reminder_date %}{{ person.payment_reminder_date|date:"d.m.Y" }}{% else %}<i>neodeslána</i>{% endif %}</td>
     </tr>
   {% endfor %}
 </table>

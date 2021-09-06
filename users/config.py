@@ -280,6 +280,10 @@ email_template_permissions = [
     "change_emailtemplate",
 ]
 
+notifications_permissions = [
+    "view_notification",
+]
+
 
 ###############################################################################
 # Konfigurace Django Group pro oprávnění
@@ -298,6 +302,7 @@ GROUPS = {
                 default_permissions
                 + teams_persmissions
                 + email_template_permissions
+                + notifications_permissions
                 + [
                     "add_theme",
                     "view_theme",
@@ -319,6 +324,7 @@ GROUPS = {
                 default_permissions
                 + teams_persmissions
                 + email_template_permissions
+                + notifications_permissions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -354,7 +360,7 @@ GROUPS = {
                 MembershipCondition(shortcut="PO", role=TeamMembership.HEAD),
                 MembershipCondition(shortcut="PO", role=TeamMembership.DEPUTY_1),
             },
-            permissions=default_permissions,
+            permissions=default_permissions + notifications_permissions,
             table_column=COL_PO,
         ),
         GroupConfig(
@@ -414,7 +420,7 @@ GROUPS = {
                 MembershipCondition(shortcut="KK", role=TeamMembership.DEPUTY_1),
                 MembershipCondition(shortcut="KK", role=TeamMembership.MEMBER),
             },
-            permissions=default_permissions,
+            permissions=default_permissions + notifications_permissions,
             table_column=COL_KK,
         ),
     )
