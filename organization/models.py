@@ -1,9 +1,11 @@
 import logging
 
+from django.conf import settings
 from django.contrib import admin
 from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.text import slugify
 from simple_history.models import HistoricalRecords
 
 from . import config
@@ -150,6 +152,13 @@ class Team(models.Model):
         if self.type == Team.KS:
             return self.name
         raise NotImplementedError("Team.full_name works now only for type KS or MS.")
+
+    @property
+    def group_email(self):
+        if self.type in [Team.PKS, Team.PMS]:
+            slug = slugify(self.name).replace("-", "")[3:]
+            return f"{slug}@{settings.EMAIL_DOMAIN}"
+        raise NotImplementedError("Team.group_email works only for type PKS or PMS.")
 
     # pomocné funkce pro admin
 

@@ -203,3 +203,13 @@ def test_team__manager__live(team_factory):
     t2 = team_factory(is_terminated=True)
     t3 = team_factory(is_terminated=False)
     assert set(Team.objects.live()) == {t1, t3}
+
+
+def test_team__group_email__pks(team_factory):
+    team = team_factory(type=Team.PKS, name="PKS Žluťoučký kraj")
+    assert team.group_email == "zlutouckykraj@pirati.cz"
+
+
+def test_team__group_email__pms(team_factory):
+    team = team_factory(type=Team.PMS, name="PMS Ďábelské Ódy")
+    assert team.group_email == "dabelskeody@pirati.cz"
