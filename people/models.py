@@ -452,6 +452,16 @@ class Person(models.Model):
             "account_number": settings.PAYMENTS_ACCOUNT_NUMBER,
         }
 
+    @property
+    def pirate_email(self):
+        if self.is_member:
+            return f"{self.username_clean}@{settings.EMAIL_DOMAIN}"
+        return None
+
+    @property
+    def first_available_email(self):
+        return self.contact_email or self.pirate_email or self.registration_email
+
     # pomocné funkce pro admin
 
     @admin.display(description="status", ordering="status")

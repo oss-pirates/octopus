@@ -314,6 +314,67 @@ def test_person__home_team_full_name__district(person_factory, teams_set):
 
 
 @pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, None),
+        (Person.SUPPORTER, None),
+        (Person.MEMBER, "blackbeard@pirati.cz"),
+        (Person.SUSPENDED_MEMBER, "blackbeard@pirati.cz"),
+        (Person.SUSPENDED_SUPPORTER, None),
+        (Person.DEAD, None),
+    ],
+)
+def test_person__pirate_email(person_factory, status, expected):
+    person = person_factory(status=status, username="Blackbeard")
+    assert person.pirate_email == expected
+
+
+@pytest.mark.parametrize(
+    "status, registration_email, contact_email, username, expected",
+    [
+        (
+            Person.PERSON,
+            "captain@barbarosa.pi",
+            None,
+            "Captain.Barbarosa",
+            "captain@barbarosa.pi",
+        ),
+        (
+            Person.SUPPORTER,
+            "captain.hook@pirate.sea",
+            "hook@innocent.sailor",
+            "Captain.Hook",
+            "hook@innocent.sailor",
+        ),
+        (
+            Person.MEMBER,
+            "long.john.silver@pirates.co",
+            None,
+            "Long.John.Silver",
+            "long.john.silver@pirati.cz",
+        ),
+        (
+            Person.MEMBER,
+            "jack.sparrow@swimming.fun",
+            "jack@sparrow.name",
+            "Jack.Sparrow",
+            "jack@sparrow.name",
+        ),
+    ],
+)
+def test_person__first_available_email(
+    person_factory, status, registration_email, contact_email, username, expected
+):
+    person = person_factory(
+        status=status,
+        registration_email=registration_email,
+        contact_email=contact_email,
+        username=username,
+    )
+    assert person.first_available_email == expected
+
+
+@pytest.mark.parametrize(
     "status, event",
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
