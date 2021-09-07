@@ -23,5 +23,5 @@ snapshots['test_process_payment_reminder 1'] = '''
     variable: 1234
     specific: 13
     note: "členský příspěvek, Molotov Girl, KS A"
-    deadline: 15.08.2020
+    deadline: 01.09.2020
     '''

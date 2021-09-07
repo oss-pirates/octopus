@@ -16,7 +16,7 @@
       <td><a href="{{ octopus_url }}/people/person/{{ person.id }}/change/">{{ person.display_name }}</a></td>
       <td>{{ person.username }}</td>
       <td>{{ person.home_team_full_name }}</td>
-      <td><a href="mailto:{{ person.registration_email }}">{{ person.registration_email }}</a></td>
+      <td><a href="mailto:{{ person.pirate_email }}">{{ person.pirate_email }}</a></td>
       <td>{{ person.payment_instructions.variable_symbol }}</td>
       <td>{{ person.payment_instructions.specific_symbol }}</td>
       <td>{% if person.payment_notification_date %}{{ person.payment_notification_date|date:"d.m.Y" }}{% else %}<i>neodeslána</i>{% endif %}</td>

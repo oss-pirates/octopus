@@ -255,25 +255,3 @@ def test_people_with_overdue_payment__annotated_with_dates__missing_notification
     assert set(result) == {person}
     assert result[0].payment_notification_date is None
     assert result[0].payment_reminder_date is None
-
-
-@pytest.mark.freeze_time("2020-01-20")
-def test_people_with_overdue_payment__filter_by_region(person_factory, teams_set):
-    p1 = person_factory(
-        status=Person.MEMBER, next_payment=dttm(2020, 1, 1), home_team=teams_set["ks_a"]
-    )
-    person_factory(
-        status=Person.MEMBER, next_payment=dttm(2020, 1, 1), home_team=teams_set["ks_b"]
-    )
-    assert set(people_with_overdue_payment(region=teams_set["ks_a"])) == {p1}
-
-
-@pytest.mark.freeze_time("2020-01-20")
-def test_people_with_overdue_payment__filter_by_district(person_factory, teams_set):
-    p1 = person_factory(
-        status=Person.MEMBER, next_payment=dttm(2020, 1, 1), home_team=teams_set["ms_a"]
-    )
-    person_factory(
-        status=Person.MEMBER, next_payment=dttm(2020, 1, 1), home_team=teams_set["ms_b"]
-    )
-    assert set(people_with_overdue_payment(district=teams_set["ms_a"])) == {p1}

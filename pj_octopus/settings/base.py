@@ -229,8 +229,11 @@ PAYMENTS_MIN_AMOUNT = 200
 PAYMENT_NOTIFICATION_DAYS = 14
 # doba kdy má být odeslána upomínka na splatnost platby
 PAYMENT_REMINDER_DAYS = 7
+# doba po splatnosti po které se člen dostane do přehledových emailů
+PAYMENT_OVERDUE_DAYS = 14
 # doba po které bude pozastaveno členství pro nezaplacení
-PAYMENT_SUSPENSION_DAYS = 14
+PAYMENT_SUSPENSION_DAYS = 31
+
 # dny ve kterých se posílají přehledy členů s příspěvkem po splatnosti
 PAYMENT_EMAIL_AO_WEEKDAYS = [3, 7]
 PAYMENT_EMAIL_KOKS_WEEKDAYS = [3, 7]
