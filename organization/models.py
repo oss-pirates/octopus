@@ -160,6 +160,12 @@ class Team(models.Model):
             return f"{slug}@{settings.EMAIL_DOMAIN}"
         raise NotImplementedError("Team.group_email works only for type PKS or PMS.")
 
+    def members_emails(self):
+        tms = self.teammembership_set.filter(is_suspended=False).prefetch_related(
+            "person"
+        )
+        return {tm.person.first_available_email for tm in tms}
+
     # pomocné funkce pro admin
 
     @admin.display(description="název")

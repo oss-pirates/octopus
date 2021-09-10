@@ -1,6 +1,8 @@
 import pytest
 from django.db import IntegrityError
 
+from people.models import Person
+
 from ..models import Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
@@ -213,3 +215,39 @@ def test_team__group_email__pks(team_factory):
 def test_team__group_email__pms(team_factory):
     team = team_factory(type=Team.PMS, name="PMS Ďábelské Ódy")
     assert team.group_email == "dabelskeody@pirati.cz"
+
+
+def test_team__members_emails(team, person_factory, team_membership_factory):
+    p1 = person_factory(
+        status=Person.MEMBER,
+        registration_email="pikachu@pokemon.jp",
+        contact_email=None,
+        username="pikachu",
+    )
+    p2 = person_factory(
+        status=Person.MEMBER,
+        registration_email="charmander@pokemon.jp",
+        contact_email="info@charmander.name",
+        username="charmander",
+    )
+    p3 = person_factory(
+        status=Person.SUPPORTER,
+        registration_email="bulbasaur@pokemon.jp",
+        contact_email=None,
+        username="bulbasaur",
+    )
+    p4 = person_factory(
+        status=Person.MEMBER,
+        registration_email="squirtle@pokemon.jp",
+        contact_email=None,
+        username="squirtle",
+    )
+    team_membership_factory(team=team, person=p1)
+    team_membership_factory(team=team, person=p2)
+    team_membership_factory(team=team, person=p3)
+    team_membership_factory(team=team, person=p4, is_suspended=True)
+    assert team.members_emails() == {
+        "pikachu@pirati.cz",
+        "info@charmander.name",
+        "bulbasaur@pokemon.jp",
+    }
