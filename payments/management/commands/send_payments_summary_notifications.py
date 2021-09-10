@@ -44,7 +44,6 @@ def create_summary_email_to_ao(mark):
         subject=template.subject,
         body=body,
         recipient=settings.DEFAULT_FROM_EMAIL,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
         mark=mark,
     )
 
@@ -58,7 +57,7 @@ def create_summary_email_to_koks(mark, people, team):
     }
     body = template.render(context)
 
-    koks_team = Team.objects.filter(type=Team.KOKS, parent=team).first()
+    koks_team = Team.objects.get(type=Team.KOKS, parent=team)
     recipients = list(koks_team.members_emails()) + [settings.DEFAULT_FROM_EMAIL]
 
     return Notification.objects.create(
@@ -81,21 +80,17 @@ def create_summary_email_to_pos(mark, people, team):
     body = template.render(context)
 
     if team.type == Team.KS:
-        recipient = (
-            Team.objects.filter(type=Team.PKS, parent__parent=team).first().group_email
-        )
+        pos_team = Team.objects.get(type=Team.PKS, parent__parent=team)
     else:
-        recipient = (
-            Team.objects.filter(type=Team.PMS, parent__parent=team).first().group_email
-        )
+        pos_team = Team.objects.get(type=Team.PMS, parent__parent=team)
+    recipients = list(pos_team.members_emails()) + [settings.DEFAULT_FROM_EMAIL]
 
     return Notification.objects.create(
         type=Notification.EMAIL,
         is_html=template.format == EmailTemplate.HTML,
         subject=template.subject,
         body=body,
-        recipient=recipient,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
+        hidden_recipient=",".join(recipients),
         mark=mark,
     )
 

@@ -152,3 +152,98 @@ suspended:
 <style type="text/css">th {text-align:left;}</style>
 
 '''
+
+snapshots['test_create_summary_email_to_pos__district 1'] = '''Hi!
+overdue:
+<table>
+  <tr>
+    <th>Datum příští platby</th>
+    <th>Jméno a příjmení</th>
+    <th>Uživatelské jméno</th>
+    <th>Sdružení</th>
+    <th>E-mail</th>
+    <th>VS</th>
+    <th>SS</th>
+    <th>Datum notifikace</th>
+    <th>Datum upomínky</th>
+  </tr>
+  
+    <tr>
+      <td>15.06.2020</td>
+      <td><a href="https://chobotnice.pirati.cz/people/person/404/change/">Tony Stark</a></td>
+      <td>tony.stark</td>
+      <td>KS B – MS B</td>
+      <td><a href="mailto:tony.stark@pirati.cz">tony.stark@pirati.cz</a></td>
+      <td>404</td>
+      <td>20002</td>
+      <td>01.06.2020</td>
+      <td>22.06.2020</td>
+    </tr>
+  
+</table>
+<style type="text/css">th {text-align:left;}</style>
+
+suspended:
+
+'''
+
+snapshots['test_create_summary_email_to_pos__region 1'] = '''Hi!
+overdue:
+<table>
+  <tr>
+    <th>Datum příští platby</th>
+    <th>Jméno a příjmení</th>
+    <th>Uživatelské jméno</th>
+    <th>Sdružení</th>
+    <th>E-mail</th>
+    <th>VS</th>
+    <th>SS</th>
+    <th>Datum notifikace</th>
+    <th>Datum upomínky</th>
+  </tr>
+  
+    <tr>
+      <td>15.06.2020</td>
+      <td><a href="https://chobotnice.pirati.cz/people/person/404/change/">Tony Stark</a></td>
+      <td>tony.stark</td>
+      <td>KS B – MS B</td>
+      <td><a href="mailto:tony.stark@pirati.cz">tony.stark@pirati.cz</a></td>
+      <td>404</td>
+      <td>20002</td>
+      <td>01.06.2020</td>
+      <td>22.06.2020</td>
+    </tr>
+  
+</table>
+<style type="text/css">th {text-align:left;}</style>
+
+suspended:
+<table>
+  <tr>
+    <th>Datum příští platby</th>
+    <th>Jméno a příjmení</th>
+    <th>Uživatelské jméno</th>
+    <th>Sdružení</th>
+    <th>E-mail</th>
+    <th>VS</th>
+    <th>SS</th>
+    <th>Datum notifikace</th>
+    <th>Datum upomínky</th>
+  </tr>
+  
+    <tr>
+      <td>05.05.2020</td>
+      <td><a href="https://chobotnice.pirati.cz/people/person/202/change/">Wade Wilson</a></td>
+      <td>wade.wilson</td>
+      <td>KS B</td>
+      <td><a href="mailto:wade.wilson@pirati.cz">wade.wilson@pirati.cz</a></td>
+      <td>202</td>
+      <td>20002</td>
+      <td>21.04.2020</td>
+      <td>12.05.2020</td>
+    </tr>
+  
+</table>
+<style type="text/css">th {text-align:left;}</style>
+
+'''
