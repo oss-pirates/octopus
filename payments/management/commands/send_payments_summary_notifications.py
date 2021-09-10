@@ -49,8 +49,8 @@ def create_summary_email_to_ao(mark):
     )
 
 
-def create_summary_email_to_koks(mark):
-    overdue, suspended = split_suspended(people_with_overdue_payment())
+def create_summary_email_to_koks(mark, people, team):
+    overdue, suspended = split_suspended(people)
     template = EmailTemplate.objects.get(type=EmailTemplate.OVERDUE_PAYMENTS_TO_KOKS)
     context = {
         "overdue_table": render_table(overdue),
@@ -58,13 +58,15 @@ def create_summary_email_to_koks(mark):
     }
     body = template.render(context)
 
+    koks_team = Team.objects.filter(type=Team.KOKS, parent=team).first()
+    recipients = list(koks_team.members_emails()) + [settings.DEFAULT_FROM_EMAIL]
+
     return Notification.objects.create(
         type=Notification.EMAIL,
         is_html=template.format == EmailTemplate.HTML,
         subject=template.subject,
         body=body,
-        recipient=settings.PAYMENT_EMAIL_KOKS_RECIPIENT,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
+        hidden_recipient=",".join(recipients),
         mark=mark,
     )
 
@@ -116,22 +118,26 @@ class Command(BaseCommand):
 
         # pro KoKs
         if weekday in settings.PAYMENT_EMAIL_KOKS_WEEKDAYS:
-            mark = f"overdue_payments_koks_d-{weekday}_w-{week}"
-            if not Notification.objects.filter(mark=mark).exists():
-                emails.append(create_summary_email_to_koks(mark))
+            all_people = people_with_overdue_payment()
+
+            for team in {p.region for p in all_people if p.region}:
+                mark = f"overdue_payments_koks_team-{team.id}_d-{weekday}_w-{week}"
+                if not Notification.objects.filter(mark=mark).exists():
+                    people = [p for p in all_people if p.region == team]
+                    emails.append(create_summary_email_to_koks(mark, people, team))
 
         # pro PKS a PMS
         if weekday in settings.PAYMENT_EMAIL_POS_WEEKDAYS:
             all_people = people_with_overdue_payment()
 
             for team in {p.region for p in all_people if p.region}:
-                mark = f"overdue_payments_pos_id-{team.id}_d-{weekday}_w-{week}"
+                mark = f"overdue_payments_pos_team-{team.id}_d-{weekday}_w-{week}"
                 if not Notification.objects.filter(mark=mark).exists():
                     people = [p for p in all_people if p.region == team]
                     emails.append(create_summary_email_to_pos(mark, people, team))
 
             for team in {p.district for p in all_people if p.district}:
-                mark = f"overdue_payments_pos_id-{team.id}_d-{weekday}_w-{week}"
+                mark = f"overdue_payments_pos_team-{team.id}_d-{weekday}_w-{week}"
                 if not Notification.objects.filter(mark=mark).exists():
                     people = [p for p in all_people if p.district == team]
                     emails.append(create_summary_email_to_pos(mark, people, team))

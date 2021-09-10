@@ -91,3 +91,64 @@ suspended:
 <style type="text/css">th {text-align:left;}</style>
 
 '''
+
+snapshots['test_create_summary_email_to_koks 1'] = '''Hi!
+overdue:
+<table>
+  <tr>
+    <th>Datum příští platby</th>
+    <th>Jméno a příjmení</th>
+    <th>Uživatelské jméno</th>
+    <th>Sdružení</th>
+    <th>E-mail</th>
+    <th>VS</th>
+    <th>SS</th>
+    <th>Datum notifikace</th>
+    <th>Datum upomínky</th>
+  </tr>
+  
+    <tr>
+      <td>10.06.2020</td>
+      <td><a href="https://chobotnice.pirati.cz/people/person/303/change/">Han Solo</a></td>
+      <td>han.solo</td>
+      <td>KS A – MS A</td>
+      <td><a href="mailto:han.solo@pirati.cz">han.solo@pirati.cz</a></td>
+      <td>303</td>
+      <td>10001</td>
+      <td>27.05.2020</td>
+      <td>17.06.2020</td>
+    </tr>
+  
+</table>
+<style type="text/css">th {text-align:left;}</style>
+
+suspended:
+<table>
+  <tr>
+    <th>Datum příští platby</th>
+    <th>Jméno a příjmení</th>
+    <th>Uživatelské jméno</th>
+    <th>Sdružení</th>
+    <th>E-mail</th>
+    <th>VS</th>
+    <th>SS</th>
+    <th>Datum notifikace</th>
+    <th>Datum upomínky</th>
+  </tr>
+  
+    <tr>
+      <td>01.05.2020</td>
+      <td><a href="https://chobotnice.pirati.cz/people/person/101/change/">John Wick</a></td>
+      <td>john.wick</td>
+      <td>KS A</td>
+      <td><a href="mailto:john.wick@pirati.cz">john.wick@pirati.cz</a></td>
+      <td>101</td>
+      <td>10001</td>
+      <td>17.04.2020</td>
+      <td>08.05.2020</td>
+    </tr>
+  
+</table>
+<style type="text/css">th {text-align:left;}</style>
+
+'''

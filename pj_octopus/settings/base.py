@@ -239,10 +239,6 @@ PAYMENT_EMAIL_AO_WEEKDAYS = [3, 7]
 PAYMENT_EMAIL_KOKS_WEEKDAYS = [3, 7]
 PAYMENT_EMAIL_POS_WEEKDAYS = [7]
 
-PAYMENT_EMAIL_KOKS_RECIPIENT = env.str(
-    "PAYMENT_EMAIL_KOKS_RECIPIENT", default="koordinatori@pirati.cz"
-)
-
 EMAIL_DOMAIN = "pirati.cz"
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="

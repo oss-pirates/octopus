@@ -5,11 +5,15 @@ from django.conf import settings
 from faker import Faker
 
 from notifications.models import EmailTemplate, Notification
+from organization.models import Team
+from payments.process import people_with_overdue_payment
 from people.models import PersonEvent
 from people.tests.utils import create_member
 
 from ..management.commands.send_payments_summary_notifications import (
     create_summary_email_to_ao,
+    create_summary_email_to_koks,
+    create_summary_email_to_pos,
 )
 
 pytestmark = pytest.mark.django_db
@@ -83,5 +87,42 @@ def test_create_summary_email_to_ao(email_template_factory, dummy_people, snapsh
     assert notification.is_html is True
     assert notification.recipient == settings.DEFAULT_FROM_EMAIL
     assert notification.hidden_recipient == settings.DEFAULT_FROM_EMAIL
+    assert notification.mark == mark
+    snapshot.assert_match(notification.body)
+
+
+@pytest.mark.freeze_time("2020-07-01")
+def test_create_summary_email_to_koks(
+    email_template_factory,
+    dummy_people,
+    teams_set,
+    team_factory,
+    person_factory,
+    team_membership_factory,
+    snapshot,
+):
+    subject = fake.sentence()
+    email_template_factory(
+        type=EmailTemplate.OVERDUE_PAYMENTS_TO_KOKS,
+        format=EmailTemplate.HTML,
+        subject=subject,
+        body=dummy_body,
+    )
+    team = teams_set["ks_a"]
+    koks_email = fake.email()
+    team_membership_factory(
+        team=team_factory(type=Team.KOKS, parent=team),
+        person=person_factory(registration_email=koks_email, contact_email=None),
+    )
+    mark = fake.word()
+    people = [p for p in people_with_overdue_payment() if p.region == team]
+    notification = create_summary_email_to_koks(mark, people, team)
+    assert notification.type == Notification.EMAIL
+    assert notification.subject == subject
+    assert notification.is_html is True
+    assert notification.recipient is None
+    assert (
+        notification.hidden_recipient == f"{koks_email},{settings.DEFAULT_FROM_EMAIL}"
+    )
     assert notification.mark == mark
     snapshot.assert_match(notification.body)
