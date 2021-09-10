@@ -18,15 +18,24 @@ class NotificationAdmin(admin.ModelAdmin):
     actions = None
     preserve_filters = True
 
-    list_display = ("type", "subject", "recipient", "created_at", "sent_at")
+    list_display = ("type", "subject", "target", "created_at", "sent_at")
     list_display_links = ("subject",)
     list_filter = (("created_at", DateRangeFilter), "type")
+    list_select_related = ("person", "team")
 
-    search_fields = ("subject", "recipient")
+    search_fields = (
+        "subject",
+        "recipient",
+        "copy_recipient",
+        "hidden_recipient",
+        "person",
+        "team",
+    )
 
     fields = (
         "type",
         "subject",
+        "target",
         "recipient",
         "copy_recipient",
         "hidden_recipient",
@@ -39,3 +48,11 @@ class NotificationAdmin(admin.ModelAdmin):
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
+
+    @admin.display(description="pro")
+    def target(self, obj):
+        if obj.person:
+            return obj.person.change_link()
+        if obj.team:
+            return obj.team.change_link()
+        return "-"

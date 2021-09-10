@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.db import models
 from django.db.models.functions import Coalesce
+from django.urls import reverse
 from django.utils.html import format_html
 from taggit.managers import TaggableManager
 from taggit.models import ItemBase, TagBase
@@ -479,6 +480,10 @@ class Person(models.Model):
             self.STATUS_COLORS[self.status],
             self.STATUS_MARKS[self.status],
         )
+
+    def change_link(self):
+        url = reverse("admin:people_person_change", args=(self.id,))
+        return format_html('{} <a href="{}">{}</a>', self.status_mark(), url, self)
 
     @admin.display(description="ID ve fóru", ordering="forum_id")
     def forum_link(self):

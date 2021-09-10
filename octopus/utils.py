@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.contrib import admin
-from django.urls import reverse
 from django.utils.html import format_html
 
 
@@ -22,12 +21,7 @@ class PersonLinkMixin:
     @admin.display(description="osoba")
     def person_link(self, obj):
         if obj.person:
-            return format_html(
-                '{} <a href="{}">{}</a>',
-                obj.person.status_mark(),
-                reverse("admin:people_person_change", args=(obj.person.id,)),
-                obj.person,
-            )
+            return obj.person.change_link()
         return "-"
 
 

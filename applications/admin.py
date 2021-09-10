@@ -459,6 +459,8 @@ class PaperApplicationAdmin(
     autocomplete_fields = ("person",)
     list_filter = (("created_at", DateRangeFilter), "status", PersonRegionListFilter)
 
+    list_select_related = ("person",)
+
     # to show search box
     search_fields = ["id"]
 
