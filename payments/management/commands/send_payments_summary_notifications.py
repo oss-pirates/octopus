@@ -7,21 +7,35 @@ from django.template.loader import render_to_string
 
 from notifications.models import EmailTemplate, Notification
 from organization.models import Team
+from people.models import Person
 
 from ...process import people_with_overdue_payment
 
 logger = logging.getLogger()
 
 
-def create_summary_email_to_ao(mark):
-    people = people_with_overdue_payment()
-    table = render_to_string(
-        "notifications/overdue_payments_table.html",
-        {"people": people, "octopus_url": settings.OCTOPUS_URL},
-    )
+def split_suspended(people):
+    suspended = [p for p in people if p.status == Person.SUSPENDED_MEMBER]
+    overdue = [p for p in people if p.status != Person.SUSPENDED_MEMBER]
+    return (overdue, suspended)
 
+
+def render_table(people):
+    if people:
+        return render_to_string(
+            "notifications/overdue_payments_table.html",
+            {"people": people, "octopus_url": settings.OCTOPUS_URL},
+        )
+    return ""
+
+
+def create_summary_email_to_ao(mark):
+    overdue, suspended = split_suspended(people_with_overdue_payment())
     template = EmailTemplate.objects.get(type=EmailTemplate.OVERDUE_PAYMENTS_TO_AO)
-    context = {"table": table}
+    context = {
+        "overdue_table": render_table(overdue),
+        "suspended_table": render_table(suspended),
+    }
     body = template.render(context)
 
     return Notification.objects.create(
@@ -36,14 +50,12 @@ def create_summary_email_to_ao(mark):
 
 
 def create_summary_email_to_koks(mark):
-    people = people_with_overdue_payment()
-    table = render_to_string(
-        "notifications/overdue_payments_table.html",
-        {"people": people, "octopus_url": settings.OCTOPUS_URL},
-    )
-
+    overdue, suspended = split_suspended(people_with_overdue_payment())
     template = EmailTemplate.objects.get(type=EmailTemplate.OVERDUE_PAYMENTS_TO_KOKS)
-    context = {"table": table}
+    context = {
+        "overdue_table": render_table(overdue),
+        "suspended_table": render_table(suspended),
+    }
     body = template.render(context)
 
     return Notification.objects.create(
@@ -58,13 +70,12 @@ def create_summary_email_to_koks(mark):
 
 
 def create_summary_email_to_pos(mark, people, team):
-    table = render_to_string(
-        "notifications/overdue_payments_table.html",
-        {"people": people, "octopus_url": settings.OCTOPUS_URL},
-    )
-
+    overdue, suspended = split_suspended(people)
     template = EmailTemplate.objects.get(type=EmailTemplate.OVERDUE_PAYMENTS_TO_POS)
-    context = {"table": table}
+    context = {
+        "overdue_table": render_table(overdue),
+        "suspended_table": render_table(suspended),
+    }
     body = template.render(context)
 
     if team.type == Team.KS:

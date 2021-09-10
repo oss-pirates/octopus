@@ -2,11 +2,11 @@ from datetime import date
 
 import pytest
 
-pytestmark = pytest.mark.django_db
-
 from people.models import PersonEvent
 
 from ..models import Payment
+
+pytestmark = pytest.mark.django_db
 
 
 def test_payment__create__sufficient_amount(payment_factory):

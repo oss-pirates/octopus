@@ -9,6 +9,7 @@ from ..models import (
     Person,
     PersonEvent,
 )
+from .utils import create_member, create_member_former_supporter, create_supporter
 
 pytestmark = pytest.mark.django_db
 
@@ -21,45 +22,6 @@ def has_status(person, status):
 def is_verified(person):
     person.refresh_from_db(fields=["is_verified"])
     return person.is_verified
-
-
-def create_supporter(person, person_event_factory, date_gen):
-    for event in [
-        PersonEvent.REGISTRATION,
-        PersonEvent.SUPPORTER_APPLIED,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.SUPPORTER_ACCEPTED,
-    ]:
-        person_event_factory(person=person, date=next(date_gen), event=event)
-
-
-def create_member(person, person_event_factory, date_gen):
-    for event in [
-        PersonEvent.REGISTRATION,
-        PersonEvent.MEMBERSHIP_APPLIED,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.PAYMENT_PAIRED,
-    ]:
-        person_event_factory(person=person, date=next(date_gen), event=event)
-
-
-def create_member_former_supporter(person, person_event_factory, date_gen):
-    for event in [
-        PersonEvent.REGISTRATION,
-        PersonEvent.SUPPORTER_APPLIED,
-        PersonEvent.VERIFICATION_APPLIED,
-        PersonEvent.VERIFICATION_DONE,
-        PersonEvent.SUPPORTER_ACCEPTED,
-        PersonEvent.MEMBERSHIP_APPLIED,
-        PersonEvent.MEMBERSHIP_ACCEPTED,
-        PersonEvent.MEMBERSHIP_APPLICATION,
-        PersonEvent.PAYMENT_PAIRED,
-    ]:
-        person_event_factory(person=person, date=next(date_gen), event=event)
 
 
 def test_verification_repeated_and_cancelled(date_gen, person, person_event_factory):

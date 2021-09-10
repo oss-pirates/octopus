@@ -7,9 +7,8 @@ from django.conf import settings
 pytestmark = pytest.mark.django_db
 
 from notifications.models import EmailTemplate, Notification
-from organization.models import Team
 from people.models import Person, PersonEvent
-from people.tests.test_events_scenarios import create_member
+from people.tests.utils import create_member
 
 from ..process import (
     people_to_be_notified,
@@ -20,25 +19,21 @@ from ..process import (
 )
 
 
-def dttm(*args):
-    return datetime(*args, tzinfo=pytz.UTC)
-
-
 @pytest.mark.freeze_time("2020-06-10")
 def test_people_to_be_notified__filtered_by_timeframe(person_factory):
-    person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 9))
-    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 10))
-    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 24))
-    person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 25))
+    person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 9))
+    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 10))
+    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 24))
+    person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 25))
     assert set(people_to_be_notified()) == {p1, p2}
 
 
 @pytest.mark.freeze_time("2020-06-10")
 def test_people_to_be_notified__filtered_members(person_factory):
-    person_factory(status=Person.SUPPORTER, next_payment=dttm(2020, 6, 15))
-    person_factory(status=Person.DEAD, next_payment=dttm(2020, 6, 15))
-    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 15))
-    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=dttm(2020, 6, 15))
+    person_factory(status=Person.SUPPORTER, next_payment=date(2020, 6, 15))
+    person_factory(status=Person.DEAD, next_payment=date(2020, 6, 15))
+    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 15))
+    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=date(2020, 6, 15))
     assert set(people_to_be_notified()) == {p1, p2}
 
 
@@ -46,29 +41,29 @@ def test_people_to_be_notified__filtered_members(person_factory):
 def test_people_to_be_notified__already_notified(
     person_factory, person_event_factory, date_gen
 ):
-    p1 = person_factory(next_payment=dttm(2020, 6, 15))
+    p1 = person_factory(next_payment=date(2020, 6, 15))
     create_member(p1, person_event_factory, date_gen)
     person_event_factory(
         person=p1, date=date(2020, 6, 5), event=PersonEvent.PAYMENT_NOTIFICATION
     )
-    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 6, 15))
+    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 15))
     assert set(people_to_be_notified()) == {p2}
 
 
 @pytest.mark.freeze_time("2020-07-17")
 def test_people_to_be_reminded__filtered_by_timeframe(person_factory):
-    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 1))
-    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 10))
-    person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 11))
+    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 1))
+    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 10))
+    person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 11))
     assert set(people_to_be_reminded()) == {p1, p2}
 
 
 @pytest.mark.freeze_time("2020-07-17")
 def test_people_to_be_reminded__filtered_members(person_factory):
-    person_factory(status=Person.SUPPORTER, next_payment=dttm(2020, 7, 1))
-    person_factory(status=Person.DEAD, next_payment=dttm(2020, 7, 1))
-    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 1))
-    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=dttm(2020, 7, 1))
+    person_factory(status=Person.SUPPORTER, next_payment=date(2020, 7, 1))
+    person_factory(status=Person.DEAD, next_payment=date(2020, 7, 1))
+    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 1))
+    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=date(2020, 7, 1))
     assert set(people_to_be_reminded()) == {p1, p2}
 
 
@@ -76,12 +71,12 @@ def test_people_to_be_reminded__filtered_members(person_factory):
 def test_people_to_be_reminded__already_notified(
     person_factory, person_event_factory, date_gen
 ):
-    p1 = person_factory(next_payment=dttm(2020, 7, 1))
+    p1 = person_factory(next_payment=date(2020, 7, 1))
     create_member(p1, person_event_factory, date_gen)
     person_event_factory(
         person=p1, date=date(2020, 7, 8), event=PersonEvent.PAYMENT_REMINDER
     )
-    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 7, 1))
+    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 1))
     assert set(people_to_be_reminded()) == {p2}
 
 
@@ -99,7 +94,7 @@ def test_process_payment_notification(
     teams_set["ks_a"].people_db_id = 42
     teams_set["ks_a"].save()
     person = person_factory(
-        next_payment=dttm(2020, 8, 10),
+        next_payment=date(2020, 8, 10),
         home_team=teams_set["ks_a"],
         forum_id=666,
         display_first_name="Freddy",
@@ -128,7 +123,7 @@ def test_process_payment_notification(
         hidden_recipient=settings.DEFAULT_FROM_EMAIL,
         subject=template.subject,
     )
-    assert notification.sent_at == dttm(2020, 8, 1)
+    assert notification.sent_at == datetime(2020, 8, 1, tzinfo=pytz.UTC)
     # check person event
     assert PersonEvent.objects.filter(
         person=person,
@@ -162,7 +157,7 @@ def test_process_payment_reminder(
     teams_set["ks_a"].people_db_id = 13
     teams_set["ks_a"].save()
     person = person_factory(
-        next_payment=dttm(2020, 8, 1),
+        next_payment=date(2020, 8, 1),
         home_team=teams_set["ks_a"],
         forum_id=1234,
         display_first_name="Molotov",
@@ -190,7 +185,7 @@ def test_process_payment_reminder(
         hidden_recipient=settings.DEFAULT_FROM_EMAIL,
         subject=template.subject,
     )
-    assert notification.sent_at == dttm(2020, 8, 7)
+    assert notification.sent_at == datetime(2020, 8, 7, tzinfo=pytz.UTC)
     # check person event
     assert PersonEvent.objects.filter(
         person=person,
@@ -212,18 +207,18 @@ def test_process_payment_reminder(
 
 @pytest.mark.freeze_time("2020-01-20")
 def test_people_with_overdue_payment__filtered_by_timeframe(person_factory):
-    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 1, 1))
-    p2 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 1, 4))
-    person_factory(status=Person.MEMBER, next_payment=dttm(2020, 1, 10))
+    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 1, 1))
+    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 1, 4))
+    person_factory(status=Person.MEMBER, next_payment=date(2020, 1, 10))
     assert list(people_with_overdue_payment()) == [p2, p1]
 
 
 @pytest.mark.freeze_time("2020-01-20")
 def test_people_with_overdue_payment__filtered_members(person_factory):
-    person_factory(status=Person.SUPPORTER, next_payment=dttm(2020, 1, 1))
-    person_factory(status=Person.DEAD, next_payment=dttm(2020, 1, 1))
-    p1 = person_factory(status=Person.MEMBER, next_payment=dttm(2020, 1, 1))
-    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=dttm(2020, 1, 1))
+    person_factory(status=Person.SUPPORTER, next_payment=date(2020, 1, 1))
+    person_factory(status=Person.DEAD, next_payment=date(2020, 1, 1))
+    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 1, 1))
+    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=date(2020, 1, 1))
     assert set(people_with_overdue_payment()) == {p1, p2}
 
 
@@ -231,7 +226,7 @@ def test_people_with_overdue_payment__filtered_members(person_factory):
 def test_people_with_overdue_payment__annotated_with_dates(
     person_factory, person_event_factory, date_gen
 ):
-    person = person_factory(next_payment=dttm(2020, 1, 20))
+    person = person_factory(next_payment=date(2020, 1, 20))
     create_member(person, person_event_factory, date_gen)
     person_event_factory(
         person=person, event=PersonEvent.PAYMENT_NOTIFICATION, date=date(2020, 1, 4)
@@ -249,7 +244,7 @@ def test_people_with_overdue_payment__annotated_with_dates(
 def test_people_with_overdue_payment__annotated_with_dates__missing_notifications(
     person_factory, person_event_factory, date_gen
 ):
-    person = person_factory(next_payment=dttm(2020, 1, 20))
+    person = person_factory(next_payment=date(2020, 1, 20))
     create_member(person, person_event_factory, date_gen)
     result = people_with_overdue_payment()
     assert set(result) == {person}
