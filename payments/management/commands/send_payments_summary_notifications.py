@@ -45,6 +45,7 @@ def create_summary_email_to_ao(mark):
         body=body,
         recipient=settings.DEFAULT_FROM_EMAIL,
         mark=mark,
+        team=Team.objects.get(shortcut="AO"),
     )
 
 
@@ -67,6 +68,7 @@ def create_summary_email_to_koks(mark, people, team):
         body=body,
         hidden_recipient=",".join(recipients),
         mark=mark,
+        team=koks_team,
     )
 
 
@@ -92,6 +94,7 @@ def create_summary_email_to_pos(mark, people, team):
         body=body,
         hidden_recipient=",".join(recipients),
         mark=mark,
+        team=pos_team,
     )
 
 

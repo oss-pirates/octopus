@@ -72,7 +72,9 @@ def dummy_people(prepare_person):
 
 
 @pytest.mark.freeze_time("2020-07-01")
-def test_create_summary_email_to_ao(email_template_factory, dummy_people, snapshot):
+def test_create_summary_email_to_ao(
+    email_template_factory, dummy_people, team_factory, snapshot
+):
     subject = fake.sentence()
     email_template_factory(
         type=EmailTemplate.OVERDUE_PAYMENTS_TO_AO,
@@ -80,6 +82,7 @@ def test_create_summary_email_to_ao(email_template_factory, dummy_people, snapsh
         subject=subject,
         body=dummy_body,
     )
+    ao_team = team_factory(type=Team.DEPARTMENT, shortcut="AO")
     mark = fake.word()
     notification = create_summary_email_to_ao(mark)
     assert notification.type == Notification.EMAIL
@@ -89,6 +92,8 @@ def test_create_summary_email_to_ao(email_template_factory, dummy_people, snapsh
     assert notification.copy_recipient is None
     assert notification.hidden_recipient is None
     assert notification.mark == mark
+    assert notification.person is None
+    assert notification.team == ao_team
     snapshot.assert_match(notification.body)
 
 
@@ -111,8 +116,9 @@ def test_create_summary_email_to_koks(
     )
     team = teams_set["ks_a"]
     koks_email = fake.email()
+    koks_team = team_factory(type=Team.KOKS, parent=team)
     team_membership_factory(
-        team=team_factory(type=Team.KOKS, parent=team),
+        team=koks_team,
         person=person_factory(registration_email=koks_email, contact_email=None),
     )
     mark = fake.word()
@@ -127,6 +133,8 @@ def test_create_summary_email_to_koks(
         notification.hidden_recipient == f"{koks_email},{settings.DEFAULT_FROM_EMAIL}"
     )
     assert notification.mark == mark
+    assert notification.person is None
+    assert notification.team == koks_team
     snapshot.assert_match(notification.body)
 
 
@@ -165,6 +173,8 @@ def test_create_summary_email_to_pos__region(
         notification.hidden_recipient == f"mew@pirati.cz,{settings.DEFAULT_FROM_EMAIL}"
     )
     assert notification.mark == mark
+    assert notification.person is None
+    assert notification.team == teams_set["pks_b"]
     snapshot.assert_match(notification.body)
 
 
@@ -205,4 +215,6 @@ def test_create_summary_email_to_pos__district(
         notification.hidden_recipient == f"onix@pirati.cz,{settings.DEFAULT_FROM_EMAIL}"
     )
     assert notification.mark == mark
+    assert notification.person is None
+    assert notification.team == teams_set["pms_b"]
     snapshot.assert_match(notification.body)

@@ -4,6 +4,9 @@ from django.template import engines
 from django.utils.timezone import now
 from simple_history.models import HistoricalRecords
 
+from organization.models import Team
+from people.models import Person
+
 
 class EmailTemplate(models.Model):
     """
@@ -83,6 +86,12 @@ class Notification(models.Model):
     )
     is_html = models.BooleanField("formát HTML", default=False)
     mark = models.CharField("systémová značka", max_length=255, null=True, blank=True)
+    person = models.ForeignKey(
+        Person, verbose_name="osoba", on_delete=models.PROTECT, null=True, blank=True
+    )
+    team = models.ForeignKey(
+        Team, verbose_name="tým", on_delete=models.PROTECT, null=True, blank=True
+    )
 
     class Meta:
         verbose_name = "notifikace"

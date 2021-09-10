@@ -54,6 +54,7 @@ def process_payment_notification(person):
         body=body,
         recipient=person.registration_email,
         hidden_recipient=settings.DEFAULT_FROM_EMAIL,
+        person=person,
     )
 
     PersonEvent.objects.create(
@@ -85,6 +86,7 @@ def process_payment_reminder(person):
         body=body,
         recipient=person.registration_email,
         hidden_recipient=settings.DEFAULT_FROM_EMAIL,
+        person=person,
     )
 
     PersonEvent.objects.create(

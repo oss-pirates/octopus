@@ -122,6 +122,7 @@ def test_process_payment_notification(
         recipient=person.registration_email,
         hidden_recipient=settings.DEFAULT_FROM_EMAIL,
         subject=template.subject,
+        person=person,
     )
     assert notification.sent_at == datetime(2020, 8, 1, tzinfo=pytz.UTC)
     # check person event
@@ -184,6 +185,7 @@ def test_process_payment_reminder(
         recipient=person.registration_email,
         hidden_recipient=settings.DEFAULT_FROM_EMAIL,
         subject=template.subject,
+        person=person,
     )
     assert notification.sent_at == datetime(2020, 8, 7, tzinfo=pytz.UTC)
     # check person event
