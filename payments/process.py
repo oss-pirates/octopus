@@ -122,3 +122,40 @@ def people_with_overdue_payment():
         person.payment_reminder_date = reminder.date if reminder else None
 
     return people
+
+
+def people_to_be_suspended():
+    past = now() - timedelta(days=settings.PAYMENT_SUSPENSION_DAYS)
+    return Person.objects.members().filter(next_payment__lte=past)
+
+
+def process_suspension(person):
+    template = EmailTemplate.objects.get(type=EmailTemplate.MEMBERSHIP_SUSPENSION)
+    context = person.payment_instructions()
+    context["gender"] = person.gender
+    context["deadline"] = person.next_payment + timedelta(
+        days=settings.PAYMENT_SUSPENSION_DAYS
+    )
+    body = template.render(context)
+
+    email = Notification.objects.create(
+        type=Notification.EMAIL,
+        is_html=template.format == EmailTemplate.HTML,
+        subject=template.subject,
+        body=body,
+        recipient=person.registration_email,
+        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
+        person=person,
+    )
+
+    PersonEvent.objects.create(
+        person=person,
+        event=PersonEvent.SUSPENSION_PAYMENT,
+        date=date.today(),
+        is_auto=True,
+    )
+
+    try:
+        email.send()
+    except Exception:
+        logger.error("Membership suspension email send failed.")

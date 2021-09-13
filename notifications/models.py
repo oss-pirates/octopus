@@ -18,6 +18,7 @@ class EmailTemplate(models.Model):
     OVERDUE_PAYMENTS_TO_AO = "overdue_payments_to_ao"
     OVERDUE_PAYMENTS_TO_KOKS = "overdue_payments_to_koks"
     OVERDUE_PAYMENTS_TO_POS = "overdue_payments_to_pos"
+    MEMBERSHIP_SUSPENSION = "membership_suspension"
 
     TYPE_CHOICES = (
         (PAYMENT_NOTIFICATION, "notifikace blížící se splatnosti příspěvku pro člena"),
@@ -34,6 +35,7 @@ class EmailTemplate(models.Model):
             OVERDUE_PAYMENTS_TO_POS,
             "upozornění na členy s příspěvkem po splatnosti pro PKS/PMS",
         ),
+        (MEMBERSHIP_SUSPENSION, "oznámení o pozastavení členství"),
     )
 
     HTML = "html"
