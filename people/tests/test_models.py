@@ -523,7 +523,7 @@ def test_person_event__determine_state__verification(events, effect, state):
                 PersonEvent.MEMBERSHIP_BEGIN,
                 PersonEvent.MEMBERSHIP_END,
             ],
-            {"status": Person.SUPPORTER, "is_former_supporter": True},
+            {"status": Person.PERSON, "is_former_supporter": True},
         ),
         (
             [
@@ -1000,7 +1000,7 @@ def test_person_event__person_changes__membership_end__former_supporter(
         person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
     )
     person.refresh_from_db(fields=["status"])
-    assert person.status == Person.SUPPORTER
+    assert person.status == Person.PERSON
 
 
 def test_person_event__person_changes__membership_ban(

@@ -196,7 +196,7 @@ def test_process_team_membership__membership_end__former_supporter(
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
     )
-    assert_member(person, teams_set, ["regp_ms_a", "regp_ks_a", "regp", "some_team"])
+    assert_member(person, teams_set, ["some_team"])
     assert_suspended(person, teams_set, [])
 
 

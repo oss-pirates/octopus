@@ -802,10 +802,7 @@ class PersonEvent(models.Model):
                 state["status"] = Person.MEMBER
 
             elif event == PersonEvent.MEMBERSHIP_END:
-                if state["is_former_supporter"]:
-                    state["status"] = Person.SUPPORTER
-                else:
-                    state["status"] = Person.PERSON
+                state["status"] = Person.PERSON
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False

@@ -719,7 +719,7 @@ def test_member__former_supporter__end_by_request(
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
     )
-    assert has_status(person, Person.SUPPORTER)
+    assert has_status(person, Person.PERSON)
 
     assert PersonEvent.get_events_list(person) == [
         PersonEvent.REGISTRATION,
