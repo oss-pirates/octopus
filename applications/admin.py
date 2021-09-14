@@ -314,7 +314,7 @@ class MembershipApplicationAdmin(
             },
         ),
         (
-            "PKS/PMS",
+            "POS",
             {
                 "fields": (
                     "is_approved_with_link",

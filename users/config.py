@@ -156,13 +156,13 @@ COL_TO = 2
 COL_AO = 3
 COL_KAS = 4
 COL_PO = 5
-COL_PKS_PMS = 6
+COL_POS = 6
 
 # fmt: off
 
 person_row_permissions = (
     #                                               +KoKs
-    # field,                        KK, TO, AO, KaS,PO, PKS/PMS
+    # field,                        KK, TO, AO, KaS,PO, POS
     ("application_exists",          R,  R,  R,  R,  _,  _),
     ("birth_date",                  R,  R,  W,  R,  R,  _),
     ("can_be_contacted",            R,  R,  W,  R,  R,  R),
@@ -218,7 +218,7 @@ person_row_permissions = (
 
 person_event_row_persmissions = (
     #                                               +KoKs
-    # field,                        KK, TO, AO, KaS,PO, PKS/PMS
+    # field,                        KK, TO, AO, KaS,PO, POS
     ("created_at",                  R,  R,  R,  R,  R,  R),
     ("date",                        R,  R,  W,  R,  R,  R),
     ("event",                       R,  R,  W,  R,  R,  R),
@@ -229,7 +229,7 @@ person_event_row_persmissions = (
 
 paper_application_row_persmissions = (
     #                                               +KoKs
-    # field,                        KK, TO, AO, KaS,PO, PKS/PMS
+    # field,                        KK, TO, AO, KaS,PO, POS
     ("created_at",                  R,  R,  R,  R,  R,  R),
     ("scan_file",                   R,  R,  W,  W,  W,  W),
     ("is_in_archive",               R,  R,  W,  W,  R,  R),
@@ -389,7 +389,7 @@ GROUPS = {
                     "add_paperapplication",
                 ]
             ),
-            table_column=COL_PKS_PMS,
+            table_column=COL_POS,
             limit_by_region=True,
         ),
         GroupConfig(
@@ -410,7 +410,7 @@ GROUPS = {
                     "add_paperapplication",
                 ]
             ),
-            table_column=COL_PKS_PMS,
+            table_column=COL_POS,
             limit_by_district=True,
         ),
         GroupConfig(

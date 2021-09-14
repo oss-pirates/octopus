@@ -33,7 +33,7 @@ class EmailTemplate(models.Model):
         ),
         (
             OVERDUE_PAYMENTS_TO_POS,
-            "upozornění na členy s příspěvkem po splatnosti pro PKS/PMS",
+            "upozornění na členy s příspěvkem po splatnosti pro POS",
         ),
         (MEMBERSHIP_SUSPENSION, "oznámení o pozastavení členství"),
     )
