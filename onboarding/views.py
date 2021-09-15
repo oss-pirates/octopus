@@ -223,6 +223,7 @@ class PersonalDetailsView(LoginRequiredMixin, UpdateView):
         kwargs = super().get_form_kwargs()
         kwargs["is_verified"] = self.object.is_verified
         kwargs["is_member_like"] = self.object.is_member_like
+        kwargs["is_supporter_like"] = self.object.is_supporter_like
         return kwargs
 
     def form_valid(self, form):
