@@ -97,6 +97,7 @@ class ContactsForm(forms.ModelForm):
     def __init__(self, *args, is_member=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].disabled = True
+        self.fields["username"].required = True
         self.fields["registration_email"].disabled = True
         # TODO
         self.fields["contact_email"].disabled = True
@@ -108,6 +109,7 @@ class ContactsForm(forms.ModelForm):
             self.fields["permanent_address_street"].disabled = True
             self.fields["permanent_address_city"].disabled = True
             self.fields["permanent_address_zip"].disabled = True
+            self.fields["phone"].required = True
 
 
 class ProfileForm(forms.ModelForm):
