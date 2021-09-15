@@ -83,7 +83,7 @@
                     <li class="navbar-menu__item">
                       <a href="{% url "onboarding:applications" %}" class="navbar-menu__link">žádosti</a>
                     </li>
-                    {% if user.person.is_member %}
+                    {% if user.person.is_member_like %}
                       <li class="navbar-menu__item">
                         <a href="{% url "onboarding:membership" %}" class="navbar-menu__link">členství</a>
                       </li>

@@ -18,7 +18,7 @@
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
       <p>Oficiální údaje na kandidátní listiny, členskou přihlášku, smlouvy o darech, apod.</p>
-      {% if user.person.is_verified or user.person.is_member %}
+      {% if user.person.is_verified or user.person.is_member_like %}
         <p>Pro změnu údajů totožnosti <a href="{% url "onboarding:applications" %}">požádejte o nové ověření totožnosti</a>.</p>
       {% endif %}
     </div>

@@ -45,7 +45,7 @@
     <div class="content-block my-4 md:pl-16 md:w-2/5">
       <p>Trvalá adresa slouží k administrativním účelům a je povinná pro členy.</p>
       <p>U kandidátů do veřejných funkcí se na kandidátní listiny uvádí obec trvalého bydliště.</p>
-      {% if user.person.is_member %}
+      {% if user.person.is_member_like %}
         <p>Pro změnu trvalé adresy požádejte v podatelně <a href="https://wiki.pirati.cz/ao/start">administrativního odboru</a>.</p>
       {% endif %}
     </div>

@@ -405,15 +405,23 @@ class Person(models.Model):
 
     @property
     def is_supporter(self):
+        return self.status == Person.SUPPORTER
+
+    @property
+    def is_supporter_like(self):
         return self.status in [Person.SUPPORTER, Person.SUSPENDED_SUPPORTER]
 
     @property
     def is_member(self):
+        return self.status == Person.MEMBER
+
+    @property
+    def is_member_like(self):
         return self.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]
 
     @property
     def is_visible_in_directory(self):
-        return any((self.is_member, self.is_supporter))
+        return any((self.is_member_like, self.is_supporter_like))
 
     @property
     def forum_profile_url(self):
@@ -455,7 +463,7 @@ class Person(models.Model):
 
     @property
     def pirate_email(self):
-        if self.is_member:
+        if self.is_member_like:
             return f"{self.username_clean}@{settings.EMAIL_DOMAIN}"
         return None
 

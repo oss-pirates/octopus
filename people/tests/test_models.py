@@ -92,13 +92,45 @@ def test_person__can_change_home_team(person_factory, status, expected):
         (Person.SUPPORTER, True),
         (Person.MEMBER, False),
         (Person.SUSPENDED_MEMBER, False),
-        (Person.SUSPENDED_SUPPORTER, True),
+        (Person.SUSPENDED_SUPPORTER, False),
         (Person.DEAD, False),
     ],
 )
 def test_person__is_supporter(person_factory, status, expected):
     person = person_factory(status=status)
     assert person.is_supporter is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, False),
+        (Person.SUPPORTER, True),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, True),
+        (Person.DEAD, False),
+    ],
+)
+def test_person__is_supporter_like(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.is_supporter_like is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, False),
+        (Person.SUPPORTER, False),
+        (Person.MEMBER, True),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_person__is_member(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.is_member is expected
 
 
 @pytest.mark.parametrize(
@@ -112,9 +144,9 @@ def test_person__is_supporter(person_factory, status, expected):
         (Person.DEAD, False),
     ],
 )
-def test_person__is_member(person_factory, status, expected):
+def test_person__is_member_like(person_factory, status, expected):
     person = person_factory(status=status)
-    assert person.is_member is expected
+    assert person.is_member_like is expected
 
 
 @pytest.mark.parametrize(

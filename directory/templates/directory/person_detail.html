@@ -7,11 +7,11 @@
 <h1 class="head-alt-md md:head-alt-lg mb-4">{{ object.display_name }}</h1>
 
 <div class="content-block">
-  {% if object.is_member %}
+  {% if object.is_member_like %}
     <p>
       Člen/ka České pirátské strany
     </p>
-  {% elif object.is_supporter %}
+  {% elif object.is_supporter_like %}
     <p>
       Registrovaný/á příznivec/kyně České pirátské strany
     </p>
@@ -64,7 +64,7 @@
           </td>
         </tr>
       {% endif %}
-      {% if object.is_verified or object.is_member or object.is_supporter %}
+      {% if object.is_verified or object.is_member_like or object.is_supporter_like %}
         <tr>
           <td>Totožnost ověřena</td>
           <td>

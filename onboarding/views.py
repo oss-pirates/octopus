@@ -222,7 +222,7 @@ class PersonalDetailsView(LoginRequiredMixin, UpdateView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["is_verified"] = self.object.is_verified
-        kwargs["is_member"] = self.object.is_member
+        kwargs["is_member_like"] = self.object.is_member_like
         return kwargs
 
     def form_valid(self, form):
@@ -242,7 +242,7 @@ class ContactsView(LoginRequiredMixin, UpdateView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["is_member"] = self.object.is_member
+        kwargs["is_member_like"] = self.object.is_member_like
         return kwargs
 
     def form_valid(self, form):
@@ -352,7 +352,7 @@ class MembershipView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     success_url = reverse_lazy("onboarding:membership")
 
     def test_func(self):
-        return self.request.user.person.is_member
+        return self.request.user.person.is_member_like
 
     def get_object(self):
         return self.request.user.person

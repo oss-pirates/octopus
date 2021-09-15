@@ -55,7 +55,7 @@ $(function () {
       {% if not user.person.can_change_home_team %}
         <p>
           <em>Nemůžete si změnit oblastní sdružení. Vyplývá z vaší příslušnosti k oblastnímu sdružení, protože jste jeho
-          {% if user.person.is_member %}člen{% elif user.person.is_supporter %}registrovaný příznivec{% endif %}.</em>
+          {% if user.person.is_member_like %}člen{% elif user.person.is_supporter_like %}registrovaný příznivec{% endif %}.</em>
         </p>
       {% elif user.person.home_team %}
         <a href="#" id="home_team_change_button">změnit oblastní sdružení</a>
@@ -102,7 +102,7 @@ $(function () {
   registrovaným příznivcem nadřazeného krajského sdružení a celé Pirátské strany.
   </p>
 
-  {% if user.person.is_supporter %}
+  {% if user.person.is_supporter_like %}
 
     <div class="card elevation-6 bg-grey-100 my-6">
       <div class="card__body py-5">
@@ -111,7 +111,7 @@ $(function () {
       </div>
     </div>
 
-  {% elif user.person.is_member %}
+  {% elif user.person.is_member_like %}
 
     <div class="card elevation-6 bg-grey-100 my-6">
       <div class="card__body py-5">
@@ -190,7 +190,7 @@ $(function () {
   a celostátního fóra Pirátské strany.
   </p>
 
-  {% if user.person.is_member %}
+  {% if user.person.is_member_like %}
 
     <div class="card elevation-6 bg-grey-100 my-6">
       <div class="card__body py-5">

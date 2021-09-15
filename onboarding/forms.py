@@ -61,9 +61,9 @@ class PersonalDetailsForm(forms.ModelForm):
             "gender": InlineRadioSelect(),
         }
 
-    def __init__(self, *args, is_verified=False, is_member=False, **kwargs):
+    def __init__(self, *args, is_verified=False, is_member_like=False, **kwargs):
         super().__init__(*args, **kwargs)
-        if is_verified or is_member:
+        if is_verified or is_member_like:
             self.fields["official_first_name"].disabled = True
             self.fields["official_last_name"].disabled = True
             self.fields["degree_before_name"].disabled = True
@@ -94,7 +94,7 @@ class ContactsForm(forms.ModelForm):
             "contact_address_visibility",
         ]
 
-    def __init__(self, *args, is_member=False, **kwargs):
+    def __init__(self, *args, is_member_like=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["username"].disabled = True
         self.fields["username"].required = True
@@ -104,7 +104,7 @@ class ContactsForm(forms.ModelForm):
         self.fields[
             "contact_email"
         ].help_text = "Z technických důvodů dočasně nelze změnit."
-        if is_member:
+        if is_member_like:
             self.fields["permanent_address_name"].disabled = True
             self.fields["permanent_address_street"].disabled = True
             self.fields["permanent_address_city"].disabled = True

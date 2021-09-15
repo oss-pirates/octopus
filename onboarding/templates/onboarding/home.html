@@ -7,7 +7,7 @@
 
   {% if user.is_authenticated %}
 
-    {% if user.person.is_member %}
+    {% if user.person.is_member_like %}
       <p>Jako člen/ka zde můžete:</p>
       <ul>
         <li>
@@ -23,7 +23,7 @@
           Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
         </li>
       </ul>
-    {% elif user.person.is_supporter %}
+    {% elif user.person.is_supporter_like %}
       <p>Jako registrovaný/á příznivec/kyně zde můžete:</p>
       <ul>
         <li>
