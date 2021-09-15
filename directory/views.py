@@ -1,9 +1,4 @@
-from functools import reduce
-from operator import and_
-
-from django.contrib.postgres.search import SearchVector
 from django.core.paginator import Paginator
-from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import DetailView, RedirectView, TemplateView
@@ -21,7 +16,7 @@ class HomeView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["members_count"] = Person.objects.filter(status=Person.MEMBER).count()
+        context["members_count"] = Person.objects.members().count()
         return context
 
 
@@ -56,14 +51,12 @@ class AreaDetailView(DetailView):
         ).select_related("person")
         context["leaders"] = TeamMembership.sort_members(leaders)
 
-        context["members"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.KF),
-            status=Person.MEMBER,
+        context["members"] = Person.objects.members().filter(
+            teammembership__team=self.object.children.get(type=Team.KF)
         )
 
-        context["supporters"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.KS_REGP),
-            status=Person.SUPPORTER,
+        context["supporters"] = Person.objects.supporters().filter(
+            teammembership__team=self.object.children.get(type=Team.KS_REGP)
         )
 
     def set_district_context(self, context):
@@ -72,14 +65,12 @@ class AreaDetailView(DetailView):
         ).select_related("person")
         context["leaders"] = TeamMembership.sort_members(leaders)
 
-        context["members"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.MF),
-            status=Person.MEMBER,
+        context["members"] = Person.objects.members().filter(
+            teammembership__team=self.object.children.get(type=Team.MF)
         )
 
-        context["supporters"] = Person.objects.filter(
-            teammembership__team=self.object.children.get(type=Team.MS_REGP),
-            status=Person.SUPPORTER,
+        context["supporters"] = Person.objects.supporters().filter(
+            teammembership__team=self.object.children.get(type=Team.MS_REGP)
         )
 
     def get_context_data(self, **kwargs):
