@@ -382,6 +382,25 @@ class MembershipApplication(models.Model):
         blank=True,
     )
 
+    applying_first_time = models.CharField(
+        "Ucházíte se o členství u Pirátů poprvé?", max_length=255, null=True, blank=True
+    )
+    past_political_membership = models.CharField(
+        "Byl/a jste v minulosti členem jiné politické strany? Pokud ano, kdy a jaké?",
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    criminal_record = models.CharField(
+        (
+            "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti"
+            " Vám v současnosti vedeno trestní stíhání? Pokud ano, z jakého důvodu?"
+        ),
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+
     history = HistoricalRecords()
 
     class Meta:
@@ -407,7 +426,7 @@ class MembershipApplication(models.Model):
         super().save(*args, **kwargs)
 
     @classmethod
-    def create(cls, person, user, note=None):
+    def create(cls, person, user, note=None, **kwargs):
         """
         Vytvoří novou žádost stát se členem.
         """
@@ -423,7 +442,9 @@ class MembershipApplication(models.Model):
             raise ValueError("Žádost stát se členem pro danou osobu již existuje.")
 
         # vytvoření žádosti
-        application = cls(person=person, created_by=user, team=person.home_team)
+        application = cls(
+            person=person, created_by=user, team=person.home_team, **kwargs
+        )
         application._history_user = user
         application.save(_using_correct_create=True)
 

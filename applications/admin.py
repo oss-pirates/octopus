@@ -110,7 +110,7 @@ class VerificationApplicationAdmin(
             qs = qs.filter(person__region__in=config.get_user_regions(request.user))
         if config.limit_by_district:
             # pro limit_by_district omezujeme dle regionu, protože PMS může
-            # ověřovat identitu pro celý kraj
+            # ověřovat totožnost pro celý kraj
             regions = [t.parent for t in config.get_user_districts(request.user)]
             qs = qs.filter(person__region__in=regions)
         return qs
@@ -311,6 +311,16 @@ class MembershipApplicationAdmin(
                     "paper_application_status",
                     "has_payment",
                 ),
+            },
+        ),
+        (
+            "důvěrné informace",
+            {
+                "fields": (
+                    "applying_first_time",
+                    "past_political_membership",
+                    "criminal_record",
+                )
             },
         ),
         (
