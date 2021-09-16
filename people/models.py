@@ -295,7 +295,9 @@ class Person(models.Model):
     problem_tags = TaggableManager("problémy", through=PersonProblemTags, blank=True)
 
     # TODO tohle je z People, konsolidovat s údaji z nalodění
-    knowledge = models.CharField("znalosti", max_length=255, null=True, blank=True)
+    knowledge = models.CharField(
+        "znalosti a dovednosti", max_length=255, null=True, blank=True
+    )
 
     history = ProxyAwareHistoricalRecords(
         inherit=True, table_name="people_historicalperson"

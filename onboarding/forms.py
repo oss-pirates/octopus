@@ -79,7 +79,8 @@ class PersonalDetailsForm(forms.ModelForm):
             self.fields["official_last_name"].disabled = True
             self.fields["degree_before_name"].disabled = True
             self.fields["degree_after_name"].disabled = True
-            self.fields["birth_date"].disabled = True
+            if self.initial["birth_date"]:
+                self.fields["birth_date"].disabled = True
 
         if is_member_like:
             self.fields["citizenship"].required = True
@@ -188,3 +189,61 @@ class MembershipForm(forms.ModelForm):
         self.fields[
             "sms_notifications"
         ].label = "Chci dostávat SMS upozornění na hlasování"
+
+
+class MembershipApplicationForm(forms.ModelForm):
+    applying_first_time = forms.CharField(
+        label="Ucházíte se o členství u Pirátů poprvé?", required=True
+    )
+    past_political_membership = forms.CharField(
+        label="Byl/a jste v minulosti členem jiné politické strany? Pokud ano, kdy a jaké?",
+        required=True,
+    )
+    criminal_record = forms.CharField(
+        label=(
+            "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti"
+            " Vám v současnosti vedeno trestní stíhání? Pokud ano, z jakého důvodu?"
+        ),
+        required=True,
+    )
+
+    class Meta:
+        model = Person
+        fields = [
+            "official_first_name",
+            "official_last_name",
+            "degree_before_name",
+            "degree_after_name",
+            "birth_date",
+            "citizenship",
+            "occupation",
+            "phone",
+            "permanent_address_name",
+            "permanent_address_street",
+            "permanent_address_city",
+            "permanent_address_zip",
+            "contact_address_name",
+            "contact_address_street",
+            "contact_address_city",
+            "contact_address_zip",
+            "knowledge",
+        ]
+
+    def __init__(self, *args, is_verified=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["official_first_name"].required = True
+        self.fields["official_last_name"].required = True
+        self.fields["birth_date"].required = True
+        self.fields["citizenship"].required = True
+        self.fields["phone"].required = True
+        self.fields["permanent_address_street"].required = True
+        self.fields["permanent_address_city"].required = True
+        self.fields["permanent_address_zip"].required = True
+
+        if is_verified:
+            self.fields["official_first_name"].disabled = True
+            self.fields["official_last_name"].disabled = True
+            self.fields["degree_before_name"].disabled = True
+            self.fields["degree_after_name"].disabled = True
+            if self.initial["birth_date"]:
+                self.fields["birth_date"].disabled = True

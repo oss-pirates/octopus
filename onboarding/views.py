@@ -22,6 +22,7 @@ from profiles.models import Profile
 from .forms import (
     ContactsForm,
     HomeTeamForm,
+    MembershipApplicationForm,
     MembershipForm,
     PersonalDetailsForm,
     ProfileForm,
@@ -180,14 +181,6 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
                 messages.success(
                     request, "Žádost stát se registrovaným příznivcem byla zrušena."
                 )
-
-        if "membership_apply" in request.POST:
-            MembershipApplication.create(request.user.person, request.user)
-            messages.success(request, "Žádost stát se členem byla vytvořena.")
-
-            if not request.user.person.is_verified:
-                if self.get_active_verification_application() is None:
-                    self.create_verification_application(request)
 
         if "membership_cancel" in request.POST:
             application = self.get_active_membership_application()
@@ -353,4 +346,44 @@ class MembershipView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     def form_valid(self, form):
         result = super().form_valid(form)
         messages.success(self.request, "Nastavení byla uložena.")
+        return result
+
+
+class MembershipApplicationView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    template_name = "onboarding/membership_application.html"
+    model = Person
+    form_class = MembershipApplicationForm
+    success_url = reverse_lazy("onboarding:applications")
+
+    def test_func(self):
+        return not self.request.user.person.is_member_like
+
+    def get_object(self):
+        return self.request.user.person
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["is_verified"] = self.object.is_verified
+        return kwargs
+
+    def form_valid(self, form):
+        result = super().form_valid(form)
+        MembershipApplication.create(
+            self.request.user.person,
+            self.request.user,
+            applying_first_time=form.cleaned_data["applying_first_time"],
+            past_political_membership=form.cleaned_data["past_political_membership"],
+            criminal_record=form.cleaned_data["criminal_record"],
+        )
+        messages.success(self.request, "Žádost stát se členem byla vytvořena.")
+
+        if not self.request.user.person.is_verified:
+            if VerificationApplication.get_active(self.request.user.person) is None:
+                VerificationApplication.create(
+                    self.request.user.person, self.request.user
+                )
+                messages.success(
+                    self.request, "Žádost ověření totožnosti byla vytvořena."
+                )
+
         return result

@@ -1,0 +1,95 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Žádost stát se členem | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Žádost stát se členem</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  {% for hidden_field in form.hidden_fields %}
+    {{ hidden_field.errors }}
+    {{ hidden_field }}
+  {% endfor %}
+
+  <h2 class="head-alt-sm mt-10 mb-4">osobní údaje a informace</h2>
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      <p>Tyto údaje lze v zájmu transparence politické strany zveřejnit.</p>
+      {% if user.person.is_verified %}
+        <p>Pro změnu údajů totožnosti <a href="{% url "onboarding:applications" %}">požádejte o nové ověření totožnosti</a>.</p>
+      {% endif %}
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field_half.html" with field=form.official_first_name %}
+      {% include "onboarding/_form_field_half.html" with field=form.official_last_name %}
+      {% include "onboarding/_form_field_half.html" with field=form.degree_before_name %}
+      {% include "onboarding/_form_field_half.html" with field=form.degree_after_name %}
+      {% include "onboarding/_form_field_half.html" with field=form.birth_date %}
+      {% include "onboarding/_form_field_half.html" with field=form.citizenship %}
+      {% include "onboarding/_form_field.html" with field=form.occupation %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">adresa trvalého bydliště</h2>
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      <p>
+        Tyto údaje lze v zájmu transparence politické strany zveřejnit. Obvykle
+        jsou ale přístupné jen oprávněným osobám a zveřejňuje se pouze obec u
+        kandidátů do veřejných funkcí.
+      </p>
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field.html" with field=form.permanent_address_name %}
+      {% include "onboarding/_form_field.html" with field=form.permanent_address_street %}
+      {% include "onboarding/_form_field_half.html" with field=form.permanent_address_zip %}
+      {% include "onboarding/_form_field_half.html" with field=form.permanent_address_city %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">kontaktní adresa</h2>
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      <p>Tyto údaje lze v zájmu transparence politické strany zveřejnit.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field.html" with field=form.contact_address_name %}
+      {% include "onboarding/_form_field.html" with field=form.contact_address_street %}
+      {% include "onboarding/_form_field_half.html" with field=form.contact_address_zip %}
+      {% include "onboarding/_form_field_half.html" with field=form.contact_address_city %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">doplňující informace</h2>
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      <p>Tyto údaje slouží pro interní potřeby Pirátů a jejich členů.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field_half.html" with field=form.phone %}
+      {% include "onboarding/_form_field.html" with field=form.knowledge %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">důvěrné informace</h2>
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      <p>Tyto údaje jsou přístupné jen pověřeným osobám a zveřejňují se jen v nutných případech.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field.html" with field=form.applying_first_time %}
+      {% include "onboarding/_form_field.html" with field=form.past_political_membership %}
+      {% include "onboarding/_form_field.html" with field=form.criminal_record %}
+    </div>
+  </div>
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-8 mb-4">
+    <div class="btn__body">podat žádost stát se členem</div>
+  </button>
+
+</form>
+
+{% endblock %}

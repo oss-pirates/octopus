@@ -145,7 +145,7 @@ $(function () {
         {% if user.person.can_apply_for_supporter %}
           {% if user.person.home_team %}
             {% if not user.person.is_verified and not verification_application %}
-              <p>Nemáte ověřenou identitu (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
+              <p>Nemáte ověřenou totožnost (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
             {% endif %}
             <form class="mt-6" method="post">
               {% csrf_token %}
@@ -230,14 +230,9 @@ $(function () {
         {% if user.person.can_apply_for_membership %}
           {% if user.person.home_team %}
             {% if not user.person.is_verified and not verification_application %}
-              <p>Nemáte ověřenou identitu (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
+              <p>Nemáte ověřenou totožnost (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
             {% endif %}
-            <form class="mt-6" method="post">
-              {% csrf_token %}
-              <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="membership_apply">
-                <div class="btn__body">žádám stát se členem</div>
-              </button>
-            </form>
+            <p>Chcete-li podat žádost stát se členem, <a href="{% url "onboarding:membership_application"%}"><b>vyplňte tento formulář</b></a>.</p>
           {% else %}
             <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
           {% endif %}
