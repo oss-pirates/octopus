@@ -47,14 +47,6 @@ class HomeView(TemplateView):
 class ApplicationsView(LoginRequiredMixin, TemplateView):
     template_name = "onboarding/applications.html"
 
-    def get_active_verification_application(self):
-        try:
-            return VerificationApplication.objects.get(
-                status=VerificationApplication.NEW, person=self.request.user.person
-            )
-        except VerificationApplication.DoesNotExist:
-            return None
-
     def get_active_supporter_application(self):
         try:
             return SupporterApplication.objects.get(
@@ -119,7 +111,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
         else:
             context["home_team_form"] = HomeTeamForm()
 
-        context["verification_application"] = self.get_active_verification_application()
+        context["verification_application"] = VerificationApplication.get_active(person)
         context["supporter_application"] = self.get_active_supporter_application()
         context["membership_application"] = self.get_active_membership_application()
 
@@ -166,7 +158,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
             self.create_verification_application(request)
 
         if "verification_cancel" in request.POST:
-            application = self.get_active_verification_application()
+            application = VerificationApplication.get_active(request.user.person)
             if application is not None:
                 application.cancel(request.user)
                 messages.success(request, "Žádost ověření totožnosti byla zrušena.")
@@ -178,7 +170,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
             )
 
             if not request.user.person.is_verified:
-                if self.get_active_verification_application() is None:
+                if VerificationApplication.get_active(request.user.person) is None:
                     self.create_verification_application(request)
 
         if "supporter_cancel" in request.POST:

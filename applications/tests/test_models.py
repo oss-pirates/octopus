@@ -221,6 +221,31 @@ def test_verification_application__can_process__region_by_pms(
     assert verification_application.can_process(approver) is expected
 
 
+def test_verification_application__get_active__new(verification_application):
+    assert (
+        VerificationApplication.get_active(verification_application.person)
+        == verification_application
+    )
+
+
+def test_verification_application__get_active__approved(
+    verification_application, approver
+):
+    verification_application.approve(approver)
+    assert VerificationApplication.get_active(verification_application.person) is None
+
+
+def test_verification_application__get_active__cancelled(
+    verification_application, user
+):
+    verification_application.cancel(user)
+    assert VerificationApplication.get_active(verification_application.person) is None
+
+
+def test_verification_application__get_active__does_not_exist(person):
+    assert VerificationApplication.get_active(person) is None
+
+
 def test_supporter_application__create_incorrectly(person):
     with pytest.raises(RuntimeError):
         SupporterApplication.objects.create(person=person)

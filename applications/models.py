@@ -158,13 +158,20 @@ class VerificationApplication(models.Model):
             return self.team in regions or self.team.parent in regions
 
         if config.limit_by_district:
-            # testujeme dle regionu, protože PMS může ověřovat identitu pro celý
-            # kraj
+            # testujeme dle regionu, protože PMS může ověřovat totožnost pro
+            # celý kraj
             regions = [t.parent for t in config.get_user_districts(user)]
             # porovnáváme self.team pro KS a self.team.parent pro MS
             return self.team in regions or self.team.parent in regions
 
         return True
+
+    @classmethod
+    def get_active(cls, person):
+        try:
+            return cls.objects.get(status=VerificationApplication.NEW, person=person)
+        except cls.DoesNotExist:
+            return None
 
 
 class SupporterApplication(models.Model):
