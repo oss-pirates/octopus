@@ -426,6 +426,7 @@ def test_person__contact_addresses_is_same(person_factory):
     assert person.contact_address_street == person.permanent_address_street
     assert person.contact_address_city == person.permanent_address_city
     assert person.contact_address_zip == person.permanent_address_zip
+    assert person.contact_address_is_same is True
 
 
 def test_person__contact_addresses_is_not_same(person_factory):
@@ -449,6 +450,31 @@ def test_person__contact_addresses_is_not_same(person_factory):
     assert person.contact_address_street == street
     assert person.contact_address_city == city
     assert person.contact_address_zip == zip
+    assert person.contact_address_is_same is False
+
+
+def test_person__contact_addresses_is_same__by_values(person_factory):
+    name = fake.company()
+    street = fake.street_address()
+    city = fake.city()
+    zip = fake.postcode()
+    person = person_factory(
+        permanent_address_name=name,
+        permanent_address_street=street,
+        permanent_address_city=city,
+        permanent_address_zip=zip,
+        contact_address_name=name,
+        contact_address_street=street,
+        contact_address_city=city,
+        contact_address_zip=zip,
+        contact_address_is_same=False,
+    )
+    person.refresh_from_db()
+    assert person.contact_address_name == person.permanent_address_name
+    assert person.contact_address_street == person.permanent_address_street
+    assert person.contact_address_city == person.permanent_address_city
+    assert person.contact_address_zip == person.permanent_address_zip
+    assert person.contact_address_is_same is True
 
 
 @pytest.mark.parametrize(

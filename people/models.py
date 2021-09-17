@@ -354,6 +354,13 @@ class Person(models.Model):
             self.contact_address_street = self.permanent_address_street
             self.contact_address_city = self.permanent_address_city
             self.contact_address_zip = self.permanent_address_zip
+        elif (
+            self.contact_address_name == self.permanent_address_name
+            and self.contact_address_street == self.permanent_address_street
+            and self.contact_address_city == self.permanent_address_city
+            and self.contact_address_zip == self.permanent_address_zip
+        ):
+            self.contact_address_is_same = True
 
         super().save(*args, **kwargs)
 
