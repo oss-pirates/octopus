@@ -2,10 +2,13 @@ from datetime import date
 
 import pytest
 from django.db.utils import IntegrityError
+from faker import Faker
 
 from ..models import Person, PersonEvent
 
 pytestmark = pytest.mark.django_db
+
+fake = Faker()
 
 
 @pytest.fixture
@@ -404,6 +407,48 @@ def test_person__first_available_email(
         username=username,
     )
     assert person.first_available_email == expected
+
+
+def test_person__contact_addresses_is_same(person_factory):
+    person = person_factory(
+        permanent_address_name=fake.company(),
+        permanent_address_street=fake.street_address(),
+        permanent_address_city=fake.city(),
+        permanent_address_zip=fake.postcode(),
+        contact_address_name=fake.company(),
+        contact_address_street=fake.street_address(),
+        contact_address_city=fake.city(),
+        contact_address_zip=fake.postcode(),
+        contact_address_is_same=True,
+    )
+    person.refresh_from_db()
+    assert person.contact_address_name == person.permanent_address_name
+    assert person.contact_address_street == person.permanent_address_street
+    assert person.contact_address_city == person.permanent_address_city
+    assert person.contact_address_zip == person.permanent_address_zip
+
+
+def test_person__contact_addresses_is_not_same(person_factory):
+    name = fake.company()
+    street = fake.street_address()
+    city = fake.city()
+    zip = fake.postcode()
+    person = person_factory(
+        permanent_address_name=fake.company(),
+        permanent_address_street=fake.street_address(),
+        permanent_address_city=fake.city(),
+        permanent_address_zip=fake.postcode(),
+        contact_address_name=name,
+        contact_address_street=street,
+        contact_address_city=city,
+        contact_address_zip=zip,
+        contact_address_is_same=False,
+    )
+    person.refresh_from_db()
+    assert person.contact_address_name == name
+    assert person.contact_address_street == street
+    assert person.contact_address_city == city
+    assert person.contact_address_zip == zip
 
 
 @pytest.mark.parametrize(

@@ -63,6 +63,7 @@
       <p>Dle nastavení viditelnosti mohou být tyto údaje zobrazeny na <a href="https://lide.pirati.cz">lide.pirati.cz</a></p>
     </div>
     <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field.html" with field=form.contact_address_is_same %}
       {% include "onboarding/_form_field.html" with field=form.contact_address_name %}
       {% include "onboarding/_form_field.html" with field=form.contact_address_street %}
       {% include "onboarding/_form_field_half.html" with field=form.contact_address_zip %}

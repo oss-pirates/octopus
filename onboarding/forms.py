@@ -109,6 +109,7 @@ class ContactsForm(forms.ModelForm):
             "contact_address_city",
             "contact_address_zip",
             "contact_address_visibility",
+            "contact_address_is_same",
         ]
 
     def __init__(self, *args, is_member_like=False, **kwargs):
@@ -226,6 +227,7 @@ class MembershipApplicationForm(forms.ModelForm):
             "contact_address_street",
             "contact_address_city",
             "contact_address_zip",
+            "contact_address_is_same",
             "knowledge",
         ]
 

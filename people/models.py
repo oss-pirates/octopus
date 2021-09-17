@@ -228,6 +228,9 @@ class Person(models.Model):
         choices=VISIBILITY_CHOICES,
         default=SHOW_TO_ADMINISTRATION,
     )
+    contact_address_is_same = models.BooleanField(
+        "kontaktní adresa je stejná jako trvalá", default=False
+    )
 
     # systémové údaje
 
@@ -345,6 +348,12 @@ class Person(models.Model):
         else:
             self.region = None
             self.district = None
+
+        if self.contact_address_is_same:
+            self.contact_address_name = self.permanent_address_name
+            self.contact_address_street = self.permanent_address_street
+            self.contact_address_city = self.permanent_address_city
+            self.contact_address_zip = self.permanent_address_zip
 
         super().save(*args, **kwargs)
 

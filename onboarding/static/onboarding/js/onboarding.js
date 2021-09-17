@@ -1,4 +1,7 @@
 $(document).ready(function() {
+
+  // Markdown help
+
   var showMdHelp = $("#show-md-help");
   var hideMdHelp = $("#hide-md-help");
   var mdHelp = $("#md-help");
@@ -16,4 +19,40 @@ $(document).ready(function() {
     hideMdHelp.addClass("hidden");
     mdHelp.addClass("hidden");
   });
+
+  // contact address is same as permanent form magic
+
+  var sameAddressCheckbox = $("#id_contact_address_is_same");
+  var contactAddressFields = [
+    $("#id_contact_address_name").parents(".form-field"),
+    $("#id_contact_address_street").parents(".form-field"),
+    $("#id_contact_address_city").parents(".form-field"),
+    $("#id_contact_address_zip").parents(".form-field")
+  ];
+
+  function hideContactAddressFields() {
+    contactAddressFields.forEach(function(item) {
+      item.addClass("hidden");
+    });
+  }
+
+  function showContactAddressFields() {
+    contactAddressFields.forEach(function(item) {
+      item.removeClass("hidden");
+    });
+  }
+
+  sameAddressCheckbox.change(function(event) {
+    if ($(this).is(":checked")) {
+      hideContactAddressFields();
+    } else {
+      showContactAddressFields();
+    }
+  });
+
+  // hide on page load if checked
+  if (sameAddressCheckbox.is(":checked")) {
+    hideContactAddressFields();
+  }
+
 });
