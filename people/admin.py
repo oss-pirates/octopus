@@ -139,6 +139,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
             "kontaktní adresa",
             {
                 "fields": (
+                    "contact_address_is_same",
                     "contact_address_name",
                     "contact_address_street",
                     "contact_address_city",
