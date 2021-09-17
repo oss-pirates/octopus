@@ -57,6 +57,7 @@ V produkci musí být navíc nastaveno:
 | `DJANGO_SECRET_KEY` | | tajný šifrovací klíč |
 | `DJANGO_ALLOWED_HOSTS` | | allowed hosts (více hodnot odděleno čárkami) |
 | `DJANGO_SETTINGS_MODULE` | `pj_octopus.settings.prod` | produkční settings |
+| `EMAIL_URL` | consolemail:// | DSN k emailovému serveru (např. `smtp://user:pass@localhost:25`) |
 
 Různé:
 
