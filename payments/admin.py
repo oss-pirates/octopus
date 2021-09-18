@@ -7,6 +7,7 @@ from simple_history.admin import SimpleHistoryAdmin
 from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
 from people.search import related_person_search
 
+from .filters import PaymentStatusListFilter
 from .models import Payment
 
 
@@ -43,7 +44,11 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
 
     list_select_related = ("person",)
 
-    list_filter = (("date", DateRangeFilter), "status", "is_paired_automatically")
+    list_filter = (
+        ("date", DateRangeFilter),
+        PaymentStatusListFilter,
+        "is_paired_automatically",
+    )
 
     fieldsets = (
         (
