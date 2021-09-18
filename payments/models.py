@@ -1,6 +1,7 @@
 import logging
 from datetime import date
 
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
 from django.db import models
@@ -20,6 +21,7 @@ class Payment(models.Model):
 
     NEW = "new"
     PAIRED = "paired"
+    REPEATED = "repeated"
     INSUFFICIENT = "insufficient"
     RETURNED = "returned"
     OUTGOING = "outgoing"
@@ -27,6 +29,7 @@ class Payment(models.Model):
     STATUS_CHOICES = (
         (NEW, "nová"),
         (PAIRED, "spárovaná"),
+        (REPEATED, "opakovaná"),
         (INSUFFICIENT, "nedostatečná"),
         (RETURNED, "vrácená"),
         (OUTGOING, "odchozí"),
@@ -105,12 +108,30 @@ class Payment(models.Model):
         if self.status != Payment.NEW:
             raise ValueError("Can pair only new payments.")
 
+        # jedná se o první platbu?
+        if person.last_payment is None:
+            return self._finish_as_paired(person, user, auto)
+
+        # jedná se o párování historické platby?
+        if self.date < person.last_payment:
+            return self._finish_as_historical(person, user, auto)
+
+        # jedná se o opakovanou platbu?
+        repeat_deadline = person.next_payment - relativedelta(
+            months=12 - settings.PAYMENT_REPEATED_MONTHS
+        )
+        if self.date < repeat_deadline:
+            return self._finish_as_repeated(person, user, auto)
+
+        # jedná se o standardní očekávanou platbu
+        return self._finish_as_paired(person, user, auto)
+
+    def _finish_as_paired(self, person, user, auto):
         self.person = person
         self.status = Payment.PAIRED
         self.is_paired_automatically = auto
         self.save()
 
-        # vytvoříme event o provedení platby
         PersonEvent.objects.create(
             event=PersonEvent.PAYMENT_RECEIVED,
             person=person,
@@ -120,23 +141,40 @@ class Payment(models.Model):
             note=f"ID transakce: {self.transaction_id}",
         )
 
-        # pokud se nejedná o párování historické platby, tak nastavíme data a
-        # vytvoříme event o spárování platby
-        if person.last_payment is None or person.last_payment < self.date:
+        person.last_payment = self.date
+        person.next_payment = next_year(person.next_payment or self.date)
+        person._change_reason = "změna datumů poslední a příští platby"
+        person.save()
 
-            person.last_payment = self.date
-            person.next_payment = next_year(person.next_payment or self.date)
-            person._change_reason = "změna datumů poslední a příští platby"
-            person.save()
+        PersonEvent.objects.create(
+            event=PersonEvent.PAYMENT_PAIRED,
+            person=person,
+            date=date.today(),
+            set_by=user,
+            is_auto=auto,
+            note=f"ID transakce: {self.transaction_id}",
+        )
 
-            PersonEvent.objects.create(
-                event=PersonEvent.PAYMENT_PAIRED,
-                person=person,
-                date=date.today(),
-                set_by=user,
-                is_auto=auto,
-                note=f"ID transakce: {self.transaction_id}",
-            )
+    def _finish_as_historical(self, person, user, auto):
+        self.person = person
+        self.status = Payment.PAIRED
+        self.is_paired_automatically = auto
+        self.save()
+
+        PersonEvent.objects.create(
+            event=PersonEvent.PAYMENT_RECEIVED,
+            person=person,
+            date=self.date,
+            set_by=user,
+            is_auto=auto,
+            note=f"ID transakce: {self.transaction_id}",
+        )
+
+    def _finish_as_repeated(self, person, user, auto):
+        self.person = person
+        self.status = Payment.REPEATED
+        self.is_paired_automatically = auto
+        self.save()
 
     def find_person(self):
         """

@@ -233,6 +233,8 @@ PAYMENT_REMINDER_DAYS = 7
 PAYMENT_OVERDUE_DAYS = 14
 # doba po které bude pozastaveno členství pro nezaplacení
 PAYMENT_SUSPENSION_DAYS = 31
+# doba po kterou se platba počítá do stejného roku jako opakovaná
+PAYMENT_REPEATED_MONTHS = 10
 
 # dny ve kterých se posílají přehledy členů s příspěvkem po splatnosti
 PAYMENT_EMAIL_AO_WEEKDAYS = [3, 7]

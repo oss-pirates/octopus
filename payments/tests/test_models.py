@@ -165,6 +165,23 @@ def test_payment__pair_with_person__historical_payment(person_factory, payment_f
     assert not PersonEvent.objects.filter(event=PersonEvent.PAYMENT_PAIRED).exists()
 
 
+def test_payment__pair_with_person__repeated_payment(person_factory, payment_factory):
+    person = person_factory(
+        last_payment=date(2000, 1, 1), next_payment=date(2001, 2, 1)
+    )
+    payment = payment_factory(date=date(2000, 7, 13))
+    payment.pair_with_person(person)
+    payment.refresh_from_db()
+    assert payment.status == Payment.REPEATED
+    assert payment.person == person
+    assert payment.is_paired_automatically is False
+    assert not PersonEvent.objects.filter(event=PersonEvent.PAYMENT_RECEIVED).exists()
+    person.refresh_from_db()
+    assert person.last_payment == date(2000, 1, 1)
+    assert person.next_payment == date(2001, 2, 1)
+    assert not PersonEvent.objects.filter(event=PersonEvent.PAYMENT_PAIRED).exists()
+
+
 def test_payment__pair_with_person__set_auto(person, payment):
     payment.pair_with_person(person, auto=True)
     payment.refresh_from_db()
