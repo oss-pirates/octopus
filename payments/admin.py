@@ -15,6 +15,7 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
     STATUS_COLORS = {
         Payment.NEW: Color.ORANGE,
         Payment.PAIRED: Color.GREEN,
+        Payment.REPEATED: Color.BLUE,
         Payment.INSUFFICIENT: Color.RED,
         Payment.RETURNED: Color.PURPLE,
         Payment.OUTGOING: Color.GREY,
@@ -125,9 +126,18 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
     def change_view(self, request, object_id, form_url="", extra_context=None):
         extra_context = extra_context or {}
         extra_context["show_pairing_button"] = False
+        extra_context["show_return_button"] = False
+
         if request.user.has_perm("payments.can_pair_payments"):
             if Payment.objects.filter(id=object_id, status=Payment.NEW).exists():
                 extra_context["show_pairing_button"] = True
+
+            if Payment.objects.filter(
+                id=object_id,
+                status__in=[Payment.NEW, Payment.REPEATED, Payment.INSUFFICIENT],
+            ).exists():
+                extra_context["show_return_button"] = True
+
         return super().change_view(
             request, object_id, form_url, extra_context=extra_context
         )

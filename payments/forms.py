@@ -13,3 +13,7 @@ class PaymentPairingForm(forms.Form):
             attrs={"class": "wide-input", "data-html": True},
         ),
     )
+
+
+class PaymentReturnForm(forms.Form):
+    pass

@@ -4,5 +4,8 @@
   {% if show_pairing_button %}
     <li><a href="{% url "admin:payment_pairing" id=original.id %}">ruční párování</a></li>
   {% endif %}
+  {% if show_return_button %}
+    <li><a href="{% url "admin:payment_return" id=original.id %}">vrácení platby</a></li>
+  {% endif %}
   {{ block.super }}
 {% endblock %}
