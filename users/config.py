@@ -194,8 +194,8 @@ person_row_permissions = (
     ("keycloak_id",                 _,  W,  _,  _,  _,  _),
     ("keycloak_id_link",            R,  R,  _,  _,  _,  _),
     ("knowledge",                   R,  R,  R,  R,  R,  R),
-    ("last_payment",                R,  R,  R,  R,  R,  R),
-    ("next_payment",                R,  R,  R,  R,  R,  R),
+    ("last_payment",                R,  W,  R,  R,  R,  R),
+    ("next_payment",                R,  W,  R,  R,  R,  R),
     ("note",                        R,  W,  W,  R,  W,  W),
     ("occupation",                  R,  R,  W,  R,  R,  R),
     ("official_first_name",         R,  R,  W,  R,  R,  R),
@@ -311,6 +311,7 @@ GROUPS = {
                     "delete_theme",
                     "view_personeventsyncproxy",
                     "add_team",
+                    "delete_personevent",
                 ]
             ),
             table_column=COL_TO,

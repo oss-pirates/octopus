@@ -22,7 +22,6 @@ class PersonEventInline(admin.TabularInline):
     model = PersonEvent
     verbose_name_plural = "události"
     extra = 0
-    can_delete = False
     ordering = ("date", "created_at")
     fields = (
         "date",
