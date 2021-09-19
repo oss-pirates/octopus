@@ -91,7 +91,7 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
         event=PersonEvent.REGISTRATION,
         date=date_registered,
         note=note_registered,
-        is_auto=True,
+        is_auto=False,
     )
 
     return person
