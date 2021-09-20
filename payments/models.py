@@ -9,6 +9,8 @@ from simple_history.models import HistoricalRecords
 
 from people.models import Person, PersonEvent
 
+from .process import process_suspension_end
+
 logger = logging.getLogger()
 
 
@@ -146,14 +148,22 @@ class Payment(models.Model):
         person._change_reason = "změna datumů poslední a příští platby"
         person.save()
 
+        today = date.today()
+
         PersonEvent.objects.create(
             event=PersonEvent.PAYMENT_PAIRED,
             person=person,
-            date=date.today(),
+            date=today,
             set_by=user,
             is_auto=auto,
             note=f"ID transakce: {self.transaction_id}",
         )
+
+        # došlo právě k ukončení pozastavení členství kvůli platbě?
+        if PersonEvent.objects.filter(
+            event=PersonEvent.SUSPENSION_PAYMENT_END, person=person, date=today
+        ).exists():
+            process_suspension_end(person)
 
     def _finish_as_historical(self, person, user, auto):
         self.person = person

@@ -2,7 +2,9 @@ from datetime import date
 
 import pytest
 
-from people.models import PersonEvent
+from notifications.models import EmailTemplate, Notification
+from people.models import Person, PersonEvent
+from people.tests.utils import create_suspended_member_by_payment
 
 from ..models import Payment
 
@@ -249,3 +251,57 @@ def test_payment__try_auto_pair__fail(person_factory, payment_factory):
     person_factory(forum_id=666)
     payment = payment_factory(variable_symbol=1984)
     assert payment.try_auto_pair() is False
+
+
+@pytest.mark.freeze_time("2020-08-10")
+def test_payment__pair_with_person__payment_suspension_end(
+    person, person_event_factory, date_gen, payment_factory, email_template_factory
+):
+    template = email_template_factory(
+        type=EmailTemplate.MEMBERSHIP_SUSPENSION_END, body="Hi!"
+    )
+    create_suspended_member_by_payment(person, person_event_factory, date_gen)
+    person.refresh_from_db()
+    person.last_payment = date(2019, 2, 3)
+    person.next_payment = date(2020, 2, 10)
+    person.save()
+    assert person.status == Person.SUSPENDED_MEMBER
+    payment = payment_factory(date=date(2020, 8, 9))
+
+    payment.pair_with_person(person)
+
+    payment.refresh_from_db()
+    assert payment.status == Payment.PAIRED
+    assert payment.person == person
+    assert payment.is_paired_automatically is False
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_RECEIVED,
+        person=person,
+        date=date(2020, 8, 9),
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.PAYMENT_PAIRED,
+        person=person,
+        date=date(2020, 8, 10),
+        set_by=None,
+        is_auto=False,
+        note=f"ID transakce: {payment.transaction_id}",
+    ).exists()
+    assert PersonEvent.objects.filter(
+        event=PersonEvent.SUSPENSION_PAYMENT_END,
+        person=person,
+        date=date(2020, 8, 10),
+    ).exists()
+    assert Notification.objects.filter(
+        type=Notification.EMAIL,
+        recipient=person.registration_email,
+        subject=template.subject,
+        person=person,
+    ).exists()
+    person.refresh_from_db()
+    assert person.last_payment == date(2020, 8, 9)
+    assert person.next_payment == date(2021, 2, 10)
+    assert person.status == Person.MEMBER

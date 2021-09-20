@@ -159,3 +159,25 @@ def process_suspension(person):
         email.send()
     except Exception:
         logger.error("Membership suspension email send failed.")
+
+
+def process_suspension_end(person):
+    template = EmailTemplate.objects.get(type=EmailTemplate.MEMBERSHIP_SUSPENSION_END)
+    context = person.payment_instructions()
+    context["gender"] = person.gender
+    body = template.render(context)
+
+    email = Notification.objects.create(
+        type=Notification.EMAIL,
+        is_html=template.format == EmailTemplate.HTML,
+        subject=template.subject,
+        body=body,
+        recipient=person.registration_email,
+        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
+        person=person,
+    )
+
+    try:
+        email.send()
+    except Exception:
+        logger.error("Membership suspension end email send failed.")

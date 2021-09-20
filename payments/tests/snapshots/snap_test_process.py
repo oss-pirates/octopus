@@ -35,3 +35,8 @@ snapshots['test_process_suspension 1'] = '''
     note: "členský příspěvek, Miyamoto Musashi, KS B"
     deadline: 01.08.2020
     '''
+
+snapshots['test_process_suspension_end 1'] = '''
+    Milý/á Piráte/tko
+    next: 01.07.2020
+    '''
