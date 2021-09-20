@@ -10,9 +10,9 @@ asgiref==3.4.1
     # via django
 backcall==0.2.0
     # via ipython
-beautifulsoup4==4.9.3
+beautifulsoup4==4.10.0
     # via markdownify
-bleach==4.0.0
+bleach==4.1.0
     # via -r base.in
 certifi==2021.5.30
     # via
@@ -20,16 +20,16 @@ certifi==2021.5.30
     #   sentry-sdk
 cffi==1.14.6
     # via cryptography
-charset-normalizer==2.0.4
+charset-normalizer==2.0.6
     # via requests
-cryptography==3.4.7
+cryptography==3.4.8
     # via
     #   josepy
     #   mozilla-django-oidc
     #   pyopenssl
-decorator==5.0.9
+decorator==5.1.0
     # via ipython
-django==3.2.6
+django==3.2.7
     # via
     #   -r base.in
     #   django-extensions
@@ -37,7 +37,7 @@ django==3.2.6
     #   django-settings-export
     #   django-taggit
     #   mozilla-django-oidc
-django-admin-interface==0.16.3
+django-admin-interface==0.17.0
     # via -r base.in
 django-admin-rangefilter==0.8.1
     # via -r base.in
@@ -45,9 +45,9 @@ django-apptemplates==1.5
     # via -r base.in
 django-autocomplete-light==3.8.2
     # via -r base.in
-django-colorfield==0.4.2
+django-colorfield==0.4.3
     # via django-admin-interface
-django-environ==0.4.5
+django-environ==0.7.0
     # via -r base.in
 django-extensions==3.1.3
     # via -r base.in
@@ -71,19 +71,17 @@ greenlet==1.1.1
     # via sqlalchemy
 idna==3.2
     # via requests
-ipython==7.26.0
+ipython==7.27.0
     # via -r base.in
-ipython-genutils==0.2.0
-    # via traitlets
 jedi==0.18.0
     # via ipython
-josepy==1.8.0
+josepy==1.9.0
     # via mozilla-django-oidc
 markdown==3.3.4
     # via django-markdownx
-markdownify==0.9.2
+markdownify==0.9.4
     # via -r base.in
-matplotlib-inline==0.1.2
+matplotlib-inline==0.1.3
     # via ipython
 mozilla-django-oidc==1.2.4
     # via pirates
@@ -97,13 +95,13 @@ pexpect==4.8.0
     # via ipython
 pickleshare==0.7.5
     # via ipython
-pillow==8.3.1
+pillow==8.3.2
     # via
     #   -r base.in
     #   django-markdownx
 pirates==0.5.0
     # via -r base.in
-prompt-toolkit==3.0.19
+prompt-toolkit==3.0.20
     # via ipython
 psycopg2-binary==2.9.1
     # via -r base.in
@@ -148,11 +146,11 @@ sorl-thumbnail==12.7.0
     # via -r base.in
 soupsieve==2.2.1
     # via beautifulsoup4
-sqlalchemy==1.4.22
+sqlalchemy==1.4.23
     # via -r base.in
-sqlparse==0.4.1
+sqlparse==0.4.2
     # via django
-traitlets==5.0.5
+traitlets==5.1.0
     # via
     #   ipython
     #   matplotlib-inline
