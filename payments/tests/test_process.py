@@ -96,13 +96,14 @@ def test_process_payment_notification(
     teams_set["ks_a"].people_db_id = 42
     teams_set["ks_a"].save()
     person = person_factory(
-        next_payment=date(2020, 8, 10),
         home_team=teams_set["ks_a"],
         forum_id=666,
         display_first_name="Freddy",
         display_last_name="Kruger",
     )
     create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 8, 10)
+    person.save()
     # prepare email template
     body = """
     {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
@@ -160,13 +161,14 @@ def test_process_payment_reminder(
     teams_set["ks_a"].people_db_id = 13
     teams_set["ks_a"].save()
     person = person_factory(
-        next_payment=date(2020, 8, 1),
         home_team=teams_set["ks_a"],
         forum_id=1234,
         display_first_name="Molotov",
         display_last_name="Girl",
     )
     create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 8, 1)
+    person.save()
     # prepare email template
     body = """
     {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
@@ -228,10 +230,11 @@ def test_people_with_overdue_payment__filtered_members(person_factory):
 
 @pytest.mark.freeze_time("2020-02-10")
 def test_people_with_overdue_payment__annotated_with_dates(
-    person_factory, person_event_factory, date_gen
+    person, person_event_factory, date_gen
 ):
-    person = person_factory(next_payment=date(2020, 1, 20))
     create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 1, 20)
+    person.save()
     person_event_factory(
         person=person, event=PersonEvent.PAYMENT_NOTIFICATION, date=date(2020, 1, 4)
     )
@@ -246,10 +249,11 @@ def test_people_with_overdue_payment__annotated_with_dates(
 
 @pytest.mark.freeze_time("2020-02-10")
 def test_people_with_overdue_payment__annotated_with_dates__missing_notifications(
-    person_factory, person_event_factory, date_gen
+    person, person_event_factory, date_gen
 ):
-    person = person_factory(next_payment=date(2020, 1, 20))
     create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 1, 20)
+    person.save()
     result = people_with_overdue_payment()
     assert set(result) == {person}
     assert result[0].payment_notification_date is None
@@ -287,13 +291,14 @@ def test_process_suspension(
     teams_set["ks_b"].people_db_id = 88
     teams_set["ks_b"].save()
     person = person_factory(
-        next_payment=date(2020, 7, 1),
         home_team=teams_set["ks_b"],
         forum_id=13,
         display_first_name="Miyamoto",
         display_last_name="Musashi",
     )
     create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 7, 1)
+    person.save()
     # prepare email template
     body = """
     {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}

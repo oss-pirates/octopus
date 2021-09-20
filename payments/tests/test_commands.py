@@ -35,7 +35,6 @@ def prepare_person(person_factory, teams_set, person_event_factory, date_gen):
         first_name, last_name = name.split(" ")
         person = person_factory(
             id=forum_id,
-            next_payment=next_payment,
             home_team=teams_set[home_team],
             forum_id=forum_id,
             display_first_name=first_name,
@@ -43,6 +42,8 @@ def prepare_person(person_factory, teams_set, person_event_factory, date_gen):
             username=f"{first_name.lower()}.{last_name.lower()}",
         )
         create_member(person, person_event_factory, date_gen)
+        person.next_payment = next_payment
+        person.save()
         person_event_factory(
             person=person,
             event=PersonEvent.PAYMENT_NOTIFICATION,

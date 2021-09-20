@@ -1,3 +1,4 @@
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
 from django.db import models
@@ -651,6 +652,15 @@ class PersonEvent(models.Model):
 
         if self.person.can_be_contacted and not state["can_be_contacted"]:
             self.person.can_be_contacted = state["can_be_contacted"]
+            changed = True
+
+        if self.event == PersonEvent.MEMBERSHIP_BEGIN:
+            self.person.next_payment = self.date + relativedelta(years=1)
+            changed = True
+
+        if self.event in [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_EXPULSED]:
+            self.person.last_payment = None
+            self.person.next_payment = None
             changed = True
 
         if changed:

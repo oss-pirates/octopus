@@ -1197,3 +1197,51 @@ def test_person_event__person_changes__can_be_contacted__persists_false(
     person_event_factory(person=person, event=PersonEvent.REGISTRATION)
     person.refresh_from_db(fields=["can_be_contacted"])
     assert person.can_be_contacted is False
+
+
+def test_person_event__person_changes__membership_begin__set_payment_date(
+    person_factory, person_event_factory
+):
+    person = person_factory(
+        status=Person.PERSON,
+        last_payment=date(2000, 1, 1),
+        next_payment=date(2001, 1, 1),
+    )
+    person_event_factory(
+        person=person, event=PersonEvent.MEMBERSHIP_BEGIN, date=date(2000, 1, 5)
+    )
+    person.refresh_from_db(fields=["last_payment", "next_payment"])
+    assert person.last_payment == date(2000, 1, 1)
+    assert person.next_payment == date(2001, 1, 5)
+
+
+def test_person_event__person_changes__membership_end__reset_payment_date(
+    person_factory, person_event_factory
+):
+    person = person_factory(
+        status=Person.MEMBER,
+        last_payment=date(2000, 1, 1),
+        next_payment=date(2001, 1, 1),
+    )
+    person_event_factory(
+        person=person, event=PersonEvent.MEMBERSHIP_END, date=date(2000, 5, 6)
+    )
+    person.refresh_from_db(fields=["last_payment", "next_payment"])
+    assert person.last_payment is None
+    assert person.next_payment is None
+
+
+def test_person_event__person_changes__membership_expulsed__reset_payment_date(
+    person_factory, person_event_factory
+):
+    person = person_factory(
+        status=Person.MEMBER,
+        last_payment=date(2000, 1, 1),
+        next_payment=date(2001, 1, 1),
+    )
+    person_event_factory(
+        person=person, event=PersonEvent.MEMBERSHIP_EXPULSED, date=date(2000, 7, 7)
+    )
+    person.refresh_from_db(fields=["last_payment", "next_payment"])
+    assert person.last_payment is None
+    assert person.next_payment is None

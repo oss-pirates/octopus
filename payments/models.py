@@ -9,8 +9,6 @@ from simple_history.models import HistoricalRecords
 
 from people.models import Person, PersonEvent
 
-from .utils import next_year
-
 logger = logging.getLogger()
 
 
@@ -142,7 +140,9 @@ class Payment(models.Model):
         )
 
         person.last_payment = self.date
-        person.next_payment = next_year(person.next_payment or self.date)
+        person.next_payment = (person.next_payment or self.date) + relativedelta(
+            years=1
+        )
         person._change_reason = "změna datumů poslední a příští platby"
         person.save()
 
