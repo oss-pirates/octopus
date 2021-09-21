@@ -1,6 +1,7 @@
 import json
 import logging
 from collections import defaultdict
+from functools import cached_property
 
 from django.conf import settings
 from django.contrib import messages
@@ -11,6 +12,7 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic import TemplateView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
+from django_weasyprint import WeasyTemplateResponseMixin
 
 from applications.models import (
     MembershipApplication,
@@ -33,6 +35,22 @@ from .forms import (
 logger = logging.getLogger()
 
 
+class ActiveMembershipApplicationMixin:
+    @cached_property
+    def active_membership_application(self):
+        try:
+            return MembershipApplication.objects.get(
+                status__in=[
+                    MembershipApplication.NEW,
+                    MembershipApplication.APPROVED,
+                    MembershipApplication.DONE,
+                ],
+                person=self.request.user.person,
+            )
+        except MembershipApplication.DoesNotExist:
+            return None
+
+
 class HomeView(TemplateView):
     template_name = "onboarding/home.html"
 
@@ -45,7 +63,9 @@ class HomeView(TemplateView):
         return super().dispatch(request, *args, **kwargs)
 
 
-class ApplicationsView(LoginRequiredMixin, TemplateView):
+class ApplicationsView(
+    LoginRequiredMixin, ActiveMembershipApplicationMixin, TemplateView
+):
     template_name = "onboarding/applications.html"
 
     def get_active_supporter_application(self):
@@ -55,19 +75,6 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
                 person=self.request.user.person,
             )
         except SupporterApplication.DoesNotExist:
-            return None
-
-    def get_active_membership_application(self):
-        try:
-            return MembershipApplication.objects.get(
-                status__in=[
-                    MembershipApplication.NEW,
-                    MembershipApplication.APPROVED,
-                    MembershipApplication.DONE,
-                ],
-                person=self.request.user.person,
-            )
-        except MembershipApplication.DoesNotExist:
             return None
 
     def get_districts(self):
@@ -114,7 +121,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
 
         context["verification_application"] = VerificationApplication.get_active(person)
         context["supporter_application"] = self.get_active_supporter_application()
-        context["membership_application"] = self.get_active_membership_application()
+        context["membership_application"] = self.active_membership_application
 
         return context
 
@@ -181,7 +188,7 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
                 messages.success(request, msg)
 
         if "membership_cancel" in request.POST:
-            application = self.get_active_membership_application()
+            application = self.active_membership_application
             if application is not None:
                 application.cancel(request.user)
                 messages.success(request, "Žádost stát se členem byla zrušena.")
@@ -448,14 +455,21 @@ class MembershipView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return result
 
 
-class MembershipApplicationView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+class MembershipApplicationView(
+    LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateView
+):
     template_name = "onboarding/membership_application.html"
     model = Person
     form_class = MembershipApplicationForm
     success_url = reverse_lazy("onboarding:applications")
 
-    def test_func(self):
-        return not self.request.user.person.is_member_like
+    def get(self, request, *args, **kwargs):
+        if (
+            not self.request.user.person.can_apply_for_membership
+            or self.active_membership_application
+        ):
+            return redirect("onboarding:applications")
+        return super().get(request, *args, **kwargs)
 
     def get_object(self):
         return self.request.user.person
@@ -485,3 +499,23 @@ class MembershipApplicationView(LoginRequiredMixin, UserPassesTestMixin, UpdateV
                 messages.success(self.request, msg)
 
         return result
+
+
+class MembershipApplicationPdfView(
+    WeasyTemplateResponseMixin, ActiveMembershipApplicationMixin, TemplateView
+):
+    template_name = "applications/membership_application_pdf.html"
+
+    def get(self, request, *args, **kwargs):
+        if self.active_membership_application is None:
+            return redirect("onboarding:applications")
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["person"] = self.request.user.person
+        context["application"] = self.active_membership_application
+        return context
+
+    def get_pdf_filename(self):
+        return f"prihlaska_pirati_{self.active_membership_application.id}.pdf"

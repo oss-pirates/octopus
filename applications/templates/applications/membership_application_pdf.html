@@ -1,0 +1,212 @@
+{% load static %}
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <title>ČLENSKÁ PŘIHLÁŠKA - Česká pirátská strana (zkratka Piráti)</title>
+  <style type="text/css">
+    @page {
+      size: A4;
+      margin: 1cm;
+    }
+    body {
+      font-family: "Roboto Condensed", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      font-size: 0.9rem;
+      line-height: 1.2;
+    }
+    h1 {
+      font-size: 140%;
+      font-weight: bold;
+    }
+    p {
+      font-size: 90%;
+    }
+    table {
+      border: 1px solid #CCCCCC;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+    td {
+      border: 1px solid #CCCCCC;
+      text-align: left;
+      padding: 0.4rem;
+    }
+    td.section {
+      font-size: 150%;
+      color: #888888;
+    }
+    td:not(:last-child){
+      white-space: nowrap;
+    }
+    .value{
+      width: 100%;
+    }
+    .consent .value{
+      width: 33%;
+    }
+    .presidium .value{
+      width: 50%;
+    }
+    .star {
+      color: #888888;
+    }
+    img {
+      float: right;
+      height: 3rem;
+    }
+    small {
+      font-size: 80%;
+    }
+  </style>
+</head>
+<body>
+
+<img src="{% static "applications/logo-pirati.svg" %}">
+<h1>ČLENSKÁ PŘIHLÁŠKA<br><small>Česká pirátská strana (zkratka Piráti)</small></h1>
+
+<table>
+  <tr>
+    <td rowspan="6" class="section">A</td>
+    <td class="label">Jméno a příjmení <span class="star">*</span></td>
+    <td class="value">{{ person.official_name }}</td>
+  </tr>
+  <tr>
+    <td class="label">Datum narození <span class="star">*</span></td>
+    <td class="value">{{ person.birth_date|date:"SHORT_DATE_FORMAT" }}</td>
+  </tr>
+  <tr>
+    <td class="label">Trvalý pobyt <span class="star">*</span></td>
+    <td class="value">
+      {% if person.permanent_address_name %}{{ person.permanent_address_name }},{% endif %}
+      {{ person.permanent_address_street }},
+      {{ person.permanent_address_zip }}
+      {{ person.permanent_address_city }}
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Kontaktní adresa <span class="star">*</span></td>
+    <td class="value">
+      {% if person.contact_address_name %}{{ person.contact_address_name }},{% endif %}
+      {{ person.contact_address_street }},
+      {{ person.contact_address_zip }}
+      {{ person.contact_address_city }}
+    </td>
+  </tr>
+  <tr>
+    <td class="label">Občanství <span class="star">*</span></td>
+    <td class="value">{{ person.citizenship }}</td>
+  </tr>
+  <tr>
+    <td class="label">Povolání</td>
+    <td class="value">{{ person.occupation }}</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td rowspan="4" class="section">B</td>
+    <td class="label">Registrační email <span class="star">*</span></td>
+    <td class="value">{{ person.registration_email }}</td>
+  </tr>
+  <tr>
+    <td class="label">Uživatelské jméno <span class="star">*</span></td>
+    <td class="value">{{ person.username }}</td>
+  </tr>
+  <tr>
+    <td class="label">Telefon <span class="star">*</span></td>
+    <td class="value">{{ person.phone }}</td>
+  </tr>
+  <tr>
+    <td class="label">Znalosti a dovednosti</td>
+    <td class="value">{{ person.knowledge }}</td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td rowspan="3" class="section">C</td>
+    <td class="label">Ucházíte se o členství u Pirátů poprvé? <span class="star">*</span></td>
+    <td class="value">{{ application.applying_first_time }}</td>
+  </tr>
+  <tr>
+    <td class="label">Byl/a jste v minulosti členem jiné <br>politické strany? Pokud ano, kdy a jaké? <span class="star">*</span></td>
+    <td class="value">{{ application.past_political_membership }}</td>
+  </tr>
+  <tr>
+    <td class="label">
+      Odsoudil Vás v minulosti soud pravomocně za<br>úmyslný trestný čin, či je proti Vám v současnosti<br>
+      vedeno trestní stíhání? Pokud ano, z jakého důvodu? <span class="star">*</span>
+    </td>
+    <td class="value">{{ application.criminal_record }}</td>
+  </tr>
+</table>
+
+<p><b>Poučení o osobních údajích:</b> Osobní údaje jsou elektronicky zpracovány. Údaje ve skupině A
+lze v zájmu transparence politické strany zveřejnit, údaje ve skupině B slouží pro interní potřeby
+Pirátů a jejich členů, údaje ve skupině C jsou přístupné jen pověřeným osobám a zveřejňují se jen
+v nutných případech.</p>
+<p>* údajé označené hvězdičkou jsou povinné</p>
+
+<table class="consent">
+  <tr>
+    <td colspan="6">
+      Zavazuji se dodržovat stanovy České pirátské strany a podporovat její programové cíle uvedené v čl. 2 stanov.
+      Prohlašuji, že veškeré zde uvedené údaje jsou pravdivé a souhlasím s jejich zpracováním.
+    </td>
+  </tr>
+  <tr>
+    <td>V</td><td class="value"></td>
+    <td>dne</td><td class="value"></td>
+    <td>Podpis</td><td class="value"></td>
+  </tr>
+</table>
+
+<br>
+<hr>
+<p>Tyto údaje vyplňuje předsednictvo přijímacího sdružení:</p>
+<table class="presidium">
+  <tr>
+    <td>Datum podání přihlášky <span class="star">*</span></td>
+    <td class="value"></td>
+    <td>ID žádosti <span class="star">*</span></td>
+    <td class="value">{{ application.id }}</td>
+  </tr>
+  <tr>
+    <td>Datum hlasování o přijetí <span class="star">*</span></td>
+    <td class="value"></td>
+    <td>Krajské sdružení <span class="star">*</span></td>
+    <td class="value">
+      {% if application.team.type == application.team.KS %}
+        {{ application.team }}
+      {% else %}
+        {{ application.team.parent }}
+      {% endif %}
+    </td>
+  </tr>
+  <tr>
+    <td>Datum platby příspěvku <span class="star">*</span></td>
+    <td class="value"></td>
+    <td>Místní sdružení</td>
+    <td class="value">
+      {% if application.team.type == application.team.MS %}
+        {{ application.team }}
+      {% endif %}
+    </td>
+  </tr>
+  <tr>
+    <td>Hlasovali pro přijetí <span class="star">*</span></td>
+    <td colspan="3" class="value"></td>
+  </tr>
+</table>
+
+<p>
+  * údajé označené hvězdičkou jsou povinné
+</p>
+<p>
+  Žádost o členství vytvořena: {{ application.created_at|date:"SHORT_DATETIME_FORMAT" }} &bull;
+  Přihláška pro tisk vygenerována: {% now "SHORT_DATETIME_FORMAT" %}
+</p>
+
+</body>
+</html>

@@ -10,6 +10,7 @@ django-admin-rangefilter
 django-markdownx
 django-taggit
 django-autocomplete-light
+django-weasyprint
 psycopg2-binary
 pirates<=0.6
 whitenoise

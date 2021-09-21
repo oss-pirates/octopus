@@ -32,6 +32,11 @@ urlpatterns = [
         views.MembershipApplicationView.as_view(),
         name="membership_application",
     ),
+    path(
+        "zadosti/prihlaska.pdf",
+        views.MembershipApplicationPdfView.as_view(),
+        name="membership_application_pdf",
+    ),
     path("clenstvi/", views.MembershipView.as_view(), name="membership"),
     path("markdownx/", include("markdownx.urls")),
 ]
