@@ -1,0 +1,454 @@
+import pytest
+from django.db.utils import IntegrityError
+from faker import Faker
+
+from ..models import Person, PersonEvent
+
+pytestmark = pytest.mark.django_db
+
+fake = Faker()
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, True),
+        (Person.SUPPORTER, False),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_can_apply_for_supporter(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.can_apply_for_supporter is expected
+
+
+def test_can_apply_for_supporter__banned(person_factory):
+    person = person_factory(status=Person.PERSON, is_supporter_banned=True)
+    assert person.can_apply_for_supporter is False
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, True),
+        (Person.SUPPORTER, True),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_can_apply_for_membership(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.can_apply_for_membership is expected
+
+
+def test_can_apply_for_membership__banned(person_factory):
+    person = person_factory(status=Person.PERSON, is_membership_banned=True)
+    assert person.can_apply_for_membership is False
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, True),
+        (Person.SUPPORTER, False),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_can_change_home_team(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.can_change_home_team is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, False),
+        (Person.SUPPORTER, True),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_is_supporter(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.is_supporter is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, False),
+        (Person.SUPPORTER, True),
+        (Person.MEMBER, False),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, True),
+        (Person.DEAD, False),
+    ],
+)
+def test_is_supporter_like(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.is_supporter_like is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, False),
+        (Person.SUPPORTER, False),
+        (Person.MEMBER, True),
+        (Person.SUSPENDED_MEMBER, False),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_is_member(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.is_member is expected
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, False),
+        (Person.SUPPORTER, False),
+        (Person.MEMBER, True),
+        (Person.SUSPENDED_MEMBER, True),
+        (Person.SUSPENDED_SUPPORTER, False),
+        (Person.DEAD, False),
+    ],
+)
+def test_is_member_like(person_factory, status, expected):
+    person = person_factory(status=status)
+    assert person.is_member_like is expected
+
+
+@pytest.mark.parametrize(
+    "display_first_name, display_last_name, expected",
+    [
+        ("Henry", "Morgan", "Henry Morgan"),
+        ("William", None, "William"),
+        (None, "Kidd", "Kidd"),
+    ],
+)
+def test_display_name(person_factory, display_first_name, display_last_name, expected):
+    person = person_factory(
+        display_first_name=display_first_name, display_last_name=display_last_name
+    )
+    assert person.display_name == expected
+
+
+@pytest.mark.parametrize(
+    "official_first_name, official_last_name, expected",
+    [
+        ("Calico", "Jack", "Calico Jack"),
+        ("Francis", None, "Francis"),
+        (None, "Drake", "Drake"),
+    ],
+)
+def test_display_name__fallback_to_official(
+    person_factory, official_first_name, official_last_name, expected
+):
+    person = person_factory(
+        display_first_name=None,
+        display_last_name=None,
+        official_first_name=official_first_name,
+        official_last_name=official_last_name,
+    )
+    assert person.display_name == expected
+
+
+def test_display_name__no_name(person_factory):
+    person = person_factory(
+        id=666,
+        display_first_name=None,
+        display_last_name=None,
+        official_first_name=None,
+        official_last_name=None,
+    )
+    assert person.display_name == "bezejmenný 666"
+
+
+@pytest.mark.parametrize(
+    "degree_before_name, official_first_name, official_last_name, degree_after_name, expected",
+    [
+        ("Ing.", "Howell", "Davis", "Ph.D.", "Ing. Howell Davis Ph.D."),
+        (None, "Anny", None, None, "Anny"),
+        ("JUDr.", None, "Bonney", None, "JUDr. Bonney"),
+    ],
+)
+def test_official_name(
+    person_factory,
+    degree_before_name,
+    official_first_name,
+    official_last_name,
+    degree_after_name,
+    expected,
+):
+    person = person_factory(
+        degree_before_name=degree_before_name,
+        official_first_name=official_first_name,
+        official_last_name=official_last_name,
+        degree_after_name=degree_after_name,
+    )
+    assert person.official_name == expected
+
+
+def test_official_name__no_name(person_factory):
+    person = person_factory(
+        id=42,
+        degree_before_name=None,
+        official_first_name=None,
+        official_last_name=None,
+        degree_after_name=None,
+    )
+    assert person.official_name == "bezejmenný 42"
+
+
+@pytest.mark.parametrize(
+    "status, event, expected",
+    [
+        # NOTE: jen pár namátkových příkladů, je tam moc kombinací
+        (Person.PERSON, PersonEvent.SUPPORTER_APPLIED, True),
+        (Person.PERSON, PersonEvent.MEMBERSHIP_APPLIED, True),
+        (Person.PERSON, PersonEvent.PAYMENT_NOTIFICATION, False),
+        (Person.MEMBER, PersonEvent.PAYMENT_PAIRED, True),
+        (Person.MEMBER, PersonEvent.SUSPENSION_END, False),
+        (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED, False),
+    ],
+)
+def test_can_event_happen(person_factory, status, event, expected):
+    person = person_factory(status=status)
+    assert person.can_event_happen(event) == expected
+
+
+def test_username_clean(person):
+    person.username = "Henry.Morgan"
+    person.save()
+    assert person.username_clean == "henry.morgan"
+
+
+def test_username_clean__remove(person_factory):
+    person = person_factory(username="Thomas.Tew")
+    person.username = None
+    person.save()
+    assert person.username_clean is None
+
+
+def test_registration_email_clean(person):
+    person.registration_email = "Henry.Morgan@Pirate.sea"
+    person.save()
+    assert person.registration_email_clean == "henry.morgan@pirate.sea"
+
+
+def test_username__is_unique_case_insensitive(person_factory):
+    person_factory(username="William.Kidd")
+    with pytest.raises(IntegrityError):
+        person_factory(username="william.kidd")
+
+
+def test_registration_email__is_unique_case_insensitive(person_factory):
+    person_factory(registration_email="William.Kidd@Pirate.sea")
+    with pytest.raises(IntegrityError):
+        person_factory(registration_email="william.kidd@pirate.sea")
+
+
+@pytest.mark.parametrize("email", ["Henry.Morgan@Pirati.CZ", "william.kidd@pirati.cz"])
+def test_registration_email__banned(person, email):
+    person.registration_email = email
+    with pytest.raises(ValueError) as excinfo:
+        person.save()
+    assert str(excinfo.value) == "Email @pirati.cz nelze použít jako registrační."
+
+
+def test_home_team__region(person, teams_set):
+    person.home_team = teams_set["ks_a"]
+    person.save()
+    assert person.region == teams_set["ks_a"]
+    assert person.district is None
+
+
+def test_home_team__district(person, teams_set):
+    person.home_team = teams_set["ms_b"]
+    person.save()
+    assert person.region == teams_set["ks_b"]
+    assert person.district == teams_set["ms_b"]
+
+
+def test_home_team__wrong_type(person, teams_set):
+    person.home_team = teams_set["kf_a"]
+    with pytest.raises(ValueError) as excinfo:
+        person.save()
+    assert str(excinfo.value) == "Wrong type of home_team."
+
+
+def test_home_team__clean(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ms_b"])
+    assert person.region == teams_set["ks_b"]
+    assert person.district == teams_set["ms_b"]
+    person.home_team = None
+    person.save()
+    assert person.region is None
+    assert person.district is None
+
+
+def test_home_team__change_district_to_region(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ms_b"])
+    assert person.region == teams_set["ks_b"]
+    assert person.district == teams_set["ms_b"]
+    person.home_team = teams_set["ks_b"]
+    person.save()
+    assert person.region == teams_set["ks_b"]
+    assert person.district is None
+
+
+def test_home_team_full_name__none(person_factory):
+    person = person_factory()
+    assert person.home_team_full_name() == ""
+
+
+def test_home_team_full_name__region(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ks_a"])
+    assert person.home_team_full_name() == "KS A"
+
+
+def test_home_team_full_name__district(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ms_a"])
+    assert person.home_team_full_name() == "KS A – MS A"
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.PERSON, None),
+        (Person.SUPPORTER, None),
+        (Person.MEMBER, "blackbeard@pirati.cz"),
+        (Person.SUSPENDED_MEMBER, "blackbeard@pirati.cz"),
+        (Person.SUSPENDED_SUPPORTER, None),
+        (Person.DEAD, None),
+    ],
+)
+def test_pirate_email(person_factory, status, expected):
+    person = person_factory(status=status, username="Blackbeard")
+    assert person.pirate_email == expected
+
+
+@pytest.mark.parametrize(
+    "status, registration_email, contact_email, username, expected",
+    [
+        (
+            Person.PERSON,
+            "captain@barbarosa.pi",
+            None,
+            "Captain.Barbarosa",
+            "captain@barbarosa.pi",
+        ),
+        (
+            Person.SUPPORTER,
+            "captain.hook@pirate.sea",
+            "hook@innocent.sailor",
+            "Captain.Hook",
+            "hook@innocent.sailor",
+        ),
+        (
+            Person.MEMBER,
+            "long.john.silver@pirates.co",
+            None,
+            "Long.John.Silver",
+            "long.john.silver@pirati.cz",
+        ),
+        (
+            Person.MEMBER,
+            "jack.sparrow@swimming.fun",
+            "jack@sparrow.name",
+            "Jack.Sparrow",
+            "jack@sparrow.name",
+        ),
+    ],
+)
+def test_first_available_email(
+    person_factory, status, registration_email, contact_email, username, expected
+):
+    person = person_factory(
+        status=status,
+        registration_email=registration_email,
+        contact_email=contact_email,
+        username=username,
+    )
+    assert person.first_available_email == expected
+
+
+def test_contact_addresses_is_same(person_factory):
+    person = person_factory(
+        permanent_address_name=fake.company(),
+        permanent_address_street=fake.street_address(),
+        permanent_address_city=fake.city(),
+        permanent_address_zip=fake.postcode(),
+        contact_address_name=fake.company(),
+        contact_address_street=fake.street_address(),
+        contact_address_city=fake.city(),
+        contact_address_zip=fake.postcode(),
+        contact_address_is_same=True,
+    )
+    person.refresh_from_db()
+    assert person.contact_address_name == person.permanent_address_name
+    assert person.contact_address_street == person.permanent_address_street
+    assert person.contact_address_city == person.permanent_address_city
+    assert person.contact_address_zip == person.permanent_address_zip
+    assert person.contact_address_is_same is True
+
+
+def test_contact_addresses_is_not_same(person_factory):
+    name = fake.company()
+    street = fake.street_address()
+    city = fake.city()
+    zip = fake.postcode()
+    person = person_factory(
+        permanent_address_name=fake.company(),
+        permanent_address_street=fake.street_address(),
+        permanent_address_city=fake.city(),
+        permanent_address_zip=fake.postcode(),
+        contact_address_name=name,
+        contact_address_street=street,
+        contact_address_city=city,
+        contact_address_zip=zip,
+        contact_address_is_same=False,
+    )
+    person.refresh_from_db()
+    assert person.contact_address_name == name
+    assert person.contact_address_street == street
+    assert person.contact_address_city == city
+    assert person.contact_address_zip == zip
+    assert person.contact_address_is_same is False
+
+
+def test_contact_addresses_is_same__by_values(person_factory):
+    name = fake.company()
+    street = fake.street_address()
+    city = fake.city()
+    zip = fake.postcode()
+    person = person_factory(
+        permanent_address_name=name,
+        permanent_address_street=street,
+        permanent_address_city=city,
+        permanent_address_zip=zip,
+        contact_address_name=name,
+        contact_address_street=street,
+        contact_address_city=city,
+        contact_address_zip=zip,
+        contact_address_is_same=False,
+    )
+    person.refresh_from_db()
+    assert person.contact_address_name == person.permanent_address_name
+    assert person.contact_address_street == person.permanent_address_street
+    assert person.contact_address_city == person.permanent_address_city
+    assert person.contact_address_zip == person.permanent_address_zip
+    assert person.contact_address_is_same is True
