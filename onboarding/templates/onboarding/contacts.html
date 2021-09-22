@@ -6,6 +6,19 @@
 
 <h1 class="head-alt-md md:head-alt-lg mb-4">Kontakty</h1>
 
+{% if contact_email_change_request %}
+  <div class="card elevation-6 bg-yellow-100">
+    <div class="card__body content-block">
+      <p>
+        Pro změnu kontaktní emailové adresy na <b>{{ contact_email_change_request.new_email }}</b>
+        jsme vám na ni právě odeslali email s odkazem pro potvrzení. Adresu lze potvrdit do tří dnů.
+        Pokud vám email nepřišel,
+        <a href="{% url "onboarding:email_change_request_resend" pk=contact_email_change_request.id %}">klikněte sem pro odeslání nového</a>.
+      </p>
+    </div>
+  </div>
+{% endif %}
+
 <form method="post">
   {% csrf_token %}
 
@@ -31,7 +44,7 @@
       <p>Dle nastavení viditelnosti mohou být tyto údaje zobrazeny na <a href="https://lide.pirati.cz">lide.pirati.cz</a></p>
     </div>
     <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
-      {% include "onboarding/_form_field_half.html" with field=form.contact_email %}
+      {% include "onboarding/_form_field_half.html" with field=form.new_contact_email %}
       {% include "onboarding/_form_field_half.html" with field=form.contact_email_visibility %}
       {% include "onboarding/_form_field_half.html" with field=form.phone %}
       {% include "onboarding/_form_field_half.html" with field=form.phone_visibility %}

@@ -119,7 +119,7 @@
   {% if messages %}
     <div class="container container--default pt-3">
       {% for message in messages %}
-        <div class="alert alert--{{ message.level_tag }}">{{ message }}</div>
+        <div class="alert alert--{{ message.level_tag }} bg-opacity-25 text-black">{{ message }}</div>
       {% endfor %}
     </div>
     <div class="container container--default py-8 lg:pt-10 lg:pb-24">

@@ -2,11 +2,13 @@ import json
 import logging
 from collections import defaultdict
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
+from django.views import View
 from django.views.generic import TemplateView
 from django.views.generic.edit import CreateView, DeleteView, UpdateView
 
@@ -16,7 +18,7 @@ from applications.models import (
     VerificationApplication,
 )
 from organization.models import Team
-from people.models import Person
+from people.models import EmailChangeRequest, Person
 from profiles.models import Profile
 
 from .forms import (
@@ -226,6 +228,11 @@ class ContactsView(LoginRequiredMixin, UpdateView):
     def get_object(self):
         return self.request.user.person
 
+    def get_initial(self):
+        initial = super().get_initial()
+        initial["new_contact_email"] = self.request.user.person.contact_email
+        return initial
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["is_member_like"] = self.object.is_member_like
@@ -234,7 +241,112 @@ class ContactsView(LoginRequiredMixin, UpdateView):
     def form_valid(self, form):
         result = super().form_valid(form)
         messages.success(self.request, "Kontakty byly uloženy.")
+        person = self.request.user.person
+
+        if "new_contact_email" in form.changed_data:
+            if form.cleaned_data["new_contact_email"]:
+                change = EmailChangeRequest.objects.create(
+                    person=person,
+                    target=EmailChangeRequest.CONTACT_EMAIL,
+                    new_email=form.cleaned_data["new_contact_email"],
+                )
+                EmailChangeRequestResendView.send(self.request, change)
+            else:
+                EmailChangeRequest.objects.filter(
+                    person=person,
+                    target=EmailChangeRequest.CONTACT_EMAIL,
+                    status=EmailChangeRequest.NEW,
+                ).update(status=EmailChangeRequest.CANCELLED)
+                person.contact_email = None
+                person.save()
+
         return result
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["contact_email_change_request"] = (
+            EmailChangeRequest.objects.filter(
+                person=self.request.user.person,
+                target=EmailChangeRequest.CONTACT_EMAIL,
+                status=EmailChangeRequest.NEW,
+            )
+            .order_by("-created_at")
+            .first()
+        )
+        return context
+
+
+class EmailChangeRequestResendView(LoginRequiredMixin, View):
+    @staticmethod
+    def send(request, change):
+        if change.target == EmailChangeRequest.CONTACT_EMAIL:
+            name = "kontaktní"
+        elif change.target == EmailChangeRequest.REGISTRATION_EMAIL:
+            name = "registrační"
+
+        try:
+            change.send(
+                settings.ONBOARDING_URL
+                + reverse("onboarding:email_change_request_confirm")
+            )
+            messages.success(
+                request, f"Email pro potvrzení nové {name} emailové adresy odeslán."
+            )
+        except Exception:
+            logger.error("Email change request send failed.")
+            messages.warning(
+                request,
+                f"Nepodařilo se odeslat email pro potvrzení nové {name} emailové adresy. Odešleme ho jakmile to bude možné.",
+            )
+
+    def get(self, request, *args, **kwargs):
+        change = (
+            EmailChangeRequest.objects.filter(
+                id=kwargs["pk"],
+                person=request.user.person,
+                status=EmailChangeRequest.NEW,
+            )
+            .order_by("-created_at")
+            .first()
+        )
+        if change:
+            self.send(request, change)
+
+        return redirect("onboarding:contacts")
+
+
+class EmailChangeRequestConfirmView(View):
+    def get(self, request, *args, **kwargs):
+        token = request.GET.get("token")
+        change = EmailChangeRequest.objects.filter(token=token).first()
+
+        success = False
+        if change:
+            if change.status == EmailChangeRequest.NEW:
+                change.process()
+                success = True
+            elif change.status == EmailChangeRequest.DONE:
+                success = True
+
+        if success:
+            if change.target == EmailChangeRequest.CONTACT_EMAIL:
+                messages.success(
+                    request, "Kontaktní emailová adresa byla potvrzena a změněna."
+                )
+            elif change.target == EmailChangeRequest.REGISTRATION_EMAIL:
+                messages.success(
+                    request, "Registrační emailová adresa byla potvrzena a změněna."
+                )
+        else:
+            messages.warning(request, "Neplatný požadavek.")
+
+        if (
+            request.user.is_authenticated
+            and change
+            and request.user.person == change.person
+        ):
+            return redirect("onboarding:contacts")
+        return redirect("onboarding:home")
 
 
 class ProfilesView(LoginRequiredMixin, TemplateView):

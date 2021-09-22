@@ -8,6 +8,16 @@ urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
     path("osobni-udaje/", views.PersonalDetailsView.as_view(), name="personal_details"),
     path("kontakty/", views.ContactsView.as_view(), name="contacts"),
+    path(
+        "kontakty/potvrdit-email/",
+        views.EmailChangeRequestConfirmView.as_view(),
+        name="email_change_request_confirm",
+    ),
+    path(
+        "kontakty/nove-potvrzeni-emailu/<int:pk>/",
+        views.EmailChangeRequestResendView.as_view(),
+        name="email_change_request_resend",
+    ),
     path("profily/", views.ProfilesView.as_view(), name="profiles"),
     path("profily/novy/", views.ProfileCreateView.as_view(), name="profile_create"),
     path("profily/<int:pk>/", views.ProfileUpdateView.as_view(), name="profile_update"),

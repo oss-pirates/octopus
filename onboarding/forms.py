@@ -89,12 +89,14 @@ class PersonalDetailsForm(forms.ModelForm):
 
 
 class ContactsForm(forms.ModelForm):
+    new_contact_email = forms.EmailField(label="Kontaktní email", required=False)
+
     class Meta:
         model = Person
         fields = [
             "username",
             "registration_email",
-            "contact_email",
+            "new_contact_email",
             "contact_email_visibility",
             "phone",
             "phone_visibility",
@@ -119,12 +121,6 @@ class ContactsForm(forms.ModelForm):
         self.fields["registration_email"].disabled = True
         self.fields["username"].required = True
         self.fields["username"].disabled = True
-
-        # TODO
-        self.fields["contact_email"].disabled = True
-        self.fields[
-            "contact_email"
-        ].help_text = "Z technických důvodů dočasně nelze změnit."
 
         if is_member_like:
             self.fields["phone"].required = True
