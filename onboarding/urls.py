@@ -9,7 +9,7 @@ urlpatterns = [
     path("osobni-udaje/", views.PersonalDetailsView.as_view(), name="personal_details"),
     path("kontakty/", views.ContactsView.as_view(), name="contacts"),
     path(
-        "kontakty/potvrdit-email/",
+        "kontakty/potvrdit-email/<str:token>/",
         views.EmailChangeRequestConfirmView.as_view(),
         name="email_change_request_confirm",
     ),

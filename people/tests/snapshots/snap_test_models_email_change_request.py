@@ -15,7 +15,7 @@ evidujeme žádost o změnu emailové adresy v Pirátských systémech. Pokud js
 
 Pro potvrzení vlastnictví emailové adresy prosím otevřete odkaz:
 
-http://foo.bar/?token=abcdef
+http://pira.te/ToKeN/
 
 S pozdravem,
 Technický odbor, Piráti

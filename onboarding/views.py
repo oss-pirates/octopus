@@ -39,10 +39,8 @@ class HomeView(TemplateView):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             if request.user.person is None:
-                messages.warning(
-                    request,
-                    "Došlo k nečekané chybě při vytváření uživatele. Pokud problémy přetrvají, obraťte se na technický odbor.",
-                )
+                msg = "Došlo k nečekané chybě při vytváření uživatele. Pokud problémy přetrvají, obraťte se na technický odbor."
+                messages.warning(request, msg)
                 logout(request)
         return super().dispatch(request, *args, **kwargs)
 
@@ -168,9 +166,8 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
 
         if "supporter_apply" in request.POST:
             SupporterApplication.create(request.user.person, request.user)
-            messages.success(
-                request, "Žádost stát se registrovaným příznivcem byla vytvořena."
-            )
+            msg = "Žádost stát se registrovaným příznivcem byla vytvořena."
+            messages.success(request, msg)
 
             if not request.user.person.is_verified:
                 if VerificationApplication.get_active(request.user.person) is None:
@@ -180,9 +177,8 @@ class ApplicationsView(LoginRequiredMixin, TemplateView):
             application = self.get_active_supporter_application()
             if application is not None:
                 application.cancel(request.user)
-                messages.success(
-                    request, "Žádost stát se registrovaným příznivcem byla zrušena."
-                )
+                msg = "Žádost stát se registrovaným příznivcem byla zrušena."
+                messages.success(request, msg)
 
         if "membership_cancel" in request.POST:
             application = self.get_active_membership_application()
@@ -245,18 +241,26 @@ class ContactsView(LoginRequiredMixin, UpdateView):
 
         if "new_contact_email" in form.changed_data:
             if form.cleaned_data["new_contact_email"]:
+                confirmation_url = settings.ONBOARDING_URL + reverse(
+                    "onboarding:email_change_request_confirm",
+                    kwargs={"token": "=tkn="},
+                )
+                confirmation_url = confirmation_url.replace("=tkn=", "{}")
                 change = EmailChangeRequest.objects.create(
                     person=person,
                     target=EmailChangeRequest.CONTACT_EMAIL,
                     new_email=form.cleaned_data["new_contact_email"],
+                    confirmation_url=confirmation_url,
                 )
                 EmailChangeRequestResendView.send(self.request, change)
             else:
-                EmailChangeRequest.objects.filter(
+                for change in EmailChangeRequest.objects.filter(
                     person=person,
                     target=EmailChangeRequest.CONTACT_EMAIL,
                     status=EmailChangeRequest.NEW,
-                ).update(status=EmailChangeRequest.CANCELLED)
+                ):
+                    change.status = EmailChangeRequest.CANCELLED
+                    change.save()
                 person.contact_email = None
                 person.save()
 
@@ -285,19 +289,13 @@ class EmailChangeRequestResendView(LoginRequiredMixin, View):
             name = "registrační"
 
         try:
-            change.send(
-                settings.ONBOARDING_URL
-                + reverse("onboarding:email_change_request_confirm")
-            )
-            messages.success(
-                request, f"Email pro potvrzení nové {name} emailové adresy odeslán."
-            )
+            change.send()
+            msg = f"Email pro potvrzení nové {name} emailové adresy odeslán."
+            messages.success(request, msg)
         except Exception:
             logger.error("Email change request send failed.")
-            messages.warning(
-                request,
-                f"Nepodařilo se odeslat email pro potvrzení nové {name} emailové adresy. Odešleme ho jakmile to bude možné.",
-            )
+            msg = f"Nepodařilo se odeslat email pro potvrzení nové {name} emailové adresy. Odešleme ho jakmile to bude možné."
+            messages.warning(request, msg)
 
     def get(self, request, *args, **kwargs):
         change = (
@@ -316,8 +314,7 @@ class EmailChangeRequestResendView(LoginRequiredMixin, View):
 
 
 class EmailChangeRequestConfirmView(View):
-    def get(self, request, *args, **kwargs):
-        token = request.GET.get("token")
+    def get(self, request, token, *args, **kwargs):
         change = EmailChangeRequest.objects.filter(token=token).first()
 
         success = False
@@ -330,23 +327,15 @@ class EmailChangeRequestConfirmView(View):
 
         if success:
             if change.target == EmailChangeRequest.CONTACT_EMAIL:
-                messages.success(
-                    request, "Kontaktní emailová adresa byla potvrzena a změněna."
-                )
+                msg = "Kontaktní emailová adresa byla potvrzena a změněna."
+                messages.success(request, msg)
             elif change.target == EmailChangeRequest.REGISTRATION_EMAIL:
-                messages.success(
-                    request, "Registrační emailová adresa byla potvrzena a změněna."
-                )
+                msg = "Registrační emailová adresa byla potvrzena a změněna."
+                messages.success(request, msg)
         else:
             messages.warning(request, "Neplatný požadavek.")
 
-        if (
-            request.user.is_authenticated
-            and change
-            and request.user.person == change.person
-        ):
-            return redirect("onboarding:contacts")
-        return redirect("onboarding:home")
+        return redirect("onboarding:contacts")
 
 
 class ProfilesView(LoginRequiredMixin, TemplateView):
@@ -389,9 +378,8 @@ class ProfileCreateView(LoginRequiredMixin, CreateView):
 
     def form_invalid(self, form):
         result = super().form_invalid(form)
-        messages.warning(
-            self.request, "Nelze vytvořit. Opravte prosím chybné údaje níže."
-        )
+        msg = "Nelze vytvořit. Opravte prosím chybné údaje níže."
+        messages.warning(self.request, msg)
         return result
 
 
@@ -423,9 +411,8 @@ class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
     def form_invalid(self, form):
         result = super().form_invalid(form)
-        messages.warning(
-            self.request, "Nelze uložit. Opravte prosím chybné údaje níže."
-        )
+        msg = "Nelze uložit. Opravte prosím chybné údaje níže."
+        messages.warning(self.request, msg)
         return result
 
 
@@ -494,8 +481,7 @@ class MembershipApplicationView(LoginRequiredMixin, UserPassesTestMixin, UpdateV
                 VerificationApplication.create(
                     self.request.user.person, self.request.user
                 )
-                messages.success(
-                    self.request, "Žádost ověření totožnosti byla vytvořena."
-                )
+                msg = "Žádost ověření totožnosti byla vytvořena."
+                messages.success(self.request, msg)
 
         return result

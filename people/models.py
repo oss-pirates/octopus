@@ -982,7 +982,10 @@ def email_change_expiration():
 
 class EmailChangeRequest(models.Model):
     """
-    Požadavky na změnu emailu
+    Požadavky na změnu emailu.
+
+    `confirmation_url` je formátovací string kam se doplní token, např:
+        http://pirati.cz/potvrdit/{}/
     """
 
     NEW = "new"
@@ -1018,6 +1021,7 @@ class EmailChangeRequest(models.Model):
     sent_at = models.DateTimeField("odesláno", null=True, blank=True)
     new_email = models.EmailField("nový email")
     token = models.CharField("token", max_length=255, default=secrets.token_urlsafe)
+    confirmation_url = models.URLField("potvrzovací URL")
 
     class Meta:
         verbose_name = "změna emailu"
@@ -1042,26 +1046,28 @@ class EmailChangeRequest(models.Model):
         self.status = EmailChangeRequest.DONE
         self.save()
 
-        EmailChangeRequest.objects.filter(
+        for change in EmailChangeRequest.objects.filter(
             person=self.person, target=self.target, status=EmailChangeRequest.NEW
-        ).update(status=EmailChangeRequest.CANCELLED)
+        ):
+            change.status = EmailChangeRequest.CANCELLED
+            change.save()
 
-    def send(self, confirmation_url):
+    def send(self):
         """
         Odešle email s tokenem pro změnu
         """
         subject = render_to_string("people/email_change_request_subject.txt")
         body = render_to_string(
             "people/email_change_request_body.txt",
-            {"confirmation_url": f"{confirmation_url}?token={self.token}"},
+            {"confirmation_url": self.confirmation_url.format(self.token)},
         )
-        msg = EmailMessage(
+        email = EmailMessage(
             subject=subject.replace("\n", ""),
             body=body,
             from_email=settings.NOREPLY_FROM_EMAIL,
             to=[self.new_email],
         )
-        status = msg.send()
+        status = email.send()
 
         self.sent_at = now()
         self.expires_at = email_change_expiration()

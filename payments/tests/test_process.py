@@ -4,8 +4,6 @@ import pytest
 import pytz
 from django.conf import settings
 
-pytestmark = pytest.mark.django_db
-
 from notifications.models import EmailTemplate, Notification
 from people.models import Person, PersonEvent
 from people.tests.utils import create_member, create_suspended_member_by_payment
@@ -20,6 +18,8 @@ from ..process import (
     process_suspension,
     process_suspension_end,
 )
+
+pytestmark = pytest.mark.django_db
 
 
 @pytest.mark.freeze_time("2020-06-10")

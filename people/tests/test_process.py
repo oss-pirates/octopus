@@ -1,0 +1,52 @@
+from datetime import datetime
+
+import pytest
+import pytz
+
+from ..models import EmailChangeRequest
+from ..process import (
+    cleanup_expired_email_change_requests,
+    resend_email_change_requests,
+)
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.mark.freeze_time("2020-02-03")
+def test_resend_email_change_requests(email_change_request_factory):
+    past = datetime(2020, 1, 1, tzinfo=pytz.UTC)
+    ch1 = email_change_request_factory(sent_at=past)
+    ch2 = email_change_request_factory(sent_at=None)
+    resend_email_change_requests()
+    ch1.refresh_from_db()
+    ch2.refresh_from_db()
+    assert ch1.sent_at == past
+    assert ch2.sent_at == datetime(2020, 2, 3, tzinfo=pytz.UTC)
+
+
+@pytest.mark.freeze_time("2020-05-04")
+def test_cleanup_expired_email_change_requests(email_change_request_factory):
+    ch1 = email_change_request_factory(expires_at=datetime(2020, 5, 1, tzinfo=pytz.UTC))
+    ch2 = email_change_request_factory(expires_at=datetime(2020, 5, 9, tzinfo=pytz.UTC))
+    cleanup_expired_email_change_requests()
+    ch1.refresh_from_db()
+    ch2.refresh_from_db()
+    assert ch1.status == EmailChangeRequest.EXPIRED
+    assert ch2.status == EmailChangeRequest.NEW
+
+
+@pytest.mark.freeze_time("2020-09-10")
+@pytest.mark.parametrize(
+    "status",
+    [EmailChangeRequest.EXPIRED, EmailChangeRequest.DONE, EmailChangeRequest.CANCELLED],
+)
+def test_cleanup_expired_email_change_requests__ignored_statuses(
+    email_change_request_factory,
+    status,
+):
+    change = email_change_request_factory(
+        status=status, expires_at=datetime(2020, 2, 4, tzinfo=pytz.UTC)
+    )
+    cleanup_expired_email_change_requests()
+    change.refresh_from_db()
+    assert change.status == status

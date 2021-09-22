@@ -72,8 +72,10 @@ def test_process__contact_email__cancells_other_requests(
 
 @pytest.mark.freeze_time("2020-06-10")
 def test_send(email_change_request_factory, mailoutbox, snapshot, settings):
-    change = email_change_request_factory(token="abcdef")
-    status = change.send("http://foo.bar/")
+    change = email_change_request_factory(
+        confirmation_url="http://pira.te/{}/", token="ToKeN"
+    )
+    status = change.send()
     assert status is True
     change.refresh_from_db()
     assert change.sent_at == datetime(2020, 6, 10, tzinfo=pytz.UTC)

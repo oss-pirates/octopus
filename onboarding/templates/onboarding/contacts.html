@@ -11,8 +11,8 @@
     <div class="card__body content-block">
       <p>
         Pro změnu kontaktní emailové adresy na <b>{{ contact_email_change_request.new_email }}</b>
-        jsme vám na ni právě odeslali email s odkazem pro potvrzení. Adresu lze potvrdit do tří dnů.
-        Pokud vám email nepřišel,
+        jsme vám na ni právě odeslali email s odkazem pro potvrzení. Obvykle by měl dorazit
+        během několika minut. Adresu lze potvrdit do tří dnů. Pokud vám email nepřišel,
         <a href="{% url "onboarding:email_change_request_resend" pk=contact_email_change_request.id %}">klikněte sem pro odeslání nového</a>.
       </p>
     </div>
