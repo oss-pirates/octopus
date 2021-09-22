@@ -1,10 +1,15 @@
+import secrets
+
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
+from django.core.mail import EmailMessage
 from django.db import models
 from django.db.models.functions import Coalesce
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.timezone import now
 from taggit.managers import TaggableManager
 from taggit.models import ItemBase, TagBase
 
@@ -969,3 +974,97 @@ EVENT_RESTRICTIONS = {
     PersonEvent.TRANSFER: _any_but_dead_statuses,
     PersonEvent.DEATH: _any_but_dead_statuses,
 }
+
+
+def email_change_expiration():
+    return now() + relativedelta(days=settings.EMAIL_CHANGE_EXPIRATION_DAYS)
+
+
+class EmailChangeRequest(models.Model):
+    """
+    Požadavky na změnu emailu
+    """
+
+    NEW = "new"
+    DONE = "done"
+    EXPIRED = "expired"
+    CANCELLED = "cancelled"
+
+    STATUS_CHOICES = (
+        (NEW, "nový"),
+        (DONE, "vyřízený"),
+        (EXPIRED, "expirovaný"),
+        (CANCELLED, "zrušený"),
+    )
+
+    REGISTRATION_EMAIL = "registration_email"
+    CONTACT_EMAIL = "contact_email"
+
+    TARGET_CHOICES = (
+        (REGISTRATION_EMAIL, "registrační email"),
+        (CONTACT_EMAIL, "kontaktní email"),
+    )
+
+    status = models.CharField(
+        "status", max_length=20, choices=STATUS_CHOICES, default=NEW, db_index=True
+    )
+    target = models.CharField(
+        "cíl", max_length=30, choices=TARGET_CHOICES, db_index=True
+    )
+    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+    changed_at = models.DateTimeField("změněno", auto_now=True)
+    expires_at = models.DateTimeField("expiruje", default=email_change_expiration)
+    sent_at = models.DateTimeField("odesláno", null=True, blank=True)
+    new_email = models.EmailField("nový email")
+    token = models.CharField("token", max_length=255, default=secrets.token_urlsafe)
+
+    class Meta:
+        verbose_name = "změna emailu"
+        verbose_name_plural = "změny emailů"
+        ordering = ("-created_at",)
+
+    def process(self):
+        """
+        Zpracuje změnu emailu
+        """
+        if self.status != EmailChangeRequest.NEW:
+            raise RuntimeError("Can process only new email change requests.")
+
+        if self.target == EmailChangeRequest.REGISTRATION_EMAIL:
+            raise NotImplementedError()
+
+        if self.target == EmailChangeRequest.CONTACT_EMAIL:
+            self.person.contact_email = self.new_email
+            self.person._change_reason = "změna kontaktního emailu"
+            self.person.save()
+
+        self.status = EmailChangeRequest.DONE
+        self.save()
+
+        EmailChangeRequest.objects.filter(
+            person=self.person, target=self.target, status=EmailChangeRequest.NEW
+        ).update(status=EmailChangeRequest.CANCELLED)
+
+    def send(self, confirmation_url):
+        """
+        Odešle email s tokenem pro změnu
+        """
+        subject = render_to_string("people/email_change_request_subject.txt")
+        body = render_to_string(
+            "people/email_change_request_body.txt",
+            {"confirmation_url": f"{confirmation_url}?token={self.token}"},
+        )
+        msg = EmailMessage(
+            subject=subject.replace("\n", ""),
+            body=body,
+            from_email=settings.NOREPLY_FROM_EMAIL,
+            to=[self.new_email],
+        )
+        status = msg.send()
+
+        self.sent_at = now()
+        self.expires_at = email_change_expiration()
+        self.save()
+
+        return status == 1

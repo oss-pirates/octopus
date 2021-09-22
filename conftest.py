@@ -13,9 +13,14 @@ from notifications.tests.factories import EmailTemplateFactory, NotificationFact
 from organization.models import Team
 from organization.tests.factories import TeamFactory, TeamMembershipFactory
 from payments.tests.factories import PaymentFactory
-from people.tests.factories import PersonEventFactory, PersonFactory
+from people.tests.factories import (
+    EmailChangeRequestFactory,
+    PersonEventFactory,
+    PersonFactory,
+)
 from users.tests.factories import UserFactory
 
+register(EmailChangeRequestFactory)
 register(EmailTemplateFactory)
 register(MembershipApplicationFactory)
 register(NotificationFactory)

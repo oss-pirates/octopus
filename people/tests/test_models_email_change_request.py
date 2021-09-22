@@ -1,0 +1,86 @@
+"""
+Tests of model people.EmailChangeRequest
+"""
+from datetime import datetime
+
+import pytest
+import pytz
+from faker import Faker
+
+from ..models import EmailChangeRequest
+
+pytestmark = pytest.mark.django_db
+
+fake = Faker()
+
+
+@pytest.mark.parametrize(
+    "status",
+    [EmailChangeRequest.DONE, EmailChangeRequest.EXPIRED, EmailChangeRequest.CANCELLED],
+)
+def test_process__wrong_status(email_change_request_factory, status):
+    change = email_change_request_factory(status=status)
+    with pytest.raises(RuntimeError):
+        change.process()
+
+
+def test_process__contact_email(email_change_request_factory, person_factory):
+    registration_email = fake.ascii_email()
+    contact_email = fake.ascii_email()
+    person = person_factory(
+        registration_email=registration_email, contact_email=contact_email
+    )
+    new_email = fake.ascii_email()
+    change = email_change_request_factory(
+        target=EmailChangeRequest.CONTACT_EMAIL, person=person, new_email=new_email
+    )
+    change.process()
+    change.refresh_from_db(fields=["status"])
+    assert change.status == EmailChangeRequest.DONE
+    person.refresh_from_db()
+    assert person.registration_email == registration_email
+    assert person.contact_email == new_email
+
+
+def test_process__contact_email__cancells_other_requests(
+    email_change_request_factory, person_factory
+):
+    p1 = person_factory()
+    p2 = person_factory()
+    ch1 = email_change_request_factory(
+        target=EmailChangeRequest.CONTACT_EMAIL, person=p1
+    )
+    ch2 = email_change_request_factory(
+        target=EmailChangeRequest.CONTACT_EMAIL, person=p1
+    )
+    ch3 = email_change_request_factory(
+        target=EmailChangeRequest.REGISTRATION_EMAIL, person=p1
+    )
+    ch4 = email_change_request_factory(
+        target=EmailChangeRequest.CONTACT_EMAIL, person=p2
+    )
+    ch1.process()
+    ch1.refresh_from_db(fields=["status"])
+    ch2.refresh_from_db(fields=["status"])
+    ch3.refresh_from_db(fields=["status"])
+    ch4.refresh_from_db(fields=["status"])
+    assert ch1.status == EmailChangeRequest.DONE
+    assert ch2.status == EmailChangeRequest.CANCELLED
+    assert ch3.status == EmailChangeRequest.NEW
+    assert ch4.status == EmailChangeRequest.NEW
+
+
+@pytest.mark.freeze_time("2020-06-10")
+def test_send(email_change_request_factory, mailoutbox, snapshot, settings):
+    change = email_change_request_factory(token="abcdef")
+    status = change.send("http://foo.bar/")
+    assert status is True
+    change.refresh_from_db()
+    assert change.sent_at == datetime(2020, 6, 10, tzinfo=pytz.UTC)
+    assert change.expires_at == datetime(2020, 6, 13, tzinfo=pytz.UTC)
+    assert len(mailoutbox) == 1
+    msg = mailoutbox[0]
+    assert msg.from_email == settings.NOREPLY_FROM_EMAIL
+    assert list(msg.to) == [change.new_email]
+    snapshot.assert_match(msg.subject)
+    snapshot.assert_match(msg.body)

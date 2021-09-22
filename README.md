@@ -77,6 +77,7 @@ Různé:
 | `ONBOARDING_URL` | https://profil.pirati.cz | URL kde běží nalodění |
 | `DIRECTORY_URL` | https://lide.pirati.cz | URL kde běží adresář |
 | `DEFAULT_FROM_EMAIL` | clenstvi@pirati.cz | Adresa odesílatele emailů z chobotnice |
+| `NOREPLY_FROM_EMAIL` | noreply@pirati.cz | Adresa odesílatele emailů bez odpovědi |
 
 ### Management commands
 

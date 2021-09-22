@@ -1,3 +1,7 @@
+"""
+Tests of model people.Person
+"""
+
 import pytest
 from django.db.utils import IntegrityError
 from faker import Faker

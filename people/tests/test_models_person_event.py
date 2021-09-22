@@ -1,3 +1,7 @@
+"""
+Tests of model people.PersonEvent
+"""
+
 from datetime import date
 
 import pytest

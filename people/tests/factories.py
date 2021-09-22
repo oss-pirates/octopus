@@ -1,7 +1,7 @@
 from factory import Faker, SubFactory
 from factory.django import DjangoModelFactory
 
-from ..models import Person, PersonEvent
+from ..models import EmailChangeRequest, Person, PersonEvent
 
 
 class PersonFactory(DjangoModelFactory):
@@ -27,3 +27,12 @@ class PersonEventFactory(DjangoModelFactory):
 
     class Meta:
         model = PersonEvent
+
+
+class EmailChangeRequestFactory(DjangoModelFactory):
+    person = SubFactory(PersonFactory)
+    target = EmailChangeRequest.CONTACT_EMAIL
+    new_email = Faker("ascii_email")
+
+    class Meta:
+        model = EmailChangeRequest

@@ -158,6 +158,7 @@ EMAIL_CONFIG = env.email("EMAIL_URL", default="consolemail://")
 vars().update(EMAIL_CONFIG)
 
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="clenstvi@pirati.cz")
+NOREPLY_FROM_EMAIL = env.str("NOREPLY_FROM_EMAIL", default="noreply@pirati.cz")
 
 # LOGGING
 # ------------------------------------------------------------------------------
@@ -274,5 +275,8 @@ DIRECTORY_MATOMO_ID = env.str("DIRECTORY_MATOMO_ID", default="")
 OCTOPUS_URL = env.str("OCTOPUS_URL", default="https://chobotnice.pirati.cz")
 ONBOARDING_URL = env.str("ONBOARDING_URL", default="https://profil.pirati.cz")
 DIRECTORY_URL = env.str("DIRECTORY_URL", default="https://lide.pirati.cz")
+
+# doba expirace žádosti o změnu emailu
+EMAIL_CHANGE_EXPIRATION_DAYS = 3
 
 SETTINGS_EXPORT = ["OCTOPUS_ENV", "ONBOARDING_MATOMO_ID", "DIRECTORY_MATOMO_ID"]
