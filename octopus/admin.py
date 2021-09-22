@@ -6,6 +6,7 @@ from django.urls import path
 
 from applications.views import (
     MembershipApplicationConfirmView,
+    MembershipApplicationPdfView,
     MembershipApplicationProcessView,
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
@@ -83,6 +84,11 @@ class OctopusAdminSite(AdminSite):
                 "membership_application_confirm/<int:id>/",
                 MembershipApplicationConfirmView,
                 "membership_application_confirm",
+            ),
+            self.make_url(
+                "membership_application_pdf/<int:id>/",
+                MembershipApplicationPdfView,
+                "membership_application_pdf",
             ),
             self.make_url(
                 "person_actions/<int:pk>/", PersonActionsView, "person_actions"

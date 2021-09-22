@@ -4,7 +4,7 @@ from operator import or_
 
 from django.db.models import Q
 
-from applications.models import PaperApplication
+from applications.models import MembershipApplication, PaperApplication
 from organization.models import Team, TeamMembership
 from people.models import MemberProxy, Person, PersonEvent, SupporterProxy
 
@@ -238,11 +238,36 @@ paper_application_row_persmissions = (
     ("person",                      R,  R,  W,  W,  W,  W),
 )
 
+membership_application_row_persmissions = (
+    #                                               +KoKs
+    # field,                        KK, TO, AO, KaS,PO, POS
+    ("acceptation_link",            R,  R,  R,  R,  R,  R),
+    ("applying_first_time",         R,  R,  R,  _,  _,  R),
+    ("approved_by",                 R,  R,  R,  R,  R,  R),
+    ("changed_at",                  R,  R,  R,  R,  R,  R),
+    ("colored_status",              R,  R,  R,  R,  R,  R),
+    ("confirmed_by",                R,  R,  R,  R,  R,  R),
+    ("created_at",                  R,  R,  R,  R,  R,  R),
+    ("created_by",                  R,  R,  R,  R,  R,  R),
+    ("criminal_record",             R,  R,  R,  _,  _,  R),
+    ("forum_link",                  R,  R,  R,  R,  R,  R),
+    ("has_payment",                 R,  R,  R,  R,  R,  R),
+    ("is_approved_with_link",       R,  R,  R,  R,  R,  R),
+    ("is_confirmed_with_link",      R,  R,  R,  R,  R,  R),
+    ("is_verified",                 R,  R,  R,  R,  R,  R),
+    ("paper_application_status",    R,  R,  R,  R,  R,  R),
+    ("past_political_membership",   R,  R,  R,  _,  _,  R),
+    ("person_link",                 R,  R,  R,  R,  R,  R),
+    ("print_pdf_link",              R,  R,  R,  _,  R,  R),
+    ("team_name",                   R,  R,  R,  R,  R,  R),
+)
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
     Person: person_row_permissions,
     MemberProxy: person_row_permissions,
+    MembershipApplication: membership_application_row_persmissions,
     SupporterProxy: person_row_permissions,
     PersonEvent: person_event_row_persmissions,
     PaperApplication: paper_application_row_persmissions,

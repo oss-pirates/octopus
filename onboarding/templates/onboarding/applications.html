@@ -207,9 +207,11 @@ $(function () {
         <p>
           Datum vytvoření žádosti: {{ membership_application.created_at }}<br>
         </p>
-        <p>
-          <a href="{% url "onboarding:membership_application_pdf" %}">Stáhněte si přihlášku pro tisk</a> a podepsanou ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
-        </p>
+        {% if membership_application.is_printable %}
+          <p>
+            <a href="{% url "onboarding:membership_application_pdf" %}">Stáhněte si přihlášku pro tisk</a> a podepsanou ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
+          </p>
+        {% endif %}
         {% if membership_application.status == membership_application.NEW %}
           <form class="my-6 flex justify-end" method="post">
             {% csrf_token %}

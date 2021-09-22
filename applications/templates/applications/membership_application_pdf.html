@@ -79,27 +79,27 @@
     <td class="label">Trvalý pobyt <span class="star">*</span></td>
     <td class="value">
       {% if person.permanent_address_name %}{{ person.permanent_address_name }},{% endif %}
-      {{ person.permanent_address_street }},
-      {{ person.permanent_address_zip }}
-      {{ person.permanent_address_city }}
+      {{ person.permanent_address_street|default:"" }},
+      {{ person.permanent_address_zip|default:"" }}
+      {{ person.permanent_address_city|default:"" }}
     </td>
   </tr>
   <tr>
     <td class="label">Kontaktní adresa <span class="star">*</span></td>
     <td class="value">
       {% if person.contact_address_name %}{{ person.contact_address_name }},{% endif %}
-      {{ person.contact_address_street }},
-      {{ person.contact_address_zip }}
-      {{ person.contact_address_city }}
+      {{ person.contact_address_street|default:"" }},
+      {{ person.contact_address_zip|default:"" }}
+      {{ person.contact_address_city|default:"" }}
     </td>
   </tr>
   <tr>
     <td class="label">Občanství <span class="star">*</span></td>
-    <td class="value">{{ person.citizenship }}</td>
+    <td class="value">{{ person.citizenship|default:"" }}</td>
   </tr>
   <tr>
     <td class="label">Povolání</td>
-    <td class="value">{{ person.occupation }}</td>
+    <td class="value">{{ person.occupation|default:"" }}</td>
   </tr>
 </table>
 
@@ -115,11 +115,11 @@
   </tr>
   <tr>
     <td class="label">Telefon <span class="star">*</span></td>
-    <td class="value">{{ person.phone }}</td>
+    <td class="value">{{ person.phone|default:"" }}</td>
   </tr>
   <tr>
     <td class="label">Znalosti a dovednosti</td>
-    <td class="value">{{ person.knowledge }}</td>
+    <td class="value">{{ person.knowledge|default:"" }}</td>
   </tr>
 </table>
 
@@ -127,18 +127,18 @@
   <tr>
     <td rowspan="3" class="section">C</td>
     <td class="label">Ucházíte se o členství u Pirátů poprvé? <span class="star">*</span></td>
-    <td class="value">{{ application.applying_first_time }}</td>
+    <td class="value">{{ application.applying_first_time|default:"" }}</td>
   </tr>
   <tr>
     <td class="label">Byl/a jste v minulosti členem jiné <br>politické strany? Pokud ano, kdy a jaké? <span class="star">*</span></td>
-    <td class="value">{{ application.past_political_membership }}</td>
+    <td class="value">{{ application.past_political_membership|default:"" }}</td>
   </tr>
   <tr>
     <td class="label">
       Odsoudil Vás v minulosti soud pravomocně za<br>úmyslný trestný čin, či je proti Vám v současnosti<br>
       vedeno trestní stíhání? Pokud ano, z jakého důvodu? <span class="star">*</span>
     </td>
-    <td class="value">{{ application.criminal_record }}</td>
+    <td class="value">{{ application.criminal_record|default:"" }}</td>
   </tr>
 </table>
 

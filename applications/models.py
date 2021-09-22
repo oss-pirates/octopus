@@ -551,6 +551,12 @@ class MembershipApplication(models.Model):
         paper = PaperApplication.get_for_person(self.person)
         return self.is_approved and paper and paper.status == PaperApplication.VALID
 
+    @property
+    def is_printable(self):
+        # staší žádosti nebyly vytvářeny přes formulář vyžadující všechna data,
+        # a proto by se neměly přímo tisknout, byly by neúplné
+        return self.past_political_membership is not None
+
     @admin.display(description="přihláška")
     def paper_application_status(self):
         paper = PaperApplication.get_for_person(self.person)

@@ -1,9 +1,11 @@
 import logging
 
 from django.contrib import messages
+from django.contrib.auth.mixins import UserPassesTestMixin
 from django.shortcuts import redirect
 from django.urls import reverse
-from django.views.generic import FormView
+from django.views.generic import FormView, TemplateView
+from django_weasyprint import WeasyTemplateResponseMixin
 
 from octopus.utils import running_in_test_env
 
@@ -276,3 +278,73 @@ class MembershipApplicationConfirmView(FormView):
             f"Potvrzení žádosti o členství {application.person} proběhlo úspěšně",
         )
         return super().form_valid(form)
+
+
+class MembershipApplicationPdfView(WeasyTemplateResponseMixin, TemplateView):
+    template_name = "applications/membership_application_pdf.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["person"] = self.application.person
+        context["application"] = self.application
+        return context
+
+    def get_pdf_filename(self):
+        return f"prihlaska_pirati_{self.application.id}.pdf"
+
+    def get_membership_application(self):
+        return MembershipApplication.objects.select_related("person", "team").get(
+            id=self.kwargs["id"]
+        )
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.application = self.get_membership_application()
+        except MembershipApplication.DoesNotExist:
+            logger.exception("MembershipApplication does not exists.")
+            messages.warning(self.request, "Žádost neexistuje.")
+            return redirect(
+                reverse("admin:applications_membershipapplication_changelist")
+            )
+
+        if self.application.status not in [
+            MembershipApplication.NEW,
+            MembershipApplication.APPROVED,
+        ]:
+            logger.exception("MembershipApplication is not in process.")
+            messages.warning(
+                self.request, "Žádost již není rozpracovaná a nelze vytisknout."
+            )
+            return redirect(
+                reverse(
+                    "admin:applications_membershipapplication_change",
+                    args=(self.application.id,),
+                )
+            )
+
+        config = request.user.get_active_group_config()
+        allow_teams = None
+
+        if config.limit_by_region:
+            allow_teams = config.get_user_regions(request.user)
+
+        if config.limit_by_district:
+            allow_teams = config.get_user_districts(request.user)
+
+        if allow_teams is None or self.application.team in allow_teams:
+            return super().get(request, *args, **kwargs)
+
+        logger.warning(
+            "Missing permissions for printing membership application.",
+            extra={
+                "user_id": self.request.user.id,
+                "membership_application_id": self.kwargs["id"],
+            },
+        )
+        messages.warning(self.request, "Nemáte oprávnění k tisku této žádosti.")
+        return redirect(
+            reverse(
+                "admin:applications_membershipapplication_change",
+                args=(self.application.id,),
+            )
+        )

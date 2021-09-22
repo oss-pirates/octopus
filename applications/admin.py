@@ -314,7 +314,7 @@ class MembershipApplicationAdmin(
             },
         ),
         (
-            "důvěrné informace",
+            "důvěrné informace",  # dle tohoto názvu filtrováno v get_fieldsets
             {
                 "fields": (
                     "applying_first_time",
@@ -327,6 +327,7 @@ class MembershipApplicationAdmin(
             "POS",
             {
                 "fields": (
+                    "print_pdf_link",
                     "is_approved_with_link",
                     "approved_by",
                     "acceptation_link",
@@ -393,6 +394,14 @@ class MembershipApplicationAdmin(
 
         return qs
 
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        config = request.user.get_active_group_config()
+        fieldsets = config.filter_fieldsets(self.model, fieldsets)
+        if self._process_teams is None or obj.team in self._process_teams:
+            return fieldsets
+        return [fs for fs in fieldsets if fs[0] != "důvěrné informace"]
+
     @admin.display(description="odkaz na zápis či jednání o přijetí")
     def acceptation_link(self, obj):
         if obj.acceptation_url:
@@ -434,6 +443,19 @@ class MembershipApplicationAdmin(
     @admin.display(description="platba", boolean=True)
     def has_payment(self, obj):
         return obj.person.last_payment is not None
+
+    @admin.display(description="PDF pro tisk")
+    def print_pdf_link(self, obj):
+        if obj.status in [MembershipApplication.NEW, MembershipApplication.APPROVED]:
+            if self._process_teams is None or obj.team in self._process_teams:
+                if obj.is_printable:
+                    return format_html(
+                        '<a href="{}">prihlaska_pirati_{}.pdf</a>',
+                        reverse("admin:membership_application_pdf", args=(obj.id,)),
+                        obj.id,
+                    )
+                return "starší žádost s neúplnými daty pro tisk, přihlášku je třeba vyplnit ručně"
+        return "-"
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
