@@ -608,6 +608,12 @@ class PaperApplication(models.Model):
         verbose_name = "Přihláška"
         verbose_name_plural = "Přihlášky"
         ordering = ("status", "-created_at")
+        permissions = [
+            (
+                "view_archived_paper_applications",
+                "Může vidět archivované scany přihlášek",
+            )
+        ]
 
     def __str__(self):
         return f"Přihláška {self.id} pro {self.person}"

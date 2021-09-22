@@ -493,11 +493,20 @@ class PaperApplicationAdmin(
     def get_fields(self, request, obj=None):
         fields = super().get_fields(request, obj)
         config = request.user.get_active_group_config()
-        return config.filter_fields(self.model, fields)
+        fields = config.filter_fields(self.model, fields)
+        if (
+            not request.user.has_perm("applications.view_archived_paper_applications")
+            and obj.status != PaperApplication.NEW
+        ):
+            fields.remove("scan_file")
+        return fields
 
     def get_readonly_fields(self, request, obj=None):
         config = request.user.get_active_group_config()
-        return config.get_readonly_fields(self.model)
+        fields = config.get_readonly_fields(self.model)
+        if obj.status != PaperApplication.NEW:
+            fields.add("person")
+        return fields
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)

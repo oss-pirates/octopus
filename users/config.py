@@ -312,6 +312,7 @@ GROUPS = {
                     "view_personeventsyncproxy",
                     "add_team",
                     "delete_personevent",
+                    "view_archived_paper_applications",
                 ]
             ),
             table_column=COL_TO,
@@ -335,6 +336,7 @@ GROUPS = {
                     "confirm_membership",
                     "add_paperapplication",
                     "change_paperapplication",
+                    "view_archived_paper_applications",
                     "view_personeventsyncproxy",
                     "transfer_person",
                     "add_team",
@@ -353,6 +355,7 @@ GROUPS = {
             + [
                 "add_paperapplication",
                 "change_paperapplication",
+                "view_archived_paper_applications",
             ],
             table_column=COL_KAS,
         ),
