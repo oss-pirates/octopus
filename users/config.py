@@ -87,19 +87,22 @@ class GroupConfig:
     def get_readonly_fields(self, model):
         return get_readonly_fields(MODEL_PERMISSIONS[model], self.table_column)
 
-    def filter_fields(self, model, fields):
+    def filter_fields(self, model, fields, restricted_fields=None):
         """
         Filtr na ModelAdmin.fields pro ModelAdmin.get_fields()
         """
-        return [f for f in fields if f in self.get_fields(model)]
+        fields = [f for f in fields if f in self.get_fields(model)]
+        if restricted_fields:
+            fields = [f for f in fields if f not in restricted_fields]
+        return fields
 
-    def filter_fieldsets(self, model, fieldsets):
+    def filter_fieldsets(self, model, fieldsets, restricted_fields=None):
         """
         Filtr na ModelAdmin.fieldsets pro ModelAdmin.get_fieldsets()
         """
         out = []
         for name, fset in fieldsets:
-            fields = tuple(f for f in fset["fields"] if f in self.get_fields(model))
+            fields = tuple(self.filter_fields(model, fset["fields"], restricted_fields))
             if fields:
                 if "classes" in fset:
                     out.append((name, {"fields": fields, "classes": fset["classes"]}))

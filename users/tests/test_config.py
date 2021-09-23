@@ -110,6 +110,28 @@ def test_membership_condition__as_q(condition, expected):
     assert condition.as_q() == expected
 
 
+def test_group_config__filter_fields(mocker):
+    config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
+    mocker.patch(
+        "users.config.get_fields", return_value={"username", "first_name", "last_name"}
+    )
+    fieldsets = ["username", "email", "first_name", "last_name", "secret_id"]
+    expected = ["username", "first_name", "last_name"]
+    assert config.filter_fields(Person, fieldsets) == expected
+
+
+def test_group_config__filter_fields__restricted_fields(mocker):
+    config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
+    mocker.patch(
+        "users.config.get_fields",
+        return_value={"username", "first_name", "last_name", "email"},
+    )
+    fieldsets = ["username", "email", "first_name", "last_name", "secret_id"]
+    restricted_fields = ["email", "first_name"]
+    expected = ["username", "last_name"]
+    assert config.filter_fields(Person, fieldsets, restricted_fields) == expected
+
+
 def test_group_config__filter_fieldsets(mocker):
     config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
     mocker.patch(
@@ -125,6 +147,25 @@ def test_group_config__filter_fieldsets(mocker):
         ("name", {"fields": ("first_name", "last_name"), "classes": ("collapse",)}),
     ]
     assert config.filter_fieldsets(Person, fieldsets) == expected
+
+
+def test_group_config__filter_fieldsets__restricted_fields(mocker):
+    config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
+    mocker.patch(
+        "users.config.get_fields",
+        return_value={"username", "first_name", "last_name", "email"},
+    )
+    fieldsets = [
+        (None, {"fields": ("username", "email")}),
+        ("name", {"fields": ("first_name", "last_name"), "classes": ("collapse",)}),
+        ("system", {"fields": ("secret_id",)}),
+    ]
+    restricted_fields = ("last_name", "email")
+    expected = [
+        (None, {"fields": ("username",)}),
+        ("name", {"fields": ("first_name",), "classes": ("collapse",)}),
+    ]
+    assert config.filter_fieldsets(Person, fieldsets, restricted_fields) == expected
 
 
 def test_group_config__cant_limit_by_both_region_and_district():
