@@ -13,6 +13,7 @@ from django.utils.timezone import now
 from taggit.managers import TaggableManager
 from taggit.models import ItemBase, TagBase
 
+from notifications.models import EmailTemplate
 from octopus.utils import Color
 from organization.automation import process_team_membership
 
@@ -1056,13 +1057,12 @@ class EmailChangeRequest(models.Model):
         """
         Odešle email s tokenem pro změnu
         """
-        subject = render_to_string("people/email_change_request_subject.txt")
-        body = render_to_string(
-            "people/email_change_request_body.txt",
-            {"confirmation_url": self.confirmation_url.format(self.token)},
+        template = EmailTemplate.objects.get(type=EmailTemplate.EMAIL_CHANGE_REQUEST)
+        body = template.render(
+            {"confirmation_url": self.confirmation_url.format(self.token)}
         )
         email = EmailMessage(
-            subject=subject.replace("\n", ""),
+            subject=template.subject,
             body=body,
             from_email=settings.NOREPLY_FROM_EMAIL,
             to=[self.new_email],

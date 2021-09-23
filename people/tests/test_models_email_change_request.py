@@ -7,6 +7,8 @@ import pytest
 import pytz
 from faker import Faker
 
+from notifications.models import EmailTemplate
+
 from ..models import EmailChangeRequest
 
 pytestmark = pytest.mark.django_db
@@ -71,7 +73,13 @@ def test_process__contact_email__cancells_other_requests(
 
 
 @pytest.mark.freeze_time("2020-06-10")
-def test_send(email_change_request_factory, mailoutbox, snapshot, settings):
+def test_send(
+    email_change_request_factory, email_template_factory, mailoutbox, snapshot, settings
+):
+    template = email_template_factory(
+        type=EmailTemplate.EMAIL_CHANGE_REQUEST,
+        body="Změna emailu: {{ confirmation_url }}",
+    )
     change = email_change_request_factory(
         confirmation_url="http://pira.te/{}/", token="ToKeN"
     )
@@ -84,5 +92,5 @@ def test_send(email_change_request_factory, mailoutbox, snapshot, settings):
     msg = mailoutbox[0]
     assert msg.from_email == settings.NOREPLY_FROM_EMAIL
     assert list(msg.to) == [change.new_email]
-    snapshot.assert_match(msg.subject)
+    assert msg.subject == template.subject
     snapshot.assert_match(msg.body)

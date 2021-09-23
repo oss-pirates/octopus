@@ -3,6 +3,8 @@ from datetime import datetime
 import pytest
 import pytz
 
+from notifications.models import EmailTemplate
+
 from ..models import EmailChangeRequest
 from ..process import (
     cleanup_expired_email_change_requests,
@@ -13,7 +15,13 @@ pytestmark = pytest.mark.django_db
 
 
 @pytest.mark.freeze_time("2020-02-03")
-def test_resend_email_change_requests(email_change_request_factory):
+def test_resend_email_change_requests(
+    email_change_request_factory, email_template_factory
+):
+    email_template_factory(
+        type=EmailTemplate.EMAIL_CHANGE_REQUEST,
+        body="Změna emailu: {{ confirmation_url }}",
+    )
     past = datetime(2020, 1, 1, tzinfo=pytz.UTC)
     ch1 = email_change_request_factory(sent_at=past)
     ch2 = email_change_request_factory(sent_at=None)

@@ -4,9 +4,6 @@ from django.template import engines
 from django.utils.timezone import now
 from simple_history.models import HistoricalRecords
 
-from organization.models import Team
-from people.models import Person
-
 
 class EmailTemplate(models.Model):
     """
@@ -20,6 +17,7 @@ class EmailTemplate(models.Model):
     OVERDUE_PAYMENTS_TO_POS = "overdue_payments_to_pos"
     MEMBERSHIP_SUSPENSION = "membership_suspension"
     MEMBERSHIP_SUSPENSION_END = "membership_suspension_end"
+    EMAIL_CHANGE_REQUEST = "email_change_request"
 
     TYPE_CHOICES = (
         (PAYMENT_NOTIFICATION, "notifikace blížící se splatnosti příspěvku pro člena"),
@@ -38,6 +36,7 @@ class EmailTemplate(models.Model):
         ),
         (MEMBERSHIP_SUSPENSION, "oznámení o pozastavení členství (po nezaplacení)"),
         (MEMBERSHIP_SUSPENSION_END, "oznámení o obnovení členství (po zaplacení)"),
+        (EMAIL_CHANGE_REQUEST, "požadavek na změnu emailové adresy"),
     )
 
     HTML = "html"
@@ -91,10 +90,18 @@ class Notification(models.Model):
     is_html = models.BooleanField("formát HTML", default=False)
     mark = models.CharField("systémová značka", max_length=255, null=True, blank=True)
     person = models.ForeignKey(
-        Person, verbose_name="osoba", on_delete=models.PROTECT, null=True, blank=True
+        "people.Person",
+        verbose_name="osoba",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
     )
     team = models.ForeignKey(
-        Team, verbose_name="tým", on_delete=models.PROTECT, null=True, blank=True
+        "organization.Team",
+        verbose_name="tým",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
     )
 
     class Meta:

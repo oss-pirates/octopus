@@ -7,16 +7,4 @@ from snapshottest import Snapshot
 
 snapshots = Snapshot()
 
-snapshots['test_send 1'] = 'Potvrzení nové emailové adresy'
-
-snapshots['test_send 2'] = '''Vážený uživateli,
-
-evidujeme žádost o změnu emailové adresy v Pirátských systémech. Pokud jste o změnu nežádali a tento email jste dostali omylem, prosíme ignorujte ho.
-
-Pro potvrzení vlastnictví emailové adresy prosím otevřete odkaz:
-
-http://pira.te/ToKeN/
-
-S pozdravem,
-Technický odbor, Piráti
-'''
+snapshots['test_send 1'] = 'Změna emailu: http://pira.te/ToKeN/'
