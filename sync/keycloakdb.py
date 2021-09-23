@@ -59,3 +59,11 @@ class KeycloakDB(ExecuteMixin):
         )
         result = self.to_namespace(self.fetchone(statement))
         return result.user_id if result else None
+
+    def get_registration_emails(self):
+        statement = (
+            select(self.user_entity.c.id, self.user_entity.c.email)
+            .where(self.user_entity.c.realm_id == self.realm_id)
+            .where(self.user_entity.c.email_verified == True)
+        )
+        return [tuple(u) for u in self.fetchall(statement)]
