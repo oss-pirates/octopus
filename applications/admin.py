@@ -495,7 +495,10 @@ class PaperApplicationAdmin(
         config = request.user.get_active_group_config()
         fields = config.filter_fields(self.model, fields)
         if (
-            not request.user.has_perm("applications.view_archived_paper_applications")
+            obj
+            and not request.user.has_perm(
+                "applications.view_archived_paper_applications"
+            )
             and obj.status != PaperApplication.NEW
         ):
             fields.remove("scan_file")
@@ -504,7 +507,7 @@ class PaperApplicationAdmin(
     def get_readonly_fields(self, request, obj=None):
         config = request.user.get_active_group_config()
         fields = config.get_readonly_fields(self.model)
-        if obj.status != PaperApplication.NEW:
+        if obj and obj.status != PaperApplication.NEW:
             fields.add("person")
         return fields
 
