@@ -1092,6 +1092,8 @@ class EmailChangeRequest(models.Model):
             from_email=settings.NOREPLY_FROM_EMAIL,
             to=[self.new_email],
         )
+        if template.format == EmailTemplate.HTML:
+            email.content_subtype = "html"
         status = email.send()
 
         self.sent_at = now()
