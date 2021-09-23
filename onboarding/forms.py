@@ -8,8 +8,6 @@ from profiles.models import Profile
 
 PHOTO_UPLOAD_LIMIT = 2 * 1024 * 1024
 
-STREET_HELP_TEXT = "ulice a číslo popisné/orientační"
-
 
 def photo_size_validator(value):
     if value.size > PHOTO_UPLOAD_LIMIT:
@@ -123,9 +121,6 @@ class ContactsForm(forms.ModelForm):
         self.fields["registration_email"].disabled = True
         self.fields["username"].required = True
         self.fields["username"].disabled = True
-
-        self.fields["permanent_address_street"].help_text = STREET_HELP_TEXT
-        self.fields["contact_address_street"].help_text = STREET_HELP_TEXT
 
         if is_member_like:
             self.fields["phone"].required = True
@@ -242,9 +237,6 @@ class MembershipApplicationForm(forms.ModelForm):
         self.fields["permanent_address_street"].required = True
         self.fields["permanent_address_city"].required = True
         self.fields["permanent_address_zip"].required = True
-
-        self.fields["permanent_address_street"].help_text = STREET_HELP_TEXT
-        self.fields["contact_address_street"].help_text = STREET_HELP_TEXT
 
         if is_verified:
             self.fields["official_first_name"].disabled = True

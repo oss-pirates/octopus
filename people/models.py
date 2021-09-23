@@ -210,7 +210,10 @@ class Person(models.Model):
         "trvalá adresa jméno", max_length=255, null=True, blank=True
     )
     permanent_address_street = models.CharField(
-        "trvalá adresa ulice a č.p.", max_length=255, null=True, blank=True
+        "trvalá adresa ulice a číslo popisné/orientační",
+        max_length=255,
+        null=True,
+        blank=True,
     )
     permanent_address_city = models.CharField(
         "trvalá adresa obec", max_length=255, null=True, blank=True
@@ -222,7 +225,10 @@ class Person(models.Model):
         "kontaktní adresa jméno", max_length=255, null=True, blank=True
     )
     contact_address_street = models.CharField(
-        "kontaktní adresa ulice a č.p.", max_length=255, null=True, blank=True
+        "kontaktní adresa ulice a číslo popisné/orientační",
+        max_length=255,
+        null=True,
+        blank=True,
     )
     contact_address_city = models.CharField(
         "kontaktní adresa obec", max_length=255, null=True, blank=True
