@@ -67,10 +67,16 @@ class PersonalDetailsForm(forms.ModelForm):
         is_verified=False,
         is_member_like=False,
         is_supporter_like=False,
+        has_membership_application=False,
         **kwargs
     ):
         super().__init__(*args, **kwargs)
-        if is_verified or is_member_like or is_supporter_like:
+        if (
+            is_verified
+            or is_member_like
+            or is_supporter_like
+            or has_membership_application
+        ):
             self.fields["official_first_name"].required = True
             self.fields["official_last_name"].required = True
             self.fields["birth_date"].required = True
@@ -82,7 +88,7 @@ class PersonalDetailsForm(forms.ModelForm):
             if self.initial["birth_date"]:
                 self.fields["birth_date"].disabled = True
 
-        if is_member_like:
+        if is_member_like or has_membership_application:
             self.fields["citizenship"].required = True
             if self.initial["citizenship"]:
                 self.fields["citizenship"].disabled = True
@@ -114,7 +120,9 @@ class ContactsForm(forms.ModelForm):
             "contact_address_is_same",
         ]
 
-    def __init__(self, *args, is_member_like=False, **kwargs):
+    def __init__(
+        self, *args, is_member_like=False, has_membership_application=False, **kwargs
+    ):
         super().__init__(*args, **kwargs)
 
         self.fields["registration_email"].required = True
@@ -122,7 +130,7 @@ class ContactsForm(forms.ModelForm):
         self.fields["username"].required = True
         self.fields["username"].disabled = True
 
-        if is_member_like:
+        if is_member_like or has_membership_application:
             self.fields["phone"].required = True
 
             self.fields["permanent_address_street"].required = True

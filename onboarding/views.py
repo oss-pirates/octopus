@@ -200,7 +200,9 @@ class ApplicationsView(
         messages.success(request, "Žádost ověření totožnosti byla vytvořena.")
 
 
-class PersonalDetailsView(LoginRequiredMixin, UpdateView):
+class PersonalDetailsView(
+    LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateView
+):
     template_name = "onboarding/personal_details.html"
     model = Person
     form_class = PersonalDetailsForm
@@ -214,6 +216,9 @@ class PersonalDetailsView(LoginRequiredMixin, UpdateView):
         kwargs["is_verified"] = self.object.is_verified
         kwargs["is_member_like"] = self.object.is_member_like
         kwargs["is_supporter_like"] = self.object.is_supporter_like
+        kwargs["has_membership_application"] = (
+            self.active_membership_application is not None
+        )
         return kwargs
 
     def form_valid(self, form):
@@ -222,7 +227,7 @@ class PersonalDetailsView(LoginRequiredMixin, UpdateView):
         return result
 
 
-class ContactsView(LoginRequiredMixin, UpdateView):
+class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateView):
     template_name = "onboarding/contacts.html"
     model = Person
     form_class = ContactsForm
@@ -239,6 +244,9 @@ class ContactsView(LoginRequiredMixin, UpdateView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["is_member_like"] = self.object.is_member_like
+        kwargs["has_membership_application"] = (
+            self.active_membership_application is not None
+        )
         return kwargs
 
     def form_valid(self, form):
