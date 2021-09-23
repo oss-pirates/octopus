@@ -106,6 +106,7 @@ class Team(models.Model):
     lide_db_id = models.IntegerField(
         "ID v databázi Lidé", unique=True, null=True, blank=True
     )
+    is_managed_manually = models.BooleanField("ručně spravovaný", default=False)
     history = HistoricalRecords()
 
     objects = TeamManager()

@@ -16,9 +16,15 @@ class TeamAdmin(SimpleHistoryAdmin):
     actions = None
     preserve_filters = True
 
-    list_display = ("name", "type", "members_count", "is_terminated")
+    list_display = (
+        "name",
+        "type",
+        "members_count",
+        "is_managed_manually",
+        "is_terminated",
+    )
     list_display_links = ("name",)
-    list_filter = (TerminatedFilter, "level", "type")
+    list_filter = ("is_managed_manually", TerminatedFilter, "level", "type")
     search_fields = ("name",)
 
     readonly_fields = ("members_count", "level", "people_db_id", "parent_link")
@@ -31,6 +37,7 @@ class TeamAdmin(SimpleHistoryAdmin):
         "shortcut",
         "level",
         "forum_id",
+        "is_managed_manually",
         "is_terminated",
     )
 
