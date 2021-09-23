@@ -314,16 +314,6 @@ class MembershipApplicationAdmin(
             },
         ),
         (
-            "důvěrné informace",  # dle tohoto názvu filtrováno v get_fieldsets
-            {
-                "fields": (
-                    "applying_first_time",
-                    "past_political_membership",
-                    "criminal_record",
-                )
-            },
-        ),
-        (
             "POS",
             {
                 "fields": (
@@ -397,10 +387,7 @@ class MembershipApplicationAdmin(
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         config = request.user.get_active_group_config()
-        fieldsets = config.filter_fieldsets(self.model, fieldsets)
-        if self._process_teams is None or obj.team in self._process_teams:
-            return fieldsets
-        return [fs for fs in fieldsets if fs[0] != "důvěrné informace"]
+        return config.filter_fieldsets(self.model, fieldsets)
 
     @admin.display(description="odkaz na zápis či jednání o přijetí")
     def acceptation_link(self, obj):

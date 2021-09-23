@@ -555,7 +555,7 @@ class MembershipApplication(models.Model):
     def is_printable(self):
         # staší žádosti nebyly vytvářeny přes formulář vyžadující všechna data,
         # a proto by se neměly přímo tisknout, byly by neúplné
-        return self.past_political_membership is not None
+        return self.person.past_political_membership is not None
 
     @admin.display(description="přihláška")
     def paper_application_status(self):

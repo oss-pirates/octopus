@@ -189,21 +189,6 @@ class MembershipForm(forms.ModelForm):
 
 
 class MembershipApplicationForm(forms.ModelForm):
-    applying_first_time = forms.CharField(
-        label="Ucházíte se o členství u Pirátů poprvé?", required=True
-    )
-    past_political_membership = forms.CharField(
-        label="Byl/a jste v minulosti členem jiné politické strany? Pokud ano, kdy a jaké?",
-        required=True,
-    )
-    criminal_record = forms.CharField(
-        label=(
-            "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti"
-            " Vám v současnosti vedeno trestní stíhání? Pokud ano, z jakého důvodu?"
-        ),
-        required=True,
-    )
-
     class Meta:
         model = Person
         fields = [
@@ -225,6 +210,9 @@ class MembershipApplicationForm(forms.ModelForm):
             "contact_address_zip",
             "contact_address_is_same",
             "knowledge",
+            "applying_first_time",
+            "past_political_membership",
+            "criminal_record",
         ]
 
     def __init__(self, *args, is_verified=False, **kwargs):
@@ -237,6 +225,9 @@ class MembershipApplicationForm(forms.ModelForm):
         self.fields["permanent_address_street"].required = True
         self.fields["permanent_address_city"].required = True
         self.fields["permanent_address_zip"].required = True
+        self.fields["applying_first_time"].required = True
+        self.fields["past_political_membership"].required = True
+        self.fields["criminal_record"].required = True
 
         if is_verified:
             self.fields["official_first_name"].disabled = True

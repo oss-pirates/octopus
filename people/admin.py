@@ -160,6 +160,17 @@ class PeopleAdmin(SimpleHistoryAdmin):
             },
         ),
         (
+            "důvěrné údaje z přihlášky",
+            {
+                "fields": (
+                    "applying_first_time",
+                    "past_political_membership",
+                    "criminal_record",
+                ),
+                "classes": ("collapse",),
+            },
+        ),
+        (
             "systémové údaje",
             {
                 "fields": (

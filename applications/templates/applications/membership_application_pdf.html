@@ -127,18 +127,18 @@
   <tr>
     <td rowspan="3" class="section">C</td>
     <td class="label">Ucházíte se o členství u Pirátů poprvé? <span class="star">*</span></td>
-    <td class="value">{{ application.applying_first_time|default:"" }}</td>
+    <td class="value">{{ person.applying_first_time|default:"" }}</td>
   </tr>
   <tr>
     <td class="label">Byl/a jste v minulosti členem jiné <br>politické strany? Pokud ano, kdy a jaké? <span class="star">*</span></td>
-    <td class="value">{{ application.past_political_membership|default:"" }}</td>
+    <td class="value">{{ person.past_political_membership|default:"" }}</td>
   </tr>
   <tr>
     <td class="label">
       Odsoudil Vás v minulosti soud pravomocně za<br>úmyslný trestný čin, či je proti Vám v současnosti<br>
       vedeno trestní stíhání? Pokud ano, z jakého důvodu? <span class="star">*</span>
     </td>
-    <td class="value">{{ application.criminal_record|default:"" }}</td>
+    <td class="value">{{ person.criminal_record|default:"" }}</td>
   </tr>
 </table>
 

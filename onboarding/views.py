@@ -481,13 +481,7 @@ class MembershipApplicationView(
 
     def form_valid(self, form):
         result = super().form_valid(form)
-        MembershipApplication.create(
-            self.request.user.person,
-            self.request.user,
-            applying_first_time=form.cleaned_data["applying_first_time"],
-            past_political_membership=form.cleaned_data["past_political_membership"],
-            criminal_record=form.cleaned_data["criminal_record"],
-        )
+        MembershipApplication.create(self.request.user.person, self.request.user)
         messages.success(self.request, "Žádost stát se členem byla vytvořena.")
 
         if not self.request.user.person.is_verified:

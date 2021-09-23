@@ -276,6 +276,25 @@ class Person(models.Model):
     last_payment = models.DateField("datum platby", null=True, blank=True)
     next_payment = models.DateField("příští platba", null=True, blank=True)
 
+    applying_first_time = models.CharField(
+        "Ucházíte se o členství u Pirátů poprvé?", max_length=255, null=True, blank=True
+    )
+    past_political_membership = models.CharField(
+        "Byl/a jste v minulosti členem jiné politické strany? Pokud ano, kdy a jaké?",
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    criminal_record = models.CharField(
+        (
+            "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti"
+            " Vám v současnosti vedeno trestní stíhání? Pokud ano, z jakého důvodu?"
+        ),
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+
     # oblastní sdružení ke kterému osoba nejblíže náleží (MS či KS)
     home_team = models.ForeignKey(
         "organization.Team",
