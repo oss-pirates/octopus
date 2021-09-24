@@ -83,6 +83,8 @@ django-weasyprint==1.1.0.post1
     # via -r base.in
 django-widget-tweaks==1.4.8
     # via -r base.in
+ecdsa==0.17.0
+    # via python-jose
 fiobank==3.0.0
     # via -r base.in
 greenlet==1.1.1
@@ -132,7 +134,9 @@ ptyprocess==0.7.0
 pyasn1==0.4.8
     # via
     #   pyasn1-modules
+    #   python-jose
     #   python-ldap
+    #   rsa
 pyasn1-modules==0.2.8
     # via python-ldap
 pycparser==2.20
@@ -147,6 +151,10 @@ pyphen==0.11.0
     # via weasyprint
 python-dateutil==2.8.2
     # via -r base.in
+python-jose==3.3.0
+    # via python-keycloak
+python-keycloak==0.26.1
+    # via -r base.in
 python-ldap==3.3.1
     # via -r base.in
 pytz==2021.1
@@ -155,6 +163,9 @@ requests==2.26.0
     # via
     #   fiobank
     #   mozilla-django-oidc
+    #   python-keycloak
+rsa==4.7.2
+    # via python-jose
 sentry-sdk==1.3.1
     # via -r base.in
 six==1.16.0
@@ -162,6 +173,7 @@ six==1.16.0
     #   bleach
     #   django-admin-interface
     #   django-autocomplete-light
+    #   ecdsa
     #   html5lib
     #   markdownify
     #   mozilla-django-oidc

@@ -67,8 +67,13 @@ Různé:
 | `SENTRY_DSN` | | pokud je zadáno, pády se reportují do Sentry |
 | `PEOPLE_DB_DSN` | | DSN k databázi people pro importy osob a týmů |
 | `FORUM_DB_DSN` | | DSN k databázi fóra |
-| `KEYCLOAK_DB_DSN` | | DSN k databázi Keycloak |
 | `LIDE_DB_DSN` | | DSN k databázi lidé |
+| `KEYCLOAK_DB_DSN` | | DSN k databázi Keycloak |
+| `KEYCLOAK_API_URL` | | URL k API Keycloak |
+| `KEYCLOAK_API_USER` | | uživatel k API Keycloak |
+| `KEYCLOAK_API_PASS` | | heslo k API Keycloak |
+| `KEYCLOAK_API_REALM` | pirati | název realm k API Keycloak |
+| `ALLOW_CHANGES_IN_REMOTE_SYSTEMS` | False | může provádět změny ve vzdálených systémech? Keycloak, Forum, ... |
 | `FIO_TOKEN` | | Fio API token k účtu členských příspěvků |
 | `BANNED_REGISTRATION_EMAILS`| pirati.cz | zakázané domény pro registrační emaily (více hodnot oddělených čárkami) |
 | `ONBOARDING_MATOMO_ID` | | Matomo ID pro nalodění |

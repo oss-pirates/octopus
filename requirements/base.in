@@ -25,3 +25,4 @@ sorl-thumbnail
 markdownify
 bleach
 python-dateutil
+python-keycloak

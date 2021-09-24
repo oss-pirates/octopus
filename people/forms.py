@@ -18,6 +18,7 @@ class HistoryPersonForm(autocomplete.FutureModelForm, HistoryForm):
                 url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
+        help_texts = {"username": "Změna se uloží také do Keycloaku a do Fóra."}
 
 
 class MemberProxyForm(autocomplete.FutureModelForm, HistoryForm):
@@ -31,6 +32,7 @@ class MemberProxyForm(autocomplete.FutureModelForm, HistoryForm):
                 url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
+        help_texts = {"username": "Změna se uloží také do Keycloaku a do Fóra."}
 
 
 class SupporterProxyForm(autocomplete.FutureModelForm, HistoryForm):
@@ -44,6 +46,7 @@ class SupporterProxyForm(autocomplete.FutureModelForm, HistoryForm):
                 url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
+        help_texts = {"username": "Změna se uloží také do Keycloaku a do Fóra."}
 
 
 class TeamModelChoiceField(forms.ModelChoiceField):

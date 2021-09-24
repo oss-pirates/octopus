@@ -279,4 +279,11 @@ DIRECTORY_URL = env.str("DIRECTORY_URL", default="https://lide.pirati.cz")
 # doba expirace žádosti o změnu emailu
 EMAIL_CHANGE_EXPIRATION_DAYS = 3
 
+KEYCLOAK_API_URL = env.str("KEYCLOAK_API_URL", default="")
+KEYCLOAK_API_USER = env.str("KEYCLOAK_API_USER", default="")
+KEYCLOAK_API_PASS = env.str("KEYCLOAK_API_PASS", default="")
+KEYCLOAK_API_REALM = env.str("KEYCLOAK_API_REALM", default="pirati")
+
+ALLOW_CHANGES_IN_REMOTE_SYSTEMS = env.bool("ALLOW_CHANGES_IN_REMOTE_SYSTEMS", False)
+
 SETTINGS_EXPORT = ["OCTOPUS_ENV", "ONBOARDING_MATOMO_ID", "DIRECTORY_MATOMO_ID"]

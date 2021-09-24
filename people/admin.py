@@ -1,12 +1,15 @@
+import logging
 from datetime import date, timedelta
 
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonLinkMixin
+from sync.forumdb import ForumDB
+from sync.keycloakapi import KeycloakAPI
 
 from .filters import (
     DistrictListFilter,
@@ -28,6 +31,8 @@ from .models import (
     SupporterProxy,
 )
 from .search import related_person_search
+
+logger = logging.getLogger()
 
 
 @admin.register(Person)
@@ -231,6 +236,31 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def get_readonly_fields(self, request, obj=None):
         config = request.user.get_active_group_config()
         return config.get_readonly_fields(self.model)
+
+    def save_model(self, request, obj, form, change):
+        if "username" in form.changed_data:
+            username = obj.username
+            try:
+                keyapi = KeycloakAPI()
+                forum = ForumDB()
+                if not keyapi.is_username_available(username):
+                    obj.username = form.initial["username"]
+                    msg = f'Uživatelské jméno "{username}" je obsazeno v Keycloaku.'
+                    messages.error(request, msg)
+                elif not forum.is_username_available(username):
+                    obj.username = form.initial["username"]
+                    msg = f'Uživatelské jméno "{username}" je obsazeno ve Fóru.'
+                    messages.error(request, msg)
+                else:
+                    keyapi.set_username(obj.keycloak_id, username)
+                    forum.set_username(obj.forum_id, username)
+                    msg = f'Uživatelské jméno "{username}" bylo změněno v Keycloaku a ve Fóru.'
+                    messages.success(request, msg)
+            except:
+                obj.username = form.initial["username"]
+                logger.error("Username change failed.")
+                messages.error(request, "Změna uživatelského jména selhala.")
+        super().save_model(request, obj, form, change)
 
     def save_formset(self, request, form, formset, change):
         instances = formset.save(commit=False)

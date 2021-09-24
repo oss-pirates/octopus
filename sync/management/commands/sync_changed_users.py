@@ -13,10 +13,10 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        keycloak = KeycloakDB()
+        keydb = KeycloakDB()
 
         self.stdout.write("Sync registračním emailů z DB Keycloaku...")
         sync_registration_emails_from_keycloak(
-            keycloak, dry_run=options["dry"], printer=self.stdout.write
+            keydb, dry_run=options["dry"], printer=self.stdout.write
         )
         self.stdout.write("")

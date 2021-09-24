@@ -3,8 +3,8 @@ from django.conf import settings
 from people.models import Person
 
 
-def sync_registration_emails_from_keycloak(keycloak, *, dry_run=False, printer=print):
-    key_data = set(keycloak.get_registration_emails())
+def sync_registration_emails_from_keycloak(keydb, *, dry_run=False, printer=print):
+    key_data = set(keydb.get_registration_emails())
     oct_data = set(Person.objects.values_list("keycloak_id", "registration_email"))
     diff = oct_data - key_data
 

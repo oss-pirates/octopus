@@ -6,6 +6,10 @@ class ExecuteMixin:
     Mixin do tříd pracujících s databázemi pomocí SQLAlchemy.
     """
 
+    def execute(self, statement):
+        with self.engine.connect() as conn:
+            return conn.execute(statement)
+
     def fetchall(self, statement):
         with self.engine.connect() as conn:
             return conn.execute(statement).fetchall()

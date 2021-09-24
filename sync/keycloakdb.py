@@ -10,13 +10,13 @@ class KeycloakDB(ExecuteMixin):
     Pomocná třída pro práci s databází Keycloak.
     """
 
-    def __init__(self, realm_id="Pirati"):
+    def __init__(self):
         if not settings.KEYCLOAK_DB_DSN:
             raise RuntimeError("V konfiguraci chybí KEYCLOAK_DB_DSN.")
         self.engine = create_engine(settings.KEYCLOAK_DB_DSN)
         self.metadata = MetaData()
         self.metadata.reflect(bind=self.engine)
-        self.realm_id = realm_id
+        self.realm_id = settings.KEYCLOAK_API_REALM
 
     @property
     def user_entity(self):
