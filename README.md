@@ -72,7 +72,8 @@ Různé:
 | `KEYCLOAK_API_URL` | | URL k API Keycloak |
 | `KEYCLOAK_API_USER` | | uživatel k API Keycloak |
 | `KEYCLOAK_API_PASS` | | heslo k API Keycloak |
-| `KEYCLOAK_API_REALM` | pirati | název realm k API Keycloak |
+| `KEYCLOAK_API_REALM` | | název realm k API Keycloak |
+| `KEYCLOAK_API_USER_REALM` | | název realm uživatele k API Keycloak (pokud se liší) |
 | `ALLOW_CHANGES_IN_REMOTE_SYSTEMS` | False | může provádět změny ve vzdálených systémech? Keycloak, Forum, ... |
 | `FIO_TOKEN` | | Fio API token k účtu členských příspěvků |
 | `BANNED_REGISTRATION_EMAILS`| pirati.cz | zakázané domény pro registrační emaily (více hodnot oddělených čárkami) |
