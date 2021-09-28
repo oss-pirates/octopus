@@ -10,7 +10,7 @@ class KeycloakAPI:
     """
 
     def __init__(self):
-        self.realm_id = settings.KEYCLOAK_API_REALM.lower()
+        self.realm_id = settings.KEYCLOAK_API_REALM
         self.api = KeycloakAdmin(
             server_url=settings.KEYCLOAK_API_URL,
             username=settings.KEYCLOAK_API_USER,
