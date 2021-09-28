@@ -8,7 +8,7 @@ class KeycloakAPI:
     """
 
     def __init__(self):
-        self.realm_id = settings.KEYCLOAK_API_REALM
+        self.realm_id = settings.KEYCLOAK_API_REALM.lower()
         self.api = KeycloakAdmin(
             server_url=settings.KEYCLOAK_API_URL,
             username=settings.KEYCLOAK_API_USER,
@@ -22,7 +22,7 @@ class KeycloakAPI:
 
     def get_realm(self):
         for realm in self.api.get_realms():
-            if realm["id"] == self.realm_id:
+            if realm["id"].lower() == self.realm_id:
                 return realm
         raise ValueError("Realm not found!")
 
