@@ -2,7 +2,9 @@ from django.core.management.base import BaseCommand
 
 from ...forumdb import ForumDB
 from ...keycloakdb import KeycloakDB
+from ...ldapdb import LdapDB
 from ...process import (
+    sync_passwords_from_ldap_to_forum,
     sync_registration_emails_from_keycloak,
     sync_registration_emails_to_forum,
 )
@@ -21,6 +23,7 @@ class Command(BaseCommand):
         tim = Timer(self.stdout.write)
         keydb = KeycloakDB()
         forum = ForumDB()
+        ldapdb = LdapDB()
 
         self.stdout.write("Sync registračních emailů z DB Keycloaku...")
         sync_registration_emails_from_keycloak(
@@ -34,5 +37,8 @@ class Command(BaseCommand):
         )
         tim.print_elapsed()
 
-        # TODO sync password from LDAP to forum
-        # TODO sync usernames to forum
+        self.stdout.write("Sync hesel z LDAP do Fóra...")
+        sync_passwords_from_ldap_to_forum(
+            ldapdb, forum, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()

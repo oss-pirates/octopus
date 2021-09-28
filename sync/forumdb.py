@@ -15,7 +15,9 @@ class ForumDB(ExecuteMixin):
             raise RuntimeError("V konfiguraci chybí FORUM_DB_DSN.")
         self.engine = create_engine(settings.FORUM_DB_DSN)
         self.metadata = MetaData()
-        self.metadata.reflect(bind=self.engine)
+        self.metadata.reflect(
+            bind=self.engine, only=["phpbb_users", "phpbb_groups", "phpbb_user_group"]
+        )
         self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
     @property
@@ -84,5 +86,19 @@ class ForumDB(ExecuteMixin):
             update(self.phpbb_users)
             .where(self.phpbb_users.c.user_id == user_id)
             .values(user_email=email)
+        )
+        return self.execute(statement)
+
+    def get_passwords(self):
+        statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_password)
+        return self.fetchall(statement)
+
+    def set_password(self, user_id, password):
+        if self.dry_run:
+            return
+        statement = (
+            update(self.phpbb_users)
+            .where(self.phpbb_users.c.user_id == user_id)
+            .values(user_password=password)
         )
         return self.execute(statement)

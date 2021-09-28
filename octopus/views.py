@@ -4,9 +4,8 @@ from django.contrib import messages
 from django.urls import reverse
 from django.views.generic import FormView, TemplateView
 
+from sync.ldapdb import LdapDB
 from users.forms import GroupsChangeForm
-
-from . import ldapdb
 
 
 class UserGroupsChangeView(FormView):
@@ -51,8 +50,8 @@ class LDAPGroupsView(TemplateView):
     template_name = "admin/ldap_groups.html"
 
     def get_groups_from_ldap(self):
-        conn = ldapdb.get_ldap_conn()
-        ldap_groups = ldapdb.find_groups_with_forum_id(conn)
+        ldapdb = LdapDB()
+        ldap_groups = ldapdb.find_groups_with_forum_id()
         groups = []
         for group in ldap_groups:
             groups.append(

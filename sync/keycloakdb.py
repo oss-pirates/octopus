@@ -15,7 +15,7 @@ class KeycloakDB(ExecuteMixin):
             raise RuntimeError("V konfiguraci chybí KEYCLOAK_DB_DSN.")
         self.engine = create_engine(settings.KEYCLOAK_DB_DSN)
         self.metadata = MetaData()
-        self.metadata.reflect(bind=self.engine)
+        self.metadata.reflect(bind=self.engine, only=["user_entity", "user_attribute"])
         self.realm_id = settings.KEYCLOAK_API_REALM
 
     @property
