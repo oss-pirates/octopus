@@ -252,8 +252,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     msg = f'Uživatelské jméno "{username}" je obsazeno ve Fóru.'
                     messages.error(request, msg)
                 else:
-                    keyapi.set_username(obj.keycloak_id, username)
-                    forum.set_username(obj.forum_id, username)
+                    keyapi.update_username(obj.keycloak_id, username)
+                    forum.update_username(obj.forum_id, username)
                     msg = f'Uživatelské jméno "{username}" bylo změněno v Keycloaku a ve Fóru.'
                     messages.success(request, msg)
             except:

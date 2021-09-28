@@ -12,7 +12,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         forum = ForumDB()
 
-        forum_groups = forum.get_all_groups()
+        forum_groups = forum.select_all_groups()
 
         groups = {}
         for group in forum_groups:

@@ -7,7 +7,7 @@ def sync_registration_emails_from_keycloak(keydb, *, dry_run=False, printer=prin
     """
     Synchronizuje registrační emaily z Keycloak do Chobotnice
     """
-    key_data = set(keydb.get_registration_emails())
+    key_data = set(keydb.select_registration_emails())
     oct_data = set(Person.objects.values_list("keycloak_id", "registration_email"))
     diff = oct_data - key_data
 
@@ -41,7 +41,7 @@ def sync_registration_emails_to_forum(forum, *, dry_run=False, printer=print):
     Synchronizuje registrační emaily z Chobotnice do fóra
     """
     oct_data = set(Person.objects.values_list("forum_id", "registration_email"))
-    forum_data = set(forum.get_registration_emails())
+    forum_data = set(forum.select_registration_emails())
     diff = forum_data - oct_data
 
     oct_dict = dict(oct_data)
@@ -53,7 +53,7 @@ def sync_registration_emails_to_forum(forum, *, dry_run=False, printer=print):
             continue
 
         if not dry_run:
-            forum.set_email(forum_id, new_email)
+            forum.update_email(forum_id, new_email)
 
         printer(f" + {forum_id:5d}: {email} -> {new_email}")
 
@@ -80,7 +80,7 @@ def print_password(password):
 
 
 def sync_passwords_from_ldap_to_forum(ldapdb, forum, *, dry_run=False, printer=print):
-    forum_data = set(forum.get_passwords())
+    forum_data = set(forum.select_passwords())
     ldap_users = ldapdb.find_users_with_forum_id()
     ldap_data = set(preprocess_ldap_users(ldapdb, ldap_users))
     diff = forum_data - ldap_data
@@ -94,7 +94,7 @@ def sync_passwords_from_ldap_to_forum(ldapdb, forum, *, dry_run=False, printer=p
             continue
 
         if not dry_run:
-            forum.set_password(forum_id, new_password)
+            forum.update_password(forum_id, new_password)
 
         printer(
             f" + {forum_id:5d}: {print_password(password)} -> {print_password(new_password)}"

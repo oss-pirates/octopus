@@ -27,12 +27,12 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
     # získání dat
 
     if username:
-        key_user = keycloak.get_user_by_username(username)
+        key_user = keycloak.select_user_by_username(username)
         if key_user is None:
             logger.warning("Username '%s' not found in Keycloak.", username)
             return None
     else:
-        key_user = keycloak.get_user_by_id(sso_id)
+        key_user = keycloak.select_user_by_id(sso_id)
         if key_user is None:
             logger.warning("SSO ID '%s' not found in Keycloak.", sso_id)
             return None
@@ -40,13 +40,13 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
     if username is None:
         username = key_user.username
 
-    forum_user = forum.get_user_by_username(username)
+    forum_user = forum.select_user_by_username(username)
     if forum_user is None:
         logger.warning("Username '%s' not found in Forum.", username)
 
-        forum_id = keycloak.get_forum_id(key_user.id)
+        forum_id = keycloak.select_forum_id(key_user.id)
         if forum_id:
-            forum_user = forum.get_user_by_id(forum_id)
+            forum_user = forum.select_user_by_id(forum_id)
         else:
             logger.warning("Forum ID not found in Keycloak for '%s'", username)
             return None
@@ -59,7 +59,7 @@ def import_person(keycloak, forum, *, username=None, sso_id=None):
 
     # získání home team dle skupin na fóru
 
-    forum_group_ids = forum.get_user_groups(forum_user.user_id)
+    forum_group_ids = forum.select_user_groups(forum_user.user_id)
     team = Team.objects.filter(
         forum_id__in=forum_group_ids,
         type__in=[Team.KF, Team.MF, Team.KS_REGP, Team.MS_REGP],

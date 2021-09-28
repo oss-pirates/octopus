@@ -26,7 +26,7 @@ class KeycloakDB(ExecuteMixin):
     def user_attribute(self):
         return self.metadata.tables["user_attribute"]
 
-    def get_user_by_username(self, username):
+    def select_user_by_username(self, username):
         statement = (
             select(self.user_entity)
             .where(self.user_entity.c.realm_id == self.realm_id)
@@ -34,7 +34,7 @@ class KeycloakDB(ExecuteMixin):
         )
         return self.to_namespace(self.fetchone(statement))
 
-    def get_user_by_id(self, id):
+    def select_user_by_id(self, id):
         statement = (
             select(self.user_entity)
             .where(self.user_entity.c.realm_id == self.realm_id)
@@ -42,7 +42,7 @@ class KeycloakDB(ExecuteMixin):
         )
         return self.to_namespace(self.fetchone(statement))
 
-    def get_forum_id(self, id):
+    def select_forum_id(self, id):
         statement = (
             select(self.user_attribute)
             .where(self.user_attribute.c.user_id == id)
@@ -51,7 +51,7 @@ class KeycloakDB(ExecuteMixin):
         result = self.to_namespace(self.fetchone(statement))
         return result.value if result else None
 
-    def get_id_by_forum_id(self, forum_id):
+    def select_id_by_forum_id(self, forum_id):
         statement = (
             select(self.user_attribute)
             .where(self.user_attribute.c.value == str(forum_id))
@@ -60,7 +60,7 @@ class KeycloakDB(ExecuteMixin):
         result = self.to_namespace(self.fetchone(statement))
         return result.user_id if result else None
 
-    def get_registration_emails(self):
+    def select_registration_emails(self):
         statement = (
             select(self.user_entity.c.id, self.user_entity.c.email)
             .where(self.user_entity.c.realm_id == self.realm_id)

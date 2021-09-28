@@ -262,7 +262,7 @@ class Command(BaseCommand):
             username = clean(old.username)
             keycloak_id = None
             if username:
-                key_user = keycloak.get_user_by_username(username.lower())
+                key_user = keycloak.select_user_by_username(username.lower())
                 if key_user:
                     keycloak_id = key_user.id
 

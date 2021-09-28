@@ -34,13 +34,13 @@ class Command(BaseCommand):
                 self.stderr.write(f"Missing Forum ID for {team}")
                 continue
 
-            user_ids = forum.get_group_members(team.forum_id)
+            user_ids = forum.select_group_members(team.forum_id)
 
             for user_id in user_ids:
                 try:
                     person = Person.objects.get(forum_id=user_id)
                 except Person.DoesNotExist:
-                    forum_user = forum.get_user_by_id(user_id)
+                    forum_user = forum.select_user_by_id(user_id)
 
                     username = forum_user.username_clean
                     if Person.objects.filter(username_clean=username).exists():
@@ -52,7 +52,7 @@ class Command(BaseCommand):
                     if person:
                         self.stdout.write(f" + imported {person}")
                     else:
-                        keycloak_id = keycloak.get_id_by_forum_id(user_id)
+                        keycloak_id = keycloak.select_id_by_forum_id(user_id)
                         if keycloak_id:
                             errors["found_missing_in_keycloak"].add(
                                 (user_id, keycloak_id)

@@ -29,7 +29,7 @@ class KeycloakAPI:
     def is_username_change_allowed(self):
         return self.get_realm()["editUsernameAllowed"]
 
-    def set_username(self, user_id, username):
+    def update_username(self, user_id, username):
         if self.dry_run:
             return
         locked = not self.is_username_change_allowed()
@@ -39,9 +39,9 @@ class KeycloakAPI:
         if locked:
             self.api.update_realm(self.realm_id, {"editUsernameAllowed": False})
 
-    def get_user_by_username(self, username):
+    def select_user_by_username(self, username):
         users = self.api.get_users({"username": username.lower(), "exact": True})
         return users[0] if users else None
 
     def is_username_available(self, username):
-        return self.get_user_by_username(username) is None
+        return self.select_user_by_username(username) is None

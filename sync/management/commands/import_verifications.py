@@ -35,7 +35,7 @@ class Command(BaseCommand):
                 #     f" - missing person with Keycloak ID {verified.ssoUid}"
                 # )
 
-                # key_user = keycloak.get_user_by_id(verified.ssoUid)
+                # key_user = keycloak.select_user_by_id(verified.ssoUid)
                 # if key_user is None:
                 #     self.stderr.write(f" - missing ID {verified.ssoUid} in Keycloak!")
                 #     results["missing_in_keycloak"].append(verified)
@@ -77,7 +77,7 @@ class Command(BaseCommand):
                 self.stdout.write(" . already verified, skipping")
                 continue
 
-            key_user = keycloak.get_user_by_id(verified.ssoUid)
+            key_user = keycloak.select_user_by_id(verified.ssoUid)
             if key_user is None:
                 self.stderr.write(f" - missing ID {verified.ssoUid} in Keycloak!")
                 results["missing_in_keycloak"].append(verified)
