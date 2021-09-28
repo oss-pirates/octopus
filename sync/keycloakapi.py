@@ -1,5 +1,7 @@
 from django.conf import settings
 from keycloak import KeycloakAdmin
+from keycloak.exceptions import KeycloakGetError, raise_error_from_response
+from keycloak.urls_patterns import URL_ADMIN_REALM
 
 
 class KeycloakAPI:
@@ -15,16 +17,15 @@ class KeycloakAPI:
             password=settings.KEYCLOAK_API_PASS,
             realm_name=self.realm_id,
             user_realm_name=settings.KEYCLOAK_API_USER_REALM,
-            verify=settings.KEYCLOAK_API_VERIFY,
             auto_refresh_token=["get", "put", "post", "delete"],
         )
         self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
     def get_realm(self):
-        for realm in self.api.get_realms():
-            if realm["id"].lower() == self.realm_id:
-                return realm
-        raise ValueError("Realm not found!")
+        # tahle metoda chybí v KeycloakAdmin
+        params = {"realm-name": self.realm_id}
+        data_raw = self.api.raw_get(URL_ADMIN_REALM.format(**params))
+        return raise_error_from_response(data_raw, KeycloakGetError)
 
     def is_username_change_allowed(self):
         return self.get_realm()["editUsernameAllowed"]
