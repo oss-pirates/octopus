@@ -72,3 +72,17 @@ class ForumDB(ExecuteMixin):
             .values(username=username, username_clean=username.lower())
         )
         return self.execute(statement)
+
+    def get_registration_emails(self):
+        statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_email)
+        return self.fetchall(statement)
+
+    def set_email(self, user_id, email):
+        if self.dry_run:
+            return
+        statement = (
+            update(self.phpbb_users)
+            .where(self.phpbb_users.c.user_id == user_id)
+            .values(user_email=email)
+        )
+        return self.execute(statement)

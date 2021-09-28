@@ -4,6 +4,9 @@ from people.models import Person
 
 
 def sync_registration_emails_from_keycloak(keydb, *, dry_run=False, printer=print):
+    """
+    Synchronizuje registrační emaily z Keycloak do Chobotnice
+    """
     key_data = set(keydb.get_registration_emails())
     oct_data = set(Person.objects.values_list("keycloak_id", "registration_email"))
     diff = oct_data - key_data
@@ -31,3 +34,25 @@ def sync_registration_emails_from_keycloak(keydb, *, dry_run=False, printer=prin
             person.save()
 
         printer(f" + {keycloak_id}: {email} -> {new_email}")
+
+
+def sync_registration_emails_to_forum(forum, *, dry_run=False, printer=print):
+    """
+    Synchronizuje registrační emaily z Chobotnice do fóra
+    """
+    oct_data = set(Person.objects.values_list("forum_id", "registration_email"))
+    forum_data = set(forum.get_registration_emails())
+    diff = forum_data - oct_data
+
+    oct_dict = dict(oct_data)
+
+    for forum_id, email in diff:
+        new_email = oct_dict.get(forum_id)
+
+        if not new_email:
+            continue
+
+        if not dry_run:
+            forum.set_email(forum_id, new_email)
+
+        printer(f" + {forum_id:5d}: {email} -> {new_email}")

@@ -1,7 +1,12 @@
 from django.core.management.base import BaseCommand
 
+from ...forumdb import ForumDB
 from ...keycloakdb import KeycloakDB
-from ...process import sync_registration_emails_from_keycloak
+from ...process import (
+    sync_registration_emails_from_keycloak,
+    sync_registration_emails_to_forum,
+)
+from ...utils import Timer
 
 
 class Command(BaseCommand):
@@ -13,10 +18,21 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        tim = Timer(self.stdout.write)
         keydb = KeycloakDB()
+        forum = ForumDB()
 
-        self.stdout.write("Sync registračním emailů z DB Keycloaku...")
+        self.stdout.write("Sync registračních emailů z DB Keycloaku...")
         sync_registration_emails_from_keycloak(
             keydb, dry_run=options["dry"], printer=self.stdout.write
         )
-        self.stdout.write("")
+        tim.print_elapsed()
+
+        self.stdout.write("Sync registračních emailů do Fóra...")
+        sync_registration_emails_to_forum(
+            forum, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
+        # TODO sync password from LDAP to forum
+        # TODO sync usernames to forum
