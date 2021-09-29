@@ -10,13 +10,13 @@ class KeycloakAPI:
     """
 
     def __init__(self):
-        self.realm_id = settings.KEYCLOAK_API_REALM
+        self.realm_id = settings.KEYCLOAK_API_REALM.lower()
         self.api = KeycloakAdmin(
             server_url=settings.KEYCLOAK_API_URL,
             username=settings.KEYCLOAK_API_USER,
             password=settings.KEYCLOAK_API_PASS,
             realm_name=self.realm_id,
-            user_realm_name=settings.KEYCLOAK_API_USER_REALM,
+            user_realm_name=settings.KEYCLOAK_API_USER_REALM.lower(),
             auto_refresh_token=["get", "put", "post", "delete"],
         )
         self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS

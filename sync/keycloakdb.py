@@ -16,7 +16,7 @@ class KeycloakDB(ExecuteMixin):
         self.engine = create_engine(settings.KEYCLOAK_DB_DSN)
         self.metadata = MetaData()
         self.metadata.reflect(bind=self.engine, only=["user_entity", "user_attribute"])
-        self.realm_id = settings.KEYCLOAK_API_REALM
+        self.realm_id = settings.KEYCLOAK_API_REALM.lower()
 
     @property
     def user_entity(self):
@@ -29,7 +29,7 @@ class KeycloakDB(ExecuteMixin):
     def select_user_by_username(self, username):
         statement = (
             select(self.user_entity)
-            .where(self.user_entity.c.realm_id == self.realm_id)
+            .where(self.user_entity.c.realm_id.ilike(self.realm_id))
             .where(self.user_entity.c.username == username)
         )
         return self.to_namespace(self.fetchone(statement))
@@ -37,7 +37,7 @@ class KeycloakDB(ExecuteMixin):
     def select_user_by_id(self, id):
         statement = (
             select(self.user_entity)
-            .where(self.user_entity.c.realm_id == self.realm_id)
+            .where(self.user_entity.c.realm_id.ilike(self.realm_id))
             .where(self.user_entity.c.id == id)
         )
         return self.to_namespace(self.fetchone(statement))
@@ -63,7 +63,7 @@ class KeycloakDB(ExecuteMixin):
     def select_registration_emails(self):
         statement = (
             select(self.user_entity.c.id, self.user_entity.c.email)
-            .where(self.user_entity.c.realm_id == self.realm_id)
+            .where(self.user_entity.c.realm_id.ilike(self.realm_id))
             .where(self.user_entity.c.email_verified == True)
         )
         return [tuple(u) for u in self.fetchall(statement)]
