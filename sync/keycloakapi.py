@@ -1,7 +1,11 @@
+from types import SimpleNamespace
+
 from django.conf import settings
 from keycloak import KeycloakAdmin
 from keycloak.exceptions import KeycloakGetError, raise_error_from_response
 from keycloak.urls_patterns import URL_ADMIN_REALM
+
+from .utils import skip_on_dry_run
 
 
 class KeycloakAPI:
@@ -11,12 +15,17 @@ class KeycloakAPI:
 
     def __init__(self):
         self.realm_id = settings.KEYCLOAK_API_REALM.lower()
+        user_realm_name = (
+            settings.KEYCLOAK_API_USER_REALM.lower()
+            if settings.KEYCLOAK_API_USER_REALM
+            else None
+        )
         self.api = KeycloakAdmin(
             server_url=settings.KEYCLOAK_API_URL,
             username=settings.KEYCLOAK_API_USER,
             password=settings.KEYCLOAK_API_PASS,
             realm_name=self.realm_id,
-            user_realm_name=settings.KEYCLOAK_API_USER_REALM.lower(),
+            user_realm_name=user_realm_name,
             auto_refresh_token=["get", "put", "post", "delete"],
         )
         self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
@@ -30,9 +39,8 @@ class KeycloakAPI:
     def is_username_change_allowed(self):
         return self.get_realm()["editUsernameAllowed"]
 
+    @skip_on_dry_run
     def update_username(self, user_id, username):
-        if self.dry_run:
-            return
         locked = not self.is_username_change_allowed()
         if locked:
             self.api.update_realm(self.realm_id, {"editUsernameAllowed": True})

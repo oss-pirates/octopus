@@ -2,7 +2,7 @@ from django.conf import settings
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.sql import select, update
 
-from .utils import ExecuteMixin
+from .utils import ExecuteMixin, skip_on_dry_run
 
 
 class ForumDB(ExecuteMixin):
@@ -65,9 +65,8 @@ class ForumDB(ExecuteMixin):
     def is_username_available(self, username):
         return self.select_user_by_username(username.lower()) is None
 
+    @skip_on_dry_run
     def update_username(self, user_id, username):
-        if self.dry_run:
-            return
         statement = (
             update(self.phpbb_users)
             .where(self.phpbb_users.c.user_id == user_id)
@@ -79,9 +78,8 @@ class ForumDB(ExecuteMixin):
         statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_email)
         return self.fetchall(statement)
 
+    @skip_on_dry_run
     def update_email(self, user_id, email):
-        if self.dry_run:
-            return
         statement = (
             update(self.phpbb_users)
             .where(self.phpbb_users.c.user_id == user_id)
@@ -93,9 +91,8 @@ class ForumDB(ExecuteMixin):
         statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_password)
         return self.fetchall(statement)
 
+    @skip_on_dry_run
     def update_password(self, user_id, password):
-        if self.dry_run:
-            return
         statement = (
             update(self.phpbb_users)
             .where(self.phpbb_users.c.user_id == user_id)
