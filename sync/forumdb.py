@@ -1,8 +1,150 @@
 from django.conf import settings
 from sqlalchemy import MetaData, create_engine
-from sqlalchemy.sql import select, update
+from sqlalchemy.sql import insert, select, update
 
 from .utils import ExecuteMixin, skip_on_dry_run
+
+DEFAULT_GROUPS = [
+    2,  # Registrovaní uživatelé
+    97,  # Noví členové fóra
+]
+
+
+def get_default_user_data():
+    return {
+        "user_type": 0,
+        "group_id": 2,
+        "user_permissions": "",
+        "user_perm_from": 0,
+        "user_ip": "",
+        "user_regdate": 0,
+        "username": None,
+        "username_clean": None,
+        "user_password": None,
+        "user_passchg": 0,
+        "user_email": None,
+        "user_birthday": "",
+        "user_lastvisit": 0,
+        "user_lastmark": 0,
+        "user_lastpost_time": 0,
+        "user_lastpage": "",
+        "user_last_confirm_key": "",
+        "user_last_search": 0,
+        "user_warnings": 0,
+        "user_last_warning": 0,
+        "user_login_attempts": 0,
+        "user_inactive_reason": 0,
+        "user_inactive_time": 0,
+        "user_posts": 0,
+        "user_lang": "cs",
+        "user_timezone": "Europe/Prague",
+        "user_dateformat": "d M Y, H:i",
+        "user_style": 15,
+        "user_rank": 50,
+        "user_colour": "009ddc",
+        "user_new_privmsg": 0,
+        "user_unread_privmsg": 0,
+        "user_last_privmsg": 0,
+        "user_message_rules": 0,
+        "user_full_folder": -3,
+        "user_emailtime": 0,
+        "user_topic_show_days": 0,
+        "user_topic_sortby_type": "t",
+        "user_topic_sortby_dir": "d",
+        "user_post_show_days": 0,
+        "user_post_sortby_type": "t",
+        "user_post_sortby_dir": "a",
+        "user_notify": 0,
+        "user_notify_pm": 1,
+        "user_notify_type": 0,
+        "user_allow_pm": 1,
+        "user_allow_viewonline": 1,
+        "user_allow_viewemail": 1,
+        "user_allow_massemail": 1,
+        "user_options": 230271,
+        "user_avatar": "",
+        "user_avatar_type": "",
+        "user_avatar_width": 0,
+        "user_avatar_height": 0,
+        "user_sig": "",
+        "user_sig_bbcode_uid": "",
+        "user_sig_bbcode_bitfield": "",
+        "user_jabber": "",
+        "user_actkey": "",
+        "user_newpasswd": "",
+        "user_form_salt": "",
+        "user_karma": 0,
+        "user_karma_powered": 0,
+        "user_karma_enable": 1,
+        "user_karma_notify_email": 0,
+        "user_karma_notify_pm": 1,
+        "user_karma_notify_jabber": 0,
+        "user_karma_toplist": 1,
+        "user_karma_toplist_users": 3,
+        "user_karma_comments_per_page": 15,
+        "user_karma_comments_self": 1,
+        "user_karma_comments_show_days": 0,
+        "user_karma_comments_sortby_type": "t",
+        "user_karma_comments_sortby_dir": "d",
+        "user_new": 1,
+        "user_reminded": 0,
+        "user_reminded_time": 0,
+        "user_digest_type": "NONE",
+        "user_digest_format": "HTML",
+        "user_digest_show_mine": 1,
+        "user_digest_send_on_no_posts": 0,
+        "user_digest_send_hour_gmt": 0.00,
+        "user_digest_show_pms": 1,
+        "user_digest_max_posts": 0,
+        "user_digest_min_words": 0,
+        "user_digest_remove_foes": 0,
+        "user_digest_sortby": "board",
+        "user_digest_max_display_words": 0,
+        "user_digest_reset_lastvisit": 1,
+        "user_digest_filter_type": "ALL",
+        "user_digest_pm_mark_read": 0,
+        "user_digest_new_posts_only": 0,
+        "user_digest_attachments": 1,
+        "user_digest_block_images": 0,
+        "user_digest_has_unsubscribed": 0,
+        "user_digest_last_sent": 0,
+        "user_digest_no_post_text": 0,
+        "user_digest_toc": 0,
+        "user_digest_popular": 0,
+        "user_digest_popularity_size": 5,
+    }
+
+
+def get_default_user_profile_data():
+    return {
+        "pf_profese": "",
+        "pf_fullname": "",
+        "pf_skype": "",
+        "pf_smsnumber": "",
+        "pf_gestor": "",
+        "pf_datumclprispevku": "0- 0-   0",
+        "pf_vyseclprispevku": -1,
+        "pf_vznikclenstvi": "0- 0-   0",
+        "pf_dalsiclprispevek": "0- 0-   0",
+        "pf_datumupominky": "0- 0-   0",
+        "pf_idclena": 0,
+        "pf_smsmail": "",
+        "pf_rok_vzniku_cr": "1993",
+        "pf_zobraz_na_mape": 0,
+        "pf_skolitel": "",
+        "pf_pruvodce": "",
+        "pf_phpbb_interests": "",
+        "pf_phpbb_occupation": "",
+        "pf_phpbb_icq": "",
+        "pf_phpbb_website": "",
+        "pf_phpbb_yahoo": "",
+        "pf_phpbb_location": "",
+        "pf_phpbb_facebook": "",
+        "pf_phpbb_skype": "",
+        "pf_phpbb_twitter": "",
+        "pf_phpbb_youtube": "",
+        "pf_hostuje": "",
+    }
 
 
 class ForumDB(ExecuteMixin):
@@ -16,7 +158,13 @@ class ForumDB(ExecuteMixin):
         self.engine = create_engine(settings.FORUM_DB_DSN)
         self.metadata = MetaData()
         self.metadata.reflect(
-            bind=self.engine, only=["phpbb_users", "phpbb_groups", "phpbb_user_group"]
+            bind=self.engine,
+            only=[
+                "phpbb_users",
+                "phpbb_groups",
+                "phpbb_user_group",
+                "phpbb_profile_fields_data",
+            ],
         )
         self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
@@ -31,6 +179,10 @@ class ForumDB(ExecuteMixin):
     @property
     def phpbb_user_group(self):
         return self.metadata.tables["phpbb_user_group"]
+
+    @property
+    def phpbb_profile_fields_data(self):
+        return self.metadata.tables["phpbb_profile_fields_data"]
 
     def select_user_by_id(self, user_id):
         statement = select(self.phpbb_users).where(
@@ -72,7 +224,7 @@ class ForumDB(ExecuteMixin):
             .where(self.phpbb_users.c.user_id == user_id)
             .values(username=username, username_clean=username.lower())
         )
-        return self.execute(statement)
+        self.execute(statement)
 
     def select_registration_emails(self):
         statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_email)
@@ -85,7 +237,7 @@ class ForumDB(ExecuteMixin):
             .where(self.phpbb_users.c.user_id == user_id)
             .values(user_email=email)
         )
-        return self.execute(statement)
+        self.execute(statement)
 
     def select_passwords(self):
         statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_password)
@@ -98,4 +250,41 @@ class ForumDB(ExecuteMixin):
             .where(self.phpbb_users.c.user_id == user_id)
             .values(user_password=password)
         )
-        return self.execute(statement)
+        self.execute(statement)
+
+    @skip_on_dry_run
+    def insert_user(self, username, email, password, reg_date):
+        data = get_default_user_data()
+        data.update(
+            {
+                "username": username,
+                "username_clean": username.lower(),
+                "user_email": email,
+                "user_password": password,
+                "user_regdate": reg_date,
+            }
+        )
+        statement = insert(self.phpbb_users).values(**data)
+        self.execute(statement)
+
+    @skip_on_dry_run
+    def insert_default_profile(self, user_id):
+        data = get_default_user_profile_data()
+        data.update({"user_id": user_id})
+        statement = insert(self.phpbb_profile_fields_data).values(**data)
+        self.execute(statement)
+
+    @skip_on_dry_run
+    def insert_default_groups(self, user_id):
+        for group_id in DEFAULT_GROUPS:
+            data = {"group_id": group_id, "user_id": user_id, "user_pending": 0}
+            statement = insert(self.phpbb_user_group).values(**data)
+            self.execute(statement)
+
+    @skip_on_dry_run
+    def create_user(self, username, email, password, reg_date):
+        self.insert_user(username, email, password, reg_date)
+        user = self.select_user_by_username(username)
+        self.insert_default_profile(user.user_id)
+        self.insert_default_groups(user.user_id)
+        return user

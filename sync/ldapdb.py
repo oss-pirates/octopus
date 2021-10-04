@@ -3,6 +3,7 @@ import logging
 import ldap
 import ldap.asyncsearch
 from django.conf import settings
+from ldap.filter import filter_format
 
 logger = logging.getLogger()
 
@@ -47,6 +48,14 @@ class LdapDB:
 
         return [item for _, item in s.allResults]
 
+    def find_user(self, filter):
+        result = self.conn.search_ext_s(USERS_DN, ldap.SCOPE_ONELEVEL, filter)
+        if not result:
+            return None
+        if len(result) > 1:
+            logger.error("Found multiple users for filter: %s", filter)
+        return result[0]
+
     @staticmethod
     def get_forum_id(result_item):
         return get_attribute("forumId", int, result_item)
@@ -78,3 +87,7 @@ class LdapDB:
     def find_users_with_forum_id(self):
         filter = "(forumId=*)"
         return self.paginated_find(USERS_DN, filter)
+
+    def find_user_by_username(self, username):
+        filter = filter_format("(uid=%s)", [username.lower()])
+        return self.find_user(filter)

@@ -3,29 +3,35 @@ from django.core.management.base import BaseCommand
 from people.models import Person
 
 from ...forumdb import ForumDB
-from ...imports import import_person
+from ...imports import import_person_new
+from ...keycloakapi import KeycloakAPI
 from ...keycloakdb import KeycloakDB
+from ...ldapdb import LdapDB
 
 
 class Command(BaseCommand):
     help = "Naimportuje do databáze uživatele z Keycloaku a fóra."
 
     def add_arguments(self, parser):
-        parser.add_argument("username", nargs="+")
+        parser.add_argument("keycloak_id", nargs="+")
 
     def handle(self, *args, **options):
-        keycloak = KeycloakDB()
+        keydb = KeycloakDB()
+        keyapi = KeycloakAPI()
         forum = ForumDB()
+        ldapdb = LdapDB()
 
-        for username in options["username"]:
-            self.stdout.write(f"\nprocesing: {username}")
-            username = username.lower()
+        for keycloak_id in options["keycloak_id"]:
+            self.stdout.write(f"\nprocesing: {keycloak_id}")
 
-            if Person.objects.filter(username_clean=username).exists():
-                self.stdout.write(" . already exists")
+            try:
+                person = Person.objects.get(keycloak_id=keycloak_id)
+                self.stdout.write(f" . already exists: {person}")
                 continue
+            except Person.DoesNotExist:
+                pass
 
-            person = import_person(keycloak, forum, username=username)
+            person = import_person_new(keydb, keyapi, forum, ldapdb, keycloak_id)
             if person:
                 self.stdout.write(" + imported")
                 person.system_tags.add("manual import")

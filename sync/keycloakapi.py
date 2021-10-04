@@ -48,9 +48,18 @@ class KeycloakAPI:
         if locked:
             self.api.update_realm(self.realm_id, {"editUsernameAllowed": False})
 
+    def select_user_by_id(self, user_id):
+        return SimpleNamespace(**self.api.get_user(user_id))
+
     def select_user_by_username(self, username):
         users = self.api.get_users({"username": username.lower(), "exact": True})
         return users[0] if users else None
 
     def is_username_available(self, username):
         return self.select_user_by_username(username) is None
+
+    @skip_on_dry_run
+    def update_forum_id(self, user_id, forum_id):
+        user = self.select_user_by_id(user_id)
+        user.attributes["forum_id"] = [str(forum_id)]
+        self.api.update_user(user_id, {"attributes": user.attributes})
