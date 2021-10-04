@@ -67,7 +67,7 @@ def process_payment_notification(person):
     try:
         email.send()
     except Exception:
-        logger.error("Payment notification email send failed.")
+        logger.error("Payment notification email send failed.", exc_info=True)
 
 
 def process_payment_reminder(person):
@@ -99,7 +99,7 @@ def process_payment_reminder(person):
     try:
         email.send()
     except Exception:
-        logger.error("Payment reminder email send failed.")
+        logger.error("Payment reminder email send failed.", exc_info=True)
 
 
 def people_with_overdue_payment():
@@ -158,7 +158,7 @@ def process_suspension(person):
     try:
         email.send()
     except Exception:
-        logger.error("Membership suspension email send failed.")
+        logger.error("Membership suspension email send failed.", exc_info=True)
 
 
 def process_suspension_end(person):
@@ -180,4 +180,4 @@ def process_suspension_end(person):
     try:
         email.send()
     except Exception:
-        logger.error("Membership suspension end email send failed.")
+        logger.error("Membership suspension end email send failed.", exc_info=True)

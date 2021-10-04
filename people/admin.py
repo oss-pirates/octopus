@@ -258,7 +258,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     messages.success(request, msg)
             except:
                 obj.username = form.initial["username"]
-                logger.error("Username change failed.")
+                logger.error("Username change failed.", exc_info=True)
                 messages.error(request, "Změna uživatelského jména selhala.")
         super().save_model(request, obj, form, change)
 

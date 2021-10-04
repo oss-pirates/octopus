@@ -10,4 +10,4 @@ def resend_notifications():
         try:
             notification.send()
         except Exception:
-            logger.error("Notification send failed.")
+            logger.error("Notification send failed.", exc_info=True)

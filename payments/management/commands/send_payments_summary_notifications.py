@@ -145,4 +145,4 @@ class Command(BaseCommand):
                 self.stdout.write(f" + {email.mark} to {email.recipient}")
                 email.send()
             except Exception:
-                logger.error("Payments summary email send failed.")
+                logger.error("Payments summary email send failed.", exc_info=True)

@@ -1,5 +1,3 @@
-import logging
-
 from django.core.management.base import BaseCommand
 
 from notifications.process import resend_notifications
@@ -7,8 +5,6 @@ from people.process import (
     cleanup_expired_email_change_requests,
     resend_email_change_requests,
 )
-
-logger = logging.getLogger()
 
 
 class Command(BaseCommand):

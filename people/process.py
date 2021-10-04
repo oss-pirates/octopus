@@ -14,7 +14,7 @@ def resend_email_change_requests():
         try:
             change.send()
         except:
-            logger.error("Email change request email resend failed.")
+            logger.error("Email change request email resend failed.", exc_info=True)
 
 
 def cleanup_expired_email_change_requests():

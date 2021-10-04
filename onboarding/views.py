@@ -308,7 +308,7 @@ class EmailChangeRequestResendView(LoginRequiredMixin, View):
             msg = f"Email pro potvrzení nové {name} emailové adresy odeslán."
             messages.success(request, msg)
         except Exception:
-            logger.error("Email change request send failed.")
+            logger.error("Email change request send failed.", exc_info=True)
             msg = f"Nepodařilo se odeslat email pro potvrzení nové {name} emailové adresy. Odešleme ho jakmile to bude možné."
             messages.warning(request, msg)
 
