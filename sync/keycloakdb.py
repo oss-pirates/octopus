@@ -1,6 +1,6 @@
 from django.conf import settings
 from sqlalchemy import MetaData, create_engine
-from sqlalchemy.sql import select
+from sqlalchemy.sql import not_, select
 
 from .utils import ExecuteMixin
 
@@ -76,6 +76,7 @@ class KeycloakDB(ExecuteMixin):
             select(self.user_entity)
             .where(self.user_entity.c.realm_id.ilike(self.realm_id))
             .where(self.user_entity.c.email_verified == True)
+            .where(not_(self.user_entity.c.username.contains("@")))
             .where(self.user_entity.c.id.not_in(ids_query))
         )
         return [self.to_namespace(p) for p in self.fetchall(statement)]
