@@ -6,7 +6,9 @@ from pirates.signals import post_login
 
 from sync.forumdb import ForumDB
 from sync.imports import import_person
+from sync.keycloakapi import KeycloakAPI
 from sync.keycloakdb import KeycloakDB
+from sync.ldapdb import LdapDB
 
 from .config import GROUPS, MembershipCondition
 
@@ -18,9 +20,11 @@ def import_new_person(sender, user, **kwargs):
     Importuje Person pro nově přihlášeného uživatele.
     """
     if not user.person:
-        keycloak = KeycloakDB()
+        keydb = KeycloakDB()
+        keyapi = KeycloakAPI()
         forum = ForumDB()
-        person = import_person(keycloak, forum, sso_id=user.sso_id)
+        ldapdb = LdapDB()
+        person = import_person(keydb, keyapi, forum, ldapdb, user.sso_id)
         if person:
             user.person = person
             user.save()

@@ -3,7 +3,7 @@ from django.core.management.base import BaseCommand
 from people.models import Person
 
 from ...forumdb import ForumDB
-from ...imports import import_person_new
+from ...imports import import_person
 from ...keycloakapi import KeycloakAPI
 from ...keycloakdb import KeycloakDB
 from ...ldapdb import LdapDB
@@ -31,7 +31,7 @@ class Command(BaseCommand):
             except Person.DoesNotExist:
                 pass
 
-            person = import_person_new(keydb, keyapi, forum, ldapdb, keycloak_id)
+            person = import_person(keydb, keyapi, forum, ldapdb, keycloak_id)
             if person:
                 self.stdout.write(" + imported")
                 person.system_tags.add("manual import")
