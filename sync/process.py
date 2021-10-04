@@ -1,6 +1,22 @@
-from django.conf import settings
+import logging
+import math
+import re
+from datetime import datetime
 
-from people.models import Person
+from django.conf import settings
+from unidecode import unidecode
+
+from organization.models import Team
+from people.models import Person, PersonEvent
+
+logger = logging.getLogger()
+
+
+def is_email_banned(email):
+    for ending in settings.BANNED_REGISTRATION_EMAILS:
+        if email.endswith(ending):
+            return True
+    return False
 
 
 def sync_registration_emails_from_keycloak(keydb, *, dry_run=False, printer=print):
@@ -19,12 +35,8 @@ def sync_registration_emails_from_keycloak(keydb, *, dry_run=False, printer=prin
         if not new_email:
             continue
 
-        banned = False
-        for ending in settings.BANNED_REGISTRATION_EMAILS:
-            if new_email.endswith(ending):
-                printer(f" - banned email for {keycloak_id}: {new_email}")
-                banned = True
-        if banned:
+        if is_email_banned(new_email):
+            printer(f" - banned email for {keycloak_id}: {new_email}")
             continue
 
         if not dry_run:
@@ -59,9 +71,21 @@ def sync_registration_emails_to_forum(forum, *, dry_run=False, printer=print):
 
 
 def make_compatible_password(password):
-    if password.startswith("$2b"):
+    if password and password.startswith("$2b"):
         return "$2y" + password[3:]
     return password
+
+
+def make_compatible_username(username):
+    if re.match(r"^[a-zA-Z0-9._-]+$", username):
+        return username
+    username = unidecode(username)
+    username = re.sub(r"((?![a-zA-Z0-9._-]).)", ".", username)
+    return username
+
+
+def is_valid_username(username):
+    return username == make_compatible_username(username)
 
 
 def preprocess_ldap_users(ldapdb, ldap_users):
@@ -99,3 +123,91 @@ def sync_passwords_from_ldap_to_forum(ldapdb, forum, *, dry_run=False, printer=p
         printer(
             f" + {forum_id:5d}: {print_password(password)} -> {print_password(new_password)}"
         )
+
+
+def get_registration_info(forum_user, key_user):
+    key_reg_timestamp = math.floor(key_user.created_timestamp / 1000)
+    if forum_user.user_regdate >= key_reg_timestamp:
+        reg_date = datetime.fromtimestamp(key_reg_timestamp)
+        note = None
+    else:
+        reg_date = datetime.fromtimestamp(forum_user.user_regdate)
+        note = "datum z databáze fóra"
+    return (reg_date, note)
+
+
+def import_person(keydb, keyapi, forum, ldapdb, keycloak_id):
+    """
+    Vrací instanci Person, nebo None pokud import selže.
+    """
+    # získání usera z Keycloaku
+
+    key_user = keydb.select_user_by_id(keycloak_id)
+    if key_user is None:
+        logger.warning("SSO ID '%s' not found in Keycloak.", keycloak_id)
+        return None
+
+    if not key_user.email_verified:
+        logger.warning(
+            "Can't import person '%s' without verified email in Keycloak.", keycloak_id
+        )
+        return None
+
+    username = key_user.username
+
+    # získání nebo vytvoření usera ve fóru
+
+    forum_user = forum.select_user_by_username(username)
+    if forum_user is None:
+        forum_id = keydb.select_forum_id(key_user.id)
+        if forum_id:
+            forum_user = forum.select_user_by_id(forum_id)
+            logger.warning(
+                "Wrong username in Forum '%s' for user '%s'",
+                forum_user.username_clean,
+                username,
+            )
+        else:
+            ldap_user = ldapdb.find_user_by_username(username)
+            password = make_compatible_password(ldapdb.get_password(ldap_user))
+            reg_date = math.floor(key_user.created_timestamp / 1000)
+            forum_user = forum.create_user(username, key_user.email, password, reg_date)
+            keyapi.update_forum_id(keycloak_id, forum_user.user_id)
+
+    # získání home team dle skupin na fóru
+
+    forum_group_ids = forum.select_user_groups(forum_user.user_id)
+    team = Team.objects.filter(
+        forum_id__in=forum_group_ids, type__in=[Team.MF, Team.MS_REGP]
+    ).first()
+    if not team:
+        team = Team.objects.filter(
+            forum_id__in=forum_group_ids, type__in=[Team.KF, Team.KS_REGP]
+        ).first()
+    home_team = team.parent if team else None
+
+    # vytvoření Person
+
+    person = Person()
+    person.keycloak_id = key_user.id
+    person.forum_id = forum_user.user_id
+    person.registration_email = key_user.email
+    person.username = forum_user.username
+    person.home_team = home_team
+    person.official_first_name = key_user.first_name
+    person.official_last_name = key_user.last_name
+    person.save()
+
+    # zpracování eventů
+
+    date_registered, note_registered = get_registration_info(forum_user, key_user)
+
+    PersonEvent.objects.create(
+        person=person,
+        event=PersonEvent.REGISTRATION,
+        date=date_registered,
+        note=note_registered,
+        is_auto=False,
+    )
+
+    return person

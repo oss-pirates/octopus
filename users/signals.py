@@ -5,10 +5,10 @@ from django.contrib.auth.models import Group
 from pirates.signals import post_login
 
 from sync.forumdb import ForumDB
-from sync.imports import import_person
 from sync.keycloakapi import KeycloakAPI
 from sync.keycloakdb import KeycloakDB
 from sync.ldapdb import LdapDB
+from sync.process import import_person
 
 from .config import GROUPS, MembershipCondition
 

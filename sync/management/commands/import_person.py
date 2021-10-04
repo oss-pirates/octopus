@@ -3,10 +3,10 @@ from django.core.management.base import BaseCommand
 from people.models import Person
 
 from ...forumdb import ForumDB
-from ...imports import import_person
 from ...keycloakapi import KeycloakAPI
 from ...keycloakdb import KeycloakDB
 from ...ldapdb import LdapDB
+from ...process import import_person
 
 
 class Command(BaseCommand):

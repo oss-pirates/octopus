@@ -26,3 +26,4 @@ markdownify
 bleach
 python-dateutil
 python-keycloak
+unidecode

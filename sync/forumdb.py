@@ -196,6 +196,10 @@ class ForumDB(ExecuteMixin):
         )
         return self.to_namespace(self.fetchone(statement))
 
+    def select_all_clean_usernames(self):
+        statement = select(self.phpbb_users.c.username_clean)
+        return [row[0] for row in self.fetchall(statement)]
+
     def select_all_groups(self):
         statement = select(self.phpbb_groups)
         return [self.to_namespace(g) for g in self.fetchall(statement)]

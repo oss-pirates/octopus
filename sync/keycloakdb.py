@@ -67,3 +67,15 @@ class KeycloakDB(ExecuteMixin):
             .where(self.user_entity.c.email_verified == True)
         )
         return [tuple(u) for u in self.fetchall(statement)]
+
+    def select_verified_users_without_forum_id(self):
+        ids_query = select(self.user_attribute.c.user_id).where(
+            self.user_attribute.c.name.ilike("forum_id")
+        )
+        statement = (
+            select(self.user_entity)
+            .where(self.user_entity.c.realm_id.ilike(self.realm_id))
+            .where(self.user_entity.c.email_verified == True)
+            .where(self.user_entity.c.id.not_in(ids_query))
+        )
+        return [self.to_namespace(p) for p in self.fetchall(statement)]
