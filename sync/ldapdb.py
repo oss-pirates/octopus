@@ -4,6 +4,9 @@ import ldap
 import ldap.asyncsearch
 from django.conf import settings
 from ldap.filter import filter_format
+from ldap.modlist import modifyModlist
+
+from .utils import skip_on_dry_run
 
 logger = logging.getLogger()
 
@@ -30,9 +33,16 @@ def get_attribute(name, fun, result_item):
     return fun(value)
 
 
+def values_to_bytes(data):
+    for key, val in data.items():
+        data[key] = [i.encode("utf-8") for i in val]
+    return data
+
+
 class LdapDB:
     def __init__(self):
         self.conn = get_ldap_conn()
+        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
     def paginated_find(self, dn, filter):
         s = ldap.asyncsearch.List(self.conn)
@@ -65,6 +75,10 @@ class LdapDB:
         return get_attribute("description", None, result_item)
 
     @staticmethod
+    def get_username(result_item):
+        return get_attribute("uid", None, result_item)
+
+    @staticmethod
     def get_cn(result_item):
         return get_attribute("cn", None, result_item)
 
@@ -91,3 +105,17 @@ class LdapDB:
     def find_user_by_username(self, username):
         filter = filter_format("(uid=%s)", [username.lower()])
         return self.find_user(filter)
+
+    def find_users_without_keycloak_uuid(self):
+        filter = "(&(!(keycloakUUID=*))(objectClass=pirate))"
+        return self.paginated_find(USERS_DN, filter)
+
+    @skip_on_dry_run
+    def modify_user_keycloak_uuid(self, user, keycloak_uuid):
+        dn, info = user
+        if "keycloakUUID" in info:
+            old_data = {"keycloakUUID": info["keycloakUUID"]}
+        else:
+            old_data = {}
+        new_data = values_to_bytes({"keycloakUUID": [keycloak_uuid]})
+        self.conn.modify_s(dn, modifyModlist(old_data, new_data))
