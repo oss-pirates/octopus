@@ -1,6 +1,7 @@
 import logging
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.models import Group
 from pirates.signals import post_login
 
@@ -87,6 +88,10 @@ def set_user_groups(sender, user, **kwargs):
         user.set_active_group(active_group)
     else:
         user.groups.clear()
+        messages.warning(
+            kwargs.get("request"),
+            "Nejste členem orgánu či týmu s přístupem do Chobotnice. Pokud si myslíte, že se jedná o omyl, kontaktujte AO.",
+        )
 
     # aktualizujeme flag is_staff
     if available_groups and not user.is_staff:
@@ -98,7 +103,10 @@ def set_user_groups(sender, user, **kwargs):
         user.save()
 
     if not user.person.has_nda and user.is_staff:
-        logger.warning("Person without NDA tried to log in. %s", user.person)
+        messages.warning(
+            kwargs.get("request"),
+            "Nemáme u vás evidováno, že máte NDA. Pokud si myslíte, že se jedná o omyl, kontaktujte AO.",
+        )
         user.is_staff = False
         user.save()
 
