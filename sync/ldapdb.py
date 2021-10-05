@@ -119,3 +119,13 @@ class LdapDB:
             old_data = {}
         new_data = values_to_bytes({"keycloakUUID": [keycloak_uuid]})
         self.conn.modify_s(dn, modifyModlist(old_data, new_data))
+
+    @skip_on_dry_run
+    def modify_user_forum_id(self, user, forum_id):
+        dn, info = user
+        if "forumId" in info:
+            old_data = {"forumId": info["forumId"]}
+        else:
+            old_data = {}
+        new_data = values_to_bytes({"forumId": [str(forum_id)]})
+        self.conn.modify_s(dn, modifyModlist(old_data, new_data))

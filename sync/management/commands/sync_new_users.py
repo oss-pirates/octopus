@@ -54,18 +54,25 @@ class Command(BaseCommand):
             if user.username in used_usernames:
                 forum_user = forum.select_user_by_username(user.username)
                 if forum_user and user.email == forum_user.user_email:
-                    if not options["dry"]:
-                        keyapi.update_forum_id(user.id, forum_user.user_id)
-                    self.stdout.write(f" + fixed missing forum id: {user.username}")
+                    self.stdout.write(f" - missing forum id: {user.username}")
                     missing_forum_id += 1
                 else:
                     self.stdout.write(f" - username taken: {user.username}")
                     username_taken += 1
                     continue
 
-            password = ldapdb.get_password(ldapdb.find_user_by_username(user.username))
+            ldap_user = ldapdb.find_user_by_username(user.username)
+
+            password = ldapdb.get_password(ldap_user)
             if password is None:
                 missing_password += 1
+                continue
+
+            forum_id = ldapdb.get_forum_id(ldap_user)
+            if forum_id is not None:
+                logger.error(
+                    "Missing Forum ID '%s' in Keycloak for user '%s'", forum_id, user.id
+                )
                 continue
 
             try:
@@ -85,7 +92,7 @@ class Command(BaseCommand):
 
         self.stdout.write("\nstats\n")
         self.stdout.write(f" + new users:         {new_users:4d}")
-        self.stdout.write(f" + missing forum id:  {missing_forum_id:4d}")
+        self.stdout.write(f" - missing forum id:  {missing_forum_id:4d}")
         self.stdout.write(f" - invalid username:  {invalid_username:4d}")
         self.stdout.write(f" - missing password:  {missing_password:4d}")
         self.stdout.write(f" - username taken:    {username_taken:4d}")
