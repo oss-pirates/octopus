@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from django.contrib import admin
+from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
@@ -36,6 +37,7 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
         "variable_symbol",
         "specific_symbol",
         "person_link",
+        "person_search_icon",
         "created_at",
         "is_paired_automatically",
     )
@@ -146,3 +148,9 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
         return super().change_view(
             request, object_id, form_url, extra_context=extra_context
         )
+
+    @admin.display(description="")
+    def person_search_icon(self, obj):
+        if obj.person:
+            return format_html('<a href="?q={}">&#x1F50E;</a>', obj.person.username)
+        return "-"
