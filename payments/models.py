@@ -7,6 +7,7 @@ from django.contrib import admin
 from django.db import models
 from simple_history.models import HistoricalRecords
 
+from octopus.utils import Color, ColoredStatusMixin
 from people.models import Person, PersonEvent
 
 from .process import process_suspension_end
@@ -14,7 +15,7 @@ from .process import process_suspension_end
 logger = logging.getLogger()
 
 
-class Payment(models.Model):
+class Payment(models.Model, ColoredStatusMixin):
     """
     Model reprezentující platbu na účtu členských příspěvků.
     """
@@ -34,6 +35,15 @@ class Payment(models.Model):
         (RETURNED, "vrácená"),
         (OUTGOING, "odchozí"),
     )
+
+    STATUS_COLORS = {
+        NEW: Color.ORANGE,
+        PAIRED: Color.GREEN,
+        REPEATED: Color.BLUE,
+        INSUFFICIENT: Color.RED,
+        RETURNED: Color.PURPLE,
+        OUTGOING: Color.GREY,
+    }
 
     status = models.CharField(
         "status", max_length=15, choices=STATUS_CHOICES, default=NEW, db_index=True

@@ -29,11 +29,11 @@ class PersonLinkMixin:
 
 class ColoredStatusMixin:
     @admin.display(description="status", ordering="status")
-    def colored_status(self, obj):
+    def colored_status(self):
         return format_html(
             '<span style="color: #{};">{}</span>',
-            self.STATUS_COLORS[obj.status],
-            obj.get_status_display(),
+            self.STATUS_COLORS[self.status],
+            self.get_status_display(),
         )
 
 

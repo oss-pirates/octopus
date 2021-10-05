@@ -5,7 +5,7 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
+from octopus.utils import PersonLinkMixin
 from people.search import related_person_search
 
 from .filters import PaymentStatusListFilter
@@ -13,16 +13,7 @@ from .models import Payment
 
 
 @admin.register(Payment)
-class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin, ColoredStatusMixin):
-    STATUS_COLORS = {
-        Payment.NEW: Color.ORANGE,
-        Payment.PAIRED: Color.GREEN,
-        Payment.REPEATED: Color.BLUE,
-        Payment.INSUFFICIENT: Color.RED,
-        Payment.RETURNED: Color.PURPLE,
-        Payment.OUTGOING: Color.GREY,
-    }
-
+class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin):
     change_form_template = "admin/payment_change_form.html"
 
     actions = None

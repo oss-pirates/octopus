@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
+from octopus.utils import Color, ColoredStatusMixin
 from organization.models import Team
 from people.models import Person, PersonEvent
 from shared.storage import protected_media_storage
@@ -12,7 +13,7 @@ from shared.storage import protected_media_storage
 from .utils import application_scan_path, generate_secret_key
 
 
-class VerificationApplication(models.Model):
+class VerificationApplication(models.Model, ColoredStatusMixin):
     """
     Žádost ověření totožnosti.
 
@@ -28,6 +29,12 @@ class VerificationApplication(models.Model):
         (APPROVED, "schválená"),
         (CANCELLED, "zrušená"),
     )
+
+    STATUS_COLORS = {
+        NEW: Color.ORANGE,
+        APPROVED: Color.GREEN,
+        CANCELLED: Color.GREY,
+    }
 
     status = models.CharField(
         "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
@@ -174,7 +181,7 @@ class VerificationApplication(models.Model):
             return None
 
 
-class SupporterApplication(models.Model):
+class SupporterApplication(models.Model, ColoredStatusMixin):
     """
     Źádost stát se registrovaným příznivcem.
 
@@ -190,6 +197,12 @@ class SupporterApplication(models.Model):
         (APPROVED, "schválená"),
         (CANCELLED, "zrušená"),
     )
+
+    STATUS_COLORS = {
+        NEW: Color.ORANGE,
+        APPROVED: Color.GREEN,
+        CANCELLED: Color.GREY,
+    }
 
     status = models.CharField(
         "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
@@ -321,7 +334,7 @@ class SupporterApplication(models.Model):
         return True
 
 
-class MembershipApplication(models.Model):
+class MembershipApplication(models.Model, ColoredStatusMixin):
     """
     Źádost stát se členem.
 
@@ -339,6 +352,13 @@ class MembershipApplication(models.Model):
         (DONE, "dokončená"),
         (CANCELLED, "zrušená"),
     )
+
+    STATUS_COLORS = {
+        NEW: Color.ORANGE,
+        APPROVED: Color.BLUE,
+        DONE: Color.GREEN,
+        CANCELLED: Color.GREY,
+    }
 
     status = models.CharField(
         "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
@@ -561,7 +581,7 @@ class MembershipApplication(models.Model):
         )
 
 
-class PaperApplication(models.Model):
+class PaperApplication(models.Model, ColoredStatusMixin):
     """
     Papírová přihláška člena.
     """
@@ -575,6 +595,12 @@ class PaperApplication(models.Model):
         (VALID, "platná"),
         (OUTDATED, "vyřazená"),
     )
+
+    STATUS_COLORS = {
+        NEW: Color.ORANGE,
+        VALID: Color.GREEN,
+        OUTDATED: Color.GREY,
+    }
 
     status = models.CharField(
         "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True

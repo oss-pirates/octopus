@@ -7,8 +7,7 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import Color, ColoredStatusMixin, PersonLinkMixin
-from people.models import Person
+from octopus.utils import PersonLinkMixin
 from people.search import related_person_search
 
 from .filters import (
@@ -44,14 +43,8 @@ class ExtraFieldsMixin:
 
 @admin.register(VerificationApplication)
 class VerificationApplicationAdmin(
-    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin, ColoredStatusMixin
+    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin
 ):
-    STATUS_COLORS = {
-        VerificationApplication.NEW: Color.ORANGE,
-        VerificationApplication.APPROVED: Color.GREEN,
-        VerificationApplication.CANCELLED: Color.GREY,
-    }
-
     actions = None
     preserve_filters = True
 
@@ -143,15 +136,7 @@ class VerificationApplicationAdmin(
 
 
 @admin.register(SupporterApplication)
-class SupporterApplicationAdmin(
-    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin, ColoredStatusMixin
-):
-    STATUS_COLORS = {
-        SupporterApplication.NEW: Color.ORANGE,
-        SupporterApplication.APPROVED: Color.GREEN,
-        SupporterApplication.CANCELLED: Color.GREY,
-    }
-
+class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
     actions = None
     preserve_filters = True
 
@@ -255,16 +240,7 @@ class SupporterApplicationAdmin(
 
 
 @admin.register(MembershipApplication)
-class MembershipApplicationAdmin(
-    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin, ColoredStatusMixin
-):
-    STATUS_COLORS = {
-        MembershipApplication.NEW: Color.ORANGE,
-        MembershipApplication.APPROVED: Color.BLUE,
-        MembershipApplication.DONE: Color.GREEN,
-        MembershipApplication.CANCELLED: Color.GREY,
-    }
-
+class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
     actions = None
     preserve_filters = True
 
@@ -449,15 +425,7 @@ class MembershipApplicationAdmin(
 
 
 @admin.register(PaperApplication)
-class PaperApplicationAdmin(
-    SimpleHistoryAdmin, PersonLinkMixin, ExtraFieldsMixin, ColoredStatusMixin
-):
-    STATUS_COLORS = {
-        PaperApplication.NEW: Color.ORANGE,
-        PaperApplication.VALID: Color.GREEN,
-        PaperApplication.OUTDATED: Color.GREY,
-    }
-
+class PaperApplicationAdmin(SimpleHistoryAdmin, PersonLinkMixin, ExtraFieldsMixin):
     actions = None
     preserve_filters = True
     fields = (
