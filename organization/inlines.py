@@ -57,7 +57,7 @@ class TeamMembershipReadInline(admin.TabularInline):
 
     def get_fields(self, request, obj=None):
         if obj.type_config.suspendable:
-            return ("role_display", "person_link", "is_suspended")
+            return ("role_display", "person_link", "is_suspended_alt")
         return ("role_display", "person_link")
 
     def get_readonly_fields(self, request, obj=None):
@@ -77,7 +77,7 @@ class ChildTeamsInline(admin.TabularInline):
     model = Team
     verbose_name_plural = "podřazené týmy"
     extra = 0
-    fields = ("change_link", "type", "is_terminated")
+    fields = ("change_link", "type", "is_terminated_alt")
 
     def has_add_permission(self, request, obj=None):
         return False

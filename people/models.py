@@ -6,7 +6,6 @@ from django.contrib import admin
 from django.core.mail import EmailMessage
 from django.db import models
 from django.db.models.functions import Coalesce
-from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.timezone import now
@@ -14,7 +13,7 @@ from taggit.managers import TaggableManager
 from taggit.models import ItemBase, TagBase
 
 from notifications.models import EmailTemplate
-from octopus.utils import Color
+from octopus.utils import Color, bool_icon_alt
 from organization.automation import process_team_membership
 
 from .managers import PersonQuerySet
@@ -552,6 +551,14 @@ class Person(models.Model):
                 self.forum_id,
             )
         return "-"
+
+    @admin.display(description="zákaz žádat o členství")
+    def is_membership_banned_alt(self):
+        return bool_icon_alt(self.is_membership_banned)
+
+    @admin.display(description="zákaz žádat o RegP")
+    def is_supporter_banned_alt(self):
+        return bool_icon_alt(self.is_supporter_banned)
 
 
 class MemberProxy(Person):

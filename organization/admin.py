@@ -20,14 +20,21 @@ class TeamAdmin(SimpleHistoryAdmin):
         "name",
         "type",
         "members_count",
-        "is_managed_manually",
-        "is_terminated",
+        "is_managed_manually_alt",
+        "is_terminated_alt",
     )
     list_display_links = ("name",)
     list_filter = ("is_managed_manually", TerminatedFilter, "level", "type")
     search_fields = ("name",)
 
-    readonly_fields = ("members_count", "level", "people_db_id", "parent_link")
+    readonly_fields = (
+        "members_count",
+        "level",
+        "people_db_id",
+        "parent_link",
+        "is_managed_manually_alt",
+        "is_terminated_alt",
+    )
     autocomplete_fields = ("parent",)
     fields = (
         "parent",
@@ -37,8 +44,8 @@ class TeamAdmin(SimpleHistoryAdmin):
         "shortcut",
         "level",
         "forum_id",
-        "is_managed_manually",
-        "is_terminated",
+        "is_managed_manually_alt",
+        "is_terminated_alt",
     )
 
     def get_queryset(self, request):
@@ -72,18 +79,23 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     def get_fields(self, request, obj=None):
         fields = list(super().get_fields(request, obj))
-        if not (
-            self.has_change_permission(request) or self.has_add_permission(request)
-        ):
+
+        if self.has_change_permission(request) or self.has_add_permission(request):
+            fields[fields.index("is_managed_manually_alt")] = "is_managed_manually"
+            fields[fields.index("is_terminated_alt")] = "is_terminated"
+        else:
             fields.remove("parent")
+
         if not obj:
             fields.remove("parent_link")
             fields.remove("level")
-            fields.remove("is_terminated")
+
         if obj and obj.type in [Team.KS, Team.MS]:
             fields += ["people_db_id"]
+
         if obj and obj.available_roles:
             fields += ["members_count"]
+
         return fields + ["history_change_reason"]
 
     def save_model(self, request, obj, form, change):

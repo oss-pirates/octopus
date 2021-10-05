@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.contrib import admin
+from django.templatetags.static import static
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 
 
 class Color:
@@ -33,3 +35,11 @@ class ColoredStatusMixin:
             self.STATUS_COLORS[obj.status],
             obj.get_status_display(),
         )
+
+
+def bool_icon_alt(value):
+    if value is True:
+        file = static("admin/img/icon-yes-orange.svg")
+    else:
+        file = static("admin/img/icon-no-grey.svg")
+    return mark_safe(f'<img src="{file}" alt="{bool(value)}">')

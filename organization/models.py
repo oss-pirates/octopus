@@ -8,6 +8,8 @@ from django.utils.html import format_html
 from django.utils.text import slugify
 from simple_history.models import HistoricalRecords
 
+from octopus.utils import bool_icon_alt
+
 from . import config
 
 logger = logging.getLogger()
@@ -181,6 +183,14 @@ class Team(models.Model):
             return format_html('<a href="{}">{}</a>', url, self.parent.name)
         return "-"
 
+    @admin.display(description="zrušený", ordering="is_terminated")
+    def is_terminated_alt(self):
+        return bool_icon_alt(self.is_terminated)
+
+    @admin.display(description="ručně spravovaný", ordering="is_managed_manually")
+    def is_managed_manually_alt(self):
+        return bool_icon_alt(self.is_managed_manually)
+
 
 class TeamMembership(models.Model):
     MEMBER = config.MEMBER
@@ -252,3 +262,9 @@ class TeamMembership(models.Model):
     def sort_members(cls, members):
         roles = [choice[0] for choice in cls.ROLE_CHOICES]
         return sorted(members, key=lambda member: roles.index(member.role))
+
+    # pomocné funkce pro admin
+
+    @admin.display(description="pozastaveno", ordering="is_suspended")
+    def is_suspended_alt(self):
+        return bool_icon_alt(self.is_suspended)

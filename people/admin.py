@@ -159,8 +159,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 "fields": (
                     "last_payment",
                     "next_payment",
-                    "is_membership_banned",
-                    "is_supporter_banned",
+                    "is_membership_banned_alt",
+                    "is_supporter_banned_alt",
                 ),
             },
         ),
