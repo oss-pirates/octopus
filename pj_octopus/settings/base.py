@@ -216,10 +216,8 @@ MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown", "nl2br"]
 
 OCTOPUS_ENV = env.str("OCTOPUS_ENV", default="prod")
 
-PEOPLE_DB_DSN = env.str("PEOPLE_DB_DSN", default="")
 FORUM_DB_DSN = env.str("FORUM_DB_DSN", default="")
 KEYCLOAK_DB_DSN = env.str("KEYCLOAK_DB_DSN", default="")
-LIDE_DB_DSN = env.str("LIDE_DB_DSN", default="")
 
 FIO_TOKEN = env.str("FIO_TOKEN", default="")
 
