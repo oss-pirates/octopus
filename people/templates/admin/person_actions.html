@@ -1,5 +1,4 @@
 {% extends "admin/base_site.html" %}
-{% load i18n %}
 
 {% block extrahead %}
   {{ block.super }}
@@ -9,13 +8,7 @@
 {% endblock %}
 
 {% block breadcrumbs %}
-<div class="breadcrumbs">
-  <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
-  &rsaquo; <a href="{% url "admin:app_list" "people" %}">lidé</a>
-  &rsaquo; <a href="{% url "admin:people_person_changelist" %}">Lidé</a>
-  &rsaquo; <a href="{% url "admin:people_person_change" object_id=person.id %}">{{ person }}</a>
-  &rsaquo; Akce
-</div>
+  {% include "admin/_person_breadcrumbs.html" with person=person title="Akce" %}
 {% endblock %}
 
 {% block content %}

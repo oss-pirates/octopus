@@ -180,6 +180,15 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         except cls.DoesNotExist:
             return None
 
+    # pomocné funkce pro admin
+
+    @admin.display(description="detail")
+    def change_link(self):
+        url = reverse(
+            "admin:applications_verificationapplication_change", args=(self.id,)
+        )
+        return format_html('<a href="{}">detail</a>', url)
+
 
 class SupporterApplication(models.Model, ColoredStatusMixin):
     """
@@ -332,6 +341,13 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
             return self.team in config.get_user_districts(user)
 
         return True
+
+    # pomocné funkce pro admin
+
+    @admin.display(description="detail")
+    def change_link(self):
+        url = reverse("admin:applications_supporterapplication_change", args=(self.id,))
+        return format_html('<a href="{}">detail</a>', url)
 
 
 class MembershipApplication(models.Model, ColoredStatusMixin):
@@ -558,6 +574,8 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         # a proto by se neměly přímo tisknout, byly by neúplné
         return self.person.past_political_membership is not None
 
+    # pomocné funkce pro admin
+
     @admin.display(description="přihláška")
     def paper_application_status(self):
         paper = PaperApplication.get_for_person(self.person)
@@ -579,6 +597,13 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
             reverse("admin:applications_paperapplication_add"),
             self.person.id,
         )
+
+    @admin.display(description="detail")
+    def change_link(self):
+        url = reverse(
+            "admin:applications_membershipapplication_change", args=(self.id,)
+        )
+        return format_html('<a href="{}">detail</a>', url)
 
 
 class PaperApplication(models.Model, ColoredStatusMixin):
@@ -641,6 +666,13 @@ class PaperApplication(models.Model, ColoredStatusMixin):
             .order_by("created_at")
             .first()
         )
+
+    # pomocné funkce pro admin
+
+    @admin.display(description="detail")
+    def change_link(self):
+        url = reverse("admin:applications_paperapplication_change", args=(self.id,))
+        return format_html('<a href="{}">detail</a>', url)
 
     @admin.display(description="scan v příloze", boolean=True)
     def has_scan(self):

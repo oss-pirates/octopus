@@ -1,14 +1,7 @@
 {% extends "admin/base_site.html" %}
-{% load i18n octopus_extras %}
 
 {% block breadcrumbs %}
-<div class="breadcrumbs">
-  <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
-  &rsaquo; <a href="{% url "admin:app_list" "people" %}">lidé</a>
-  &rsaquo; <a href="{% url "admin:people_person_changelist" %}">Lidé</a>
-  &rsaquo; <a href="{% url "admin:people_person_change" object_id=person.id %}">{{ person }}</a>
-  &rsaquo; Týmy a skupiny
-</div>
+  {% include "admin/_person_breadcrumbs.html" with person=person title="Týmy a skupiny" %}
 {% endblock %}
 
 {% block content %}
@@ -53,5 +46,9 @@
     {% endfor %}
   </tbody>
 </table>
+
+<br>
+<br>
+<p><i>* Evidence členství v týmech a skupinách v Chobotnici zatím není kompletní.</i></p>
 
 {% endblock %}

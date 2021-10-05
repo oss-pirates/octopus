@@ -132,6 +132,37 @@ class PersonTeamsView(SingleObjectMixin, TemplateView):
         return context
 
 
+class PersonApplicationsView(SingleObjectMixin, TemplateView):
+    template_name = "admin/person_applications.html"
+    model = Person
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["person"] = self.object
+
+        applications = list(
+            self.object.membershipapplication_set.all().select_related("team")
+        )
+        applications += list(
+            self.object.supporterapplication_set.all().select_related("team")
+        )
+        applications += list(
+            self.object.verificationapplication_set.all().select_related("team")
+        )
+        applications.sort(key=lambda a: a.created_at)
+
+        for app in applications:
+            app.verbose_name = app._meta.verbose_name
+
+        context["applications"] = applications
+        return context
+
+
 class SystemTagAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = SystemTag.objects.all()

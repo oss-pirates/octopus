@@ -14,6 +14,7 @@ from applications.views import (
 from payments.views import PaymentPairingView, PaymentReturnView
 from people.views import (
     PersonActionsView,
+    PersonApplicationsView,
     PersonExtendedAutocomplete,
     PersonTeamsView,
     ProblemTagAutocomplete,
@@ -95,6 +96,11 @@ class OctopusAdminSite(AdminSite):
                 "person_actions/<int:pk>/", PersonActionsView, "person_actions"
             ),
             self.make_url("person_teams/<int:pk>/", PersonTeamsView, "person_teams"),
+            self.make_url(
+                "person_applications/<int:pk>/",
+                PersonApplicationsView,
+                "person_applications",
+            ),
             self.make_url(
                 "payment_pairing/<int:id>/", PaymentPairingView, "payment_pairing"
             ),

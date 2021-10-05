@@ -1,0 +1,38 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+  {% include "admin/_person_breadcrumbs.html" with person=person title="Žádosti" %}
+{% endblock %}
+
+{% block content %}
+
+<h1>osoba: přehled žádostí</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>vytvořena</th>
+      <th>detail</th>
+      <th>typ</th>
+      <th>status</th>
+      <th>oblastní sdružení</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for app in applications %}
+      <tr>
+        <td>{{ app.created_at }}</td>
+        <td>{{ app.change_link }}</td>
+        <td>{{ app.verbose_name }}</td>
+        <td>{{ app.colored_status }}</td>
+        <td>{{ app.team.change_link }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<br>
+<br>
+<p><i>* Žádosti jsou evidovány až od spuštění Chobotnice (duben 2021). Starší žádosti zde nejsou.</i></p>
+
+{% endblock %}
