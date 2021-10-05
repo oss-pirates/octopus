@@ -7,7 +7,15 @@ from organization.models import Team
 from .models import MemberProxy, Person, SupporterProxy
 
 
-class HistoryPersonForm(autocomplete.FutureModelForm, HistoryForm):
+class HelpTextMixin:
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "username" in self.fields:
+            help_text = "Změna se uloží také do Keycloaku a do Fóra."
+            self.fields["username"].help_text = help_text
+
+
+class HistoryPersonForm(HelpTextMixin, autocomplete.FutureModelForm, HistoryForm):
     class Meta(HistoryForm.Meta):
         model = Person
         widgets = {
@@ -18,10 +26,9 @@ class HistoryPersonForm(autocomplete.FutureModelForm, HistoryForm):
                 url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
-        help_texts = {"username": "Změna se uloží také do Keycloaku a do Fóra."}
 
 
-class MemberProxyForm(autocomplete.FutureModelForm, HistoryForm):
+class MemberProxyForm(HelpTextMixin, autocomplete.FutureModelForm, HistoryForm):
     class Meta(HistoryForm.Meta):
         model = MemberProxy
         widgets = {
@@ -32,10 +39,9 @@ class MemberProxyForm(autocomplete.FutureModelForm, HistoryForm):
                 url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
-        help_texts = {"username": "Změna se uloží také do Keycloaku a do Fóra."}
 
 
-class SupporterProxyForm(autocomplete.FutureModelForm, HistoryForm):
+class SupporterProxyForm(HelpTextMixin, autocomplete.FutureModelForm, HistoryForm):
     class Meta(HistoryForm.Meta):
         model = SupporterProxy
         widgets = {
@@ -46,7 +52,6 @@ class SupporterProxyForm(autocomplete.FutureModelForm, HistoryForm):
                 url="admin:person_system_tags", attrs={"class": "wide-input"}
             ),
         }
-        help_texts = {"username": "Změna se uloží také do Keycloaku a do Fóra."}
 
 
 class TeamModelChoiceField(forms.ModelChoiceField):
