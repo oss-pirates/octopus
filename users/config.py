@@ -298,6 +298,7 @@ default_permissions = [
     "view_paperapplication",
     "change_paperapplication",
     "view_payment",
+    "view_news",
 ]
 
 teams_persmissions = [
@@ -343,6 +344,8 @@ GROUPS = {
                     "add_team",
                     "delete_personevent",
                     "view_archived_paper_applications",
+                    "add_news",
+                    "delete_news",
                 ]
             ),
             table_column=COL_TO,

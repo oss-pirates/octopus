@@ -2,7 +2,6 @@ from urllib.parse import urljoin
 
 from django.conf import settings
 from django.db import models
-from django.urls import reverse
 from markdownx.models import MarkdownxField
 
 from people.models import Person

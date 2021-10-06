@@ -21,6 +21,7 @@ from people.views import (
     SystemTagAutocomplete,
 )
 
+from .models import News
 from .views import HelpView, LDAPGroupsView, UserGroupsChangeView
 
 
@@ -54,6 +55,11 @@ class OctopusAdminSite(AdminSite):
                 priority_list = settings.OCTOPUS_APP_MODELS_ORDER[app["app_label"]]
                 app["models"].sort(key=partial(models_sort, priority_list))
         return app_list
+
+    def index(self, request, extra_context=None):
+        extra_context = extra_context or {}
+        extra_context["news"] = News.objects.filter(show_on_dashboard=True)
+        return super().index(request, extra_context)
 
     def make_url(self, url, view_class, name):
         return path(

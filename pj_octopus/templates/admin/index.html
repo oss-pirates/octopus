@@ -13,12 +13,23 @@
 
 {% block content %}
 <div id="content-main">
-  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=False %}
 </div>
 {% endblock %}
 
 {% block sidebar %}
 <div id="content-related">
+  <div class="module">
+    <h2>Novinky v Chobotnici</h2>
+    <table class="dashboard-news">
+      {% for item in news %}
+        <tr><td>{{ item.date }}</td><td>{{ item.text_html }}</td></tr>
+      {% endfor %}
+    </table>
+    <p><br><a href="{% url "admin:octopus_news_changelist" %}">starší novinky</a></p>
+  </div>
+  <div style="background: #FFFFFF; height: 20px;"></div>
+
   <div class="module">
     <h2>Nově registrovaní</h2>
     <p>Nově registrovaní (či jiné chybějící osoby) se v Chobotnici objeví po přihlášení do <a href="https://profil.pirati.cz">profil.pirati.cz</a>, kde mohou požádat o ověření totožnosti, RegP či členství.</p>
@@ -29,9 +40,8 @@
     <h2>Stav importu dat</h2>
     <ul>
       <li>členové <img src="{% static "admin/img/icon-yes.svg" %}" alt="True"></li>
-      <li>RegP z Fóra a Lidé <img src="{% static "admin/img/icon-maybe.svg" %}" alt="False"><br>- většina je hotová, řešíme chybějící ověření, duplicitní účty, apod.</li>
-      <li>ověřené osoby z Lidé <img src="{% static "admin/img/icon-maybe.svg" %}" alt="False"><br>- téměř všechny hotovy, řešíme duplicitní účty, apod.</li>
-      <li>ostatní osoby z Lidé <img src="{% static "admin/img/icon-no.svg" %}" alt="False"></li>
+      <li>RegP z Fóra a Lidé <img src="{% static "admin/img/icon-maybe.svg" %}" alt="False"><br>- většina je hotová, řešíme chybějící ověření</li>
+      <li>ostatní osoby z Lidé <img src="{% static "admin/img/icon-maybe.svg" %}" alt="False"></li>
       <li>ostatní osoby z Nalodění <img src="{% static "admin/img/icon-no.svg" %}" alt="False"></li>
     </ul>
   </div>

@@ -40,3 +40,38 @@ fieldset.module {
 .wide-input {
     width: 48em;
 }
+
+.dashboard #content {
+    width: 400px;
+}
+#content-main {
+}
+#content-related {
+    width: 500px;
+    margin-right: -540px;
+}
+.dashboard-news tr {
+    background: inherit;
+}
+.dashboard-news td:nth-child(1) {
+    padding-left: 16px;
+}
+.dashboard-news td:nth-child(2) {
+    width: 100%;
+}
+.dashboard-news p {
+    margin: 0;
+    padding: 0 !important;
+    line-height: inherit;
+}
+.dashboard-news ul {
+    margin: 0;
+    padding: 0 0 0 1.5em;
+    line-height: inherit;
+}
+.dashboard-news li {
+    line-height: inherit;
+}
+.dashboard-news a {
+    display: inline !important;
+}
