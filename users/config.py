@@ -345,6 +345,7 @@ GROUPS = {
                     "delete_personevent",
                     "view_archived_paper_applications",
                     "add_news",
+                    "change_news",
                     "delete_news",
                 ]
             ),
