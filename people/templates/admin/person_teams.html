@@ -24,7 +24,7 @@
       <tr>
         <td>{{ tm.team.change_link }}</td>
         <td>{{ tm.get_role_display }}</td>
-        <td>{{ tm.is_suspended_alt }}</td>
+        <td>{% if tm.team.type_config.suspendable %}{{ tm.is_suspended_alt }}{% endif %}</td>
         <td>{{ tm.team.get_level_display }}</td>
       </tr>
     {% endfor %}
@@ -32,7 +32,7 @@
       <tr>
         <td>{{ tm.team.change_link }}</td>
         <td>{{ tm.get_role_display }}</td>
-        <td>{{ tm.is_suspended_alt }}</td>
+        <td>{% if tm.team.type_config.suspendable %}{{ tm.is_suspended_alt }}{% endif %}</td>
         <td>{{ tm.team.get_level_display }}</td>
       </tr>
     {% endfor %}
@@ -40,7 +40,7 @@
       <tr>
         <td>{{ tm.team.change_link }}</td>
         <td>{{ tm.get_role_display }}</td>
-        <td>{{ tm.is_suspended_alt }}</td>
+        <td>{% if tm.team.type_config.suspendable %}{{ tm.is_suspended_alt }}{% endif %}</td>
         <td>{{ tm.team.get_level_display }}</td>
       </tr>
     {% endfor %}
