@@ -58,6 +58,8 @@ fieldset.module {
 }
 .dashboard-news td:nth-child(2) {
     width: 100%;
+    white-space: normal !important;
+    padding-right: 16px;
 }
 .dashboard-news p {
     margin: 0;
