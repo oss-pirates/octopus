@@ -18,11 +18,20 @@
 {% endblock %}
 
 {% block userlinks %}
+(
 {% if user.has_multiple_groups %}
-  ( <a href="{% url "admin:user_groups_change" %}">{{ user.get_active_group }}</a> ) ●<br>
+  <div class="dropdown">
+    <button class="dropbtn">{{ user.get_active_group }} ▾</button>
+    <div class="dropdown-content">
+      {% for group in user.available_groups.all %}
+        <a href="{% url "admin:user_group_change" id=group.id %}">{{ group }}</a>
+      {% endfor %}
+    </div>
+  </div>
 {% else %}
-  ( {{ user.get_active_group }} ) ●<br>
+  {{ user.get_active_group }}
 {% endif %}
+) ●<br>
 <a href="{% url "admin:help" %}">nápověda</a> ●<br>
 {{ block.super }}
 {% endblock %}

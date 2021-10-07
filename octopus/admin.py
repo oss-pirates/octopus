@@ -22,7 +22,7 @@ from people.views import (
 )
 
 from .models import News
-from .views import HelpView, LDAPGroupsView, UserGroupsChangeView
+from .views import HelpView, LDAPGroupsView, UserGroupChangeView
 
 
 def apps_sort(priority_list, app):
@@ -69,7 +69,7 @@ class OctopusAdminSite(AdminSite):
     def get_urls(self):
         urls = [
             self.make_url(
-                "user_groups_change/", UserGroupsChangeView, "user_groups_change"
+                "user_group_change/<int:id>/", UserGroupChangeView, "user_group_change"
             ),
             self.make_url("help/", HelpView, "help"),
             self.make_url("ldap_groups/", LDAPGroupsView, "ldap_groups"),

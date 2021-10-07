@@ -316,6 +316,12 @@ notifications_permissions = [
     "view_notification",
 ]
 
+news_permisions = [
+    "add_news",
+    "change_news",
+    "delete_news",
+]
+
 
 ###############################################################################
 # Konfigurace Django Group pro oprávnění
@@ -335,6 +341,7 @@ GROUPS = {
                 + teams_persmissions
                 + email_template_permissions
                 + notifications_permissions
+                + news_permisions
                 + [
                     "add_theme",
                     "view_theme",
@@ -344,9 +351,6 @@ GROUPS = {
                     "add_team",
                     "delete_personevent",
                     "view_archived_paper_applications",
-                    "add_news",
-                    "change_news",
-                    "delete_news",
                 ]
             ),
             table_column=COL_TO,
@@ -362,6 +366,7 @@ GROUPS = {
                 + teams_persmissions
                 + email_template_permissions
                 + notifications_permissions
+                + news_permisions
                 + [
                     "add_personevent",
                     "process_verification",

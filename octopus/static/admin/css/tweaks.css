@@ -40,6 +40,12 @@ fieldset.module {
 .wide-input {
     width: 48em;
 }
+#user-tools {
+    font-size: 13px;
+}
+
+/****************************************************************************/
+/* Dashboard                                                                */
 
 .dashboard #content {
     width: 400px;
@@ -76,4 +82,49 @@ fieldset.module {
 }
 .dashboard-news a {
     display: inline !important;
+}
+
+/****************************************************************************/
+/* Group change dropdown                                                    */
+
+#header {
+    overflow: visible;
+}
+
+.dropbtn {
+    background-color: inherit;
+    color: #F2D29F;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    text-transform: none;
+}
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: var(--darkened-bg);
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+    text-align: left;
+}
+.dropdown-content a {
+    color: var(--link-fg) !important;
+    padding: 10px 16px;
+    text-decoration: none;
+    display: block;
+    font-weight: normal;
+    text-transform: none;
+}
+.dropdown-content a:hover {
+    background-color: #DDDDDD;
+}
+.dropdown:hover .dropdown-content {
+    display: block;
 }

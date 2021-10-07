@@ -1,40 +1,27 @@
 from operator import itemgetter
 
 from django.contrib import messages
-from django.urls import reverse
-from django.views.generic import FormView, TemplateView
+from django.contrib.auth.models import Group
+from django.shortcuts import redirect
+from django.views import View
+from django.views.generic import TemplateView
 
 from sync.ldapdb import LdapDB
-from users.forms import GroupsChangeForm
 
 
-class UserGroupsChangeView(FormView):
-    template_name = "admin/user_groups_change.html"
-    form_class = GroupsChangeForm
+class UserGroupChangeView(View):
+    def get(self, request, id, *args, **kwargs):
+        response = redirect(request.META.get("HTTP_REFERER") or "admin:index")
 
-    def get_success_url(self):
-        return reverse("admin:index")
+        try:
+            group = request.user.available_groups.get(id=id)
+        except Group.DoesNotExist:
+            messages.error(request, "Neplatná skupina oprávnění.")
+            return response
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context.update(self.kwargs["admin_site"].each_context(self.request))
-        return context
-
-    def get_initial(self):
-        initial = super().get_initial()
-        initial["group"] = self.request.user.get_active_group()
-        return initial
-
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["user"] = self.request.user
-        return kwargs
-
-    def form_valid(self, form):
-        group = form.cleaned_data["group"]
-        self.request.user.groups.set([group])
-        messages.success(self.request, f"Aktivní oprávnění byla změněna na: {group}")
-        return super().form_valid(form)
+        request.user.set_active_group(group)
+        messages.success(request, f"Aktivní oprávnění byla změněna na: {group}")
+        return response
 
 
 class HelpView(TemplateView):
