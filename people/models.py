@@ -1,4 +1,5 @@
 import secrets
+from functools import cached_property
 
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
@@ -519,6 +520,13 @@ class Person(models.Model):
     @property
     def first_available_email(self):
         return self.contact_email or self.pirate_email or self.registration_email
+
+    @cached_property
+    def is_suspended_by_payment(self):
+        if self.status == Person.SUSPENDED_MEMBER:
+            state = PersonEvent.determine_state(PersonEvent.get_events_list(self))
+            return state["active_suspension_payment"]
+        return False
 
     # pomocné funkce pro admin
 

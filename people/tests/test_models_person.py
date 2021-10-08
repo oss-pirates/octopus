@@ -7,6 +7,7 @@ from django.db.utils import IntegrityError
 from faker import Faker
 
 from ..models import Person, PersonEvent
+from .utils import create_member, create_suspended_member_by_payment
 
 pytestmark = pytest.mark.django_db
 
@@ -456,3 +457,35 @@ def test_contact_addresses_is_same__by_values(person_factory):
     assert person.contact_address_city == person.permanent_address_city
     assert person.contact_address_zip == person.permanent_address_zip
     assert person.contact_address_is_same is True
+
+
+def test_is_suspended_by_payment__suspended_by_payment(
+    person, person_event_factory, date_gen
+):
+    create_suspended_member_by_payment(person, person_event_factory, date_gen)
+    assert person.is_suspended_by_payment is True
+
+
+def test_is_suspended_by_payment__suspended_by_other_reason(
+    person, person_event_factory, date_gen
+):
+    create_member(person, person_event_factory, date_gen)
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert person.is_suspended_by_payment is False
+
+
+def test_is_suspended_by_payment__multiple_suspensions(
+    person, person_event_factory, date_gen
+):
+    create_suspended_member_by_payment(person, person_event_factory, date_gen)
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert person.is_suspended_by_payment is True
+
+
+def test_is_suspended_by_payment__not_suspended(person, person_event_factory, date_gen):
+    create_member(person, person_event_factory, date_gen)
+    assert person.is_suspended_by_payment is False

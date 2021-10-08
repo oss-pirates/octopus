@@ -116,12 +116,28 @@
     </ui-app>
   </nav>
 
+  {% if user.is_authenticated and user.person.is_suspended_by_payment %}
+    <div class="container container--default pt-3">
+      <div class="alert alert--warning bg-opacity-25 text-black content-block">
+        <p>
+          Máte pozastavené členství z důvodu nezaplacení členského příspěvku.
+          Instrukce k platbě naleznete na stránce <a href="{% url "onboarding:membership" %}">členství</a>.
+        </p>
+      </div>
+    </div>
+  {% endif %}
+
   {% if messages %}
     <div class="container container--default pt-3">
       {% for message in messages %}
         <div class="alert alert--{{ message.level_tag }} bg-opacity-25 text-black">{{ message }}</div>
       {% endfor %}
     </div>
+  {% endif %}
+
+  {% if messages %}
+    <div class="container container--default py-8 lg:pt-10 lg:pb-24">
+  {% elif user.is_authenticated and user.person.is_suspended_by_payment %}
     <div class="container container--default py-8 lg:pt-10 lg:pb-24">
   {% else %}
     <div class="container container--default py-8 lg:py-24">
