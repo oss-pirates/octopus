@@ -38,9 +38,15 @@ def sync_registration_emails_from_keycloak(
             continue
 
         if is_email_banned(new_email):
-            if not dry_run:
-                keyapi.update_email(keycloak_id, email)
             printer(f" - banned email for {keycloak_id}: {new_email} -> {email}")
+            if not dry_run:
+                try:
+                    keyapi.update_email(keycloak_id, email)
+                except Exception as exc:
+                    printer(f"  ^ change failed: {exc}")
+                    logging.error(
+                        "Banned email fix failed for %s", keycloak_id, exc_info=True
+                    )
         else:
             if not dry_run:
                 person = Person.objects.get(keycloak_id=keycloak_id)
