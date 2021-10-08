@@ -88,10 +88,11 @@ def set_user_groups(sender, user, **kwargs):
         user.set_active_group(active_group)
     else:
         user.groups.clear()
-        messages.warning(
-            kwargs.get("request"),
-            "Nejste členem orgánu či týmu s přístupem do Chobotnice. Pokud si myslíte, že se jedná o omyl, kontaktujte AO.",
-        )
+        if "request" in kwargs:
+            messages.warning(
+                kwargs["request"],
+                "Nejste členem orgánu či týmu s přístupem do Chobotnice. Pokud si myslíte, že se jedná o omyl, kontaktujte AO.",
+            )
 
     # aktualizujeme flag is_staff
     if available_groups and not user.is_staff:
@@ -103,12 +104,13 @@ def set_user_groups(sender, user, **kwargs):
         user.save()
 
     if not user.person.has_nda and user.is_staff:
-        messages.warning(
-            kwargs.get("request"),
-            "Nemáme u vás evidováno, že máte NDA. Pokud si myslíte, že se jedná o omyl, kontaktujte AO.",
-        )
         user.is_staff = False
         user.save()
+        if "request" in kwargs:
+            messages.warning(
+                kwargs["request"],
+                "Nemáme u vás evidováno, že máte NDA. Pokud si myslíte, že se jedná o omyl, kontaktujte AO.",
+            )
 
 
 post_login.connect(import_new_person)
