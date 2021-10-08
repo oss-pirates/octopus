@@ -27,6 +27,21 @@
     {{ hidden_field }}
   {% endfor %}
 
+  {% if user.person.is_member_like %}
+    <div class="content-block">
+      <p>
+        Členům strany a se vytváří emailový alias ve tvaru <i>„uzivatelskejmeno@pirati.cz“</i>.
+        Ve vašem případě tedy <b>{{ user.person.pirate_email }}</b>
+      </p>
+      <p>
+        Pošta, která přijde na tento alias, se přeposílá na váš registrační email.
+        Nenastavujte si proto tento alias jako registrační. Doporučujeme si ho nastavit
+        jako kontaktní email. Pokud chcete z pirátského aliasu poštu také odesílat postupujte
+        <a href="https://wiki.pirati.cz/to/navody/mail">dle tohoto návodu</a>.
+      </p>
+    </div>
+  {% endif %}
+
   <h2 class="head-alt-sm mt-10 mb-4">registrační údaje</h2>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
