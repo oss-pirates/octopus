@@ -63,3 +63,7 @@ class KeycloakAPI:
         user = self.select_user_by_id(user_id)
         user.attributes["forum_id"] = [str(forum_id)]
         self.api.update_user(user_id, {"attributes": user.attributes})
+
+    @skip_on_dry_run
+    def update_email(self, user_id, email):
+        self.api.update_user(user_id, {"email": email})

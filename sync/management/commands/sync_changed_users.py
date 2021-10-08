@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from ...forumdb import ForumDB
+from ...keycloakapi import KeycloakAPI
 from ...keycloakdb import KeycloakDB
 from ...ldapdb import LdapDB
 from ...process import (
@@ -21,13 +22,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         tim = Timer(self.stdout.write)
+        keyapi = KeycloakAPI()
         keydb = KeycloakDB()
         forum = ForumDB()
         ldapdb = LdapDB()
 
         self.stdout.write("Sync registračních emailů z DB Keycloaku...")
         sync_registration_emails_from_keycloak(
-            keydb, dry_run=options["dry"], printer=self.stdout.write
+            keydb, keyapi, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()
 

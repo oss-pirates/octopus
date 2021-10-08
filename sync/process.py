@@ -19,7 +19,9 @@ def is_email_banned(email):
     return False
 
 
-def sync_registration_emails_from_keycloak(keydb, *, dry_run=False, printer=print):
+def sync_registration_emails_from_keycloak(
+    keydb, keyapi, *, dry_run=False, printer=print
+):
     """
     Synchronizuje registrační emaily z Keycloak do Chobotnice
     """
@@ -36,16 +38,16 @@ def sync_registration_emails_from_keycloak(keydb, *, dry_run=False, printer=prin
             continue
 
         if is_email_banned(new_email):
-            printer(f" - banned email for {keycloak_id}: {new_email}")
-            continue
-
-        if not dry_run:
-            person = Person.objects.get(keycloak_id=keycloak_id)
-            person.registration_email = new_email
-            person._change_reason = "sync registračního emailu z Keycloaku"
-            person.save()
-
-        printer(f" + {keycloak_id}: {email} -> {new_email}")
+            if not dry_run:
+                keyapi.update_email(keycloak_id, email)
+            printer(f" - banned email for {keycloak_id}: {new_email} -> {email}")
+        else:
+            if not dry_run:
+                person = Person.objects.get(keycloak_id=keycloak_id)
+                person.registration_email = new_email
+                person._change_reason = "sync registračního emailu z Keycloaku"
+                person.save()
+            printer(f" + {keycloak_id}: {email} -> {new_email}")
 
 
 def sync_registration_emails_to_forum(forum, *, dry_run=False, printer=print):
