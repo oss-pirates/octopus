@@ -67,3 +67,7 @@ class KeycloakAPI:
     @skip_on_dry_run
     def update_email(self, user_id, email):
         self.api.update_user(user_id, {"email": email})
+
+    @skip_on_dry_run
+    def update_name(self, user_id, first_name, last_name):
+        self.api.update_user(user_id, {"firstName": first_name, "lastName": last_name})

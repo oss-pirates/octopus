@@ -4,6 +4,7 @@ import re
 from datetime import datetime
 
 from django.conf import settings
+from django.db.models.functions import Coalesce
 from unidecode import unidecode
 
 from organization.models import Team
@@ -76,6 +77,38 @@ def sync_registration_emails_to_forum(forum, *, dry_run=False, printer=print):
             forum.update_email(forum_id, new_email)
 
         printer(f" + {forum_id:5d}: {email} -> {new_email}")
+
+
+def sync_names_to_keycloak(keyapi, keydb, *, dry_run=False, printer=print):
+    """
+    Synchronizuje jméno a příjmení z Chobotnice do Keycloaku
+    """
+    oct_data = set(
+        Person.objects.annotate(
+            first_name=Coalesce("display_first_name", "official_first_name"),
+            last_name=Coalesce("display_last_name", "official_last_name"),
+        )
+        .exclude(first_name=None)
+        .exclude(last_name=None)
+        .values_list("keycloak_id", "first_name", "last_name")
+    )
+    key_data = set(keydb.select_names())
+    diff = key_data - oct_data
+
+    oct_dict = {id: (first_name, last_name) for id, first_name, last_name in oct_data}
+
+    for keycloak_id, old_first_name, old_last_name in diff:
+        if keycloak_id not in oct_dict:
+            continue
+
+        first_name, last_name = oct_dict[keycloak_id]
+
+        if not dry_run:
+            keyapi.update_name(keycloak_id, first_name, last_name)
+
+        printer(
+            f" + {keycloak_id}: {old_first_name} {old_last_name} -> {first_name} {last_name}"
+        )
 
 
 def make_compatible_password(password):

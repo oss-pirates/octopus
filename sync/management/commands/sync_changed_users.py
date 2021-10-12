@@ -5,6 +5,7 @@ from ...keycloakapi import KeycloakAPI
 from ...keycloakdb import KeycloakDB
 from ...ldapdb import LdapDB
 from ...process import (
+    sync_names_to_keycloak,
     sync_passwords_from_ldap_to_forum,
     sync_registration_emails_from_keycloak,
     sync_registration_emails_to_forum,
@@ -42,5 +43,11 @@ class Command(BaseCommand):
         self.stdout.write("Sync hesel z LDAP do Fóra...")
         sync_passwords_from_ldap_to_forum(
             ldapdb, forum, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
+        self.stdout.write("Sync jmen do Keycloaku...")
+        sync_names_to_keycloak(
+            keyapi, keydb, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()

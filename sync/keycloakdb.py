@@ -80,3 +80,11 @@ class KeycloakDB(ExecuteMixin):
             .where(self.user_entity.c.id.not_in(ids_query))
         )
         return [self.to_namespace(p) for p in self.fetchall(statement)]
+
+    def select_names(self):
+        statement = select(
+            self.user_entity.c.id,
+            self.user_entity.c.first_name,
+            self.user_entity.c.last_name,
+        ).where(self.user_entity.c.realm_id.ilike(self.realm_id))
+        return [tuple(u) for u in self.fetchall(statement)]
