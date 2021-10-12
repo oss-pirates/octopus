@@ -354,15 +354,10 @@ class Person(models.Model):
         return f"{self.display_name} ({identifier})"
 
     def save(self, *args, **kwargs):
-        if self.registration_email:
-            self.registration_email_clean = self.registration_email.lower()
-        else:
-            self.registration_email_clean = None
-
-        if self.username:
-            self.username_clean = self.username.lower()
-        else:
-            self.username_clean = None
+        self.registration_email_clean = (
+            self.registration_email.lower() if self.registration_email else None
+        )
+        self.username_clean = self.username.lower() if self.username else None
 
         for ending in settings.BANNED_REGISTRATION_EMAILS:
             if self.registration_email_clean.endswith(ending):
@@ -394,6 +389,7 @@ class Person(models.Model):
         ):
             self.contact_address_is_same = True
 
+        self._update_related_user()
         super().save(*args, **kwargs)
 
     def save_without_historical_record(self, *args, **kwargs):
@@ -402,6 +398,21 @@ class Person(models.Model):
             self.save(*args, **kwargs)
         finally:
             del self.skip_history_when_saving
+
+    def _update_related_user(self):
+        user = self.user_set.first()
+        if user:
+            first_name = self.display_first_name or self.official_first_name
+            last_name = self.display_last_name or self.official_last_name
+            changed = False
+            if first_name and user.first_name != first_name:
+                user.first_name = first_name
+                changed = True
+            if last_name and user.last_name != last_name:
+                user.last_name = last_name
+                changed = True
+            if changed:
+                user.save()
 
     @property
     def display_name(self):
