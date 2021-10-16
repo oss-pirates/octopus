@@ -240,6 +240,10 @@ PAYMENT_EMAIL_AO_WEEKDAYS = [3, 7]
 PAYMENT_EMAIL_KOKS_WEEKDAYS = [3, 7]
 PAYMENT_EMAIL_POS_WEEKDAYS = [7]
 
+# dny kdy se posílají přehledy nových žádostí pro POS
+APPLICATIONS_EMAIL_KOKS_WEEKDAYS = [7]
+APPLICATIONS_EMAIL_POS_WEEKDAYS = [7]
+
 EMAIL_DOMAIN = "pirati.cz"
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="

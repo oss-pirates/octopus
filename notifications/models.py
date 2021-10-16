@@ -18,6 +18,8 @@ class EmailTemplate(models.Model):
     MEMBERSHIP_SUSPENSION = "membership_suspension"
     MEMBERSHIP_SUSPENSION_END = "membership_suspension_end"
     EMAIL_CHANGE_REQUEST = "email_change_request"
+    APPLICATIONS_SUMMARY_TO_KOKS = "applications_summary_to_koks"
+    APPLICATIONS_SUMMARY_TO_POS = "applications_summary_to_pos"
 
     TYPE_CHOICES = (
         (PAYMENT_NOTIFICATION, "notifikace blížící se splatnosti příspěvku pro člena"),
@@ -37,6 +39,8 @@ class EmailTemplate(models.Model):
         (MEMBERSHIP_SUSPENSION, "oznámení o pozastavení členství (po nezaplacení)"),
         (MEMBERSHIP_SUSPENSION_END, "oznámení o obnovení členství (po zaplacení)"),
         (EMAIL_CHANGE_REQUEST, "požadavek na změnu emailové adresy"),
+        (APPLICATIONS_SUMMARY_TO_KOKS, "přehled žádostí pro KoKs"),
+        (APPLICATIONS_SUMMARY_TO_POS, "přehled žádostí pro POS"),
     )
 
     HTML = "html"
@@ -110,7 +114,8 @@ class Notification(models.Model):
         ordering = ("-created_at",)
 
     def __str__(self):
-        return f"'{self.subject}' to '{self.recipient}'"
+        target = self.person or self.team or self.recipient or self.hidden_recipient
+        return f"'{self.subject}' pro '{target}'"
 
     def send(self):
         """

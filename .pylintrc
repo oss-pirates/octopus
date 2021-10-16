@@ -26,6 +26,7 @@ disable =
   too-many-ancestors,
   attribute-defined-outside-init,
   too-many-arguments,
+  redefined-builtin,
 
 [REPORTS]
 output-format=colorized

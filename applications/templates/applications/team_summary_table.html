@@ -1,0 +1,34 @@
+<table cellpadding="3" cellspacing="0" border="1">
+  <tr>
+    <th>žádosti \ za období</th>
+    <th>týden</th>
+    <th>měsíc</th>
+    <th>půl roku</th>
+    <th>rok</th>
+    <th>odjakživa</th>
+  <tr>
+  <tr>
+    <th>stát se členy</th>
+    <td>{% if team.map_week %}<b>{{ team.map_week }}</b>{% else %}{{ team.map_week }}{% endif %}</td>
+    <td>{{ team.map_month }}</td>
+    <td>{{ team.map_half }}</td>
+    <td>{{ team.map_year }}</td>
+    <td>{{ team.map_total }}</td>
+  <tr>
+  <tr>
+    <th>registrace příznivců</th>
+    <td>{% if team.sap_week %}<b>{{ team.sap_week }}</b>{% else %}{{ team.sap_week }}{% endif %}</td>
+    <td>{{ team.sap_month }}</td>
+    <td>{{ team.sap_half }}</td>
+    <td>{{ team.sap_year }}</td>
+    <td>{{ team.sap_total }}</td>
+  <tr>
+  <tr>
+    <th>ověření totožnosti</th>
+    <td>{% if team.vap_week %}<b>{{ team.vap_week }}</b>{% else %}{{ team.vap_week }}{% endif %}</td>
+    <td>{{ team.vap_month }}</td>
+    <td>{{ team.vap_half }}</td>
+    <td>{{ team.vap_year }}</td>
+    <td>{{ team.vap_total }}</td>
+  <tr>
+</table>
