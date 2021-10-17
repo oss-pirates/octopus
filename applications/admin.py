@@ -157,6 +157,8 @@ class VerificationApplicationAdmin(
         return (lambda: date.today() - timedelta(days=7), date.today)
 
     def is_ready(self, obj):
+        if obj.status != VerificationApplication.NEW:
+            return False
         if hasattr(obj, "new_supporter_applications_count"):
             if obj.new_supporter_applications_count:
                 return False

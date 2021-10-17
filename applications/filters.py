@@ -4,6 +4,8 @@ from django.db.models import Q
 from organization.models import Team
 from people.filters import NO_TEAM_LABEL, NONE, DistrictListFilter, RegionListFilter
 
+from .models import VerificationApplication
+
 
 class PersonRegionListFilter(RegionListFilter):
     def queryset(self, request, queryset):
@@ -75,7 +77,9 @@ class IsReadyListFilter(admin.SimpleListFilter):
     def queryset(self, request, queryset):
         if self.value() == "1":
             return queryset.filter(
-                new_supporter_applications_count=0, new_membership_applications_count=0
+                status=VerificationApplication.NEW,
+                new_supporter_applications_count=0,
+                new_membership_applications_count=0,
             )
         if self.value() == "0":
             return queryset.exclude(
