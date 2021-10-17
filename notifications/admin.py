@@ -1,10 +1,26 @@
 from datetime import date, timedelta
 
+import bleach
 from django.contrib import admin
+from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from .models import EmailTemplate, Notification
+
+BODY_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
+    "br",
+    "table",
+    "tr",
+    "th",
+    "td",
+    "thead",
+    "tbody",
+]
+BODY_ALLOWED_ATTRIBUTES = {
+    **bleach.sanitizer.ALLOWED_ATTRIBUTES,
+    "table": ["cellspacing", "cellpadding", "border"],
+}
 
 
 @admin.register(EmailTemplate)
@@ -41,7 +57,7 @@ class NotificationAdmin(admin.ModelAdmin):
         "hidden_recipient",
         "created_at",
         "sent_at",
-        "body",
+        "body_render",
         "is_html",
         "mark",
     )
@@ -56,3 +72,13 @@ class NotificationAdmin(admin.ModelAdmin):
         if obj.team:
             return obj.team.change_link()
         return "-"
+
+    @admin.display(description="obsah")
+    def body_render(self, obj):
+        if obj.is_html:
+            return mark_safe(
+                bleach.clean(
+                    obj.body, tags=BODY_ALLOWED_TAGS, attributes=BODY_ALLOWED_ATTRIBUTES
+                )
+            )
+        return obj.body
