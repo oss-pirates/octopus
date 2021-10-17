@@ -1,3 +1,4 @@
+from django.contrib import admin
 from django.db.models import Q
 
 from organization.models import Team
@@ -58,4 +59,26 @@ class TeamDistrictListFilter(DistrictListFilter):
             available = [str(ch[0]) for ch in self.lookups(request, None)]
             if self.value() in available:
                 return queryset.filter(team_id=self.value())
+        return queryset
+
+
+class IsReadyListFilter(admin.SimpleListFilter):
+    title = "ihned"
+    parameter_name = "is_ready"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("1", "ano"),
+            ("0", "ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "1":
+            return queryset.filter(
+                new_supporter_applications_count=0, new_membership_applications_count=0
+            )
+        if self.value() == "0":
+            return queryset.exclude(
+                new_supporter_applications_count=0, new_membership_applications_count=0
+            )
         return queryset

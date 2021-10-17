@@ -1,9 +1,10 @@
 from datetime import date, timedelta
 
 from django.contrib import admin
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
@@ -11,6 +12,7 @@ from octopus.utils import PersonLinkMixin
 from people.search import related_person_search
 
 from .filters import (
+    IsReadyListFilter,
     PersonRegionListFilter,
     TeamDistrictListFilter,
     TeamRegionListFilter,
@@ -55,6 +57,7 @@ class VerificationApplicationAdmin(
         "colored_status",
         "person_link",
         "forum_link",
+        "is_ready_icon",
         "team_name",
         "created_by",
         "approved_by",
@@ -69,6 +72,7 @@ class VerificationApplicationAdmin(
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
+        IsReadyListFilter,
         TeamRegionListFilter,
         TeamDistrictListFilter,
     )
@@ -79,6 +83,7 @@ class VerificationApplicationAdmin(
         "created_at",
         "person_link",
         "forum_link",
+        "is_ready_help",
         "team_name",
         "approved_by",
         "changed_at",
@@ -106,6 +111,23 @@ class VerificationApplicationAdmin(
             # ověřovat totožnost pro celý kraj
             regions = [t.parent for t in config.get_user_districts(request.user)]
             qs = qs.filter(person__region__in=regions)
+
+        # hromadně anotujeme pro efektivnější is_ready
+        qs = qs.annotate(
+            new_membership_applications_count=Count(
+                "person__membershipapplication",
+                distinct=True,
+                filter=Q(
+                    person__membershipapplication__status=MembershipApplication.NEW
+                ),
+            ),
+            new_supporter_applications_count=Count(
+                "person__supporterapplication",
+                distinct=True,
+                filter=Q(person__supporterapplication__status=SupporterApplication.NEW),
+            ),
+        )
+
         return qs
 
     def get_list_display(self, request):
@@ -133,6 +155,41 @@ class VerificationApplicationAdmin(
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
+
+    def is_ready(self, obj):
+        if hasattr(obj, "new_supporter_applications_count"):
+            if obj.new_supporter_applications_count:
+                return False
+            if obj.new_membership_applications_count:
+                return False
+        else:
+            if SupporterApplication.objects.filter(
+                person=obj.person, status=SupporterApplication.NEW
+            ).exists():
+                return False
+            if MembershipApplication.objects.filter(
+                person=obj.person, status=MembershipApplication.NEW
+            ).exists():
+                return False
+        return True
+
+    @admin.display(description="ihned")
+    def is_ready_icon(self, obj):
+        if self.is_ready(obj):
+            return mark_safe('<img src="/static/admin/img/icon-yes.svg">')
+        return mark_safe('<img src="/static/admin/img/icon-no-grey.svg">')
+
+    @admin.display(description="ihned")
+    def is_ready_help(self, obj):
+        if self.is_ready(obj):
+            return mark_safe(
+                '<img src="/static/admin/img/icon-yes.svg"> &nbsp; Nemá novou žádost o '
+                "členství či RegP a lze ověřit ihned (případně se čeká jen na ověření)."
+            )
+        return mark_safe(
+            '<img src="/static/admin/img/icon-no-grey.svg"> &nbsp; Má novou žádost o '
+            "členství a/nebo RegP která pravděpodobně souvisí s žádostí o ověření."
+        )
 
 
 @admin.register(SupporterApplication)
