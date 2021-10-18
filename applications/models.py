@@ -516,6 +516,12 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
             note=acceptation_url,
         )
 
+        # storno případných žádostí stát se registrovaným příznivcem
+        for application in self.person.supporterapplication_set.filter(
+            status=SupporterApplication.NEW
+        ):
+            application.cancel(user)
+
     def confirm(self, user):
         """
         Potvrdí žádost stát se členem.

@@ -740,3 +740,20 @@ def test_membership_application__can_process__pms(
     )
     approver.set_active_group(Group.objects.get(name="Člen PMS"))
     assert membership_application.can_process(approver) is expected
+
+
+def test_membership_application__approve__cancels_new_supporter_applications(
+    membership_application_factory,
+    supporter_application_factory,
+    person_factory,
+    approver,
+    teams_set,
+):
+    person = person_factory(home_team=teams_set["ks_a"])
+    supporter_application = supporter_application_factory(person=person)
+    membership_application = membership_application_factory(person=person)
+    membership_application.approve(approver, "https://foo.bar")
+    membership_application.refresh_from_db()
+    supporter_application.refresh_from_db()
+    assert membership_application.status == MembershipApplication.APPROVED
+    assert supporter_application.status == SupporterApplication.CANCELLED
