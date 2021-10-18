@@ -12,7 +12,7 @@ def send_notification(channel, payload):
 def notify_insert_or_update(sender, instance, created, **kwargs):
     event = "insert" if created else "update"
     channel = f"{connection.settings_dict['NAME']}.{instance._meta.db_table}.{event}"
-    payload = {"id": instance.id}
+    payload = {"pk": instance.pk}
     send_notification(channel, payload)
 
 
