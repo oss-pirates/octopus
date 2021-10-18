@@ -1,0 +1,19 @@
+import json
+
+from django.db import connection
+from django.db.models.signals import post_save
+
+
+def send_notification(channel, payload):
+    with connection.cursor() as cursor:
+        cursor.execute(f'NOTIFY "{channel}", %s;', [json.dumps(payload)])
+
+
+def notify_insert_or_update(sender, instance, created, **kwargs):
+    event = "insert" if created else "update"
+    channel = f"{connection.settings_dict['NAME']}.{instance._meta.db_table}.{event}"
+    payload = {"id": instance.id}
+    send_notification(channel, payload)
+
+
+post_save.connect(notify_insert_or_update)
