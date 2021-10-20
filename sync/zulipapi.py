@@ -1,0 +1,102 @@
+import logging
+import secrets
+
+from django.conf import settings
+from zulip import Client
+
+from .utils import skip_on_dry_run
+
+logger = logging.getLogger()
+
+
+class ZulipAPI:
+    """
+    Pomocná třída pro práci s Zulip REST API.
+    """
+
+    OWNER = 100
+    ADMIN = 200
+    MODERATOR = 300
+    MEMBER = 400
+    GUEST = 600
+    SUCCESS = "success"
+
+    def __init__(self):
+        self.client = Client(
+            email=settings.ZULIP_API_EMAIL,
+            api_key=settings.ZULIP_API_KEY,
+            site=settings.ZULIP_API_SITE,
+        )
+        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+
+    @skip_on_dry_run
+    def send_message_to_user(self, user_id, message):
+        payload = {"type": "private", "to": [user_id], "content": message}
+        result = self.client.send_message(payload)
+        if result["result"] == ZulipAPI.SUCCESS:
+            return True
+        else:
+            logger.warning(
+                "ZulipAPI send_message_to_user failed",
+                extra={"payload": payload, "result": result},
+            )
+            return False
+
+    @skip_on_dry_run
+    def create_user(self, email, name):
+        payload = {
+            "email": email,
+            "password": secrets.token_urlsafe(32),
+            "full_name": name,
+        }
+        result = self.client.create_user(payload)
+        if result["result"] == ZulipAPI.SUCCESS:
+            return result["user_id"]
+        else:
+            logger.error(
+                "ZulipAPI create_user failed",
+                extra={"payload": payload, "result": result},
+            )
+            raise RuntimeError
+
+    @skip_on_dry_run
+    def update_user(self, user_id, **kwargs):
+        result = self.client.update_user_by_id(user_id, **kwargs)
+        if result["result"] == ZulipAPI.SUCCESS:
+            return True
+        else:
+            logger.error(
+                "ZulipAPI update_user failed",
+                extra={"user_id": user_id, "kwargs": kwargs, "result": result},
+            )
+            raise RuntimeError
+
+    def get_stream_names(self, stream_ids):
+        result = self.client.get_streams()
+        if result["result"] == ZulipAPI.SUCCESS:
+            return [
+                s["name"] for s in result["streams"] if s["stream_id"] in stream_ids
+            ]
+        else:
+            logger.error(
+                "ZulipAPI get_streams failed",
+                extra={"stream_ids": stream_ids, "result": result},
+            )
+            raise RuntimeError
+
+    @skip_on_dry_run
+    def add_subscriptions(self, user_id, stream_names):
+        streams = [{"name": name, "description": ""} for name in stream_names]
+        result = self.client.add_subscriptions(streams=streams, principals=[user_id])
+        if result["result"] == ZulipAPI.SUCCESS:
+            return True
+        else:
+            logger.error(
+                "ZulipAPI add_subscriptions failed",
+                extra={
+                    "user_id": user_id,
+                    "stream_names": stream_names,
+                    "result": result,
+                },
+            )
+            raise RuntimeError

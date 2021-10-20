@@ -83,6 +83,12 @@ Různé:
 | `DIRECTORY_URL` | https://lide.pirati.cz | URL kde běží adresář |
 | `DEFAULT_FROM_EMAIL` | clenstvi@pirati.cz | Adresa odesílatele emailů z chobotnice |
 | `NOREPLY_FROM_EMAIL` | noreply@pirati.cz | Adresa odesílatele emailů bez odpovědi |
+| `ZULIP_DB_DSN` | | DSN k databázi Zulip |
+| `ZULIP_API_KEY` | | API klíč k Zulipu |
+| `ZULIP_API_EMAIL` | | email bota či uživatele s API klíčem |
+| `ZULIP_API_SITE` | https://zulip.pirati.cz | adresa kde běží Zulip |
+| `ZULIP_DEFAULT_STREAMS_MEMBER` | | výchozí Zulip kanály pro členy (názvy oddělené čárkou) |
+| `ZULIP_DEFAULT_STREAMS_SUPPORTER` | | výchozí Zulip kanály pro RegP (názvy oddělené čárkou) |
 
 ### Management commands
 

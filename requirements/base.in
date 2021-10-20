@@ -27,3 +27,4 @@ bleach
 python-dateutil
 python-keycloak
 unidecode
+zulip

@@ -289,6 +289,18 @@ KEYCLOAK_API_PASS = env.str("KEYCLOAK_API_PASS", default="")
 KEYCLOAK_API_REALM = env.str("KEYCLOAK_API_REALM", default="")
 KEYCLOAK_API_USER_REALM = env.str("KEYCLOAK_API_USER_REALM", default=None)
 
+ZULIP_API_KEY = env.str("ZULIP_API_KEY", default="")
+ZULIP_API_EMAIL = env.str("ZULIP_API_EMAIL", default="")
+ZULIP_API_SITE = env.str("ZULIP_API_SITE", default="https://zulip.pirati.cz")
+
+ZULIP_DEFAULT_STREAMS_MEMBER = tuple(
+    map(int, env.list("ZULIP_DEFAULT_STREAMS_MEMBER", default=""))
+)
+ZULIP_DEFAULT_STREAMS_SUPPORTER = tuple(
+    map(int, env.list("ZULIP_DEFAULT_STREAMS_SUPPORTER", default=""))
+)
+ZULIP_NOT_VERIFIED_MARK = "⁉"
+
 ALLOW_CHANGES_IN_REMOTE_SYSTEMS = env.bool("ALLOW_CHANGES_IN_REMOTE_SYSTEMS", False)
 
 SETTINGS_EXPORT = [

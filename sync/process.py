@@ -9,6 +9,7 @@ from unidecode import unidecode
 
 from organization.models import Team
 from people.models import Person, PersonEvent
+from sync.zulipapi import ZulipAPI
 
 logger = logging.getLogger()
 
@@ -255,3 +256,41 @@ def import_person(keydb, keyapi, forum, ldapdb, keycloak_id):
     )
 
     return person
+
+
+def make_zulip_email(person):
+    return f"{person.keycloak_id}@zulip.pirati.cz"
+
+
+def make_zulip_name(person):
+    if person.is_verified:
+        return person.display_name
+    return f"{person.display_name} {settings.ZULIP_NOT_VERIFIED_MARK}"
+
+
+def create_zulip_user(zapi, zdb, person):
+    """
+    Vytvoří uživatele v Zulipu
+    """
+    if person.zulip_id:
+        raise ValueError(f"Person {person} has Zulip account.")
+
+    email = make_zulip_email(person)
+    name = make_zulip_name(person)
+    zulip_id = zapi.create_user(email, name)
+
+    person.zulip_id = zulip_id
+    person.save_without_historical_record()
+
+    if not person.is_member_like:
+        zapi.update_user(zulip_id, role=ZulipAPI.GUEST)
+
+    if person.is_member_like:
+        stream_names = zapi.get_stream_names(settings.ZULIP_DEFAULT_STREAMS_MEMBER)
+        zapi.add_subscriptions(zulip_id, stream_names)
+
+    if person.is_supporter_like:
+        stream_names = zapi.get_stream_names(settings.ZULIP_DEFAULT_STREAMS_SUPPORTER)
+        zapi.add_subscriptions(zulip_id, stream_names)
+
+    return zulip_id

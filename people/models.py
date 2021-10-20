@@ -264,6 +264,7 @@ class Person(models.Model):
     lide_db_id = models.IntegerField(
         "ID v databázi Lidé", unique=True, null=True, blank=True
     )
+    zulip_id = models.IntegerField("Zulip ID", unique=True, null=True, blank=True)
 
     # info týkající členství
 
