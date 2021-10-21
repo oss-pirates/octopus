@@ -6,6 +6,8 @@ from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
+from people.search import related_person_search
+
 from .models import EmailTemplate, Notification
 
 BODY_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
@@ -44,8 +46,7 @@ class NotificationAdmin(admin.ModelAdmin):
         "recipient",
         "copy_recipient",
         "hidden_recipient",
-        "person",
-        "team",
+        "team__name",
     )
 
     fields = (
@@ -61,6 +62,13 @@ class NotificationAdmin(admin.ModelAdmin):
         "is_html",
         "mark",
     )
+
+    def get_search_results(self, request, queryset, search_term):
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
+        )
+        qs |= related_person_search(queryset.all(), search_term)
+        return qs, may_have_duplicates
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
