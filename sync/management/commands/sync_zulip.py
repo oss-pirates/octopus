@@ -1,0 +1,97 @@
+from django.core.management.base import BaseCommand
+
+from notifications.models import Notification
+from people.models import Person
+
+from ...process import make_zulip_email
+from ...utils import Timer
+from ...zulipapi import ZulipAPI
+from ...zulipdb import ZulipDB
+
+TRANSFER_MESSAGE = "Váš Zulip účet byl automaticky převeden na přihlašování přes Pirátskou identitu (místo emailu a hesla)."
+TRANSFER_SUBJECT = "Převod Zulip účtu na Pirátskou identitu"
+TRANSFER_EMAIL = """Váš Pirátský Zulip účet na zulip.pirati.cz byl automaticky převeden na přihlašování přes Pirátskou identitu (místo emailu a hesla).
+
+S pozdravem, Technický odbor, Piráti
+"""
+
+
+def get_keycloak_id(delivery_email):
+    return delivery_email.split("@")[0]
+
+
+def pair_sso_users_with_people(zulip_users, *, dry_run=False, printer=print):
+    data = {
+        get_keycloak_id(u.delivery_email): u
+        for u in zulip_users
+        if u.delivery_email.endswith("@zulip.pirati.cz")
+    }
+    for person in Person.objects.filter(zulip_id=None, keycloak_id__in=data.keys()):
+        user = data[person.keycloak_id]
+        person.zulip_id = user.id
+        if not dry_run:
+            person.save_without_historical_record()
+        printer(f" + set zulip_id {user.id:4d} for {person}")
+
+
+def transfer_users_to_sso(zulip_users, zdb, zapi, *, dry_run=False, printer=print):
+    data = {
+        u.delivery_email.lower(): u
+        for u in zulip_users
+        if not u.delivery_email.endswith("@zulip.pirati.cz")
+    }
+    for person in Person.objects.filter(
+        zulip_id=None, registration_email_clean__in=data.keys()
+    ):
+        user = data[person.registration_email_clean]
+        delivery_email = make_zulip_email(person)
+        person.zulip_id = user.id
+        if not dry_run:
+            zdb.update_delivery_email(user.id, delivery_email)
+            person.save_without_historical_record()
+            zapi.send_message_to_user(user.id, TRANSFER_MESSAGE)
+            email = Notification.objects.create(
+                subject=TRANSFER_SUBJECT,
+                body=TRANSFER_EMAIL,
+                recipient=person.registration_email,
+                person=person,
+            )
+            try:
+                email.send()
+            except:
+                pass
+        printer(f" + transfer to SSO zulip_id {user.id:4d} for {person}")
+
+
+class Command(BaseCommand):
+    help = "Synchronizuje uživatele Zulipu"
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--dry", action="store_true", help="Dry run without modyfying data."
+        )
+
+    def handle(self, *args, **options):
+        tim = Timer(self.stdout.write)
+        zdb = ZulipDB()
+        zapi = ZulipAPI()
+        users = zdb.select_users()
+
+        self.stdout.write("Spárování existujících SSO účtů s osobami...")
+        pair_sso_users_with_people(
+            users, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
+        self.stdout.write("Přesun identifikovatelných účtů na SSO...")
+        transfer_users_to_sso(
+            users, zdb, zapi, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
+        # TODO create users for all new members
+        # TODO update new members
+        # TODO update new supporters
+        # TODO handle ex members
+        # TODO handle ex supporters
+        # TODO sync names into zulip

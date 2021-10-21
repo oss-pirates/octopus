@@ -70,7 +70,6 @@ class Command(BaseCommand):
             if user.using_sso and user.person and user.person.is_member_like:
                 if user.role == ZulipDB.GUEST:
                     print(f"{user.id} , {user.full_name} , {user.delivery_email}")
-            continue
 
             if user.person:
                 print(
