@@ -121,6 +121,7 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 * `background_tasks` - různé úlohy na pozadí (úklid, odesílání emailů které selhaly, ...)
 * `send_payments_summary_notifications` - notifikace AO, KoKs a POS na členy po
   splatnosti
+* `sync_zulip` - synchronizace se Zulipem
 
 ### Téma pro admin
 
