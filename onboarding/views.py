@@ -22,9 +22,12 @@ from applications.models import (
 from organization.models import Team
 from people.models import EmailChangeRequest, Person
 from profiles.models import Profile
+from sync.process import create_zulip_user
+from sync.zulipapi import ZulipAPI
 
 from .forms import (
     ContactsForm,
+    CreateZulipUserForm,
     HomeTeamForm,
     MembershipApplicationForm,
     MembershipForm,
@@ -521,3 +524,31 @@ class MembershipApplicationPdfView(
 
     def get_pdf_filename(self):
         return f"prihlaska_pirati_{self.active_membership_application.id}.pdf"
+
+
+class SystemsView(LoginRequiredMixin, TemplateView):
+    template_name = "onboarding/systems.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.person.zulip_id is None:
+            context["has_zulip"] = False
+            context["create_zulip_user_form"] = CreateZulipUserForm()
+        else:
+            context["has_zulip"] = True
+        return context
+
+    def post(self, request, *args, **kwargs):
+        if "create_zulip_user" in request.POST:
+            form = CreateZulipUserForm(request.POST)
+            if form.is_valid():
+                if request.user.person.zulip_id is None:
+                    zapi = ZulipAPI()
+                    zulip_id = create_zulip_user(zapi, request.user.person)
+                    if zulip_id:
+                        messages.success(request, "Účet v Zulipu byl vytvořen.")
+                    else:
+                        messages.warning(
+                            request, "Vytvoření účtu v Zulipu se nezdařilo."
+                        )
+        return redirect("onboarding:systems")

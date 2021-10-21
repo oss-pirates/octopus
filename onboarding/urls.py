@@ -38,5 +38,6 @@ urlpatterns = [
         name="membership_application_pdf",
     ),
     path("clenstvi/", views.MembershipView.as_view(), name="membership"),
+    path("systemy/", views.SystemsView.as_view(), name="systems"),
     path("markdownx/", include("markdownx.urls")),
 ]

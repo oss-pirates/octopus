@@ -244,3 +244,9 @@ class MembershipApplicationForm(forms.ModelForm):
             self.fields["degree_after_name"].disabled = True
             if self.initial["birth_date"]:
                 self.fields["birth_date"].disabled = True
+
+
+class CreateZulipUserForm(forms.Form):
+    is_confirmed = forms.BooleanField(
+        label="žádám o vytvoření účtu v Zulipu", required=True
+    )

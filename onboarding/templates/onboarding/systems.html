@@ -1,0 +1,64 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Systémy a aplikace | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Systémy a aplikace</h1>
+
+<div class="content-block">
+  <p>Informace k nejčastěji používaným <a href="https://wiki.pirati.cz/to/technicke-systemy">technickým systémům a aplikacím</a>.</p>
+</div>
+
+<h2 class="head-alt-sm mt-10 mb-4">Fórum</h2>
+<div class="content-block">
+  <p><a href="https://forum.pirati.cz">Fórum</a> je obecná diskuzní platforma, která slouží členské základně k volné i řízené diskuzi a některým druhům jednání. <b>Většina fóra je otevřená</b> široké veřejnosti minimálně pro čtení.</p>
+  <p>Členové, registrovaní příznivci a další bytosti se na <a href="https://forum.pirati.cz">fórum</a> přihlašují stejným uživatelským jménem a heslem jako do <a href="#piratska-identita">Pirátské identity</a>.</p>
+</div>
+
+<h2 class="head-alt-sm mt-10 mb-4">Zulip</h2>
+<div class="content-block">
+  <p><a href="https://zulip.pirati.cz">Zulip</a> je <b>neveřejná</b> platforma pro přímý a skupinový chat formou otevřených či soukromých kanálů členěných do témat. Operativně na něm komunikují orgány, týmy a různé pracovní skupiny. Neslouží k oficiálním jednáním.<p>
+  <p><b>Členové a registrovaní příznivci mají volný přístup</b> do otevřených kanálů. <b>Ostatní bytosti</b> mají obvykle přístup <b>pouze jako hosté</b>. Hosté nevidí žádné kanály a konverzace, pokud je do konkrétního kanálu nepřidá nějaký člen.</p>
+  <p>Zulip lze používat v <a href="https://zulip.com/apps/">aplikacích pro počítače či mobilní telefony</a>. Nebo přes webové rozhraní na <a href="https://zulip.pirati.cz">zulip.pirati.cz</a></p>
+  <div class="card elevation-6 bg-grey-100">
+    <div class="card__body py-5">
+      {% if has_zulip %}
+        <p><i class="ico--checkbox-checked text-green-400 mr-1"></i> Máte účet v Zulipu. K přihlášení použijte Pirátskou identitu.</p>
+      {% else %}
+        <p><i class="ico--warning text-red-600 mr-1"></i> <span class="text-red-600">Pokud již máte účet v Zulipu, není propojen s vaší Pirátskou identitou.</span> Nevytvářejte nový, ale nastavte si v Zulipu váš regstrační email (viz <a href="{% url "onboarding:contacts" %}">kontakty</a>). Během několika minut dojde k propojení účtů. K přihlášení do Zulipu bude poté sloužit Pirátská identita.</p>
+        {% if not user.person.is_supporter_like and not user.person.is_member_like %}
+          <p>Nejste člen ani registrovaný příznivec. Účet si vytvořte, pouze pokud vám někdo řekl, že tak máte učinit (vedoucí týmu se kterým spolupracujete apod.).</p>
+        {% endif %}
+        <form class="mt-6" method="post">
+          {% csrf_token %}
+          <div class="grid grid-cols-3 gap-4 row-gap-6 my-4 md:w-3/5">
+            {% include "onboarding/_form_field.html" with field=create_zulip_user_form.is_confirmed %}
+            <div>
+              <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none text-sm" name="create_zulip_user">
+                <div class="btn__body">vytvořit nový účet</div>
+              </button>
+            </div>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<h2 class="head-alt-sm mt-10 mb-4">Helios</h2>
+<div class="content-block">
+  <p><a href="https://helios.pirati.cz">Helios</a> je systém pro tajné, ale ověřitelné hlasování přes internet.<p>
+</div>
+
+<h2 class="head-alt-sm mt-10 mb-4">Mrak</h2>
+<div class="content-block">
+  <p><a href="https://mrak.pirati.cz">Mrak</a> je otevřený webový nástroj pro hostování souborů, kalendářů, anket, editaci dokumentů, aj.<p>
+</div>
+
+<h2 class="head-alt-sm mt-10 mb-4" id="piratska-identita">Pirátská identita</h2>
+<div class="content-block">
+  <p><a href="https://auth.pirati.cz">Pirátská identita</a>, někdy taky <i>Keycloak</i> nebo <i>SSO</i>, je centrální přihlašovací systém pro ostatní pirátské aplikace. Každá bytost tam má svůj uživatelský účet.<p>
+</div>
+
+{% endblock %}

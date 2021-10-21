@@ -268,7 +268,7 @@ def make_zulip_name(person):
     return f"{person.display_name} {settings.ZULIP_NOT_VERIFIED_MARK}"
 
 
-def create_zulip_user(zapi, zdb, person):
+def create_zulip_user(zapi, person):
     """
     Vytvoří uživatele v Zulipu
     """
@@ -278,6 +278,9 @@ def create_zulip_user(zapi, zdb, person):
     email = make_zulip_email(person)
     name = make_zulip_name(person)
     zulip_id = zapi.create_user(email, name)
+
+    if zapi.dry_run:
+        return None
 
     person.zulip_id = zulip_id
     person.save_without_historical_record()
