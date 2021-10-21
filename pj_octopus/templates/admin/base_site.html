@@ -37,3 +37,12 @@
 {% endblock %}
 
 {% block content_subtitle %}{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+{% if settings.OCTOPUS_ENV == "prod" and settings.OCTOPUS_MATOMO_ID %}
+  <!-- Matomo Image Tracker-->
+  <img referrerpolicy="no-referrer-when-downgrade" src="https://matomo.pirati.cz/matomo.php?idsite={{ settings.OCTOPUS_MATOMO_ID }}&amp;rec=1" style="border:0" alt="" />
+  <!-- End Matomo -->
+{% endif %}
+{% endblock %}

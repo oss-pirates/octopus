@@ -75,6 +75,7 @@ Různé:
 | `ALLOW_CHANGES_IN_REMOTE_SYSTEMS` | False | může provádět změny ve vzdálených systémech? Keycloak, Forum, ... |
 | `FIO_TOKEN` | | Fio API token k účtu členských příspěvků |
 | `BANNED_REGISTRATION_EMAILS`| pirati.cz | zakázané domény pro registrační emaily (více hodnot oddělených čárkami) |
+| `OCTOPUS_MATOMO_ID` | | Matomo ID pro Chobotnici |
 | `ONBOARDING_MATOMO_ID` | | Matomo ID pro nalodění |
 | `DIRECTORY_MATOMO_ID` | | Matomo ID pro adresář |
 | `OCTOPUS_URL` | https://chobotnice.pirati.cz | URL kde běží chobotnice |
