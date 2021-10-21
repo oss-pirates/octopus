@@ -199,7 +199,7 @@ person_row_permissions = (
     ("is_supporter_banned_alt",     R,  R,  R,  R,  R,  R),
     ("is_verified",                 R,  R,  R,  R,  R,  R),
     ("keycloak_id",                 _,  W,  _,  _,  _,  _),
-    ("keycloak_id_link",            R,  R,  _,  _,  _,  _),
+    ("keycloak_id_link",            _,  R,  _,  _,  _,  _),
     ("knowledge",                   R,  R,  R,  R,  R,  R),
     ("last_payment",                R,  W,  R,  R,  R,  R),
     ("next_payment",                R,  W,  R,  R,  R,  R),
@@ -223,6 +223,7 @@ person_row_permissions = (
     ("sms_notifications",           R,  R,  W,  R,  R,  R),
     ("team_info",                   R,  R,  R,  R,  R,  R),
     ("username",                    R,  W,  W,  R,  R,  R),
+    ("zulip_id",                    _,  R,  _,  _,  _,  _),
 )
 
 person_event_row_persmissions = (

@@ -183,6 +183,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "forum_link",
                     "keycloak_id",
                     "keycloak_id_link",
+                    "zulip_id",
                     "system_tags",
                 ),
             },
