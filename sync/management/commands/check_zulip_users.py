@@ -47,35 +47,38 @@ class Command(BaseCommand):
             zdb = ZulipDB()
         users = zdb.select_users()
 
+        people = Person.objects.all()
+
         for user in users:
             user.person = None
             user.using_sso = False
 
             try:
-                user.person = Person.objects.get(zulip_id=user.id)
+                user.person = next(p for p in people if p.zulip_id == user.id)
                 user.using_sso = True
                 continue
-            except Person.DoesNotExist:
+            except StopIteration:
                 pass
 
             try:
                 keycloak_id = user.delivery_email.split("@")[0]
-                user.person = Person.objects.get(keycloak_id=keycloak_id)
+                user.person = next(p for p in people if p.keycloak_id == keycloak_id)
                 user.using_sso = True
                 continue
-            except Person.DoesNotExist:
+            except StopIteration:
                 pass
 
             try:
-                user.person = Person.objects.get(
-                    registration_email__iexact=user.delivery_email
+                delivery_email = user.delivery_email.lower()
+                user.person = next(
+                    p for p in people if p.registration_email_clean == delivery_email
                 )
                 continue
-            except Person.DoesNotExist:
+            except StopIteration:
                 pass
 
         print(
-            "zulip id, aktivní, sso účet, email, jméno, role, status, username, pozvánky, poslední login"
+            "zulip id, octo zulip id, aktivní, sso účet, email, jméno, role, status, username, pozvánky, poslední login"
         )
 
         for user in users:
@@ -93,6 +96,7 @@ class Command(BaseCommand):
                     ",".join(
                         (
                             str(user.id),
+                            str(user.person.zulip_id or ""),
                             ane(user.is_active),
                             ane(user.using_sso),
                             user.delivery_email,
@@ -110,6 +114,7 @@ class Command(BaseCommand):
                     ",".join(
                         (
                             str(user.id),
+                            "",
                             ane(user.is_active),
                             ane(user.using_sso),
                             user.delivery_email,
