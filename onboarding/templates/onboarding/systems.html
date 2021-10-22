@@ -26,7 +26,7 @@
       {% if has_zulip %}
         <p><i class="ico--checkbox-checked text-green-400 mr-1"></i> Máte účet v Zulipu. K přihlášení použijte Pirátskou identitu.</p>
       {% else %}
-        <p><i class="ico--warning text-red-600 mr-1"></i> <span class="text-red-600">Pokud již máte účet v Zulipu, není propojen s vaší Pirátskou identitou.</span> Nevytvářejte nový, ale nastavte si v Zulipu váš regstrační email (viz <a href="{% url "onboarding:contacts" %}">kontakty</a>). Během několika minut dojde k propojení účtů. K přihlášení do Zulipu bude poté sloužit Pirátská identita.</p>
+        <p><i class="ico--warning text-red-600 mr-1"></i> <span class="text-red-600">Pokud již máte účet v Zulipu, není propojen s vaší Pirátskou identitou.</span> Nevytvářejte nový, ale nastavte si v Zulipu váš registrační email (viz <a href="{% url "onboarding:contacts" %}">kontakty</a>). Během několika minut dojde k propojení účtů. K přihlášení do Zulipu bude poté sloužit Pirátská identita.</p>
         {% if not user.person.is_supporter_like and not user.person.is_member_like %}
           <p>Nejste člen ani registrovaný příznivec. Účet si vytvořte, pouze pokud vám někdo řekl, že tak máte učinit (vedoucí týmu se kterým spolupracujete apod.).</p>
         {% endif %}

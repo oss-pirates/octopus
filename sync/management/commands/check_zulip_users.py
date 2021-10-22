@@ -47,6 +47,13 @@ class Command(BaseCommand):
             user.using_sso = False
 
             try:
+                user.person = Person.objects.get(zulip_id=user.id)
+                user.using_sso = True
+                continue
+            except Person.DoesNotExist:
+                pass
+
+            try:
                 keycloak_id = user.delivery_email.split("@")[0]
                 user.person = Person.objects.get(keycloak_id=keycloak_id)
                 user.using_sso = True
@@ -67,9 +74,14 @@ class Command(BaseCommand):
         )
 
         for user in users:
-            if user.using_sso and user.person and user.person.is_member_like:
-                if user.role == ZulipDB.GUEST:
-                    print(f"{user.id} , {user.full_name} , {user.delivery_email}")
+            if (
+                user.using_sso
+                and user.person
+                and (user.person.is_member_like or user.person.is_supporter_like)
+            ):
+                # if user.role == ZulipDB.GUEST:
+                #     print(f"{user.id} , {user.full_name} , {user.delivery_email}")
+                continue
 
             if user.person:
                 print(

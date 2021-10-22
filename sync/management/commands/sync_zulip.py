@@ -63,6 +63,27 @@ def transfer_users_to_sso(zulip_users, zdb, zapi, *, dry_run=False, printer=prin
         printer(f" + transfer to SSO zulip_id {user.id:4d} for {person}")
 
 
+def sync_emails_to_zulip(zulip_users, zdb, *, dry_run=False, printer=print):
+    zulip_data = {(u.id, u.delivery_email) for u in zulip_users}
+    oct_data = {
+        (p.zulip_id, make_zulip_email(p)) for p in Person.objects.exclude(zulip_id=None)
+    }
+    diff = zulip_data - oct_data
+
+    oct_dict = dict(oct_data)
+
+    for zulip_id, email in diff:
+        new_email = oct_dict.get(zulip_id)
+
+        if not new_email:
+            continue
+
+        if not dry_run:
+            zdb.update_delivery_email(zulip_id, new_email)
+
+        printer(f" + {zulip_id:5d}: {email} -> {new_email}")
+
+
 class Command(BaseCommand):
     help = "Synchronizuje uživatele Zulipu"
 
@@ -86,6 +107,12 @@ class Command(BaseCommand):
         self.stdout.write("Přesun identifikovatelných účtů na SSO...")
         transfer_users_to_sso(
             users, zdb, zapi, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
+        self.stdout.write("Sync emailů do Zulipu...")
+        sync_emails_to_zulip(
+            users, zdb, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()
 
