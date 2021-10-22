@@ -13,7 +13,9 @@ from ...zulipdb import ZulipDB
 
 TRANSFER_MESSAGE = "Váš Zulip účet byl automaticky převeden na přihlašování přes Pirátskou identitu (místo emailu a hesla)."
 TRANSFER_SUBJECT = "Převod Zulip účtu na Pirátskou identitu"
-TRANSFER_EMAIL = """Váš Pirátský Zulip účet na zulip.pirati.cz byl automaticky převeden na přihlašování přes Pirátskou identitu (místo emailu a hesla).
+TRANSFER_EMAIL = """Dobrý den,
+
+Váš Pirátský Zulip účet na zulip.pirati.cz byl automaticky převeden na přihlašování přes Pirátskou identitu (místo emailu a hesla).
 
 S pozdravem, Technický odbor, Piráti
 """
