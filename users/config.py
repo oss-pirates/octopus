@@ -382,6 +382,7 @@ GROUPS = {
                     "transfer_person",
                     "add_team",
                     "can_pair_payments",
+                    "approve_display_name",
                 ]
             ),
             table_column=COL_AO,

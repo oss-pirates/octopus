@@ -37,6 +37,14 @@ class ColoredStatusMixin:
         )
 
 
+def bool_icon(value):
+    if value is True:
+        file = static("admin/img/icon-yes.svg")
+    else:
+        file = static("admin/img/icon-no.svg")
+    return mark_safe(f'<img src="{file}" alt="{bool(value)}">')
+
+
 def bool_icon_alt(value):
     if value is True:
         file = static("admin/img/icon-yes-orange.svg")

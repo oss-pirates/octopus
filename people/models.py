@@ -352,6 +352,7 @@ class Person(models.Model):
             Coalesce("display_first_name", "official_first_name"),
             "id",
         )
+        permissions = [("approve_display_name", "Může schválit zobrazované jméno")]
 
     def __str__(self):
         identifier = self.username or self.registration_email

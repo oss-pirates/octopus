@@ -257,7 +257,14 @@ BANNED_REGISTRATION_EMAILS = env.list(
 )
 
 # setřídění aplikací a modelů na úvodní stránce
-OCTOPUS_APPS_ORDER = ["people", "organization", "applications", "payments"]
+OCTOPUS_APPS_ORDER = [
+    "people",
+    "organization",
+    "applications",
+    "payments",
+    "notifications",
+    "octopus",
+]
 OCTOPUS_APP_MODELS_ORDER = {
     "people": ["Person", "MemberProxy", "SupporterProxy", "PersonEvent"],
     "applications": [

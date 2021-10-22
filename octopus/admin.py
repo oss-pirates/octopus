@@ -12,6 +12,7 @@ from applications.views import (
     VerificationApplicationProcessView,
 )
 from payments.views import PaymentPairingView, PaymentReturnView
+from people.models import Person
 from people.views import (
     PersonActionsView,
     PersonApplicationsView,
@@ -58,7 +59,14 @@ class OctopusAdminSite(AdminSite):
 
     def index(self, request, extra_context=None):
         extra_context = extra_context or {}
+
         extra_context["news"] = News.objects.filter(show_on_dashboard=True)
+
+        if request.user.has_perm("people.approve_display_name"):
+            extra_context["display_names_for_approval"] = Person.objects.filter(
+                is_display_name_approved=False
+            ).exclude(display_first_name=None, display_last_name=None)
+
         return super().index(request, extra_context)
 
     def make_url(self, url, view_class, name):

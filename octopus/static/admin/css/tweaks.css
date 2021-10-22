@@ -48,13 +48,34 @@ fieldset.module {
 /* Dashboard                                                                */
 
 .dashboard #content {
-    width: 400px;
+    width: 100%;
+    margin-right: 0 !important;
 }
-#content-main {
+.dashboard #content-main {
+    width: 300px;
+    float: left;
+    margin-right: 40px;
 }
-#content-related {
+.dashboard #content-middle {
+    width: 450px;
+    float: left;
+    margin-right: 40px;
+}
+.dashboard #content-related {
     width: 500px;
-    margin-right: -540px;
+    float: left;
+}
+.dashboard #content-middle .module table {
+    width: 100%;
+}
+.dashboard #content-middle .module h2 {
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--hairline-color);
+    font-size: 14px;
+    color: var(--body-fg);
+}
+.dashboard #content-middle .module table th {
+    width: auto;
 }
 .dashboard-news tr {
     background: inherit;
