@@ -36,11 +36,21 @@
   <h2 class="head-alt-sm mt-10 mb-4">zobrazované jméno</h2>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
-      <p>Pokud máte více jmen nebo více příjmení, ale obvykle je všechny nepoužíváte, zvolte si, jakým jménem a příjmením budete neformálně vystupovat. Jinak ponechte prázdné.</p>
+      <p>Pokud běžně nepoužíváte úřední jméno, zvolte si, jakým jménem budete neformálně vystupovat.</p>
+      <p>Zobrazované jméno se začne používat až po schválení administrativním odborem.</p>
     </div>
     <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
       {% include "onboarding/_form_field_half.html" with field=form.display_first_name %}
       {% include "onboarding/_form_field_half.html" with field=form.display_last_name %}
+      {% if form.display_first_name.value or form.display_last_name.value %}
+        <div class="col-span-2">
+          {% if user.person.is_display_name_approved %}
+            <p><i class="ico--checkbox-checked text-blue-300 align-bottom mr-1"></i> schváleno administrativním odborem</p>
+          {% else %}
+            <p><i class="ico--checkbox-unchecked text-grey-200 align-bottom mr-1"></i> čeká se na schválení administrativním odborem</p>
+          {% endif %}
+        </div>
+      {% endif %}
     </div>
   </div>
 
