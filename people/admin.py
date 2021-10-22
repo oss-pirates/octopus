@@ -100,6 +100,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "degree_after_name",
                     "display_first_name",
                     "display_last_name",
+                    "is_display_name_approved",
                 )
             },
         ),

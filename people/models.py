@@ -163,6 +163,9 @@ class Person(models.Model):
     display_last_name = models.CharField(
         "zobrazovaná příjmení", max_length=255, null=True, blank=True
     )
+    is_display_name_approved = models.BooleanField(
+        "zobrazované jméno schváleno", default=False
+    )
     degree_before_name = models.CharField(
         "tituly před jménem", max_length=255, null=True, blank=True
     )
@@ -390,6 +393,16 @@ class Person(models.Model):
         ):
             self.contact_address_is_same = True
 
+        if (
+            self.display_first_name == self.official_first_name
+            and self.display_last_name == self.official_last_name
+        ):
+            self.display_first_name = None
+            self.display_last_name = None
+
+        if not self.display_first_name and not self.display_last_name:
+            self.is_display_name_approved = False
+
         self._update_related_user()
         super().save(*args, **kwargs)
 
@@ -403,8 +416,13 @@ class Person(models.Model):
     def _update_related_user(self):
         user = self.user_set.first()
         if user:
-            first_name = self.display_first_name or self.official_first_name
-            last_name = self.display_last_name or self.official_last_name
+            if self.is_display_name_approved:
+                first_name = self.display_first_name or self.official_first_name
+                last_name = self.display_last_name or self.official_last_name
+            else:
+                first_name = self.official_first_name
+                last_name = self.official_last_name
+
             changed = False
             if first_name and user.first_name != first_name:
                 user.first_name = first_name
@@ -420,9 +438,11 @@ class Person(models.Model):
         """
         Uživatelem preferované jméno pro zobrazení na systémech strany. Bez titulů.
         """
-        display = [self.display_first_name, self.display_last_name]
-        official = [self.official_first_name, self.official_last_name]
-        return make_name(display) or make_name(official) or f"bezejmenný {self.id}"
+        display = make_name([self.display_first_name, self.display_last_name])
+        official = make_name([self.official_first_name, self.official_last_name])
+        if self.is_display_name_approved:
+            return display or official or f"bezejmenný {self.id}"
+        return official or f"bezejmenný {self.id}"
 
     @property
     def official_name(self):

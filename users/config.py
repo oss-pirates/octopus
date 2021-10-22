@@ -193,6 +193,7 @@ person_row_permissions = (
     ("gender",                      R,  R,  W,  R,  _,  _),
     ("has_nda",                     R,  R,  W,  R,  R,  R),
     ("history_change_reason",       _,  W,  W,  _,  W,  W),
+    ("is_display_name_approved",    R,  R,  W,  R,  R,  R),
     ("is_membership_banned",        R,  R,  R,  R,  R,  R),
     ("is_membership_banned_alt",    R,  R,  R,  R,  R,  R),
     ("is_supporter_banned",         R,  R,  R,  R,  R,  R),
