@@ -227,6 +227,7 @@ class PersonalDetailsView(
     def form_valid(self, form):
         result = super().form_valid(form)
         messages.success(self.request, "Osobní údaje byly uloženy.")
+
         if (
             form.cleaned_data["display_first_name"]
             == form.cleaned_data["official_first_name"]
@@ -235,6 +236,14 @@ class PersonalDetailsView(
         ):
             msg = "Zadali jste zobrazované jméno stejné jako úřední. Zvolte si zobrazované jméno jen pokud se liší od úředního."
             messages.warning(self.request, msg)
+
+        if (
+            "display_first_name" in form.changed_data
+            or "display_last_name" in form.changed_data
+        ):
+            self.request.user.person.is_display_name_approved = False
+            self.request.user.person.save()
+
         return result
 
 

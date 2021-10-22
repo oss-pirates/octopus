@@ -34,8 +34,8 @@
         {% for person in display_names_for_approval %}
           <tr>
             <td>{{ person.is_verified|bool_icon }}</td>
-            <td><a href="{% url "admin:people_person_change" object_id=person.id %}">{{ person.official_first_name }} {{ person.official_last_name }}</a></td>
-            <td><a href="{% url "admin:people_person_change" object_id=person.id %}">{{ person.display_first_name }} {{ person.display_last_name }}</a></td>
+            <td><a href="{% url "admin:people_person_change" object_id=person.id %}">{{ person.official_first_name|default:"" }} {{ person.official_last_name|default:"" }}</a></td>
+            <td><a href="{% url "admin:people_person_change" object_id=person.id %}">{{ person.display_first_name|default:"" }} {{ person.display_last_name|default:"" }}</a></td>
           </tr>
         {% endfor %}
       </table>

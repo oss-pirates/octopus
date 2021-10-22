@@ -93,6 +93,18 @@ class PersonalDetailsForm(forms.ModelForm):
             if self.initial["citizenship"]:
                 self.fields["citizenship"].disabled = True
 
+    def clean(self):
+        cleaned_data = super().clean()
+        display_first_name = cleaned_data.get("display_first_name")
+        display_last_name = cleaned_data.get("display_last_name")
+
+        if (display_first_name and not display_last_name) or (
+            not display_first_name and display_last_name
+        ):
+            msg = "Zadejte zobrazované jméno i příjmení, nebo ani jedno."
+            self.add_error("display_first_name", msg)
+            self.add_error("display_last_name", msg)
+
 
 class ContactsForm(forms.ModelForm):
     new_contact_email = forms.EmailField(label="Kontaktní email", required=False)
