@@ -507,7 +507,10 @@ class MembershipApplicationView(
 
 
 class MembershipApplicationPdfView(
-    WeasyTemplateResponseMixin, ActiveMembershipApplicationMixin, TemplateView
+    LoginRequiredMixin,
+    WeasyTemplateResponseMixin,
+    ActiveMembershipApplicationMixin,
+    TemplateView,
 ):
     template_name = "applications/membership_application_pdf.html"
 
