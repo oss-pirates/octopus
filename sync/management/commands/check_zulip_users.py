@@ -1,4 +1,7 @@
+import warnings
+
 from django.core.management.base import BaseCommand
+from sqlalchemy import exc as sa_exc
 
 from people.models import Person
 
@@ -39,7 +42,9 @@ class Command(BaseCommand):
     help = "Analyzuje uživatele Zulipu"
 
     def handle(self, *args, **options):
-        zdb = ZulipDB()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=sa_exc.SAWarning)
+            zdb = ZulipDB()
         users = zdb.select_users()
 
         for user in users:

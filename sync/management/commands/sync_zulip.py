@@ -1,4 +1,7 @@
+import warnings
+
 from django.core.management.base import BaseCommand
+from sqlalchemy import exc as sa_exc
 
 from notifications.models import Notification
 from people.models import Person
@@ -94,7 +97,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         tim = Timer(self.stdout.write)
-        zdb = ZulipDB()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=sa_exc.SAWarning)
+            zdb = ZulipDB()
         zapi = ZulipAPI()
         users = zdb.select_users()
 
