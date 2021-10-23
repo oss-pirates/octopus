@@ -6,7 +6,7 @@ from sqlalchemy import exc as sa_exc
 from notifications.models import Notification
 from people.models import Person
 
-from ...process import make_zulip_email
+from ...process import make_zulip_email, make_zulip_name
 from ...utils import Timer
 from ...zulipapi import ZulipAPI
 from ...zulipdb import ZulipDB
@@ -89,6 +89,27 @@ def sync_emails_to_zulip(zulip_users, zdb, *, dry_run=False, printer=print):
         printer(f" + {zulip_id:5d}: {email} -> {new_email}")
 
 
+def sync_names_to_zulip(zulip_users, zapi, *, dry_run=False, printer=print):
+    zulip_data = {(u.id, u.full_name) for u in zulip_users}
+    oct_data = {
+        (p.zulip_id, make_zulip_name(p)) for p in Person.objects.exclude(zulip_id=None)
+    }
+    diff = zulip_data - oct_data
+
+    oct_dict = dict(oct_data)
+
+    for zulip_id, name in diff:
+        new_name = oct_dict.get(zulip_id)
+
+        if not new_name:
+            continue
+
+        if not dry_run:
+            zapi.update_user(zulip_id, full_name=new_name)
+
+        printer(f" + {zulip_id:5d}: {name} -> {new_name}")
+
+
 class Command(BaseCommand):
     help = "Synchronizuje uživatele Zulipu"
 
@@ -123,9 +144,14 @@ class Command(BaseCommand):
         )
         tim.print_elapsed()
 
+        self.stdout.write("Sync jmen do Zulipu...")
+        sync_names_to_zulip(
+            users, zapi, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
         # TODO create users for all new members
         # TODO update new members
         # TODO update new supporters
         # TODO handle ex members
         # TODO handle ex supporters
-        # TODO sync names into zulip
