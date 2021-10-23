@@ -1,3 +1,6 @@
+{% if team.vap_ready %}
+Máte <b>{{ team.vap_ready }}</b> {% if team.vap_ready == 1 %}žádost{% elif team.vap_ready < 5 %}žádosti{% else %}žádostí{% endif %} ověření totožnosti k vyřešení ihned (nesouvisí s novou žádostí o členství nebo registraci příznivce).<br><br>
+{% endif %}
 <table cellpadding="3" cellspacing="0" border="1">
   <tr>
     <th>žádosti \ za období</th>

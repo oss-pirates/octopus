@@ -54,6 +54,30 @@ def vap_count(since=None):
     return Count("verificationapplication", distinct=True, filter=filter)
 
 
+def vap_ready_count():
+    ready_ids = (
+        VerificationApplication.objects.filter(status=VerificationApplication.NEW)
+        .annotate(
+            new_membership_applications_count=Count(
+                "person__membershipapplication",
+                distinct=True,
+                filter=Q(
+                    person__membershipapplication__status=MembershipApplication.NEW
+                ),
+            ),
+            new_supporter_applications_count=Count(
+                "person__supporterapplication",
+                distinct=True,
+                filter=Q(person__supporterapplication__status=SupporterApplication.NEW),
+            ),
+        )
+        .filter(new_membership_applications_count=0, new_supporter_applications_count=0)
+        .values_list("id", flat=True)
+    )
+    filter = Q(verificationapplication__id__in=ready_ids)
+    return Count("verificationapplication", distinct=True, filter=filter)
+
+
 def filter_region_teams(region, teams):
     region_teams = [t for t in teams if t == region]
     region_teams += [t for t in teams if t.parent == region]
@@ -142,6 +166,7 @@ class Command(BaseCommand):
                 vap_half=vap_count(half_year_ago),
                 vap_year=vap_count(year_ago),
                 vap_total=vap_count(),
+                vap_ready=vap_ready_count(),
             )
             .exclude(map_total=0, sap_total=0, vap_total=0)
             .select_related("parent")
