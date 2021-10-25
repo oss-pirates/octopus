@@ -110,6 +110,20 @@ def sync_names_to_zulip(zulip_users, zapi, *, dry_run=False, printer=print):
         printer(f" + {zulip_id:5d}: {name} -> {new_name}")
 
 
+def sync_roles_to_zulip(zulip_users, zapi, *, dry_run=False, printer=print):
+    guest_ids = [u.id for u in zulip_users if u.role == ZulipAPI.GUEST]
+
+    for person in Person.objects.members_like().filter(zulip_id__in=guest_ids):
+        if not dry_run:
+            zapi.update_user(person.zulip_id, role=ZulipAPI.MEMBER)
+        printer(f" + set 'member' for member {person}")
+
+    for person in Person.objects.supporters_like().filter(zulip_id__in=guest_ids):
+        if not dry_run:
+            zapi.update_user(person.zulip_id, role=ZulipAPI.MEMBER)
+        printer(f" + set 'member' for supporter {person}")
+
+
 class Command(BaseCommand):
     help = "Synchronizuje uživatele Zulipu"
 
@@ -150,8 +164,8 @@ class Command(BaseCommand):
         )
         tim.print_elapsed()
 
-        # TODO create users for all new members
-        # TODO update new members
-        # TODO update new supporters
-        # TODO handle ex members
-        # TODO handle ex supporters
+        self.stdout.write("Sync rolí do Zulipu...")
+        sync_roles_to_zulip(
+            users, zapi, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
