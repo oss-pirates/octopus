@@ -22,6 +22,9 @@
         <li>
           Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
         </li>
+        <li>
+          Vytvořit si Zulip účet na stránce <a href="{% url "onboarding:systems" %}">systémy</a>.
+        </li>
       </ul>
     {% elif user.person.is_supporter_like %}
       <p>Jako registrovaný/á příznivec/kyně zde můžete:</p>
@@ -37,6 +40,9 @@
         </li>
         <li>
           Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
+        </li>
+        <li>
+          Vytvořit si Zulip účet na stránce <a href="{% url "onboarding:systems" %}">systémy</a>.
         </li>
       </ul>
     {% else %}
@@ -54,12 +60,15 @@
         <li>
           Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
         </li>
+        <li>
+          Vytvořit si Zulip účet na stránce <a href="{% url "onboarding:systems" %}">systémy</a>.
+        </li>
       </ul>
     {% endif %}
 
   {% else %}
     <p>Můžete zde zažádat o ověření totožnosti nebo podat žádost stát se registrovaným příznivcem či členem Pirátů.</p>
-    <p>Později zde budete moci spravovat své osobní informace a veřejné profily.</p>
+    <p>Dále zde můžete spravovat své osobní informace, kontaktní údaje, veřejné profily, a další...</p>
 
     <p class="py-8"><a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}"><span class="btn__body">Přihlásit se Pirátskou identitou</span></a></p>
 
