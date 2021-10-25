@@ -285,7 +285,7 @@ def create_zulip_user(zapi, person):
     person.zulip_id = zulip_id
     person.save_without_historical_record()
 
-    if not person.is_member_like:
+    if not (person.is_member_like or person.is_supporter_like):
         zapi.update_user(zulip_id, role=ZulipAPI.GUEST)
 
     if person.is_member_like:
