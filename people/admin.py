@@ -13,6 +13,7 @@ from sync.keycloakapi import KeycloakAPI
 
 from .filters import (
     DistrictListFilter,
+    HasZulipListFilter,
     MemberProblemTagListFilter,
     MemberStatusListFilter,
     PersonEventSyncEventsFilter,
@@ -71,6 +72,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "has_nda",
         "can_be_contacted",
         ProblemTagListFilter,
+        HasZulipListFilter,
     )
 
     fieldsets = (

@@ -161,3 +161,21 @@ class SupporterProblemTagListFilter(ProblemTagListFilter):
                 ),
             )
         ).filter(count__gt=0)
+
+
+class HasZulipListFilter(admin.SimpleListFilter):
+    title = "má účet v Zulipu"
+    parameter_name = "has_zulip"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Ano"),
+            ("no", "Ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.exclude(zulip_id=None)
+        if self.value() == "no":
+            return queryset.filter(zulip_id=None)
+        return queryset
