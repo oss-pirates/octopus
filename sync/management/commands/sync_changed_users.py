@@ -5,6 +5,7 @@ from ...keycloakapi import KeycloakAPI
 from ...keycloakdb import KeycloakDB
 from ...ldapdb import LdapDB
 from ...process import (
+    fix_wrong_usernames,
     sync_names_to_keycloak,
     sync_passwords_from_ldap_to_forum,
     sync_registration_emails_from_keycloak,
@@ -49,5 +50,11 @@ class Command(BaseCommand):
         self.stdout.write("Sync jmen do Keycloaku...")
         sync_names_to_keycloak(
             keyapi, keydb, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
+        self.stdout.write("Fix chybných username...")
+        fix_wrong_usernames(
+            keyapi, forum, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()

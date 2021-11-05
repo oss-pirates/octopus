@@ -7,9 +7,12 @@ from django.conf import settings
 from django.db.models.functions import Coalesce
 from unidecode import unidecode
 
+from notifications.models import Notification
 from organization.models import Team
 from people.models import Person, PersonEvent
-from sync.zulipapi import ZulipAPI
+
+from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
+from .zulipapi import ZulipAPI
 
 logger = logging.getLogger()
 
@@ -297,3 +300,54 @@ def create_zulip_user(zapi, person):
         zapi.add_subscriptions(zulip_id, stream_names)
 
     return zulip_id
+
+
+def username_gen(email):
+    m = re.match(r"(.+)@(.+)\.", email)
+    prefix = m.group(1)
+    suffix = m.group(2)
+    yield prefix
+    yield f"{prefix}.{suffix}"
+
+
+def is_username_available(username, keyapi, forum):
+    return keyapi.is_username_available(username) and forum.is_username_available(
+        username
+    )
+
+
+def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
+    for person in Person.objects.filter(username__contains="@"):
+        printer(f" . fixing {person.keycloak_id} {person.username}")
+
+        for username in username_gen(person.username):
+            if is_username_available(username, keyapi, forum):
+                new_username = username
+                printer(f"   + available: {username}")
+                break
+            else:
+                printer(f"   - not avai.: {username}")
+        else:
+            printer(f"   . skipping not available usernames")
+            continue
+
+        body = FIX_USERNAME_EMAIL_BODY.format(person.username, new_username)
+        if not dry_run:
+            person.username = new_username
+            person._change_reason = "auto fix znaku '@' v username"
+            person.save()
+            keyapi.update_username(person.keycloak_id, new_username)
+            forum.update_username(person.forum_id, new_username)
+
+            email = Notification.objects.create(
+                subject=FIX_USERNAME_EMAIL_SUBJECT,
+                body=body,
+                recipient=person.registration_email,
+                person=person,
+            )
+            try:
+                email.send()
+            except:
+                pass
+
+            printer(f"   + changed username to {new_username}")
