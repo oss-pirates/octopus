@@ -1,6 +1,6 @@
 from django.conf import settings
 from sqlalchemy import MetaData, create_engine
-from sqlalchemy.sql import insert, select, update
+from sqlalchemy.sql import delete, insert, select, update
 
 from .utils import ExecuteMixin, skip_on_dry_run
 
@@ -204,6 +204,22 @@ class ForumDB(ExecuteMixin):
         statement = select(self.phpbb_groups)
         return [self.to_namespace(g) for g in self.fetchall(statement)]
 
+    def select_supporters(self):
+        statement = (
+            select(self.phpbb_user_group.c.user_id.distinct())
+            .where(
+                self.phpbb_groups.c.group_name.like("RegP %"),
+                self.phpbb_user_group.c.user_pending == 0,
+            )
+            .select_from(
+                self.phpbb_user_group.join(
+                    self.phpbb_groups,
+                    self.phpbb_user_group.c.group_id == self.phpbb_groups.c.group_id,
+                )
+            )
+        )
+        return [row[0] for row in self.fetchall(statement)]
+
     def select_group_members(self, group_id):
         statement = select(self.phpbb_user_group.c.user_id).where(
             self.phpbb_user_group.c.group_id == group_id,
@@ -279,11 +295,15 @@ class ForumDB(ExecuteMixin):
         self.execute(statement)
 
     @skip_on_dry_run
+    def insert_user_group(self, user_id, group_id):
+        data = {"group_id": group_id, "user_id": user_id, "user_pending": 0}
+        statement = insert(self.phpbb_user_group).values(**data)
+        self.execute(statement)
+
+    @skip_on_dry_run
     def insert_default_groups(self, user_id):
         for group_id in DEFAULT_GROUPS:
-            data = {"group_id": group_id, "user_id": user_id, "user_pending": 0}
-            statement = insert(self.phpbb_user_group).values(**data)
-            self.execute(statement)
+            self.insert_user_group(user_id, group_id)
 
     @skip_on_dry_run
     def create_user(self, username, email, password, reg_date):
@@ -292,3 +312,11 @@ class ForumDB(ExecuteMixin):
         self.insert_default_profile(user.user_id)
         self.insert_default_groups(user.user_id)
         return user
+
+    @skip_on_dry_run
+    def delete_user_group(self, user_id, group_id):
+        statement = delete(self.phpbb_user_group).where(
+            self.phpbb_user_group.c.user_id == user_id,
+            self.phpbb_user_group.c.group_id == group_id,
+        )
+        self.execute(statement)
