@@ -267,4 +267,6 @@ class TeamMembership(models.Model):
 
     @admin.display(description="pozastaveno", ordering="is_suspended")
     def is_suspended_alt(self):
-        return bool_icon_alt(self.is_suspended)
+        if self.team.type_config.suspendable:
+            return bool_icon_alt(self.is_suspended)
+        return ""
