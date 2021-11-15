@@ -15,6 +15,7 @@ class PersonFactory(DjangoModelFactory):
     registration_email = Faker("ascii_email")
     contact_email = Faker("ascii_email")
     username = Faker("user_name")
+    is_display_name_approved = True
 
     class Meta:
         model = Person

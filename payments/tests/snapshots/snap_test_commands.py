@@ -9,17 +9,17 @@ snapshots = Snapshot()
 
 snapshots['test_create_summary_email_to_ao 1'] = '''Hi!
 overdue:
-<table>
+<table cellpadding="3" cellspacing="0" border="1">
   <tr>
-    <th>Datum příští platby</th>
-    <th>Jméno a příjmení</th>
-    <th>Uživatelské jméno</th>
-    <th>Sdružení</th>
-    <th>E-mail</th>
+    <th>datum příští platby</th>
+    <th>jméno a příjmení</th>
+    <th>uživatelské jméno</th>
+    <th>sdružení</th>
+    <th>e-mail</th>
     <th>VS</th>
     <th>SS</th>
-    <th>Datum notifikace</th>
-    <th>Datum upomínky</th>
+    <th>datum notifikace</th>
+    <th>datum upomínky</th>
   </tr>
   
     <tr>
@@ -47,20 +47,19 @@ overdue:
     </tr>
   
 </table>
-<style type="text/css">th {text-align:left;}</style>
 
 suspended:
-<table>
+<table cellpadding="3" cellspacing="0" border="1">
   <tr>
-    <th>Datum příští platby</th>
-    <th>Jméno a příjmení</th>
-    <th>Uživatelské jméno</th>
-    <th>Sdružení</th>
-    <th>E-mail</th>
+    <th>datum příští platby</th>
+    <th>jméno a příjmení</th>
+    <th>uživatelské jméno</th>
+    <th>sdružení</th>
+    <th>e-mail</th>
     <th>VS</th>
     <th>SS</th>
-    <th>Datum notifikace</th>
-    <th>Datum upomínky</th>
+    <th>datum notifikace</th>
+    <th>datum upomínky</th>
   </tr>
   
     <tr>
@@ -88,23 +87,22 @@ suspended:
     </tr>
   
 </table>
-<style type="text/css">th {text-align:left;}</style>
 
 '''
 
 snapshots['test_create_summary_email_to_koks 1'] = '''Hi!
 overdue:
-<table>
+<table cellpadding="3" cellspacing="0" border="1">
   <tr>
-    <th>Datum příští platby</th>
-    <th>Jméno a příjmení</th>
-    <th>Uživatelské jméno</th>
-    <th>Sdružení</th>
-    <th>E-mail</th>
+    <th>datum příští platby</th>
+    <th>jméno a příjmení</th>
+    <th>uživatelské jméno</th>
+    <th>sdružení</th>
+    <th>e-mail</th>
     <th>VS</th>
     <th>SS</th>
-    <th>Datum notifikace</th>
-    <th>Datum upomínky</th>
+    <th>datum notifikace</th>
+    <th>datum upomínky</th>
   </tr>
   
     <tr>
@@ -120,20 +118,19 @@ overdue:
     </tr>
   
 </table>
-<style type="text/css">th {text-align:left;}</style>
 
 suspended:
-<table>
+<table cellpadding="3" cellspacing="0" border="1">
   <tr>
-    <th>Datum příští platby</th>
-    <th>Jméno a příjmení</th>
-    <th>Uživatelské jméno</th>
-    <th>Sdružení</th>
-    <th>E-mail</th>
+    <th>datum příští platby</th>
+    <th>jméno a příjmení</th>
+    <th>uživatelské jméno</th>
+    <th>sdružení</th>
+    <th>e-mail</th>
     <th>VS</th>
     <th>SS</th>
-    <th>Datum notifikace</th>
-    <th>Datum upomínky</th>
+    <th>datum notifikace</th>
+    <th>datum upomínky</th>
   </tr>
   
     <tr>
@@ -149,23 +146,22 @@ suspended:
     </tr>
   
 </table>
-<style type="text/css">th {text-align:left;}</style>
 
 '''
 
 snapshots['test_create_summary_email_to_pos__district 1'] = '''Hi!
 overdue:
-<table>
+<table cellpadding="3" cellspacing="0" border="1">
   <tr>
-    <th>Datum příští platby</th>
-    <th>Jméno a příjmení</th>
-    <th>Uživatelské jméno</th>
-    <th>Sdružení</th>
-    <th>E-mail</th>
+    <th>datum příští platby</th>
+    <th>jméno a příjmení</th>
+    <th>uživatelské jméno</th>
+    <th>sdružení</th>
+    <th>e-mail</th>
     <th>VS</th>
     <th>SS</th>
-    <th>Datum notifikace</th>
-    <th>Datum upomínky</th>
+    <th>datum notifikace</th>
+    <th>datum upomínky</th>
   </tr>
   
     <tr>
@@ -181,7 +177,6 @@ overdue:
     </tr>
   
 </table>
-<style type="text/css">th {text-align:left;}</style>
 
 suspended:
 
@@ -189,17 +184,17 @@ suspended:
 
 snapshots['test_create_summary_email_to_pos__region 1'] = '''Hi!
 overdue:
-<table>
+<table cellpadding="3" cellspacing="0" border="1">
   <tr>
-    <th>Datum příští platby</th>
-    <th>Jméno a příjmení</th>
-    <th>Uživatelské jméno</th>
-    <th>Sdružení</th>
-    <th>E-mail</th>
+    <th>datum příští platby</th>
+    <th>jméno a příjmení</th>
+    <th>uživatelské jméno</th>
+    <th>sdružení</th>
+    <th>e-mail</th>
     <th>VS</th>
     <th>SS</th>
-    <th>Datum notifikace</th>
-    <th>Datum upomínky</th>
+    <th>datum notifikace</th>
+    <th>datum upomínky</th>
   </tr>
   
     <tr>
@@ -215,20 +210,19 @@ overdue:
     </tr>
   
 </table>
-<style type="text/css">th {text-align:left;}</style>
 
 suspended:
-<table>
+<table cellpadding="3" cellspacing="0" border="1">
   <tr>
-    <th>Datum příští platby</th>
-    <th>Jméno a příjmení</th>
-    <th>Uživatelské jméno</th>
-    <th>Sdružení</th>
-    <th>E-mail</th>
+    <th>datum příští platby</th>
+    <th>jméno a příjmení</th>
+    <th>uživatelské jméno</th>
+    <th>sdružení</th>
+    <th>e-mail</th>
     <th>VS</th>
     <th>SS</th>
-    <th>Datum notifikace</th>
-    <th>Datum upomínky</th>
+    <th>datum notifikace</th>
+    <th>datum upomínky</th>
   </tr>
   
     <tr>
@@ -244,6 +238,5 @@ suspended:
     </tr>
   
 </table>
-<style type="text/css">th {text-align:left;}</style>
 
 '''
