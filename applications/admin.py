@@ -8,7 +8,7 @@ from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonLinkMixin
+from octopus.utils import PersonExtrasMixin
 from people.search import related_person_search
 
 from .filters import (
@@ -45,7 +45,7 @@ class ExtraFieldsMixin:
 
 @admin.register(VerificationApplication)
 class VerificationApplicationAdmin(
-    SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin
+    SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
     actions = None
     preserve_filters = True
@@ -195,7 +195,9 @@ class VerificationApplicationAdmin(
 
 
 @admin.register(SupporterApplication)
-class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
+class SupporterApplicationAdmin(
+    SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
+):
     actions = None
     preserve_filters = True
 
@@ -299,7 +301,9 @@ class SupporterApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLink
 
 
 @admin.register(MembershipApplication)
-class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLinkMixin):
+class MembershipApplicationAdmin(
+    SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
+):
     actions = None
     preserve_filters = True
 
@@ -484,7 +488,7 @@ class MembershipApplicationAdmin(SimpleHistoryAdmin, ExtraFieldsMixin, PersonLin
 
 
 @admin.register(PaperApplication)
-class PaperApplicationAdmin(SimpleHistoryAdmin, PersonLinkMixin, ExtraFieldsMixin):
+class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMixin):
     actions = None
     preserve_filters = True
     fields = (

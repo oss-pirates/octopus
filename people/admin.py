@@ -7,7 +7,7 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonLinkMixin
+from octopus.utils import PersonExtrasMixin
 from sync.forumdb import ForumDB
 from sync.keycloakapi import KeycloakAPI
 
@@ -373,7 +373,7 @@ class SupportersAdmin(PeopleAdmin):
 
 
 @admin.register(PersonEvent)
-class PersonEventAdmin(admin.ModelAdmin, PersonLinkMixin):
+class PersonEventAdmin(admin.ModelAdmin, PersonExtrasMixin):
     actions = None
     preserve_filters = True
 

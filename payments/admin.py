@@ -1,11 +1,10 @@
 from datetime import date, timedelta
 
 from django.contrib import admin
-from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonLinkMixin
+from octopus.utils import PersonExtrasMixin
 from people.search import related_person_search
 
 from .filters import PaymentStatusListFilter
@@ -13,7 +12,7 @@ from .models import Payment
 
 
 @admin.register(Payment)
-class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin):
+class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
     change_form_template = "admin/payment_change_form.html"
 
     actions = None
@@ -139,9 +138,3 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonLinkMixin):
         return super().change_view(
             request, object_id, form_url, extra_context=extra_context
         )
-
-    @admin.display(description="")
-    def person_search_icon(self, obj):
-        if obj.person:
-            return format_html('<a href="?q={}">&#x1F50E;</a>', obj.person.username)
-        return "-"

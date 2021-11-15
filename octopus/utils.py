@@ -19,11 +19,17 @@ def running_in_test_env():
     return settings.OCTOPUS_ENV in ["dev", "test"]
 
 
-class PersonLinkMixin:
+class PersonExtrasMixin:
     @admin.display(description="osoba")
     def person_link(self, obj):
         if obj.person:
             return obj.person.change_link()
+        return "-"
+
+    @admin.display(description="")
+    def person_search_icon(self, obj):
+        if obj.person:
+            return format_html('<a href="?q={}">&#x1F50E;</a>', obj.person.username)
         return "-"
 
 
