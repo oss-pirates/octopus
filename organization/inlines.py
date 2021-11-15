@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
+from octopus.utils import PersonExtrasMixin
 from people.models import Person
 
 from .models import Team, TeamMembership
@@ -16,8 +17,14 @@ class TeamMembershipAddInline(admin.TabularInline):
     verbose_name_plural = "přidání členů týmu"
     extra = 0
     ordering = Person.get_related_ordering()
-    fields = ("role", "person")
     autocomplete_fields = ("person",)
+
+    def get_fields(self, request, obj=None):
+        fields = ["role", "person", "started_at"]
+        if obj.type_config.expected_end:
+            fields += ["expected_end_at"]
+        fields += ["note"]
+        return fields
 
     def get_formset(self, request, obj=None, **kwargs):
         # potřebujeme si uložit `obj` např. pro `formfield_for_choice_field`
@@ -33,7 +40,7 @@ class TeamMembershipAddInline(admin.TabularInline):
         return TeamMembership.objects.none()
 
 
-class TeamMembershipReadInline(admin.TabularInline):
+class TeamMembershipReadInline(admin.TabularInline, PersonExtrasMixin):
     """
     Inline pro zobrazení osob v týmech. Je oddělený od přidávání, protože to
     nelze kombinovat s custom metodami jako `role_display` a `person_link`.
@@ -46,31 +53,32 @@ class TeamMembershipReadInline(admin.TabularInline):
     def has_add_permission(self, request, obj=None):
         return False
 
+    def has_change_permission(self, request, obj=None):
+        return False
+
     def has_delete_permission(self, request, obj=None):
-        if obj.type_config.auto_members:
-            return False
-        return super().has_delete_permission(request, obj)
+        return False
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("person", "team")
 
     def get_fields(self, request, obj=None):
+        fields = ["role_display", "person_link", "started_at"]
+        if obj.type_config.expected_end:
+            fields += ["expected_end_at"]
+        if not obj.type_config.auto_members:
+            fields += ["note"]
         if obj.type_config.suspendable:
-            return ("role_display", "person_link", "is_suspended_alt")
-        return ("role_display", "person_link")
+            fields += ["is_suspended_alt"]
+        return fields
 
     def get_readonly_fields(self, request, obj=None):
-        return self.get_fields(request, obj)
+        return ["role_display", "person_link", "is_suspended_alt"]
 
     @admin.display(description="role")
     def role_display(self, obj):
         return obj.get_role_display()
-
-    @admin.display(description="osoba")
-    def person_link(self, obj):
-        url = reverse("admin:people_person_change", args=(obj.person.id,))
-        return format_html('<a href="{}">{}</a>', url, obj.person)
 
 
 class ChildTeamsInline(admin.TabularInline):

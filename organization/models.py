@@ -227,6 +227,10 @@ class TeamMembership(models.Model):
     is_suspended = models.BooleanField("pozastaveno", default=False)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     changed_at = models.DateTimeField("změněno", auto_now=True)
+    started_at = models.DateField("začátek", null=True, blank=True)
+    ended_at = models.DateField("konec", null=True, blank=True)
+    expected_end_at = models.DateField("očekávaný konec", null=True, blank=True)
+    note = models.CharField("poznámka", max_length=255, null=True, blank=True)
 
     class Meta:
         verbose_name = "členství v týmu"

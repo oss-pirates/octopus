@@ -101,6 +101,7 @@ class TeamTypeConfig:
     hide_members: bool = False
     auto_members: bool = False
     suspendable: bool = False
+    expected_end: bool = False
     name_prefix: str = None
 
 
@@ -142,6 +143,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(VS, VV, TEAM),
             is_singleton=True,
+            expected_end=True,
             roles=roles_presidium,
         ),
         TeamTypeConfig(
@@ -150,6 +152,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(JRV, TEAM),
             is_singleton=True,
+            expected_end=True,
             roles={
                 MEMBER: "člen/ka",
                 CF_REPRESENTATIVE: "zástupce/kyně celostátního fóra",
@@ -162,6 +165,7 @@ TYPE_CONFIGS = {
             name="(ce) JRV",
             level=ROOT,
             is_singleton=True,
+            expected_end=True,
             roles={MEMBER: "jednatel/ka", HEAD: "vedoucí jednatel/ka"},
         ),
         TeamTypeConfig(
@@ -170,6 +174,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
+            expected_end=True,
             roles=roles_commission,
         ),
         TeamTypeConfig(
@@ -178,6 +183,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
+            expected_end=True,
             roles=roles_commission,
         ),
         TeamTypeConfig(
@@ -185,6 +191,7 @@ TYPE_CONFIGS = {
             name="(ce) odbor",
             level=ROOT,
             subtypes=(TEAM,),
+            expected_end=True,
             roles=roles_head,
         ),
         TeamTypeConfig(
@@ -192,6 +199,7 @@ TYPE_CONFIGS = {
             name="(ce) komise",
             level=ROOT,
             subtypes=(TEAM,),
+            expected_end=True,
             roles=roles_commission,
         ),
         TeamTypeConfig(
@@ -254,6 +262,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_VS, KS_VK, KS_VV, KS_TEAM),
             is_singleton=True,
+            expected_end=True,
             roles=roles_presidium,
             name_prefix="PKS ",
         ),
@@ -281,6 +290,7 @@ TYPE_CONFIGS = {
             name="(ks) krajský odbor",
             level=REGION,
             subtypes=(KS_TEAM,),
+            expected_end=True,
             roles=roles_head,
         ),
         TeamTypeConfig(
@@ -288,6 +298,7 @@ TYPE_CONFIGS = {
             name="(ks) krajská komise",
             level=REGION,
             subtypes=(KS_TEAM,),
+            expected_end=True,
             roles=roles_commission,
         ),
         TeamTypeConfig(
@@ -348,6 +359,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_VS, MS_VV, MS_VK, MS_TEAM),
             is_singleton=True,
+            expected_end=True,
             roles=roles_presidium,
             name_prefix="PMS ",
         ),
