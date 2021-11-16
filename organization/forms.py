@@ -50,10 +50,16 @@ class TeamMembershipForm(forms.ModelForm):
                 url="admin:team_membership_role_autocomplete",
                 forward=["team"],
             ),
+            "note": forms.TextInput(attrs={"class": "wide-input"}),
         }
+
+    class Media:
+        js = ("admin/js/team_membership_form_extra.js",)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if "role" in self.initial:
             team = Team.objects.get(id=self.initial["team"])
             self.fields["role"].choices = team.available_roles.items()
+        if "note" in self.fields:
+            self.fields["note"].help_text = "odkaz na hlasování o přijetí apod."
