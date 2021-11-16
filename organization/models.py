@@ -238,7 +238,7 @@ class TeamMembership(models.Model):
         unique_together = (("person", "team", "role"),)
 
     def __str__(self):
-        return f"TM {self.id}: {self.person} - {self.role} - {self.team}"
+        return f"TM {self.id}: {self.person} - {self.get_role_display()} - {self.team}"
 
     def save(self, *args, **kwargs):
         if self.role not in self.team.available_roles:
@@ -248,6 +248,7 @@ class TeamMembership(models.Model):
         super().save(*args, **kwargs)
         self.process_auto_membership()
 
+    @admin.display(description="role", ordering="role")
     def get_role_display(self):
         return self.team.available_roles[self.role]
 

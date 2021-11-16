@@ -33,6 +33,20 @@ class PersonExtrasMixin:
         return "-"
 
 
+class TeamExtrasMixin:
+    @admin.display(description="tým", ordering="team")
+    def team_link(self, obj):
+        if obj.team:
+            return obj.team.change_link()
+        return "-"
+
+    @admin.display(description="")
+    def team_search_icon(self, obj):
+        if obj.team:
+            return format_html('<a href="?q={}">&#x1F50E;</a>', obj.team.name)
+        return "-"
+
+
 class ColoredStatusMixin:
     @admin.display(description="status", ordering="status")
     def colored_status(self):

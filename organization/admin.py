@@ -2,10 +2,13 @@ from django.contrib import admin, messages
 from django.db.models import Count, Q
 from simple_history.admin import SimpleHistoryAdmin
 
+from octopus.utils import PersonExtrasMixin, TeamExtrasMixin
+from people.search import related_person_search
+
 from .filters import TerminatedFilter
-from .forms import HistoryTeamForm
+from .forms import HistoryTeamForm, TeamMembershipForm
 from .inlines import ChildTeamsInline, TeamMembershipAddInline, TeamMembershipReadInline
-from .models import Team
+from .models import Team, TeamMembership
 from .utils import create_default_district_teams
 
 
@@ -113,3 +116,51 @@ class TeamAdmin(SimpleHistoryAdmin):
                 return f"{obj.members_count} (+{obj.suspended_count} poz.)"
             return obj.members_count
         return "-"
+
+
+@admin.register(TeamMembership)
+class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
+    form = TeamMembershipForm
+
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "detail_link",
+        "team_link",
+        "team_search_icon",
+        "person_link",
+        "person_search_icon",
+        "get_role_display",
+        "started_at",
+        "ended_at",
+        "expected_end_at",
+        "is_suspended_alt",
+    )
+    list_select_related = ("team", "person")
+    search_fields = ("team__name",)
+
+    fields = (
+        "team",
+        "person",
+        "role",
+        "started_at",
+        "ended_at",
+        "expected_end_at",
+        "note",
+        "is_suspended_alt",
+        "created_at",
+        "changed_at",
+    )
+    readonly_fields = ("is_suspended_alt", "created_at", "changed_at")
+
+    def get_search_results(self, request, queryset, search_term):
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
+        )
+        qs |= related_person_search(queryset.all(), search_term)
+        return qs, may_have_duplicates
+
+    @admin.display(description="detail")
+    def detail_link(self, obj):
+        return "detail"

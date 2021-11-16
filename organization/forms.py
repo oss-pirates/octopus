@@ -1,7 +1,10 @@
+from dal import autocomplete
+from django import forms
+
 from octopus.forms import HistoryForm
 
 from . import config
-from .models import Team
+from .models import Team, TeamMembership
 
 
 class HistoryTeamForm(HistoryForm):
@@ -28,3 +31,29 @@ class HistoryTeamForm(HistoryForm):
         if parent and parent.type not in config.VALID_PARENT_TYPES[type]:
             msg = f'Tým typu "{type}" nemůže být zařazen pod "{parent.name}"'
             self.add_error("type", msg)
+
+
+class TeamMembershipForm(forms.ModelForm):
+    class Meta:
+        model = TeamMembership
+        fields = "__all__"
+        widgets = {
+            "person": autocomplete.ModelSelect2(
+                url="admin:person_with_team_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            ),
+            "team": autocomplete.ModelSelect2(
+                url="admin:team_with_parent_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            ),
+            "role": autocomplete.ListSelect2(
+                url="admin:team_membership_role_autocomplete",
+                forward=["team"],
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "role" in self.initial:
+            team = Team.objects.get(id=self.initial["team"])
+            self.fields["role"].choices = team.available_roles.items()

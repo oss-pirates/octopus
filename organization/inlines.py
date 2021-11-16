@@ -64,7 +64,7 @@ class TeamMembershipReadInline(admin.TabularInline, PersonExtrasMixin):
         return qs.select_related("person", "team")
 
     def get_fields(self, request, obj=None):
-        fields = ["role_display", "person_link", "started_at"]
+        fields = ["get_role_display", "person_link", "started_at"]
         if obj.type_config.expected_end:
             fields += ["expected_end_at"]
         if not obj.type_config.auto_members:
@@ -74,11 +74,7 @@ class TeamMembershipReadInline(admin.TabularInline, PersonExtrasMixin):
         return fields
 
     def get_readonly_fields(self, request, obj=None):
-        return ["role_display", "person_link", "is_suspended_alt"]
-
-    @admin.display(description="role")
-    def role_display(self, obj):
-        return obj.get_role_display()
+        return ["get_role_display", "person_link", "is_suspended_alt"]
 
 
 class ChildTeamsInline(admin.TabularInline):

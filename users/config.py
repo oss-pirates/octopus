@@ -306,6 +306,7 @@ default_permissions = [
 teams_persmissions = [
     "change_team",
     "add_teammembership",
+    "change_teammembership",
     "delete_teammembership",
 ]
 
