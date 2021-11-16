@@ -161,6 +161,31 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         qs |= related_person_search(queryset.all(), search_term)
         return qs, may_have_duplicates
 
+    def get_fields(self, request, obj=None):
+        fields = list(super().get_fields(request, obj))
+        if obj:
+            if not obj.team.type_config.suspendable:
+                fields.remove("is_suspended_alt")
+            if obj.team.type_config.auto_members:
+                fields.remove("note")
+                fields.remove("expected_end_at")
+            fields[fields.index("team")] = "team_link"
+            fields[fields.index("person")] = "person_link"
+            fields[fields.index("role")] = "get_role_display"
+        else:
+            fields.remove("is_suspended_alt")
+            fields.remove("created_at")
+            fields.remove("changed_at")
+        return fields
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj:
+            fields += ["team_link", "person_link", "get_role_display"]
+            if obj.team.type_config.auto_members:
+                fields += ["started_at", "ended_at"]
+        return fields
+
     @admin.display(description="detail")
     def detail_link(self, obj):
         return "detail"

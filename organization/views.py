@@ -9,6 +9,7 @@ class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
         qs = Team.objects.all().select_related("parent__parent")
         if self.q:
             qs = qs.filter(name__icontains=self.q)
+        qs = [t for t in qs if t.available_roles and not t.type_config.auto_members]
         return qs
 
     def get_result_label(self, item):

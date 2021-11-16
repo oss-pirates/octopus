@@ -137,7 +137,7 @@ class VerificationApplicationAdmin(
         return list_display
 
     def get_fields(self, request, obj=None):
-        fields = super().get_fields(request)
+        fields = super().get_fields(request, obj)
         if request.user.has_perm("applications.process_verification"):
             return list(fields) + ["process_link"]
         return fields
@@ -281,7 +281,7 @@ class SupporterApplicationAdmin(
         return list_display
 
     def get_fields(self, request, obj=None):
-        fields = super().get_fields(request)
+        fields = super().get_fields(request, obj)
         if request.user.has_perm("applications.process_supporter"):
             return list(fields) + ["process_link"]
         return fields
