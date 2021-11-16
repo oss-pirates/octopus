@@ -11,6 +11,10 @@ from applications.views import (
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
 )
+from organization.views import (
+    TeamMembershipRoleAutocomplete,
+    TeamWithParentAutocomplete,
+)
 from payments.views import PaymentPairingView, PaymentReturnView
 from people.models import Person
 from people.views import (
@@ -139,6 +143,16 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/person_extended/",
                 PersonExtendedAutocomplete,
                 "person_extended_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/team_with_parent/",
+                TeamWithParentAutocomplete,
+                "team_with_parent_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/team_membership_role/",
+                TeamMembershipRoleAutocomplete,
+                "team_membership_role_autocomplete",
             ),
         ]
         return urls + super().get_urls()
