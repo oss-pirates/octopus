@@ -15,7 +15,7 @@ class HelpTextMixin:
             self.fields["username"].help_text = help_text
 
 
-class HistoryPersonForm(HelpTextMixin, autocomplete.FutureModelForm, HistoryForm):
+class HistoryPersonForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm):
     class Meta(HistoryForm.Meta):
         model = Person
         widgets = {
@@ -28,7 +28,7 @@ class HistoryPersonForm(HelpTextMixin, autocomplete.FutureModelForm, HistoryForm
         }
 
 
-class MemberProxyForm(HelpTextMixin, autocomplete.FutureModelForm, HistoryForm):
+class MemberProxyForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm):
     class Meta(HistoryForm.Meta):
         model = MemberProxy
         widgets = {
@@ -41,7 +41,7 @@ class MemberProxyForm(HelpTextMixin, autocomplete.FutureModelForm, HistoryForm):
         }
 
 
-class SupporterProxyForm(HelpTextMixin, autocomplete.FutureModelForm, HistoryForm):
+class SupporterProxyForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm):
     class Meta(HistoryForm.Meta):
         model = SupporterProxy
         widgets = {
