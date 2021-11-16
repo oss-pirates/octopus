@@ -39,6 +39,24 @@ def test_team__available_roles(team_factory, type, expected):
 
 
 @pytest.mark.parametrize(
+    "type, expected",
+    [
+        # namátkový check několika variant
+        (Team.PARTY, False),
+        (Team.CF, False),
+        (Team.KF, False),
+        (Team.KS, False),
+        (Team.PKS, True),
+        (Team.DEPARTMENT, True),
+        (Team.MS_TEAM, True),
+    ],
+)
+def test_team__has_editable_members(team_factory, type, expected):
+    team = team_factory(type=type)
+    assert team.has_editable_members == expected
+
+
+@pytest.mark.parametrize(
     "type, parent_type",
     [
         # namátkový check několika variant

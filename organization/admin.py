@@ -41,7 +41,6 @@ class TeamAdmin(SimpleHistoryAdmin):
     autocomplete_fields = ("parent",)
     fields = (
         "parent",
-        "parent_link",
         "type",
         "name",
         "shortcut",
@@ -86,20 +85,25 @@ class TeamAdmin(SimpleHistoryAdmin):
         if self.has_change_permission(request) or self.has_add_permission(request):
             fields[fields.index("is_managed_manually_alt")] = "is_managed_manually"
             fields[fields.index("is_terminated_alt")] = "is_terminated"
-        else:
-            fields.remove("parent")
 
-        if not obj:
-            fields.remove("parent_link")
+        if obj:
+            fields[fields.index("parent")] = "parent_link"
+            if obj.type == Team.PARTY:
+                fields.remove("parent_link")
+            if obj.type in [Team.KS, Team.MS]:
+                fields += ["people_db_id"]
+            if obj.available_roles:
+                fields += ["members_count"]
+        else:
             fields.remove("level")
 
-        if obj and obj.type in [Team.KS, Team.MS]:
-            fields += ["people_db_id"]
-
-        if obj and obj.available_roles:
-            fields += ["members_count"]
-
         return fields + ["history_change_reason"]
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj:
+            fields += ["type"]
+        return fields
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)

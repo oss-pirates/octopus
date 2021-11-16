@@ -12,7 +12,9 @@ from applications.views import (
     VerificationApplicationProcessView,
 )
 from organization.views import (
+    TeamHasEditableMembersAutocomplete,
     TeamMembershipRoleAutocomplete,
+    TeamSubtypesAutocomplete,
     TeamWithParentAutocomplete,
 )
 from payments.views import PaymentPairingView, PaymentReturnView
@@ -148,6 +150,16 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/team_with_parent/",
                 TeamWithParentAutocomplete,
                 "team_with_parent_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/team_has_editable_members/",
+                TeamHasEditableMembersAutocomplete,
+                "team_has_editable_members_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/team_subtypes/",
+                TeamSubtypesAutocomplete,
+                "team_subtypes_autocomplete",
             ),
             self.make_url(
                 "_autocomplete/team_membership_role/",

@@ -88,9 +88,7 @@ class Team(models.Model):
         related_name="children",
         related_query_name="child",
     )
-    type = models.CharField(
-        "typ", max_length=20, choices=TYPE_CHOICES, default=TEAM, db_index=True
-    )
+    type = models.CharField("typ", max_length=20, choices=TYPE_CHOICES, db_index=True)
     level = models.CharField(
         "úroveň", max_length=10, choices=LEVEL_CHOICES, db_index=True
     )
@@ -148,6 +146,10 @@ class Team(models.Model):
     @property
     def available_roles(self):
         return self.type_config.roles or {}
+
+    @property
+    def has_editable_members(self):
+        return bool(self.available_roles and not self.type_config.auto_members)
 
     def full_name(self):
         if self.type == Team.MS:

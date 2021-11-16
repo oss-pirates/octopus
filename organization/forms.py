@@ -10,6 +10,19 @@ from .models import Team, TeamMembership
 class HistoryTeamForm(HistoryForm):
     class Meta(HistoryForm.Meta):
         model = Team
+        widgets = {
+            "parent": autocomplete.ModelSelect2(
+                url="admin:team_with_parent_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            ),
+            "type": autocomplete.ListSelect2(
+                url="admin:team_subtypes_autocomplete",
+                forward=["parent"],
+            ),
+        }
+
+    class Media:
+        js = ("admin/js/team_form_extra.js",)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -43,7 +56,7 @@ class TeamMembershipForm(forms.ModelForm):
                 attrs={"data-html": True, "class": "wide-input"},
             ),
             "team": autocomplete.ModelSelect2(
-                url="admin:team_with_parent_autocomplete",
+                url="admin:team_has_editable_members_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
             ),
             "role": autocomplete.ListSelect2(

@@ -9,7 +9,6 @@ class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
         qs = Team.objects.all().select_related("parent__parent")
         if self.q:
             qs = qs.filter(name__icontains=self.q)
-        qs = [t for t in qs if t.available_roles and not t.type_config.auto_members]
         return qs
 
     def get_result_label(self, item):
@@ -29,10 +28,28 @@ class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
         return format_html("{}", item)
 
 
+class TeamHasEditableMembersAutocomplete(TeamWithParentAutocomplete):
+    def get_queryset(self):
+        qs = super().get_queryset()
+        qs = [t for t in qs if t.has_editable_members]
+        return qs
+
+
 class TeamMembershipRoleAutocomplete(autocomplete.Select2ListView):
     def get_list(self):
         team_id = self.forwarded.get("team", None)
         if team_id:
             team = Team.objects.get(id=team_id)
             return team.available_roles.items()
+        return []
+
+
+class TeamSubtypesAutocomplete(autocomplete.Select2ListView):
+    def get_list(self):
+        team_id = self.forwarded.get("parent", None)
+        if team_id:
+            team = Team.objects.get(id=team_id)
+            return [
+                ch for ch in Team.TYPE_CHOICES if ch[0] in team.type_config.subtypes
+            ]
         return []
