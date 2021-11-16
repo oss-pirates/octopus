@@ -43,6 +43,12 @@ fieldset.module {
 #user-tools {
     font-size: 13px;
 }
+.text-quiet {
+    color: #888888;
+}
+.select2-results__option--highlighted .text-quiet {
+    color: #FFFFFF;
+}
 
 /****************************************************************************/
 /* Dashboard                                                                */

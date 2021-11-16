@@ -583,6 +583,9 @@ class Person(models.Model):
         url = reverse("admin:people_person_change", args=(self.id,))
         return format_html('{} <a href="{}">{}</a>', self.status_mark(), url, self)
 
+    def name_with_status_mark(self):
+        return format_html("{} {}", self.status_mark(), self)
+
     @admin.display(description="ID ve fóru", ordering="forum_id")
     def forum_link(self):
         if self.forum_id:

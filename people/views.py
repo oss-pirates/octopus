@@ -179,6 +179,22 @@ class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
+class PersonWithTeamAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Person.objects.all().select_related("home_team__parent")
+        if self.q:
+            qs = qs.search(self.q)
+        return qs
+
+    def get_result_label(self, item):
+        team_name = item.home_team_full_name() if item.home_team else "bez zařazení"
+        return format_html(
+            '{} <span class="text-quiet">&nbsp;|&nbsp; {}</span>',
+            item.name_with_status_mark(),
+            team_name,
+        )
+
+
 class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Person.objects.all().select_related("home_team__parent")
@@ -187,10 +203,10 @@ class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
     def get_result_label(self, item):
+        team_name = item.home_team_full_name() if item.home_team else "bez zařazení"
         return format_html(
-            "{} {} &nbsp;|&nbsp; VS {} &nbsp;|&nbsp; {}",
-            item.status_mark(),
-            item,
+            '{} <span class="text-quiet">&nbsp;|&nbsp; VS {} &nbsp;|&nbsp; {}</span>',
+            item.name_with_status_mark(),
             item.forum_id,
-            item.home_team_full_name(),
+            team_name,
         )
