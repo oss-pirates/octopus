@@ -210,19 +210,17 @@ class TeamMembership(models.Model):
     CF_REPRESENTATIVE = config.CF_REPRESENTATIVE
     KF_REPRESENTATIVE = config.KF_REPRESENTATIVE
 
-    # Musíme tady mít kompletní výčet možných rolí kvůli validaci modelu před
-    # uložením. Omezení rolí dle typu týmu je ošetřeno v TeamMembershipAddInline
     ROLE_CHOICES = (
-        (MEMBER, MEMBER),
-        (GUEST_MEMBER, GUEST_MEMBER),
         (HEAD, HEAD),
         (DEPUTY_1, DEPUTY_1),
         (DEPUTY_2, DEPUTY_2),
         (DEPUTY_3, DEPUTY_3),
         (DEPUTY_4, DEPUTY_4),
-        (ASSISTANT, ASSISTANT),
+        (MEMBER, MEMBER),
+        (GUEST_MEMBER, GUEST_MEMBER),
         (CF_REPRESENTATIVE, CF_REPRESENTATIVE),
         (KF_REPRESENTATIVE, KF_REPRESENTATIVE),
+        (ASSISTANT, ASSISTANT),
     )
 
     person = models.ForeignKey(
@@ -237,6 +235,7 @@ class TeamMembership(models.Model):
     ended_at = models.DateField("konec", null=True, blank=True)
     expected_end_at = models.DateField("očekávaný konec", null=True, blank=True)
     note = models.CharField("poznámka", max_length=255, null=True, blank=True)
+    role_order = models.IntegerField("pořadí dle role")
 
     objects = TeamMembershipQuerySet.as_manager()
 
@@ -244,6 +243,7 @@ class TeamMembership(models.Model):
         verbose_name = "členství v týmu"
         verbose_name_plural = "členství v týmech"
         unique_together = (("person", "team", "role"),)
+        ordering = ("role_order",)
 
     def __str__(self):
         return f"TM {self.id}: {self.person} - {self.get_role_display()} - {self.team}"
@@ -253,10 +253,14 @@ class TeamMembership(models.Model):
             raise ValueError(
                 f"Wrong role '{self.role}' for Team '{self.team}' of type '{self.team.type}'."
             )
+
         if self.started_at and self.ended_at and self.started_at > self.ended_at:
             raise ValueError(
                 f"Start date '{self.started_at}' bigger than end date '{self.ended_at}'."
             )
+
+        self.role_order = [ch[0] for ch in TeamMembership.ROLE_CHOICES].index(self.role)
+
         super().save(*args, **kwargs)
         self.process_auto_membership()
 
@@ -274,11 +278,6 @@ class TeamMembership(models.Model):
             TeamMembership.objects.get_or_create(
                 team=self.team, role=TeamMembership.MEMBER, person=self.person
             )
-
-    @classmethod
-    def sort_members(cls, members):
-        roles = [choice[0] for choice in cls.ROLE_CHOICES]
-        return sorted(members, key=lambda member: roles.index(member.role))
 
     # pomocné funkce pro admin
 

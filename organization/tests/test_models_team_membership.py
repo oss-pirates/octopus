@@ -102,3 +102,15 @@ def test_wrong_start_end(team_membership_factory):
         team_membership_factory(
             started_at=date(2000, 1, 1), ended_at=date(1999, 12, 31)
         )
+
+
+def test_order_by_role_order(team_membership_factory, team_factory):
+    team = team_factory(type=Team.PKS)
+    tm1 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_2)
+    tm2 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_1)
+    tm3 = team_membership_factory(team=team, role=TeamMembership.ASSISTANT)
+    tm4 = team_membership_factory(team=team, role=TeamMembership.HEAD)
+    tm5 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_3)
+    tm6 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_4)
+    expected = [tm4, tm2, tm1, tm5, tm6, tm3]
+    assert list(TeamMembership.objects.all().order_by("role_order")) == expected
