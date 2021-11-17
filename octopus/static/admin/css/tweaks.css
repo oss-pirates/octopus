@@ -49,6 +49,10 @@ fieldset.module {
 .select2-results__option--highlighted .text-quiet {
     color: #FFFFFF;
 }
+.wide-drop {
+    width: 415px !important;
+    margin-left: -200px;
+}
 
 /****************************************************************************/
 /* Dashboard                                                                */

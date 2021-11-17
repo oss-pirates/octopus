@@ -1,11 +1,13 @@
 from django.contrib import admin, messages
 from django.db.models import Count, Q
+from django.templatetags.static import static
+from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin, TeamExtrasMixin
 from people.search import related_person_search
 
-from .filters import ActiveMembershipFilter, TerminatedFilter
+from .filters import ActiveMembershipFilter, TeamFilter, TerminatedFilter
 from .forms import HistoryTeamForm, TeamMembershipForm
 from .inlines import ChildTeamsInline, TeamMembershipReadInline
 from .models import Team, TeamMembership
@@ -14,6 +16,7 @@ from .utils import create_default_district_teams
 
 @admin.register(Team)
 class TeamAdmin(SimpleHistoryAdmin):
+    change_form_template = "admin/team_change_form.html"
     form = HistoryTeamForm
 
     actions = None
@@ -131,19 +134,21 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         "person_link",
         "person_search_icon",
         "get_role_display",
+        "is_active",
         "started_at",
         "ended_at",
         "expected_end_at",
         "is_suspended_alt",
     )
     list_select_related = ("team", "person")
-    list_filter = (ActiveMembershipFilter,)
+    list_filter = (TeamFilter, ActiveMembershipFilter, "team__level", "team__type")
     search_fields = ("team__name",)
 
     fields = (
         "team",
         "person",
         "role",
+        "is_active",
         "started_at",
         "ended_at",
         "expected_end_at",
@@ -152,7 +157,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         "created_at",
         "changed_at",
     )
-    readonly_fields = ("is_suspended_alt", "created_at", "changed_at")
+    readonly_fields = ("is_suspended_alt", "created_at", "changed_at", "is_active")
 
     def get_search_results(self, request, queryset, search_term):
         qs, may_have_duplicates = super().get_search_results(
@@ -160,6 +165,11 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         )
         qs |= related_person_search(queryset.all(), search_term)
         return qs, may_have_duplicates
+
+    def get_queryset(self, request):
+        # save request for building filtering urls
+        self.request = request
+        return super().get_queryset(request)
 
     def get_fields(self, request, obj=None):
         fields = list(super().get_fields(request, obj))
@@ -189,3 +199,23 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
     @admin.display(description="detail")
     def detail_link(self, obj):
         return "detail"
+
+    @admin.display(description="")
+    def person_search_icon(self, obj):
+        qs = self.request.GET.copy()
+        qs["q"] = obj.person.username
+        return format_html(
+            '<a href="?{}"><img src="{}"></a>',
+            qs.urlencode(),
+            static("admin/img/search.svg"),
+        )
+
+    @admin.display(description="")
+    def team_search_icon(self, obj):
+        qs = self.request.GET.copy()
+        qs["team__id__exact"] = obj.team.id
+        return format_html(
+            '<a href="?{}"><img src="{}"></a>',
+            qs.urlencode(),
+            static("admin/img/search.svg"),
+        )

@@ -29,7 +29,11 @@ class PersonExtrasMixin:
     @admin.display(description="")
     def person_search_icon(self, obj):
         if obj.person:
-            return format_html('<a href="?q={}">&#x1F50E;</a>', obj.person.username)
+            return format_html(
+                '<a href="?q={}"><img src="{}"></a>',
+                obj.person.username,
+                static("admin/img/search.svg"),
+            )
         return "-"
 
 
@@ -43,7 +47,11 @@ class TeamExtrasMixin:
     @admin.display(description="")
     def team_search_icon(self, obj):
         if obj.team:
-            return format_html('<a href="?q={}">&#x1F50E;</a>', obj.team.name)
+            return format_html(
+                '<a href="?q={}"><img src="{}"></a>',
+                obj.team.name,
+                static("admin/img/search.svg"),
+            )
         return "-"
 
 

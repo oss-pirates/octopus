@@ -1,5 +1,8 @@
+from dal_admin_filters import AutocompleteFilter
 from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
+
+from .models import Team
 
 
 class TerminatedFilter(admin.SimpleListFilter):
@@ -41,7 +44,7 @@ class TerminatedFilter(admin.SimpleListFilter):
 
 
 class ActiveMembershipFilter(admin.SimpleListFilter):
-    title = "aktivní"
+    title = "aktivní členství"
     parameter_name = "active"
 
     def lookups(self, request, model_admin):
@@ -56,3 +59,10 @@ class ActiveMembershipFilter(admin.SimpleListFilter):
         if self.value() == "0":
             return queryset.not_active()
         return queryset
+
+
+class TeamFilter(AutocompleteFilter):
+    title = "tým"
+    field_name = "team"
+    autocomplete_url = "admin:team_with_parent_autocomplete"
+    widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
