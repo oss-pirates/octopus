@@ -5,7 +5,7 @@ from simple_history.admin import SimpleHistoryAdmin
 from octopus.utils import PersonExtrasMixin, TeamExtrasMixin
 from people.search import related_person_search
 
-from .filters import TerminatedFilter
+from .filters import ActiveMembershipFilter, TerminatedFilter
 from .forms import HistoryTeamForm, TeamMembershipForm
 from .inlines import ChildTeamsInline, TeamMembershipReadInline
 from .models import Team, TeamMembership
@@ -137,6 +137,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         "is_suspended_alt",
     )
     list_select_related = ("team", "person")
+    list_filter = (ActiveMembershipFilter,)
     search_fields = ("team__name",)
 
     fields = (

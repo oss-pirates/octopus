@@ -38,3 +38,21 @@ class TerminatedFilter(admin.SimpleListFilter):
                     ),
                     "display": title,
                 }
+
+
+class ActiveMembershipFilter(admin.SimpleListFilter):
+    title = "aktivní"
+    parameter_name = "active"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("1", "ano"),
+            ("0", "ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "1":
+            return queryset.active()
+        if self.value() == "0":
+            return queryset.not_active()
+        return queryset
