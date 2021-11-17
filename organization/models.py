@@ -1,4 +1,5 @@
 import logging
+from datetime import date
 
 from django.conf import settings
 from django.contrib import admin
@@ -266,6 +267,13 @@ class TeamMembership(models.Model):
     @admin.display(description="role", ordering="role")
     def get_role_display(self):
         return self.team.available_roles[self.role]
+
+    @admin.display(description="aktivní", boolean=True)
+    def is_active(self):
+        when = date.today()
+        return (self.started_at is None or self.started_at <= when) and (
+            self.ended_at is None or self.ended_at >= when
+        )
 
     # pomocné funkce pro admin
 

@@ -87,3 +87,25 @@ def test_order_by_role_order(team_membership_factory, team_factory):
     tm6 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_4)
     expected = [tm4, tm2, tm1, tm5, tm6, tm3]
     assert list(TeamMembership.objects.all().order_by("role_order")) == expected
+
+
+@pytest.mark.freeze_time("2000-01-20")
+@pytest.mark.parametrize(
+    "started_at, ended_at, expected",
+    [
+        (None, None, True),
+        (date(2000, 1, 19), None, True),
+        (date(2000, 1, 20), None, True),
+        (date(2000, 1, 21), None, False),
+        (None, date(2000, 1, 21), True),
+        (None, date(2000, 1, 20), True),
+        (None, date(2000, 1, 19), False),
+        (date(2000, 1, 19), date(2000, 1, 21), True),
+        (date(2000, 1, 20), date(2000, 1, 20), True),
+        (date(2000, 1, 15), date(2000, 1, 19), False),
+        (date(2000, 1, 21), date(2000, 1, 25), False),
+    ],
+)
+def test_is_active(team_membership_factory, started_at, ended_at, expected):
+    tm = team_membership_factory(started_at=started_at, ended_at=ended_at)
+    assert tm.is_active() == expected
