@@ -3,12 +3,15 @@ Tests of model organization.Team
 """
 
 import pytest
+from faker import Faker
 
 from people.models import Person
 
 from ..models import Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
+
+fake = Faker()
 
 
 @pytest.mark.parametrize(
@@ -184,10 +187,17 @@ def test_members_emails(team, person_factory, team_membership_factory):
         contact_email=None,
         username="squirtle",
     )
+    p5 = person_factory(
+        status=Person.MEMBER,
+        registration_email="metapod@pokemon.jp",
+        contact_email=None,
+        username="metapod",
+    )
     team_membership_factory(team=team, person=p1)
     team_membership_factory(team=team, person=p2)
     team_membership_factory(team=team, person=p3)
     team_membership_factory(team=team, person=p4, is_suspended=True)
+    team_membership_factory(team=team, person=p5, ended_at=fake.past_date())
     assert team.members_emails() == {
         "pikachu@pirati.cz",
         "info@charmander.name",

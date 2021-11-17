@@ -48,7 +48,7 @@ def set_user_groups(sender, user, **kwargs):
         return
 
     # z týmů do kterých uživatel patří vygenerujeme podmínky členství
-    memberships = user.person.teammembership_set.values(
+    memberships = user.person.teammembership_set.active().values(
         "role", "team__type", "team__shortcut"
     )
     roles = {

@@ -1,6 +1,4 @@
 from django.contrib import admin
-from django.urls import reverse
-from django.utils.html import format_html
 
 from octopus.utils import PersonExtrasMixin
 from people.models import Person
@@ -47,7 +45,7 @@ class TeamMembershipReadInline(admin.TabularInline, PersonExtrasMixin):
     """
 
     model = TeamMembership
-    verbose_name_plural = "členové týmu"
+    verbose_name_plural = "aktivní členové týmu"
     ordering = Person.get_related_ordering()
 
     def has_add_permission(self, request, obj=None):
@@ -61,7 +59,7 @@ class TeamMembershipReadInline(admin.TabularInline, PersonExtrasMixin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.select_related("person", "team")
+        return qs.active().select_related("person", "team")
 
     def get_fields(self, request, obj=None):
         fields = ["get_role_display", "person_link", "started_at"]

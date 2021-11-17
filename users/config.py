@@ -119,7 +119,7 @@ class GroupConfig:
                 "GroupConfig.get_user_regions() available only when limit_by_region=True."
             )
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
-        memberships = user.person.teammembership_set.filter(cond)
+        memberships = user.person.teammembership_set.active().filter(cond)
         return Team.objects.filter(
             # podmínka pro KS -> KOKS
             Q(type=Team.KS, child__teammembership__in=memberships)
@@ -136,7 +136,7 @@ class GroupConfig:
                 "GroupConfig.get_user_districts() available only when limit_by_district=True."
             )
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
-        memberships = user.person.teammembership_set.filter(cond)
+        memberships = user.person.teammembership_set.active().filter(cond)
         return Team.objects.filter(
             # podmínka pro MS -> MF -> PMS
             type=Team.MS,

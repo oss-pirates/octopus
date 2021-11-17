@@ -1,11 +1,14 @@
 import pytest
 from django.contrib.auth.models import Group
+from faker import Faker
 
 from organization.models import Team, TeamMembership
 
 from ..signals import set_user_groups
 
 pytestmark = pytest.mark.django_db
+
+fake = Faker()
 
 
 @pytest.fixture
@@ -97,6 +100,25 @@ def test_set_user_groups__has_multiple_bound_groups(
     assert user_nda.available_groups.count() == 2
     assert user_nda.available_groups.filter(name="Admin TO").exists()
     assert user_nda.available_groups.filter(name="Člen PKS").exists()
+    assert user_nda.groups.count() == 1
+    assert user_nda.groups.filter(name="Admin TO").exists()
+
+
+def test_set_user_groups__ignore_past_membership(
+    user_nda, team_to, team_pks, team_membership_factory
+):
+    team_membership_factory(
+        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user_nda.person,
+        team=team_pks,
+        role=TeamMembership.HEAD,
+        ended_at=fake.past_date(),
+    )
+    set_user_groups(None, user_nda)
+    assert user_nda.available_groups.count() == 1
+    assert user_nda.available_groups.filter(name="Admin TO").exists()
     assert user_nda.groups.count() == 1
     assert user_nda.groups.filter(name="Admin TO").exists()
 

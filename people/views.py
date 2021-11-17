@@ -115,17 +115,20 @@ class PersonTeamsView(SingleObjectMixin, TemplateView):
         context.update(self.kwargs["admin_site"].each_context(self.request))
         context["person"] = self.object
         context["teams_root"] = (
-            self.object.teammembership_set.filter(team__level=Team.ROOT)
+            self.object.teammembership_set.active()
+            .filter(team__level=Team.ROOT)
             .select_related("team")
             .order_by("team__name")
         )
         context["teams_region"] = (
-            self.object.teammembership_set.filter(team__level=Team.REGION)
+            self.object.teammembership_set.active()
+            .filter(team__level=Team.REGION)
             .select_related("team")
             .order_by("team__name")
         )
         context["teams_district"] = (
-            self.object.teammembership_set.filter(team__level=Team.DISTRICT)
+            self.object.teammembership_set.active()
+            .filter(team__level=Team.DISTRICT)
             .select_related("team")
             .order_by("team__name")
         )

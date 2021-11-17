@@ -1,12 +1,15 @@
 import pytest
 from django.db.models import Q
+from faker import Faker
 
-from organization.models import Team, TeamMembership
+from organization.models import TeamMembership
 from people.models import Person
 
 from ..config import GROUPS, GroupConfig, MembershipCondition
 
 pytestmark = pytest.mark.django_db
+
+fake = Faker()
 
 
 @pytest.mark.parametrize(
@@ -180,29 +183,44 @@ def test_group_config__cant_limit_by_both_region_and_district():
         )
 
 
-def test_group_config__get_user_regions(user, team_factory, team_membership_factory):
-    ks1 = team_factory(type=Team.KS)
-    kf1 = team_factory(type=Team.KF, parent=ks1)
-    pks1 = team_factory(type=Team.PKS, parent=kf1)
-    team_membership_factory(person=user.person, team=pks1, role=TeamMembership.HEAD)
-    ks2 = team_factory(type=Team.KS)
-    kf2 = team_factory(type=Team.KF, parent=ks2)
-    team4 = team_factory(type=Team.KS_TEAM, parent=kf2)
-    team_membership_factory(person=user.person, team=team4, role=TeamMembership.MEMBER)
+def test_group_config__get_user_regions(user, teams_set, team_membership_factory):
+    team_membership_factory(
+        person=user.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
+    )
     config = GROUPS["Člen PKS"]
-    assert set(config.get_user_regions(user)) == {ks1}
+    assert set(config.get_user_regions(user)) == {teams_set["ks_a"]}
 
 
 def test_group_config__get_user_regions__no_duplications_in_result(
-    user, team_factory, team_membership_factory
+    user, teams_set, team_membership_factory
 ):
-    ks = team_factory(type=Team.KS)
-    kf = team_factory(type=Team.KF, parent=ks)
-    pks = team_factory(type=Team.PKS, parent=kf)
-    team_membership_factory(person=user.person, team=pks, role=TeamMembership.HEAD)
-    team_membership_factory(person=user.person, team=pks, role=TeamMembership.DEPUTY_1)
+    team_membership_factory(
+        person=user.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user.person, team=teams_set["pks_a"], role=TeamMembership.DEPUTY_1
+    )
     config = GROUPS["Člen PKS"]
-    assert list(config.get_user_regions(user)) == [ks]
+    assert list(config.get_user_regions(user)) == [teams_set["ks_a"]]
+
+
+def test_group_config__get_user_regions__ignore_past_membership(
+    user, teams_set, team_membership_factory
+):
+    team_membership_factory(
+        person=user.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user.person,
+        team=teams_set["pks_b"],
+        role=TeamMembership.HEAD,
+        ended_at=fake.past_date(),
+    )
+    config = GROUPS["Člen PKS"]
+    assert set(config.get_user_regions(user)) == {teams_set["ks_a"]}
 
 
 def test_group_config__get_user_regions__only_for_limit_by_region(user):
@@ -211,29 +229,44 @@ def test_group_config__get_user_regions__only_for_limit_by_region(user):
         config.get_user_regions(user)
 
 
-def test_group_config__get_user_districts(user, team_factory, team_membership_factory):
-    ms1 = team_factory(type=Team.MS)
-    mf1 = team_factory(type=Team.MF, parent=ms1)
-    pms1 = team_factory(type=Team.PMS, parent=mf1)
-    team_membership_factory(person=user.person, team=pms1, role=TeamMembership.HEAD)
-    ms2 = team_factory(type=Team.MS)
-    mf2 = team_factory(type=Team.MF, parent=ms2)
-    team2 = team_factory(type=Team.MS_TEAM, parent=mf2)
-    team_membership_factory(person=user.person, team=team2, role=TeamMembership.MEMBER)
+def test_group_config__get_user_districts(user, teams_set, team_membership_factory):
+    team_membership_factory(
+        person=user.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user.person, team=teams_set["team_ms_b"], role=TeamMembership.MEMBER
+    )
     config = GROUPS["Člen PMS"]
-    assert set(config.get_user_districts(user)) == {ms1}
+    assert set(config.get_user_districts(user)) == {teams_set["ms_a"]}
 
 
 def test_group_config__get_user_districts__no_duplications_in_result(
-    user, team_factory, team_membership_factory
+    user, teams_set, team_membership_factory
 ):
-    ms = team_factory(type=Team.MS)
-    mf = team_factory(type=Team.MF, parent=ms)
-    pms = team_factory(type=Team.PMS, parent=mf)
-    team_membership_factory(person=user.person, team=pms, role=TeamMembership.HEAD)
-    team_membership_factory(person=user.person, team=pms, role=TeamMembership.DEPUTY_1)
+    team_membership_factory(
+        person=user.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user.person, team=teams_set["pms_a"], role=TeamMembership.DEPUTY_1
+    )
     config = GROUPS["Člen PMS"]
-    assert list(config.get_user_districts(user)) == [ms]
+    assert list(config.get_user_districts(user)) == [teams_set["ms_a"]]
+
+
+def test_group_config__get_user_districts__ignore_past_membership(
+    user, teams_set, team_membership_factory
+):
+    team_membership_factory(
+        person=user.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user.person,
+        team=teams_set["pms_b"],
+        role=TeamMembership.HEAD,
+        ended_at=fake.past_date(),
+    )
+    config = GROUPS["Člen PMS"]
+    assert set(config.get_user_districts(user)) == {teams_set["ms_a"]}
 
 
 def test_group_config__get_user_districts__only_for_limit_by_district(user):

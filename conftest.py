@@ -66,6 +66,8 @@ def teams_set(team_factory):
     pks_b = team_factory(type=Team.PKS, parent=kf_b, name="PKS B")
     regp_ks_a = team_factory(type=Team.KS_REGP, parent=ks_a, name="RegP KS A")
     regp_ks_b = team_factory(type=Team.KS_REGP, parent=ks_b, name="RegP KS B")
+    team_ks_a = team_factory(type=Team.KS_TEAM, parent=kf_a, name="Team KS A")
+    team_ks_b = team_factory(type=Team.KS_TEAM, parent=kf_b, name="Team KS B")
     ms_a = team_factory(type=Team.MS, parent=ks_a, name="MS A")
     ms_b = team_factory(type=Team.MS, parent=ks_b, name="MS B")
     mf_a = team_factory(type=Team.MF, parent=ms_a, name="MF A")
@@ -74,6 +76,8 @@ def teams_set(team_factory):
     pms_b = team_factory(type=Team.PMS, parent=mf_b, name="PMS B")
     regp_ms_a = team_factory(type=Team.MS_REGP, parent=ms_a, name="RegP MS A")
     regp_ms_b = team_factory(type=Team.MS_REGP, parent=ms_b, name="RegP MS B")
+    team_ms_a = team_factory(type=Team.MS_TEAM, parent=ms_a, name="Team MS A")
+    team_ms_b = team_factory(type=Team.MS_TEAM, parent=ms_b, name="Team MS B")
     return {
         "party": party,
         "cf": cf,
@@ -87,6 +91,8 @@ def teams_set(team_factory):
         "pks_b": pks_b,
         "regp_ks_a": regp_ks_a,
         "regp_ks_b": regp_ks_b,
+        "team_ks_a": team_ks_a,
+        "team_ks_b": team_ks_b,
         "ms_a": ms_a,
         "ms_b": ms_b,
         "mf_a": mf_a,
@@ -95,6 +101,8 @@ def teams_set(team_factory):
         "pms_b": pms_b,
         "regp_ms_a": regp_ms_a,
         "regp_ms_b": regp_ms_b,
+        "team_ms_a": team_ms_a,
+        "team_ms_b": team_ms_b,
     }
 
 

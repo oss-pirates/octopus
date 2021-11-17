@@ -46,9 +46,12 @@ class AreaDetailView(DetailView):
     def set_region_context(self, context):
         context["districts"] = self.object.children.live().filter(type=Team.MS)
 
-        leaders = TeamMembership.objects.filter(
-            team__type=Team.PKS, team__parent__parent=self.object
-        ).select_related("person")
+        leaders = (
+            TeamMembership.objects.active()
+            .filter(team__type=Team.PKS, team__parent__parent=self.object)
+            .exclude(role=TeamMembership.ASSISTANT)
+            .select_related("person")
+        )
         context["leaders"] = TeamMembership.sort_members(leaders)
 
         context["members"] = Person.objects.members().filter(
@@ -60,9 +63,12 @@ class AreaDetailView(DetailView):
         )
 
     def set_district_context(self, context):
-        leaders = TeamMembership.objects.filter(
-            team__type=Team.PMS, team__parent__parent=self.object
-        ).select_related("person")
+        leaders = (
+            TeamMembership.objects.active()
+            .filter(team__type=Team.PMS, team__parent__parent=self.object)
+            .exclude(role=TeamMembership.ASSISTANT)
+            .select_related("person")
+        )
         context["leaders"] = TeamMembership.sort_members(leaders)
 
         context["members"] = Person.objects.members().filter(
