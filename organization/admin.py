@@ -5,9 +5,10 @@ from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin, TeamExtrasMixin
+from people.filters import PersonAutocompleteFilter
 from people.search import related_person_search
 
-from .filters import ActiveMembershipFilter, TeamFilter, TerminatedFilter
+from .filters import ActiveMembershipFilter, TeamAutocompleteFilter, TerminatedFilter
 from .forms import HistoryTeamForm, TeamMembershipForm
 from .inlines import ChildTeamsInline, TeamMembershipReadInline
 from .models import Team, TeamMembership
@@ -141,7 +142,13 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         "is_suspended_alt",
     )
     list_select_related = ("team", "person")
-    list_filter = (TeamFilter, ActiveMembershipFilter, "team__level", "team__type")
+    list_filter = (
+        TeamAutocompleteFilter,
+        PersonAutocompleteFilter,
+        ActiveMembershipFilter,
+        "team__level",
+        "team__type",
+    )
     search_fields = ("team__name",)
 
     fields = (
@@ -203,7 +210,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
     @admin.display(description="")
     def person_search_icon(self, obj):
         qs = self.request.GET.copy()
-        qs["q"] = obj.person.username
+        qs["person__id__exact"] = obj.person.id
         return format_html(
             '<a href="?{}"><img src="{}"></a>',
             qs.urlencode(),

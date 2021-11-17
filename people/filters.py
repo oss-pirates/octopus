@@ -1,3 +1,4 @@
+from dal_admin_filters import AutocompleteFilter
 from django.contrib import admin
 from django.db.models import Count, Q
 
@@ -179,3 +180,10 @@ class HasZulipListFilter(admin.SimpleListFilter):
         if self.value() == "no":
             return queryset.filter(zulip_id=None)
         return queryset
+
+
+class PersonAutocompleteFilter(AutocompleteFilter):
+    title = "osoba"
+    field_name = "person"
+    autocomplete_url = "admin:person_with_team_autocomplete"
+    widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}

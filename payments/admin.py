@@ -1,10 +1,13 @@
 from datetime import date, timedelta
 
 from django.contrib import admin
+from django.templatetags.static import static
+from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin
+from people.filters import PersonAutocompleteFilter
 from people.search import related_person_search
 
 from .filters import PaymentStatusListFilter
@@ -38,6 +41,7 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
 
     list_filter = (
         ("date", DateRangeFilter),
+        PersonAutocompleteFilter,
         PaymentStatusListFilter,
         "is_paired_automatically",
     )
@@ -117,6 +121,11 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         qs |= related_person_search(queryset.all(), search_term)
         return qs, may_have_duplicates
 
+    def get_queryset(self, request):
+        # save request for building filtering urls
+        self.request = request
+        return super().get_queryset(request)
+
     def get_rangefilter_date_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
 
@@ -138,3 +147,15 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         return super().change_view(
             request, object_id, form_url, extra_context=extra_context
         )
+
+    @admin.display(description="")
+    def person_search_icon(self, obj):
+        if obj.person:
+            qs = self.request.GET.copy()
+            qs["person__id__exact"] = obj.person.id
+            return format_html(
+                '<a href="?{}"><img src="{}"></a>',
+                qs.urlencode(),
+                static("admin/img/search.svg"),
+            )
+        return ""
