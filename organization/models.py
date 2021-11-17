@@ -262,22 +262,10 @@ class TeamMembership(models.Model):
         self.role_order = [ch[0] for ch in TeamMembership.ROLE_CHOICES].index(self.role)
 
         super().save(*args, **kwargs)
-        self.process_auto_membership()
 
     @admin.display(description="role", ordering="role")
     def get_role_display(self):
         return self.team.available_roles[self.role]
-
-    def process_auto_membership(self):
-        # RV.CF_REPRESENTATIVE -> RV.MEMBER
-        # RV.KF_REPRESENTATIVE -> RV.MEMBER
-        if self.team.type == Team.RV and self.role in [
-            TeamMembership.CF_REPRESENTATIVE,
-            TeamMembership.KF_REPRESENTATIVE,
-        ]:
-            TeamMembership.objects.get_or_create(
-                team=self.team, role=TeamMembership.MEMBER, person=self.person
-            )
 
     # pomocné funkce pro admin
 

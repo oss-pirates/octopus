@@ -154,7 +154,6 @@ TYPE_CONFIGS = {
             is_singleton=True,
             expected_end=True,
             roles={
-                MEMBER: "člen/ka",
                 CF_REPRESENTATIVE: "zástupce/kyně celostátního fóra",
                 KF_REPRESENTATIVE: "zástupce/kyně krajského fóra",
                 ASSISTANT: "asistent/ka",
