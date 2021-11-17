@@ -128,12 +128,17 @@ $(function () {
         <p>
           Datum vytvoření žádosti: {{ supporter_application.created_at }}<br>
         </p>
-        <form class="mt-6 flex justify-end" method="post">
-          {% csrf_token %}
-          <button class="btn btn--violet-400 btn--hoveractive" name="supporter_cancel">
-            <div class="btn__body">zrušit žádost</div>
-          </button>
-        </form>
+        {% if supporter_application.status == supporter_application.NEW %}
+          <form class="mt-6 flex justify-end" method="post">
+            {% csrf_token %}
+            <button class="btn btn--violet-400 btn--hoveractive" name="supporter_cancel">
+              <div class="btn__body">zrušit žádost</div>
+            </button>
+          </form>
+        {% endif %}
+        {% if supporter_application.status == supporter_application.APPROVED %}
+          <i>Žádost byla schválena. Zbývá jen provést ověření totožnosti.</i>
+        {% endif %}
       </div>
     </div>
 

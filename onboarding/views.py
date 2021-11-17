@@ -170,7 +170,10 @@ class ApplicationsView(
 
         if "verification_cancel" in request.POST:
             application = VerificationApplication.get_active(request.user.person)
-            if application is not None:
+            if (
+                application is not None
+                and application.status == VerificationApplication.NEW
+            ):
                 application.cancel(request.user)
                 messages.success(request, "Žádost ověření totožnosti byla zrušena.")
 
@@ -185,14 +188,20 @@ class ApplicationsView(
 
         if "supporter_cancel" in request.POST:
             application = self.get_active_supporter_application()
-            if application is not None:
+            if (
+                application is not None
+                and application.status == SupporterApplication.NEW
+            ):
                 application.cancel(request.user)
                 msg = "Žádost stát se registrovaným příznivcem byla zrušena."
                 messages.success(request, msg)
 
         if "membership_cancel" in request.POST:
             application = self.active_membership_application
-            if application is not None:
+            if (
+                application is not None
+                and application.status == MembershipApplication.NEW
+            ):
                 application.cancel(request.user)
                 messages.success(request, "Žádost stát se členem byla zrušena.")
 
