@@ -7,7 +7,7 @@ from people.search import related_person_search
 
 from .filters import TerminatedFilter
 from .forms import HistoryTeamForm, TeamMembershipForm
-from .inlines import ChildTeamsInline, TeamMembershipAddInline, TeamMembershipReadInline
+from .inlines import ChildTeamsInline, TeamMembershipReadInline
 from .models import Team, TeamMembership
 from .utils import create_default_district_teams
 
@@ -72,11 +72,6 @@ class TeamAdmin(SimpleHistoryAdmin):
             inlines.append(ChildTeamsInline)
             if obj.available_roles and not obj.type_config.hide_members:
                 inlines.append(TeamMembershipReadInline)
-                if (
-                    self.has_change_permission(request, obj)
-                    and not obj.type_config.auto_members
-                ):
-                    inlines.append(TeamMembershipAddInline)
         return inlines
 
     def get_fields(self, request, obj=None):
