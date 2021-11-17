@@ -76,3 +76,7 @@ class TeamMembershipForm(forms.ModelForm):
             self.fields["role"].choices = team.available_roles.items()
         if "note" in self.fields:
             self.fields["note"].help_text = "odkaz na hlasování o přijetí apod."
+        if "expected_end_at" in self.fields:
+            self.fields[
+                "expected_end_at"
+            ].help_text = "očekávaný konec mandátu u volených funkcí apod."

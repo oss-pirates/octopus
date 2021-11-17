@@ -11,18 +11,16 @@ from simple_history.models import HistoricalRecords
 from octopus.utils import bool_icon_alt
 
 from . import config
+from .managers import TeamMembershipQuerySet, TeamQuerySet
 
 logger = logging.getLogger()
-
-
-class TeamManager(models.Manager):
-    def live(self):
-        return self.filter(is_terminated=False)
 
 
 class Team(models.Model):
     """
     Model reprezentující Tým v organizační struktuře.
+
+    Koukni na pomocné objects Manager metody v managers.TeamQuerySet
     """
 
     ROOT = config.ROOT
@@ -109,7 +107,7 @@ class Team(models.Model):
     is_managed_manually = models.BooleanField("ručně spravovaný", default=False)
     history = HistoricalRecords()
 
-    objects = TeamManager()
+    objects = TeamQuerySet.as_manager()
 
     class Meta:
         verbose_name = "tým"
@@ -195,6 +193,12 @@ class Team(models.Model):
 
 
 class TeamMembership(models.Model):
+    """
+    Model vazby členství osoby v Týmu.
+
+    Koukni na pomocné objects Manager metody v managers.TeamMembershipQuerySet
+    """
+
     MEMBER = config.MEMBER
     GUEST_MEMBER = config.GUEST_MEMBER
     HEAD = config.HEAD
@@ -234,6 +238,8 @@ class TeamMembership(models.Model):
     expected_end_at = models.DateField("očekávaný konec", null=True, blank=True)
     note = models.CharField("poznámka", max_length=255, null=True, blank=True)
 
+    objects = TeamMembershipQuerySet.as_manager()
+
     class Meta:
         verbose_name = "členství v týmu"
         verbose_name_plural = "členství v týmech"
@@ -246,6 +252,10 @@ class TeamMembership(models.Model):
         if self.role not in self.team.available_roles:
             raise ValueError(
                 f"Wrong role '{self.role}' for Team '{self.team}' of type '{self.team.type}'."
+            )
+        if self.started_at and self.ended_at and self.started_at > self.ended_at:
+            raise ValueError(
+                f"Start date '{self.started_at}' bigger than end date '{self.ended_at}'."
             )
         super().save(*args, **kwargs)
         self.process_auto_membership()

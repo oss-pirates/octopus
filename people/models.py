@@ -54,6 +54,8 @@ class PersonProblemTags(ItemBase):
 class Person(models.Model):
     """
     Model reprezentující (meta)fyzickou osobu.
+
+    Koukni na pomocné objects Manager metody v managers.PersonQuerySet
     """
 
     PERSON = "person"

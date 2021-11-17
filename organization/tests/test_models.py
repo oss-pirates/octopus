@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 from django.db import IntegrityError
 
@@ -218,13 +220,6 @@ def test_team_membership__process_auto_membership__rv__already_member(
         pytest.fail("Unexpected IntegrityError.")
 
 
-def test_team__manager__live(team_factory):
-    t1 = team_factory(is_terminated=False)
-    t2 = team_factory(is_terminated=True)
-    t3 = team_factory(is_terminated=False)
-    assert set(Team.objects.live()) == {t1, t3}
-
-
 def test_team__group_email__pks(team_factory):
     team = team_factory(type=Team.PKS, name="PKS Žluťoučký kraj")
     assert team.group_email == "zlutouckykraj@pirati.cz"
@@ -269,3 +264,29 @@ def test_team__members_emails(team, person_factory, team_membership_factory):
         "info@charmander.name",
         "bulbasaur@pokemon.jp",
     }
+
+
+@pytest.mark.parametrize(
+    "started_at, ended_at",
+    [
+        (None, None),
+        (date(2000, 1, 1), None),
+        (None, date(2000, 7, 3)),
+        (date(2000, 3, 4), date(2000, 5, 6)),
+        (date(2000, 8, 9), date(2000, 8, 9)),
+    ],
+)
+def test_team_membership__correct_start_end(
+    team_membership_factory, started_at, ended_at
+):
+    try:
+        team_membership_factory(started_at=started_at, ended_at=ended_at)
+    except:
+        pytest.fail()
+
+
+def test_team_membership__wrong_start_end(team_membership_factory):
+    with pytest.raises(ValueError):
+        team_membership_factory(
+            started_at=date(2000, 1, 1), ended_at=date(1999, 12, 31)
+        )

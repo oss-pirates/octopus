@@ -8,6 +8,7 @@ from ..models import Team, TeamMembership
 
 class TeamFactory(DjangoModelFactory):
     name = Faker("company")
+    type = Team.TEAM
 
     class Meta:
         model = Team
