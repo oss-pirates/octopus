@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "taggit",
     "dal",
     "dal_select2",
+    "dal_admin_filters",
     "pirates",
     "pj_octopus.apps.OctopusAdminConfig",
     "shared",
