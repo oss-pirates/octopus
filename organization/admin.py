@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.contrib import admin, messages
 from django.db.models import Count, Q
 from django.templatetags.static import static
@@ -56,16 +58,37 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
+        now = date.today()
         return qs.annotate(
             members_count=Count(
                 "teammembership__person",
-                filter=Q(teammembership__is_suspended=False),
+                filter=(
+                    Q(teammembership__is_suspended=False)
+                    & (
+                        Q(teammembership__started_at=None)
+                        | Q(teammembership__started_at__lte=now)
+                    )
+                    & (
+                        Q(teammembership__ended_at=None)
+                        | Q(teammembership__ended_at__gte=now)
+                    )
+                ),
                 distinct=True,
             )
         ).annotate(
             suspended_count=Count(
                 "teammembership__person",
-                filter=Q(teammembership__is_suspended=True),
+                filter=(
+                    Q(teammembership__is_suspended=True)
+                    & (
+                        Q(teammembership__started_at=None)
+                        | Q(teammembership__started_at__lte=now)
+                    )
+                    & (
+                        Q(teammembership__ended_at=None)
+                        | Q(teammembership__ended_at__gte=now)
+                    )
+                ),
                 distinct=True,
             )
         )

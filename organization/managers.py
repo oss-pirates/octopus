@@ -28,8 +28,9 @@ class TeamMembershipQuerySet(QuerySet):
     def active(self, when=None):
         if when is None:
             when = date.today()
-        return self.filter(Q(started_at=None) | Q(started_at__lte=when)).filter(
-            Q(ended_at=None) | Q(ended_at__gte=when)
+        return self.filter(
+            (Q(started_at=None) | Q(started_at__lte=when))
+            & (Q(ended_at=None) | Q(ended_at__gte=when))
         )
 
     def not_active(self):
