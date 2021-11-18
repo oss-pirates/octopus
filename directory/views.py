@@ -53,13 +53,27 @@ class AreaDetailView(DetailView):
             .select_related("person")
         )
 
-        context["members"] = Person.objects.members().filter(
-            teammembership__team=self.object.children.get(type=Team.KF)
+        tms = (
+            TeamMembership.objects.active()
+            .filter(
+                team=self.object.children.get(type=Team.KF),
+                person__status=Person.MEMBER,
+            )
+            .only("person")
+            .select_related("person")
         )
+        context["members"] = [tm.person for tm in tms]
 
-        context["supporters"] = Person.objects.supporters().filter(
-            teammembership__team=self.object.children.get(type=Team.KS_REGP)
+        tms = (
+            TeamMembership.objects.active()
+            .filter(
+                team=self.object.children.get(type=Team.KS_REGP),
+                person__status=Person.SUPPORTER,
+            )
+            .only("person")
+            .select_related("person")
         )
+        context["supporters"] = [tm.person for tm in tms]
 
     def set_district_context(self, context):
         context["leaders"] = (
@@ -69,13 +83,27 @@ class AreaDetailView(DetailView):
             .select_related("person")
         )
 
-        context["members"] = Person.objects.members().filter(
-            teammembership__team=self.object.children.get(type=Team.MF)
+        tms = (
+            TeamMembership.objects.active()
+            .filter(
+                team=self.object.children.get(type=Team.MF),
+                person__status=Person.MEMBER,
+            )
+            .only("person")
+            .select_related("person")
         )
+        context["members"] = [tm.person for tm in tms]
 
-        context["supporters"] = Person.objects.supporters().filter(
-            teammembership__team=self.object.children.get(type=Team.MS_REGP)
+        tms = (
+            TeamMembership.objects.active()
+            .filter(
+                team=self.object.children.get(type=Team.MS_REGP),
+                person__status=Person.SUPPORTER,
+            )
+            .only("person")
+            .select_related("person")
         )
+        context["supporters"] = [tm.person for tm in tms]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
