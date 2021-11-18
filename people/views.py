@@ -89,6 +89,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             if self.request.user.has_perm("people.transfer_person"):
                 form = PersonTransferForm(request.POST)
                 if form.is_valid():
+                    if form.cleaned_data["home_team"] == person.home_team:
+                        messages.error(request, "Nelze přesunout do stejného sdružení.")
+                        return redirect("admin:person_actions", pk=person.id)
                     transfer_person(
                         person, form.cleaned_data["home_team"], request.user
                     )
