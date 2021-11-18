@@ -18,14 +18,15 @@ def transfer_person(person, team, user=None):
     RegP a členů v týmech příznivců a fór. A taky přesune nové žádosti pod nové
     sdružení.
     """
+    transfer_date = date.today()
     old_name = person.home_team_full_name()
-    transfer_membership(person, team)
+    transfer_membership(person, team, transfer_date)
     person.refresh_from_db()
     new_name = person.home_team_full_name()
 
     PersonEvent.objects.create(
         person=person,
-        date=date.today(),
+        date=transfer_date,
         event=PersonEvent.TRANSFER,
         is_auto=False,
         set_by=user,

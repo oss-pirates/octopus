@@ -243,7 +243,10 @@ class TeamMembership(models.Model):
     class Meta:
         verbose_name = "členství v týmu"
         verbose_name_plural = "členství v týmech"
-        unique_together = (("person", "team", "role"),)
+        unique_together = (
+            ("person", "team", "role", "started_at"),
+            ("person", "team", "role", "ended_at"),
+        )
         ordering = ("role_order",)
 
     def __str__(self):
