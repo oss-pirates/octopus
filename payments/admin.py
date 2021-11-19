@@ -7,7 +7,11 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin
-from people.filters import PersonAutocompleteFilter
+from people.filters import (
+    PersonAutocompleteFilter,
+    PersonDistrictListFilter,
+    PersonRegionListFilter,
+)
 from people.search import related_person_search
 
 from .filters import PaymentStatusListFilter
@@ -17,7 +21,8 @@ from .models import Payment
 @admin.register(Payment)
 class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
     change_form_template = "admin/payment_change_form.html"
-
+    show_all_regions = True
+    show_whole_region = True
     actions = None
     preserve_filters = True
 
@@ -44,6 +49,8 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         PersonAutocompleteFilter,
         PaymentStatusListFilter,
         "is_paired_automatically",
+        PersonRegionListFilter,
+        PersonDistrictListFilter,
     )
 
     fieldsets = (

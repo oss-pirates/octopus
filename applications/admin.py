@@ -9,14 +9,10 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin
+from people.filters import PersonDistrictListFilter, PersonRegionListFilter
 from people.search import related_person_search
 
-from .filters import (
-    IsReadyListFilter,
-    PersonRegionListFilter,
-    TeamDistrictListFilter,
-    TeamRegionListFilter,
-)
+from .filters import IsReadyListFilter, TeamDistrictListFilter, TeamRegionListFilter
 from .models import (
     MembershipApplication,
     PaperApplication,
@@ -47,6 +43,7 @@ class ExtraFieldsMixin:
 class VerificationApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
+    show_whole_region = True
     actions = None
     preserve_filters = True
 
@@ -198,6 +195,7 @@ class VerificationApplicationAdmin(
 class SupporterApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
+    show_whole_region = True
     actions = None
     preserve_filters = True
 
@@ -304,6 +302,7 @@ class SupporterApplicationAdmin(
 class MembershipApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
+    show_whole_region = True
     actions = None
     preserve_filters = True
 
@@ -489,8 +488,10 @@ class MembershipApplicationAdmin(
 
 @admin.register(PaperApplication)
 class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMixin):
+    show_whole_region = True
     actions = None
     preserve_filters = True
+
     fields = (
         "status",
         "person",
@@ -507,7 +508,12 @@ class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMi
         "created_at",
     )
     autocomplete_fields = ("person",)
-    list_filter = (("created_at", DateRangeFilter), "status", PersonRegionListFilter)
+    list_filter = (
+        ("created_at", DateRangeFilter),
+        "status",
+        PersonRegionListFilter,
+        PersonDistrictListFilter,
+    )
 
     list_select_related = ("person",)
 

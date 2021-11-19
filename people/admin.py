@@ -330,6 +330,7 @@ class MembersAdmin(PeopleAdmin):
         "region",
         "district",
     )
+
     list_filter = (
         MemberStatusListFilter,
         RegionListFilter,
@@ -342,7 +343,7 @@ class MembersAdmin(PeopleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.filter(status__in=[Person.MEMBER, Person.SUSPENDED_MEMBER])
+        return qs.members_like()
 
 
 @admin.register(SupporterProxy)
@@ -359,6 +360,7 @@ class SupportersAdmin(PeopleAdmin):
         "region",
         "district",
     )
+
     list_filter = (
         SupporterStatusListFilter,
         RegionListFilter,
@@ -369,7 +371,7 @@ class SupportersAdmin(PeopleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.filter(status__in=[Person.SUPPORTER, Person.SUSPENDED_SUPPORTER])
+        return qs.supporters_like()
 
 
 @admin.register(PersonEvent)

@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib import admin
+from django.db.models import Q
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -59,3 +60,12 @@ def bool_icon_alt(value):
     else:
         file = static("admin/img/icon-no-grey.svg")
     return mark_safe(f'<img src="{file}" alt="{bool(value)}">')
+
+
+class RelatedPrefixFieldLookupMixin:
+    related_prefix = None
+
+    def field_lookup(self, name, value):
+        if self.related_prefix:
+            name = f"{self.related_prefix}__{name}"
+        return Q(**{name: value})
