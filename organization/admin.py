@@ -146,6 +146,7 @@ class TeamAdmin(SimpleHistoryAdmin):
 
 @admin.register(TeamMembership)
 class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
+    change_list_template = "admin/team_membership_change_list.html"
     form = TeamMembershipForm
 
     actions = None
