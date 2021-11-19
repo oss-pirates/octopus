@@ -285,3 +285,39 @@ class TeamMembership(models.Model):
         if self.team.type_config.suspendable:
             return bool_icon_alt(self.is_suspended)
         return ""
+
+    @classmethod
+    def has_collision(cls, team, person, role, started_at, ended_at, exclude_id=None):
+        """
+        Vrací True pokud existuje kolize s existujícím členstvím v týmu pro
+        zadané parametry.
+        """
+        qs = cls.objects.filter(team=team, person=person, role=role)
+        if exclude_id is not None:
+            qs = qs.exclude(id=exclude_id)
+
+        if started_at is not None:
+            if qs.active(started_at).exists():
+                return True
+
+        if ended_at is not None:
+            if qs.active(ended_at).exists():
+                return True
+
+        if started_at is None and ended_at is None:
+            if qs.exists():
+                return True
+
+        if started_at is None and ended_at is not None:
+            if qs.filter(started_at__lte=ended_at).exists():
+                return True
+
+        if ended_at is None and started_at is not None:
+            if qs.filter(ended_at__gte=started_at).exists():
+                return True
+
+        if ended_at is not None and started_at is not None:
+            if qs.filter(started_at__gte=started_at, ended_at__lte=ended_at).exists():
+                return True
+
+        return False

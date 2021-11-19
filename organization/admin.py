@@ -213,6 +213,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
             fields[fields.index("person")] = "person_link"
             fields[fields.index("role")] = "get_role_display"
         else:
+            fields.remove("is_active")
             fields.remove("is_suspended_alt")
             fields.remove("created_at")
             fields.remove("changed_at")

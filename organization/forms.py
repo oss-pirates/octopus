@@ -1,5 +1,6 @@
 from dal import autocomplete
 from django import forms
+from django.core.exceptions import ValidationError
 
 from octopus.forms import HistoryForm
 
@@ -80,3 +81,41 @@ class TeamMembershipForm(forms.ModelForm):
             self.fields[
                 "expected_end_at"
             ].help_text = "očekávaný konec mandátu u volených funkcí apod."
+        if "started_at" in self.fields:
+            self.fields["started_at"].help_text = "prázdná hodnota znamená „odjakživa“"
+        if "ended_at" in self.fields:
+            self.fields["ended_at"].help_text = "prázdná hodnota znamená „do nekonečna“"
+
+    def clean(self):
+        cleaned_data = super().clean()
+        started_at = cleaned_data.get("started_at")
+        ended_at = cleaned_data.get("ended_at")
+
+        if started_at is not None and ended_at is not None and started_at > ended_at:
+            self.add_error("started_at", "Datum začátku je větší než datum konce.")
+            self.add_error("ended_at", "Datum začátku je větší než datum konce.")
+
+        if self.instance.id:
+            team = self.instance.team
+            person = self.instance.person
+            role = self.instance.role
+            exclude_id = self.instance.id
+        else:
+            team = cleaned_data.get("team")
+            person = cleaned_data.get("person")
+            role = cleaned_data.get("role")
+            exclude_id = None
+
+        if TeamMembership.has_collision(
+            team, person, role, started_at, ended_at, exclude_id
+        ):
+            role_name = team.available_roles[role]
+            start = started_at.strftime("%d.%m.%Y") if started_at else "-∞"
+            end = ended_at.strftime("%d.%m.%Y") if ended_at else "+∞"
+            msg = (
+                f"Osoba „{person}“ již je členem týmu „{team}“ v roli „{role_name}“ "
+                f"v intervalu zadaného data začátku a konce: {start} až {end}"
+            )
+            raise ValidationError(msg)
+
+        return cleaned_data

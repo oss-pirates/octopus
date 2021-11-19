@@ -3,12 +3,15 @@ Tests of model organization.TeamMembership
 """
 
 from datetime import date
+from functools import partial
 
 import pytest
 
 from ..models import Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
+
+D = partial(date, 2000, 1)
 
 
 @pytest.mark.parametrize(
@@ -57,10 +60,10 @@ def test_wrong_roles(team_factory, team_membership_factory, type, role):
     "started_at, ended_at",
     [
         (None, None),
-        (date(2000, 1, 1), None),
-        (None, date(2000, 7, 3)),
-        (date(2000, 3, 4), date(2000, 5, 6)),
-        (date(2000, 8, 9), date(2000, 8, 9)),
+        (D(1), None),
+        (None, D(3)),
+        (D(1), D(6)),
+        (D(9), D(9)),
     ],
 )
 def test_correct_start_end(team_membership_factory, started_at, ended_at):
@@ -94,18 +97,120 @@ def test_order_by_role_order(team_membership_factory, team_factory):
     "started_at, ended_at, expected",
     [
         (None, None, True),
-        (date(2000, 1, 19), None, True),
-        (date(2000, 1, 20), None, True),
-        (date(2000, 1, 21), None, False),
-        (None, date(2000, 1, 21), True),
-        (None, date(2000, 1, 20), True),
-        (None, date(2000, 1, 19), False),
-        (date(2000, 1, 19), date(2000, 1, 21), True),
-        (date(2000, 1, 20), date(2000, 1, 20), True),
-        (date(2000, 1, 15), date(2000, 1, 19), False),
-        (date(2000, 1, 21), date(2000, 1, 25), False),
+        (D(19), None, True),
+        (D(20), None, True),
+        (D(21), None, False),
+        (None, D(21), True),
+        (None, D(20), True),
+        (None, D(19), False),
+        (D(19), D(21), True),
+        (D(20), D(20), True),
+        (D(15), D(19), False),
+        (D(21), D(25), False),
     ],
 )
 def test_is_active(team_membership_factory, started_at, ended_at, expected):
     tm = team_membership_factory(started_at=started_at, ended_at=ended_at)
     assert tm.is_active() == expected
+
+
+@pytest.mark.parametrize(
+    "ex_started_at, ex_ended_at, started_at, ended_at, expected",
+    [
+        (None, None, None, None, True),
+        (None, None, D(3), None, True),
+        (None, None, None, D(4), True),
+        (None, None, D(3), D(4), True),
+        (D(1), None, None, None, True),
+        (D(1), None, D(3), None, True),
+        (D(1), None, None, D(4), True),
+        (D(1), None, D(3), D(4), True),
+        (None, D(9), None, None, True),
+        (None, D(9), D(3), None, True),
+        (None, D(9), None, D(4), True),
+        (None, D(9), D(3), D(4), True),
+        (D(1), D(9), D(3), D(4), True),
+        (D(3), D(4), D(1), D(9), True),
+        (D(3), D(4), None, None, True),
+        (D(3), D(4), D(1), None, True),
+        (D(3), D(4), None, D(9), True),
+        (D(5), None, None, D(4), False),
+        (D(5), None, D(3), D(4), False),
+        (None, D(2), D(3), None, False),
+        (None, D(2), D(3), D(4), False),
+        (D(1), D(2), D(3), None, False),
+        (D(1), D(2), D(3), D(4), False),
+        (D(3), D(4), None, D(2), False),
+        (D(3), D(4), D(1), D(2), False),
+    ],
+)
+def test_has_collision(
+    person,
+    team,
+    team_membership_factory,
+    ex_started_at,
+    ex_ended_at,
+    started_at,
+    ended_at,
+    expected,
+):
+    tm = team_membership_factory(
+        person=person,
+        team=team,
+        role=TeamMembership.MEMBER,
+        started_at=ex_started_at,
+        ended_at=ex_ended_at,
+    )
+
+    result = TeamMembership.has_collision(
+        team, person, TeamMembership.MEMBER, started_at, ended_at
+    )
+    assert result == expected
+
+    result_excluded = TeamMembership.has_collision(
+        team, person, TeamMembership.MEMBER, started_at, ended_at, exclude_id=tm.id
+    )
+    assert result_excluded is False
+
+
+@pytest.mark.parametrize(
+    "ex_started_at, ex_ended_at, started_at, ended_at",
+    [
+        (None, None, None, None),
+        (D(3), None, D(3), None),
+        (None, D(6), None, D(6)),
+        (D(3), D(6), D(3), None),
+        (D(3), D(6), None, D(6)),
+        (D(3), D(6), D(3), D(6)),
+        (D(3), D(6), D(1), D(6)),
+        (D(3), D(6), D(3), D(9)),
+        (D(1), D(6), D(3), D(6)),
+        (D(3), D(9), D(3), D(6)),
+    ],
+)
+def test_has_collision__edge_cases(
+    person,
+    team,
+    team_membership_factory,
+    ex_started_at,
+    ex_ended_at,
+    started_at,
+    ended_at,
+):
+    tm = team_membership_factory(
+        person=person,
+        team=team,
+        role=TeamMembership.MEMBER,
+        started_at=ex_started_at,
+        ended_at=ex_ended_at,
+    )
+
+    result = TeamMembership.has_collision(
+        team, person, TeamMembership.MEMBER, started_at, ended_at
+    )
+    assert result is True
+
+    result_excluded = TeamMembership.has_collision(
+        team, person, TeamMembership.MEMBER, started_at, ended_at, exclude_id=tm.id
+    )
+    assert result_excluded is False
