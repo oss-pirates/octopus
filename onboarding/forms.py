@@ -218,7 +218,6 @@ class MembershipApplicationForm(forms.ModelForm):
             "degree_after_name",
             "birth_date",
             "citizenship",
-            "occupation",
             "phone",
             "permanent_address_name",
             "permanent_address_street",

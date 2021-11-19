@@ -212,12 +212,12 @@ $(function () {
         <p>
           Datum vytvoření žádosti: {{ membership_application.created_at }}<br>
         </p>
-        {% if membership_application.is_printable %}
-          <p>
-            <a href="{% url "onboarding:membership_application_pdf" %}">Stáhněte si přihlášku pro tisk</a> a podepsanou ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
-          </p>
-        {% endif %}
         {% if membership_application.status == membership_application.NEW %}
+          {% if membership_application.is_printable %}
+            <p>
+              <a href="{% url "onboarding:membership_application_pdf" %}">Stáhněte si přihlášku pro tisk</a> a podepsanou ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
+            </p>
+          {% endif %}
           <form class="my-6 flex justify-end" method="post">
             {% csrf_token %}
             <button class="btn btn--violet-400 btn--hoveractive" name="membership_cancel">
@@ -228,6 +228,11 @@ $(function () {
           <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
           <p>Pokyny k platbě členského příspěvku:</p>
           {% include "onboarding/_payment_instructions.html" with payment_instructions=user.person.payment_instructions %}
+          {% if membership_application.is_printable %}
+            <p>
+              Pokud potřebujete kopii přihlášky pro tisk, <a href="{% url "onboarding:membership_application_pdf" %}">stáhněte si ji</a>.
+            </p>
+          {% endif %}
         {% endif %}
       </div>
     </div>
