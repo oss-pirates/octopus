@@ -861,7 +861,8 @@ class PersonEvent(models.Model):
             )
 
     def save(self, *args, **kwargs):
-        if self._state.adding and not self.person.can_event_happen(self.event):
+        adding = self._state.adding
+        if adding and not self.person.can_event_happen(self.event):
             raise ValueError(
                 f"Nepovolená událost '{self.get_event_display()}' pro osobu ID "
                 f"'{self.person.id}' se statusem '{self.person.get_status_display()}'"
@@ -869,10 +870,11 @@ class PersonEvent(models.Model):
 
         super().save(*args, **kwargs)
 
-        self._process_person_changes()
-        self._process_auto_events()
-        if self.person.home_team:
-            process_team_membership(self)
+        if adding:
+            self._process_person_changes()
+            self._process_auto_events()
+            if self.person.home_team:
+                process_team_membership(self)
 
     @classmethod
     def get_events_list(cls, person):
