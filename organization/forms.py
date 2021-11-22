@@ -32,7 +32,10 @@ class HistoryTeamForm(HistoryForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        type = cleaned_data.get("type")
+        if self.instance.id:
+            type = self.instance.type
+        else:
+            type = cleaned_data.get("type")
         name = cleaned_data.get("name")
         team_config = config.TYPE_CONFIGS[type]
 
