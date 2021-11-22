@@ -435,7 +435,32 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
         PersonEvent.TRANSFER,
     )
 
-    list_filter = (("date", DateRangeFilter), PersonEventSyncEventsFilter, "is_auto")
+    list_display = (
+        "date",
+        "is_processed",
+        "event",
+        "person_link",
+        "note",
+        "is_auto",
+        "set_by",
+        "created_at",
+    )
+    list_filter = (
+        ("date", DateRangeFilter),
+        "is_processed",
+        PersonEventSyncEventsFilter,
+        "is_auto",
+    )
+
+    actions = ["mark_as_processed", "mark_as_not_processed"]
+
+    @admin.action(description="Označit jako zpracované")
+    def mark_as_processed(self, request, queryset):
+        queryset.update(is_processed=True)
+
+    @admin.action(description="Zrušit označení jako zpracované")
+    def mark_as_not_processed(self, request, queryset):
+        queryset.update(is_processed=False)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

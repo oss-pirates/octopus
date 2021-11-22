@@ -701,6 +701,7 @@ class PersonEvent(models.Model):
         blank=True,
     )
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+    is_processed = models.BooleanField("zpracována", default=False)
 
     class Meta:
         verbose_name = "událost"
