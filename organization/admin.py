@@ -228,6 +228,9 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
                 fields += ["started_at", "ended_at"]
         return fields
 
+    def get_changeform_initial_data(self, request):
+        return {"started_at": date.today()}
+
     @admin.display(description="detail")
     def detail_link(self, obj):
         return "detail"
