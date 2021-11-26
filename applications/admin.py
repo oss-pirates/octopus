@@ -100,11 +100,11 @@ class VerificationApplicationAdmin(
         self.request = request
 
         qs = super().get_queryset(request)
-        config = request.user.get_active_group_config()
-        if config.limit_view_by_region(self.model):
-            qs = qs.filter(person__region__in=config.get_user_regions(request.user))
-        if config.limit_view_by_district(self.model):
-            qs = qs.filter(person__district__in=config.get_user_districts(request.user))
+        gconfig = request.user.get_active_group_config()
+        if gconfig.limit_view_by_region(self.model):
+            qs = qs.filter(person__region__in=request.user.get_active_regions())
+        if gconfig.limit_view_by_district(self.model):
+            qs = qs.filter(person__district__in=request.user.get_active_districts())
 
         # hromadně anotujeme pro efektivnější is_ready
         qs = qs.annotate(
@@ -244,21 +244,21 @@ class SupporterApplicationAdmin(
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        config = request.user.get_active_group_config()
+        gconfig = request.user.get_active_group_config()
 
         # poznačíme si request kvůli process_link()
         self.request = request
 
-        if config.limit_view_by_region(self.model):
-            regions = config.get_user_regions(request.user)
+        if gconfig.limit_view_by_region(self.model):
+            regions = request.user.get_active_regions()
             qs = qs.filter(Q(team__in=regions) | Q(team__parent__in=regions))
 
-        if config.limit_view_by_region_only(self.model):
-            regions = config.get_user_regions(request.user)
+        if gconfig.limit_view_by_region_only(self.model):
+            regions = request.user.get_active_regions()
             qs = qs.filter(team__in=regions)
 
-        if config.limit_view_by_district(self.model):
-            districts = config.get_user_districts(request.user)
+        if gconfig.limit_view_by_district(self.model):
+            districts = request.user.get_active_districts()
             qs = qs.filter(team__in=districts)
 
         return qs
@@ -382,29 +382,29 @@ class MembershipApplicationAdmin(
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        config = request.user.get_active_group_config()
+        gconfig = request.user.get_active_group_config()
 
         # poznačíme si request kvůli process_link()
         self.request = request
 
-        if config.limit_view_by_region(self.model):
-            regions = config.get_user_regions(request.user)
+        if gconfig.limit_view_by_region(self.model):
+            regions = request.user.get_active_regions()
             qs = qs.filter(Q(team__in=regions) | Q(team__parent__in=regions))
 
-        if config.limit_view_by_region_only(self.model):
-            regions = config.get_user_regions(request.user)
+        if gconfig.limit_view_by_region_only(self.model):
+            regions = request.user.get_active_regions()
             qs = qs.filter(team__in=regions)
 
-        if config.limit_view_by_district(self.model):
-            districts = config.get_user_districts(request.user)
+        if gconfig.limit_view_by_district(self.model):
+            districts = request.user.get_active_districts()
             qs = qs.filter(team__in=districts)
 
         return qs
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
-        config = request.user.get_active_group_config()
-        return config.filter_fieldsets(self.model, fieldsets)
+        gconfig = request.user.get_active_group_config()
+        return gconfig.filter_fieldsets(self.model, fieldsets)
 
     @admin.display(description="odkaz na zápis či jednání o přijetí")
     def acceptation_link(self, obj):
@@ -502,17 +502,17 @@ class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMi
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        config = request.user.get_active_group_config()
-        if config.limit_view_by_region(self.model):
-            qs = qs.filter(person__region__in=config.get_user_regions(request.user))
-        if config.limit_view_by_district(self.model):
-            qs = qs.filter(person__district__in=config.get_user_districts(request.user))
+        gconfig = request.user.get_active_group_config()
+        if gconfig.limit_view_by_region(self.model):
+            qs = qs.filter(person__region__in=request.user.get_active_regions())
+        if gconfig.limit_view_by_district(self.model):
+            qs = qs.filter(person__district__in=request.user.get_active_districts())
         return qs
 
     def get_fields(self, request, obj=None):
         fields = super().get_fields(request, obj)
-        config = request.user.get_active_group_config()
-        fields = config.filter_fields(self.model, fields)
+        gconfig = request.user.get_active_group_config()
+        fields = gconfig.filter_fields(self.model, fields)
         if (
             obj
             and not request.user.has_perm(
@@ -524,8 +524,8 @@ class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMi
         return fields
 
     def get_readonly_fields(self, request, obj=None):
-        config = request.user.get_active_group_config()
-        fields = config.get_readonly_fields(self.model)
+        gconfig = request.user.get_active_group_config()
+        fields = gconfig.get_readonly_fields(self.model)
         if obj and obj.status != PaperApplication.NEW:
             fields.add("person")
         return fields

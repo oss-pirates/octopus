@@ -38,12 +38,12 @@ class PersonEventInline(admin.TabularInline):
 
     def get_fields(self, request, obj=None):
         fields = super().get_fields(request, obj)
-        config = request.user.get_active_group_config()
-        return config.filter_fields(self.model, fields)
+        gconfig = request.user.get_active_group_config()
+        return gconfig.filter_fields(self.model, fields)
 
     def get_readonly_fields(self, request, obj=None):
-        config = request.user.get_active_group_config()
-        return config.get_readonly_fields(self.model)
+        gconfig = request.user.get_active_group_config()
+        return gconfig.get_readonly_fields(self.model)
 
     def get_formset(self, request, obj=None, **kwargs):
         # potřebujeme si uložit `obj` např. pro `formfield_for_choice_field`

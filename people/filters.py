@@ -20,13 +20,13 @@ class RegionListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
         super().__init__(request, params, model, model_admin)
 
     def lookups(self, request, model_admin):
-        config = request.user.get_active_group_config()
+        gconfig = request.user.get_active_group_config()
 
-        if config.limit_view_by_region(self.model):
-            choices = config.get_user_regions(request.user).values_list("id", "name")
+        if gconfig.limit_view_by_region(self.model):
+            choices = request.user.get_active_regions().values_list("id", "name")
             return choices if len(choices) > 1 else []
 
-        if config.limit_view_by_district(self.model):
+        if gconfig.limit_view_by_district(self.model):
             return []
 
         choices = Team.objects.filter(type=Team.KS).values_list("id", "name")
@@ -53,8 +53,7 @@ class DistrictListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
         super().__init__(request, params, model, model_admin)
 
     def lookups(self, request, model_admin):
-        config = request.user.get_active_group_config()
-
+        gconfig = request.user.get_active_group_config()
         choices = None
 
         if "region" in request.GET:
@@ -62,13 +61,13 @@ class DistrictListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
             if region_id != NONE:
                 choices = Team.objects.filter(type=Team.MS, parent_id=region_id)
 
-        if config.limit_view_by_region(self.model):
-            regions = config.get_user_regions(request.user)
+        if gconfig.limit_view_by_region(self.model):
+            regions = request.user.get_active_regions()
             if len(regions) == 1:
                 choices = Team.objects.filter(type=Team.MS, parent=regions[0])
 
-        if config.limit_view_by_district(self.model):
-            districts = config.get_user_districts(request.user)
+        if gconfig.limit_view_by_district(self.model):
+            districts = request.user.get_active_districts()
             choices = districts if len(districts) > 1 else None
 
         if choices:

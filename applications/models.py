@@ -157,20 +157,20 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         if not user.has_perm("applications.process_verification"):
             return False
 
-        config = user.get_active_group_config()
+        gconfig = user.get_active_group_config()
 
-        if config.limit_process_by_region(VerificationApplication):
-            regions = config.get_user_regions(user)
+        if gconfig.limit_process_by_region(VerificationApplication):
+            regions = user.get_active_regions()
             # porovnáváme self.team pro KS a self.team.parent pro MS
             return self.team in regions or self.team.parent in regions
 
-        if config.limit_process_by_region_only(VerificationApplication):
+        if gconfig.limit_process_by_region_only(VerificationApplication):
             raise NotImplementedError("No use case. No tests.")
-            # return self.team in config.get_user_regions(user)
+            # return self.team in user.get_active_regions()
 
-        if config.limit_process_by_district(VerificationApplication):
+        if gconfig.limit_process_by_district(VerificationApplication):
             raise NotImplementedError("No use case. No tests.")
-            # return self.team in config.get_user_districts(user)
+            # return self.team in user.get_active_districts()
 
         return True
 
@@ -333,19 +333,19 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         if not user.has_perm("applications.process_supporter"):
             return False
 
-        config = user.get_active_group_config()
+        gconfig = user.get_active_group_config()
 
-        if config.limit_process_by_region(SupporterApplication):
+        if gconfig.limit_process_by_region(SupporterApplication):
             raise NotImplementedError("No use case. No tests.")
-            # regions = config.get_user_regions(user)
+            # regions = user.get_active_regions()
             # # porovnáváme self.team pro KS a self.team.parent pro MS
             # return self.team in regions or self.team.parent in regions
 
-        if config.limit_process_by_region_only(SupporterApplication):
-            return self.team in config.get_user_regions(user)
+        if gconfig.limit_process_by_region_only(SupporterApplication):
+            return self.team in user.get_active_regions()
 
-        if config.limit_process_by_district(SupporterApplication):
-            return self.team in config.get_user_districts(user)
+        if gconfig.limit_process_by_district(SupporterApplication):
+            return self.team in user.get_active_districts()
 
         return True
 
@@ -558,19 +558,19 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         if not user.has_perm("applications.process_membership"):
             return False
 
-        config = user.get_active_group_config()
+        gconfig = user.get_active_group_config()
 
-        if config.limit_process_by_region(MembershipApplication):
+        if gconfig.limit_process_by_region(MembershipApplication):
             raise NotImplementedError("No use case. No tests.")
-            # regions = config.get_user_regions(user)
+            # regions = user.get_active_regions()
             # # porovnáváme self.team pro KS a self.team.parent pro MS
             # return self.team in regions or self.team.parent in regions
 
-        if config.limit_process_by_region_only(MembershipApplication):
-            return self.team in config.get_user_regions(user)
+        if gconfig.limit_process_by_region_only(MembershipApplication):
+            return self.team in user.get_active_regions()
 
-        if config.limit_process_by_district(MembershipApplication):
-            return self.team in config.get_user_districts(user)
+        if gconfig.limit_process_by_district(MembershipApplication):
+            return self.team in user.get_active_districts()
 
         return True
 

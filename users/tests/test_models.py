@@ -2,6 +2,8 @@ import pytest
 from django.contrib.auth.models import Group
 from faker import Faker
 
+from organization.models import TeamMembership
+
 from ..config import GROUPS
 from ..models import User
 
@@ -77,3 +79,52 @@ def test_user__missing_related_person(caplog):
     for record in caplog.records:
         assert record.levelname == "WARNING"
         assert record.message == f"Missing Person with Keycloak ID: {user.sso_id}"
+
+
+@pytest.mark.parametrize(
+    "group_name, teams, expected",
+    [
+        ("Člen PKS", ["pks_a"], ["ks_a"]),
+        ("Člen PKS", ["pks_a", "pms_b"], ["ks_a"]),
+        ("Člen PKS", ["pks_a", "pks_b"], ["ks_a", "ks_b"]),
+        ("Člen PMS", ["pms_b"], ["ks_b"]),
+        ("Člen PMS", ["pks_a", "pms_b"], ["ks_b"]),
+        ("Člen PMS", ["pms_a", "pms_b"], ["ks_a", "ks_b"]),
+    ],
+)
+def test_user__get_active_regions(
+    group_name, teams, expected, team_membership_factory, teams_set, user
+):
+    for team in teams:
+        team_membership_factory(
+            person=user.person, team=teams_set[team], role=TeamMembership.HEAD
+        )
+    team_membership_factory(
+        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
+    )
+    group = Group.objects.get(name=group_name)
+    user.set_active_group(group)
+    assert set(user.get_active_regions()) == {teams_set[t] for t in expected}
+
+
+@pytest.mark.parametrize(
+    "group_name, teams, expected",
+    [
+        ("Člen PMS", ["pms_b"], ["ms_b"]),
+        ("Člen PMS", ["pks_a", "pms_b"], ["ms_b"]),
+        ("Člen PMS", ["pms_a", "pms_b"], ["ms_a", "ms_b"]),
+    ],
+)
+def test_user__get_active_districts(
+    group_name, teams, expected, team_membership_factory, teams_set, user
+):
+    for team in teams:
+        team_membership_factory(
+            person=user.person, team=teams_set[team], role=TeamMembership.HEAD
+        )
+    team_membership_factory(
+        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
+    )
+    group = Group.objects.get(name=group_name)
+    user.set_active_group(group)
+    assert set(user.get_active_districts()) == {teams_set[t] for t in expected}

@@ -225,21 +225,21 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         qs = qs.select_related("region", "district")
-        config = request.user.get_active_group_config()
-        if config.limit_view_by_region(self.model):
-            qs = qs.filter(region__in=config.get_user_regions(request.user))
-        if config.limit_view_by_district(self.model):
-            qs = qs.filter(district__in=config.get_user_districts(request.user))
+        gconfig = request.user.get_active_group_config()
+        if gconfig.limit_view_by_region(self.model):
+            qs = qs.filter(region__in=request.user.get_active_regions())
+        if gconfig.limit_view_by_district(self.model):
+            qs = qs.filter(district__in=request.user.get_active_districts())
         return qs
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
-        config = request.user.get_active_group_config()
-        return config.filter_fieldsets(self.model, fieldsets)
+        gconfig = request.user.get_active_group_config()
+        return gconfig.filter_fieldsets(self.model, fieldsets)
 
     def get_readonly_fields(self, request, obj=None):
-        config = request.user.get_active_group_config()
-        return config.get_readonly_fields(self.model)
+        gconfig = request.user.get_active_group_config()
+        return gconfig.get_readonly_fields(self.model)
 
     def save_model(self, request, obj, form, change):
         if "username" in form.changed_data:
@@ -406,11 +406,11 @@ class PersonEventAdmin(admin.ModelAdmin, PersonExtrasMixin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         qs = qs.select_related("person", "set_by")
-        config = request.user.get_active_group_config()
-        if config.limit_view_by_region(self.model):
-            qs = qs.filter(person__region__in=config.get_user_regions(request.user))
-        if config.limit_view_by_district(self.model):
-            qs = qs.filter(person__district__in=config.get_user_districts(request.user))
+        gconfig = request.user.get_active_group_config()
+        if gconfig.limit_view_by_region(self.model):
+            qs = qs.filter(person__region__in=request.user.get_active_regions())
+        if gconfig.limit_view_by_district(self.model):
+            qs = qs.filter(person__district__in=request.user.get_active_districts())
         return qs
 
     def get_rangefilter_date_default(self, request):
