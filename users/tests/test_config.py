@@ -5,11 +5,25 @@ from faker import Faker
 from organization.models import TeamMembership
 from people.models import Person
 
-from ..config import GROUPS, GroupConfig, MembershipCondition
+from ..config import (
+    DA,
+    GROUPS,
+    MODEL_PROCESS_RESTRICTIONS,
+    MODEL_VIEW_RESTRICTIONS,
+    RA,
+    RO,
+    A,
+    GroupConfig,
+    MembershipCondition,
+)
 
 pytestmark = pytest.mark.django_db
 
 fake = Faker()
+
+dummy_gconfig = GroupConfig(
+    name="Dummy", table_column=0, permissions=[], bound_roles=set()
+)
 
 
 @pytest.mark.parametrize(
@@ -171,19 +185,7 @@ def test_group_config__filter_fieldsets__restricted_fields(mocker):
     assert config.filter_fieldsets(Person, fieldsets, restricted_fields) == expected
 
 
-def test_group_config__cant_limit_by_both_region_and_district():
-    with pytest.raises(ValueError):
-        GroupConfig(
-            name="n",
-            permissions=[],
-            bound_roles=set(),
-            table_column=0,
-            limit_by_region=True,
-            limit_by_district=True,
-        )
-
-
-def test_group_config__get_user_regions(user, teams_set, team_membership_factory):
+def test_group_config__get_user_regions__pks(user, teams_set, team_membership_factory):
     team_membership_factory(
         person=user.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
     )
@@ -191,6 +193,28 @@ def test_group_config__get_user_regions(user, teams_set, team_membership_factory
         person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
     )
     config = GROUPS["Člen PKS"]
+    assert set(config.get_user_regions(user)) == {teams_set["ks_a"]}
+
+
+def test_group_config__get_user_regions__koks(user, teams_set, team_membership_factory):
+    team_membership_factory(
+        person=user.person, team=teams_set["koks_b"], role=TeamMembership.MEMBER
+    )
+    team_membership_factory(
+        person=user.person, team=teams_set["team_ks_a"], role=TeamMembership.MEMBER
+    )
+    config = GROUPS["KoKs"]
+    assert set(config.get_user_regions(user)) == {teams_set["ks_b"]}
+
+
+def test_group_config__get_user_regions__pms(user, teams_set, team_membership_factory):
+    team_membership_factory(
+        person=user.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+    )
+    team_membership_factory(
+        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
+    )
+    config = GROUPS["Člen PMS"]
     assert set(config.get_user_regions(user)) == {teams_set["ks_a"]}
 
 
@@ -223,8 +247,8 @@ def test_group_config__get_user_regions__ignore_past_membership(
     assert set(config.get_user_regions(user)) == {teams_set["ks_a"]}
 
 
-def test_group_config__get_user_regions__only_for_limit_by_region(user):
-    config = GROUPS["Člen PMS"]
+def test_group_config__get_user_regions__only_for_can_be_limited_by_region(user):
+    config = GROUPS["Správce AO"]
     with pytest.raises(RuntimeError):
         config.get_user_regions(user)
 
@@ -269,7 +293,61 @@ def test_group_config__get_user_districts__ignore_past_membership(
     assert set(config.get_user_districts(user)) == {teams_set["ms_a"]}
 
 
-def test_group_config__get_user_districts__only_for_limit_by_district(user):
+def test_group_config__get_user_districts__only_for_can_be_limited_by_district(user):
     config = GROUPS["Člen PKS"]
     with pytest.raises(RuntimeError):
         config.get_user_districts(user)
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, True), (RO, False), (DA, False)],
+)
+def test_limit_view_by_region(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_VIEW_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_view_by_region("Model") == expected
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, False), (RO, True), (DA, False)],
+)
+def test_limit_view_by_region_only(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_VIEW_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_view_by_region_only("Model") == expected
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, False), (RO, False), (DA, True)],
+)
+def test_limit_view_by_district(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_VIEW_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_view_by_district("Model") == expected
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, True), (RO, False), (DA, False)],
+)
+def test_limit_process_by_region(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_PROCESS_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_process_by_region("Model") == expected
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, False), (RO, True), (DA, False)],
+)
+def test_limit_process_by_region_only(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_PROCESS_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_process_by_region_only("Model") == expected
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, False), (RO, False), (DA, True)],
+)
+def test_limit_process_by_district(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_PROCESS_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_process_by_district("Model") == expected

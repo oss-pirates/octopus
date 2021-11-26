@@ -12,28 +12,21 @@ NO_TEAM_LABEL = "bez zařazení"
 
 
 class RegionListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
-    """
-    Pokud se má filtr objevit v ModelAdmin, kde se i přes `limit_by_region`
-    zobrazuje všechno, tak je třeba nastavit:
-
-        ModelAdmin.show_all_regions = True
-    """
-
     title = "krajské sdružení"
     parameter_name = "region"
 
     def __init__(self, request, params, model, model_admin):
-        self.show_all_regions = getattr(model_admin, "show_all_regions", False)
+        self.model = model
         super().__init__(request, params, model, model_admin)
 
     def lookups(self, request, model_admin):
         config = request.user.get_active_group_config()
 
-        if not self.show_all_regions and config.limit_by_region:
+        if config.limit_view_by_region(self.model):
             choices = config.get_user_regions(request.user).values_list("id", "name")
             return choices if len(choices) > 1 else []
 
-        if not self.show_all_regions and config.limit_by_district:
+        if config.limit_view_by_district(self.model):
             return []
 
         choices = Team.objects.filter(type=Team.KS).values_list("id", "name")
@@ -52,27 +45,15 @@ class PersonRegionListFilter(RegionListFilter):
 
 
 class DistrictListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
-    """
-    Pokud se má filtr objevit v ModelAdmin, kde se i přes `limit_by_district`
-    zobrazuje celý region, tak je třeba nastavit:
-
-        ModelAdmin.show_whole_region = True
-    """
-
     title = "místní sdružení"
     parameter_name = "district"
 
     def __init__(self, request, params, model, model_admin):
-        self.show_whole_region = getattr(model_admin, "show_whole_region", False)
-        self.show_all_regions = getattr(model_admin, "show_all_regions", False)
+        self.model = model
         super().__init__(request, params, model, model_admin)
 
     def lookups(self, request, model_admin):
         config = request.user.get_active_group_config()
-
-        if not self.show_whole_region and config.limit_by_district:
-            choices = config.get_user_districts(request.user).values_list("id", "name")
-            return choices if len(choices) > 1 else []
 
         choices = None
 
@@ -81,16 +62,14 @@ class DistrictListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
             if region_id != NONE:
                 choices = Team.objects.filter(type=Team.MS, parent_id=region_id)
 
-        elif not self.show_all_regions:
-            if config.limit_by_region:
-                regions = config.get_user_regions(request.user)
-                if len(regions) == 1:
-                    choices = Team.objects.filter(type=Team.MS, parent=regions[0])
+        if config.limit_view_by_region(self.model):
+            regions = config.get_user_regions(request.user)
+            if len(regions) == 1:
+                choices = Team.objects.filter(type=Team.MS, parent=regions[0])
 
-            elif self.show_whole_region and config.limit_by_district:
-                regions = [t.parent for t in config.get_user_districts(request.user)]
-                if len(regions) == 1:
-                    choices = Team.objects.filter(type=Team.MS, parent=regions[0])
+        if config.limit_view_by_district(self.model):
+            districts = config.get_user_districts(request.user)
+            choices = districts if len(districts) > 1 else None
 
         if choices:
             return list(choices.values_list("id", "name")) + [(NONE, NO_TEAM_LABEL)]

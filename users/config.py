@@ -1,12 +1,240 @@
 from dataclasses import dataclass
-from functools import reduce
+from functools import partialmethod, reduce
 from operator import or_
 
 from django.db.models import Q
 
-from applications.models import MembershipApplication, PaperApplication
+from applications.models import (
+    MembershipApplication,
+    PaperApplication,
+    SupporterApplication,
+    VerificationApplication,
+)
+from notifications.models import Notification
 from organization.models import Team, TeamMembership
-from people.models import MemberProxy, Person, PersonEvent, SupporterProxy
+from payments.models import Payment
+from people.models import (
+    MemberProxy,
+    Person,
+    PersonEvent,
+    PersonEventSyncProxy,
+    SupporterProxy,
+)
+
+###############################################################################
+# Svaté tabulky oprávnění pro fieldy v modelech
+#
+# Fieldy jsou přímo z Model nebo z ModelAdmin (např. PeopleAdmin.forum_link)
+# Co se ve skutečnosti zobrazí záleží taky na ModelAdmin.fieldsets
+
+W = "write"
+R = "read"
+_ = "none"
+
+COL_KK = 0
+COL_TO = 1
+COL_AO = 2
+COL_KAS = 3
+COL_PO = 4
+COL_KOKS = 5
+COL_PKS = 6
+COL_PMS = 7
+
+# fmt: off
+
+person_row_permissions = {
+    # field,                        KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "application_exists":           (R,  R,  R,  R,  _,  _,  _,  _),
+    "applying_first_time":          (R,  R,  R,  _,  _,  _,  R,  R),
+    "birth_date":                   (R,  R,  W,  R,  R,  R,  _,  _),
+    "can_be_contacted":             (R,  R,  W,  R,  R,  R,  R,  R),
+    "citizenship":                  (R,  R,  W,  R,  _,  _,  _,  _),
+    "colored_status":               (R,  R,  R,  R,  R,  R,  R,  R),
+    "contact_address_city":         (R,  R,  W,  R,  R,  R,  R,  R),
+    "contact_address_is_same":      (R,  R,  R,  R,  R,  R,  R,  R),
+    "contact_address_name":         (R,  R,  W,  R,  R,  R,  R,  R),
+    "contact_address_street":       (R,  R,  W,  R,  R,  R,  R,  R),
+    "contact_address_visibility":   (R,  R,  W,  R,  R,  R,  R,  R),
+    "contact_address_zip":          (R,  R,  W,  R,  R,  R,  R,  R),
+    "contact_email":                (_,  _,  W,  _,  _,  _,  _,  _),
+    "contact_email_link":           (R,  R,  R,  R,  R,  R,  R,  R),
+    "contact_email_visibility":     (R,  R,  W,  R,  R,  R,  R,  R),
+    "criminal_record":              (R,  R,  R,  _,  _,  _,  R,  R),
+    "databox_id":                   (R,  R,  W,  R,  R,  R,  R,  R),
+    "databox_id_visibility":        (R,  R,  W,  R,  R,  R,  R,  R),
+    "degree_after_name":            (R,  R,  W,  R,  R,  R,  R,  R),
+    "degree_before_name":           (R,  R,  W,  R,  R,  R,  R,  R),
+    "display_first_name":           (R,  R,  W,  R,  R,  R,  R,  R),
+    "display_last_name":            (R,  R,  W,  R,  R,  R,  R,  R),
+    "forum_id":                     (_,  W,  _,  _,  _,  _,  _,  _),
+    "forum_link":                   (R,  R,  R,  R,  R,  R,  R,  R),
+    "gender":                       (R,  R,  W,  R,  _,  _,  _,  _),
+    "has_nda":                      (R,  R,  W,  R,  R,  R,  R,  R),
+    "history_change_reason":        (_,  W,  W,  _,  W,  W,  W,  W),
+    "is_display_name_approved":     (R,  R,  W,  R,  R,  R,  R,  R),
+    "is_membership_banned":         (R,  R,  R,  R,  R,  R,  R,  R),
+    "is_membership_banned_alt":     (R,  R,  R,  R,  R,  R,  R,  R),
+    "is_supporter_banned":          (R,  R,  R,  R,  R,  R,  R,  R),
+    "is_supporter_banned_alt":      (R,  R,  R,  R,  R,  R,  R,  R),
+    "is_verified":                  (R,  R,  R,  R,  R,  R,  R,  R),
+    "keycloak_id":                  (_,  W,  _,  _,  _,  _,  _,  _),
+    "keycloak_id_link":             (_,  R,  _,  _,  _,  _,  _,  _),
+    "knowledge":                    (R,  R,  R,  R,  R,  R,  R,  R),
+    "last_payment":                 (R,  W,  R,  R,  R,  R,  R,  R),
+    "next_payment":                 (R,  W,  R,  R,  R,  R,  R,  R),
+    "note":                         (R,  W,  W,  R,  W,  W,  W,  W),
+    "occupation":                   (R,  R,  W,  R,  R,  R,  R,  R),
+    "official_first_name":          (R,  R,  W,  R,  R,  R,  R,  R),
+    "official_last_name":           (R,  R,  W,  R,  R,  R,  R,  R),
+    "official_sex":                 (R,  R,  W,  R,  _,  _,  _,  _),
+    "past_political_membership":    (R,  R,  R,  _,  _,  _,  R,  R),
+    "people_db_id":                 (R,  R,  R,  R,  R,  R,  _,  _),
+    "permanent_address_city":       (R,  R,  W,  R,  R,  R,  R,  R),
+    "permanent_address_name":       (R,  R,  W,  R,  _,  _,  _,  _),
+    "permanent_address_street":     (R,  R,  W,  R,  _,  _,  _,  _),
+    "permanent_address_zip":        (R,  R,  W,  R,  _,  _,  _,  _),
+    "phone":                        (R,  R,  W,  R,  R,  R,  R,  R),
+    "phone_visibility":             (R,  R,  W,  R,  R,  R,  R,  R),
+    "problem_tags":                 (R,  W,  W,  W,  W,  W,  W,  W),
+    "system_tags":                  (_,  W,  _,  _,  _,  _,  _,  _),
+    "registration_email":           (R,  W,  W,  R,  _,  _,  _,  _),
+    "registration_email_link":      (R,  R,  R,  R,  R,  R,  R,  R),
+    "sms_notifications":            (R,  R,  W,  R,  R,  R,  R,  R),
+    "team_info":                    (R,  R,  R,  R,  R,  R,  R,  R),
+    "username":                     (R,  W,  W,  R,  R,  R,  R,  R),
+    "zulip_id":                     (_,  R,  _,  _,  _,  _,  _,  _),
+}
+
+person_event_row_persmissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R),
+    "date":                         (R,  R,  W,  R,  R,  R,  R,  R),
+    "event":                        (R,  R,  W,  R,  R,  R,  R,  R),
+    "is_auto":                      (R,  R,  R,  R,  R,  R,  R,  R),
+    "note":                         (R,  R,  W,  R,  R,  R,  R,  R),
+    "set_by":                       (R,  R,  R,  R,  R,  R,  R,  R),
+}
+
+paper_application_row_persmissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R),
+    "scan_file":                    (R,  R,  W,  W,  W,  W,  W,  W),
+    "is_in_archive":                (R,  R,  W,  W,  R,  R,  R,  R),
+    "status":                       (R,  R,  W,  R,  R,  R,  R,  R),
+    "person":                       (R,  R,  W,  W,  W,  W,  W,  W),
+}
+
+membership_application_row_persmissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "acceptation_link":             (R,  R,  R,  R,  R,  R,  R,  R),
+    "approved_by":                  (R,  R,  R,  R,  R,  R,  R,  R),
+    "changed_at":                   (R,  R,  R,  R,  R,  R,  R,  R),
+    "colored_status":               (R,  R,  R,  R,  R,  R,  R,  R),
+    "confirmed_by":                 (R,  R,  R,  R,  R,  R,  R,  R),
+    "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R),
+    "created_by":                   (R,  R,  R,  R,  R,  R,  R,  R),
+    "forum_link":                   (R,  R,  R,  R,  R,  R,  R,  R),
+    "has_payment":                  (R,  R,  R,  R,  R,  R,  R,  R),
+    "is_approved_with_link":        (R,  R,  R,  R,  R,  R,  R,  R),
+    "is_confirmed_with_link":       (R,  R,  R,  R,  R,  R,  R,  R),
+    "is_verified":                  (R,  R,  R,  R,  R,  R,  R,  R),
+    "paper_application_status":     (R,  R,  R,  R,  R,  R,  R,  R),
+    "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R),
+    "print_pdf_link":               (R,  R,  R,  _,  R,  R,  R,  R),
+    "team_name":                    (R,  R,  R,  R,  R,  R,  R,  R),
+}
+
+# fmt: on
+
+MODEL_PERMISSIONS = {
+    Person: person_row_permissions,
+    MemberProxy: person_row_permissions,
+    MembershipApplication: membership_application_row_persmissions,
+    SupporterProxy: person_row_permissions,
+    PersonEvent: person_event_row_persmissions,
+    PaperApplication: paper_application_row_persmissions,
+}
+
+###############################################################################
+# Standardní Django auth permissions
+
+default_permissions = [
+    "view_person",
+    "change_person",
+    "view_memberproxy",
+    "change_memberproxy",
+    "view_supporterproxy",
+    "change_supporterproxy",
+    "view_personevent",
+    "view_team",
+    "view_teammembership",
+    "view_verificationapplication",
+    "view_supporterapplication",
+    "view_membershipapplication",
+    "view_paperapplication",
+    "change_paperapplication",
+    "view_payment",
+    "view_news",
+    "view_notification",
+]
+
+teams_persmissions = [
+    "change_team",
+    "add_teammembership",
+    "change_teammembership",
+    "delete_teammembership",
+]
+
+email_template_permissions = [
+    "add_emailtemplate",
+    "change_emailtemplate",
+]
+
+news_permisions = [
+    "add_news",
+    "change_news",
+    "delete_news",
+]
+
+
+###############################################################################
+# Tabulky omezení přístupu k datům v rámci modelů
+
+A = "all"
+RA = "region_all"  # KS a podřízená MS
+RO = "region_only"  # KS jen nezařazení do MS
+DA = "district_all"
+
+# fmt: off
+
+MODEL_VIEW_RESTRICTIONS = {
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    MembershipApplication:          (A,  A,  A,  A,  A,  A,  RA, RA),
+    Notification:                   (A,  A,  A,  A,  A,  RA, RA, DA),
+    PaperApplication:               (A,  A,  A,  A,  A,  RA, RA, DA),
+    Payment:                        (A,  A,  A,  A,  A,  A,  A,  A ),
+    Person:                         (A,  A,  A,  A,  A,  A,  RA, DA),
+    PersonEvent:                    (A,  A,  A,  A,  A,  A,  RA, DA),
+    SupporterApplication:           (A,  A,  A,  A,  A,  A,  RA, RA),
+    VerificationApplication:        (A,  A,  A,  A,  A,  A,  RA, RA),
+}
+
+MODEL_VIEW_RESTRICTIONS[MemberProxy] = MODEL_VIEW_RESTRICTIONS[Person]
+MODEL_VIEW_RESTRICTIONS[SupporterProxy] = MODEL_VIEW_RESTRICTIONS[Person]
+MODEL_VIEW_RESTRICTIONS[PersonEventSyncProxy] = MODEL_VIEW_RESTRICTIONS[PersonEvent]
+
+MODEL_PROCESS_RESTRICTIONS = {
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    MembershipApplication:          (_,  _,  A,  _,  _,  _,  RO, DA),
+    SupporterApplication:           (_,  _,  A,  _,  _,  _,  RO, DA),
+    VerificationApplication:        (_,  _,  A,  _,  _,  _,  RA, RA),
+}
+
+# fmt: on
+
+
+###############################################################################
+# Konfigurace Django Group pro oprávnění
 
 
 @dataclass(frozen=True)
@@ -52,11 +280,11 @@ class MembershipCondition:
 
 
 def get_fields(table, column):
-    return {t[0] for t in table if t[column] in (R, W)}
+    return {k for k, v in table.items() if v[column] in (R, W)}
 
 
 def get_readonly_fields(table, column):
-    return {t[0] for t in table if t[column] == R}
+    return {k for k, v in table.items() if v[column] == R}
 
 
 @dataclass(frozen=True)
@@ -66,20 +294,16 @@ class GroupConfig:
 
     Skupina se identifikuje podle `name`, tak je neměň!!!
 
-    limit_by_region = filtruje lidi atd. dle region
-    limit_by_district = filtruje lidi atd. dle distinct
+    can_be_limited_by_region = lze filtrovat dle region
+    can_be_limited_by_district = lze filtrovat lidi district
     """
 
     name: str  # Group.name
     permissions: list  # Group.permissions
     bound_roles: set  # {MembershipCondition(), ...}
     table_column: int
-    limit_by_region: bool = False
-    limit_by_district: bool = False
-
-    def __post_init__(self):
-        if self.limit_by_region and self.limit_by_district:
-            raise ValueError("Can't limit by both region and district.")
+    can_be_limited_by_region: bool = False
+    can_be_limited_by_district: bool = False
 
     def get_fields(self, model):
         return get_fields(MODEL_PERMISSIONS[model], self.table_column)
@@ -114,9 +338,9 @@ class GroupConfig:
         """
         Vrátí QuerySet uživatelových KS dle bound_roles a TeamMembership uživatele.
         """
-        if not self.limit_by_region:
+        if not self.can_be_limited_by_region:
             raise RuntimeError(
-                "GroupConfig.get_user_regions() available only when limit_by_region=True."
+                "GroupConfig.get_user_regions() available only when can_be_limited_by_region=True."
             )
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
         memberships = user.person.teammembership_set.active().filter(cond)
@@ -125,15 +349,17 @@ class GroupConfig:
             Q(type=Team.KS, child__teammembership__in=memberships)
             # podmínka pro KS -> KF -> PKS
             | Q(type=Team.KS, child__child__teammembership__in=memberships)
+            # podmínka pro KS -> MS -> MF -> PMS
+            | Q(type=Team.KS, child__child__child__teammembership__in=memberships)
         ).distinct()
 
     def get_user_districts(self, user):
         """
         Vrátí QuerySet uživatelových MS dle bound_roles a TeamMembership uživatele.
         """
-        if not self.limit_by_district:
+        if not self.can_be_limited_by_district:
             raise RuntimeError(
-                "GroupConfig.get_user_districts() available only when limit_by_district=True."
+                "GroupConfig.get_user_districts() available only when can_be_limited_by_district=True."
             )
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
         memberships = user.person.teammembership_set.active().filter(cond)
@@ -143,191 +369,18 @@ class GroupConfig:
             child__child__teammembership__in=memberships,
         ).distinct()
 
+    def limit_by(self, table, value, model):
+        return table[model][self.table_column] == value
 
-###############################################################################
-# Svaté tabulky oprávnění pro fieldy v modelech
-#
-# Fieldy jsou přímo z Model nebo z ModelAdmin (např. PeopleAdmin.forum_link)
-# Co se ve skutečnosti zobrazí záleží taky na ModelAdmin.fieldsets
+    limit_view_by_region = partialmethod(limit_by, MODEL_VIEW_RESTRICTIONS, RA)
+    limit_view_by_region_only = partialmethod(limit_by, MODEL_VIEW_RESTRICTIONS, RO)
+    limit_view_by_district = partialmethod(limit_by, MODEL_VIEW_RESTRICTIONS, DA)
+    limit_process_by_region = partialmethod(limit_by, MODEL_PROCESS_RESTRICTIONS, RA)
+    limit_process_by_region_only = partialmethod(
+        limit_by, MODEL_PROCESS_RESTRICTIONS, RO
+    )
+    limit_process_by_district = partialmethod(limit_by, MODEL_PROCESS_RESTRICTIONS, DA)
 
-W = "write"
-R = "read"
-_ = "none"
-
-COL_KK = 1
-COL_TO = 2
-COL_AO = 3
-COL_KAS = 4
-COL_PO = 5
-COL_POS = 6
-
-# fmt: off
-
-person_row_permissions = (
-    #                                               +KoKs
-    # field,                        KK, TO, AO, KaS,PO, POS
-    ("application_exists",          R,  R,  R,  R,  _,  _),
-    ("applying_first_time",         R,  R,  R,  _,  _,  R),
-    ("birth_date",                  R,  R,  W,  R,  R,  _),
-    ("can_be_contacted",            R,  R,  W,  R,  R,  R),
-    ("citizenship",                 R,  R,  W,  R,  _,  _),
-    ("colored_status",              R,  R,  R,  R,  R,  R),
-    ("contact_address_city",        R,  R,  W,  R,  R,  R),
-    ("contact_address_is_same",     R,  R,  R,  R,  R,  R),
-    ("contact_address_name",        R,  R,  W,  R,  R,  R),
-    ("contact_address_street",      R,  R,  W,  R,  R,  R),
-    ("contact_address_visibility",  R,  R,  W,  R,  R,  R),
-    ("contact_address_zip",         R,  R,  W,  R,  R,  R),
-    ("contact_email",               _,  _,  W,  _,  _,  _),
-    ("contact_email_link",          R,  R,  R,  R,  R,  R),
-    ("contact_email_visibility",    R,  R,  W,  R,  R,  R),
-    ("criminal_record",             R,  R,  R,  _,  _,  R),
-    ("databox_id",                  R,  R,  W,  R,  R,  R),
-    ("databox_id_visibility",       R,  R,  W,  R,  R,  R),
-    ("degree_after_name",           R,  R,  W,  R,  R,  R),
-    ("degree_before_name",          R,  R,  W,  R,  R,  R),
-    ("display_first_name",          R,  R,  W,  R,  R,  R),
-    ("display_last_name",           R,  R,  W,  R,  R,  R),
-    ("forum_id",                    _,  W,  _,  _,  _,  _),
-    ("forum_link",                  R,  R,  R,  R,  R,  R),
-    ("gender",                      R,  R,  W,  R,  _,  _),
-    ("has_nda",                     R,  R,  W,  R,  R,  R),
-    ("history_change_reason",       _,  W,  W,  _,  W,  W),
-    ("is_display_name_approved",    R,  R,  W,  R,  R,  R),
-    ("is_membership_banned",        R,  R,  R,  R,  R,  R),
-    ("is_membership_banned_alt",    R,  R,  R,  R,  R,  R),
-    ("is_supporter_banned",         R,  R,  R,  R,  R,  R),
-    ("is_supporter_banned_alt",     R,  R,  R,  R,  R,  R),
-    ("is_verified",                 R,  R,  R,  R,  R,  R),
-    ("keycloak_id",                 _,  W,  _,  _,  _,  _),
-    ("keycloak_id_link",            _,  R,  _,  _,  _,  _),
-    ("knowledge",                   R,  R,  R,  R,  R,  R),
-    ("last_payment",                R,  W,  R,  R,  R,  R),
-    ("next_payment",                R,  W,  R,  R,  R,  R),
-    ("note",                        R,  W,  W,  R,  W,  W),
-    ("occupation",                  R,  R,  W,  R,  R,  R),
-    ("official_first_name",         R,  R,  W,  R,  R,  R),
-    ("official_last_name",          R,  R,  W,  R,  R,  R),
-    ("official_sex",                R,  R,  W,  R,  _,  _),
-    ("past_political_membership",   R,  R,  R,  _,  _,  R),
-    ("people_db_id",                R,  R,  R,  R,  R,  _),
-    ("permanent_address_city",      R,  R,  W,  R,  R,  R),
-    ("permanent_address_name",      R,  R,  W,  R,  _,  _),
-    ("permanent_address_street",    R,  R,  W,  R,  _,  _),
-    ("permanent_address_zip",       R,  R,  W,  R,  _,  _),
-    ("phone",                       R,  R,  W,  R,  R,  R),
-    ("phone_visibility",            R,  R,  W,  R,  R,  R),
-    ("problem_tags",                R,  W,  W,  W,  W,  W),
-    ("system_tags",                 _,  W,  _,  _,  _,  _),
-    ("registration_email",          R,  W,  W,  R,  _,  _),
-    ("registration_email_link",     R,  R,  R,  R,  R,  R),
-    ("sms_notifications",           R,  R,  W,  R,  R,  R),
-    ("team_info",                   R,  R,  R,  R,  R,  R),
-    ("username",                    R,  W,  W,  R,  R,  R),
-    ("zulip_id",                    _,  R,  _,  _,  _,  _),
-)
-
-person_event_row_persmissions = (
-    #                                               +KoKs
-    # field,                        KK, TO, AO, KaS,PO, POS
-    ("created_at",                  R,  R,  R,  R,  R,  R),
-    ("date",                        R,  R,  W,  R,  R,  R),
-    ("event",                       R,  R,  W,  R,  R,  R),
-    ("is_auto",                     R,  R,  R,  R,  R,  R),
-    ("note",                        R,  R,  W,  R,  R,  R),
-    ("set_by",                      R,  R,  R,  R,  R,  R),
-)
-
-paper_application_row_persmissions = (
-    #                                               +KoKs
-    # field,                        KK, TO, AO, KaS,PO, POS
-    ("created_at",                  R,  R,  R,  R,  R,  R),
-    ("scan_file",                   R,  R,  W,  W,  W,  W),
-    ("is_in_archive",               R,  R,  W,  W,  R,  R),
-    ("status",                      R,  R,  W,  R,  R,  R),
-    ("person",                      R,  R,  W,  W,  W,  W),
-)
-
-membership_application_row_persmissions = (
-    #                                               +KoKs
-    # field,                        KK, TO, AO, KaS,PO, POS
-    ("acceptation_link",            R,  R,  R,  R,  R,  R),
-    ("approved_by",                 R,  R,  R,  R,  R,  R),
-    ("changed_at",                  R,  R,  R,  R,  R,  R),
-    ("colored_status",              R,  R,  R,  R,  R,  R),
-    ("confirmed_by",                R,  R,  R,  R,  R,  R),
-    ("created_at",                  R,  R,  R,  R,  R,  R),
-    ("created_by",                  R,  R,  R,  R,  R,  R),
-    ("forum_link",                  R,  R,  R,  R,  R,  R),
-    ("has_payment",                 R,  R,  R,  R,  R,  R),
-    ("is_approved_with_link",       R,  R,  R,  R,  R,  R),
-    ("is_confirmed_with_link",      R,  R,  R,  R,  R,  R),
-    ("is_verified",                 R,  R,  R,  R,  R,  R),
-    ("paper_application_status",    R,  R,  R,  R,  R,  R),
-    ("person_link",                 R,  R,  R,  R,  R,  R),
-    ("print_pdf_link",              R,  R,  R,  _,  R,  R),
-    ("team_name",                   R,  R,  R,  R,  R,  R),
-)
-
-# fmt: on
-
-MODEL_PERMISSIONS = {
-    Person: person_row_permissions,
-    MemberProxy: person_row_permissions,
-    MembershipApplication: membership_application_row_persmissions,
-    SupporterProxy: person_row_permissions,
-    PersonEvent: person_event_row_persmissions,
-    PaperApplication: paper_application_row_persmissions,
-}
-
-
-###############################################################################
-# Standardní Django auth permissions
-
-default_permissions = [
-    "view_person",
-    "change_person",
-    "view_memberproxy",
-    "change_memberproxy",
-    "view_supporterproxy",
-    "change_supporterproxy",
-    "view_personevent",
-    "view_team",
-    "view_teammembership",
-    "view_verificationapplication",
-    "view_supporterapplication",
-    "view_membershipapplication",
-    "view_paperapplication",
-    "change_paperapplication",
-    "view_payment",
-    "view_news",
-]
-
-teams_persmissions = [
-    "change_team",
-    "add_teammembership",
-    "change_teammembership",
-    "delete_teammembership",
-]
-
-email_template_permissions = [
-    "add_emailtemplate",
-    "change_emailtemplate",
-]
-
-notifications_permissions = [
-    "view_notification",
-]
-
-news_permisions = [
-    "add_news",
-    "change_news",
-    "delete_news",
-]
-
-
-###############################################################################
-# Konfigurace Django Group pro oprávnění
 
 # skupina se identifikuje podle `name`, tak je neměň!!!
 GROUPS = {
@@ -343,7 +396,6 @@ GROUPS = {
                 default_permissions
                 + teams_persmissions
                 + email_template_permissions
-                + notifications_permissions
                 + news_permisions
                 + [
                     "add_theme",
@@ -368,7 +420,6 @@ GROUPS = {
                 default_permissions
                 + teams_persmissions
                 + email_template_permissions
-                + notifications_permissions
                 + news_permisions
                 + [
                     "add_personevent",
@@ -408,7 +459,7 @@ GROUPS = {
                 MembershipCondition(shortcut="PO", role=TeamMembership.HEAD),
                 MembershipCondition(shortcut="PO", role=TeamMembership.DEPUTY_1),
             },
-            permissions=default_permissions + notifications_permissions,
+            permissions=default_permissions,
             table_column=COL_PO,
         ),
         GroupConfig(
@@ -417,7 +468,8 @@ GROUPS = {
                 MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)
             },
             permissions=default_permissions + ["add_paperapplication"],
-            table_column=COL_PO,
+            table_column=COL_KOKS,
+            can_be_limited_by_region=True,
         ),
         GroupConfig(
             name="Člen PKS",
@@ -437,8 +489,8 @@ GROUPS = {
                     "add_paperapplication",
                 ]
             ),
-            table_column=COL_POS,
-            limit_by_region=True,
+            table_column=COL_PKS,
+            can_be_limited_by_region=True,
         ),
         GroupConfig(
             name="Člen PMS",
@@ -458,8 +510,9 @@ GROUPS = {
                     "add_paperapplication",
                 ]
             ),
-            table_column=COL_POS,
-            limit_by_district=True,
+            table_column=COL_PMS,
+            can_be_limited_by_region=True,
+            can_be_limited_by_district=True,
         ),
         GroupConfig(
             name="Člen KK",
@@ -468,7 +521,7 @@ GROUPS = {
                 MembershipCondition(shortcut="KK", role=TeamMembership.DEPUTY_1),
                 MembershipCondition(shortcut="KK", role=TeamMembership.MEMBER),
             },
-            permissions=default_permissions + notifications_permissions,
+            permissions=default_permissions,
             table_column=COL_KK,
         ),
     )

@@ -117,7 +117,7 @@ def test_create_summary_email_to_koks(
     )
     team = teams_set["ks_a"]
     koks_email = fake.email()
-    koks_team = team_factory(type=Team.KOKS, parent=team)
+    koks_team = teams_set["koks_a"]
     team_membership_factory(
         team=koks_team,
         person=person_factory(registration_email=koks_email, contact_email=None),

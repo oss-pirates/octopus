@@ -39,7 +39,6 @@ class NotificationAdmin(admin.ModelAdmin):
     list_display = ("type", "subject", "target", "created_at", "sent_at")
     list_display_links = ("subject",)
     list_filter = (("created_at", DateRangeFilter), "type")
-    list_select_related = ("person", "team")
 
     search_fields = (
         "subject",
@@ -69,6 +68,16 @@ class NotificationAdmin(admin.ModelAdmin):
         )
         qs |= related_person_search(queryset.all(), search_term)
         return qs, may_have_duplicates
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        qs = qs.select_related("person", "team")
+        config = request.user.get_active_group_config()
+        if config.limit_view_by_region(self.model):
+            qs = qs.filter(person__region__in=config.get_user_regions(request.user))
+        if config.limit_view_by_district(self.model):
+            qs = qs.filter(person__district__in=config.get_user_districts(request.user))
+        return qs
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)

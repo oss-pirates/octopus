@@ -322,16 +322,7 @@ class MembershipApplicationPdfView(WeasyTemplateResponseMixin, TemplateView):
                 )
             )
 
-        config = request.user.get_active_group_config()
-        allow_teams = None
-
-        if config.limit_by_region:
-            allow_teams = config.get_user_regions(request.user)
-
-        if config.limit_by_district:
-            allow_teams = config.get_user_districts(request.user)
-
-        if allow_teams is None or self.application.team in allow_teams:
+        if self.application.can_process(request.user):
             return super().get(request, *args, **kwargs)
 
         logger.warning(

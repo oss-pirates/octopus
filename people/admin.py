@@ -226,9 +226,9 @@ class PeopleAdmin(SimpleHistoryAdmin):
         qs = super().get_queryset(request)
         qs = qs.select_related("region", "district")
         config = request.user.get_active_group_config()
-        if config.limit_by_region:
+        if config.limit_view_by_region(self.model):
             qs = qs.filter(region__in=config.get_user_regions(request.user))
-        if config.limit_by_district:
+        if config.limit_view_by_district(self.model):
             qs = qs.filter(district__in=config.get_user_districts(request.user))
         return qs
 
@@ -407,9 +407,9 @@ class PersonEventAdmin(admin.ModelAdmin, PersonExtrasMixin):
         qs = super().get_queryset(request)
         qs = qs.select_related("person", "set_by")
         config = request.user.get_active_group_config()
-        if config.limit_by_region:
+        if config.limit_view_by_region(self.model):
             qs = qs.filter(person__region__in=config.get_user_regions(request.user))
-        if config.limit_by_district:
+        if config.limit_view_by_district(self.model):
             qs = qs.filter(person__district__in=config.get_user_districts(request.user))
         return qs
 

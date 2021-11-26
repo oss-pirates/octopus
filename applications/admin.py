@@ -9,6 +9,7 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin
+from organization.models import Team
 from people.filters import PersonDistrictListFilter, PersonRegionListFilter
 from people.search import related_person_search
 
@@ -43,7 +44,6 @@ class ExtraFieldsMixin:
 class VerificationApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
-    show_whole_region = True
     actions = None
     preserve_filters = True
 
@@ -101,13 +101,10 @@ class VerificationApplicationAdmin(
 
         qs = super().get_queryset(request)
         config = request.user.get_active_group_config()
-        if config.limit_by_region:
+        if config.limit_view_by_region(self.model):
             qs = qs.filter(person__region__in=config.get_user_regions(request.user))
-        if config.limit_by_district:
-            # pro limit_by_district omezujeme dle regionu, protože PMS může
-            # ověřovat totožnost pro celý kraj
-            regions = [t.parent for t in config.get_user_districts(request.user)]
-            qs = qs.filter(person__region__in=regions)
+        if config.limit_view_by_district(self.model):
+            qs = qs.filter(person__district__in=config.get_user_districts(request.user))
 
         # hromadně anotujeme pro efektivnější is_ready
         qs = qs.annotate(
@@ -195,7 +192,6 @@ class VerificationApplicationAdmin(
 class SupporterApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
-    show_whole_region = True
     actions = None
     preserve_filters = True
 
@@ -250,25 +246,20 @@ class SupporterApplicationAdmin(
         qs = super().get_queryset(request)
         config = request.user.get_active_group_config()
 
-        # poznačíme si teamy které může uživatel procesovat (pokud má nějaké
-        # omezení) kvůli vypsání `process_link`
-        self._process_teams = None
+        # poznačíme si request kvůli process_link()
+        self.request = request
 
-        # uživatelé s omezením na KS či MS mohou vidět žádosti pro celé KS a
-        # podřízená MS
-        regions = None
-
-        if config.limit_by_region:
+        if config.limit_view_by_region(self.model):
             regions = config.get_user_regions(request.user)
-            self._process_teams = regions
-
-        if config.limit_by_district:
-            districts = config.get_user_districts(request.user)
-            regions = [d.parent for d in districts]
-            self._process_teams = districts
-
-        if regions is not None:
             qs = qs.filter(Q(team__in=regions) | Q(team__parent__in=regions))
+
+        if config.limit_view_by_region_only(self.model):
+            regions = config.get_user_regions(request.user)
+            qs = qs.filter(team__in=regions)
+
+        if config.limit_view_by_district(self.model):
+            districts = config.get_user_districts(request.user)
+            qs = qs.filter(team__in=districts)
 
         return qs
 
@@ -287,7 +278,7 @@ class SupporterApplicationAdmin(
     @admin.display(description="akce")
     def process_link(self, obj):
         if obj.status == SupporterApplication.NEW:
-            if self._process_teams is None or obj.team in self._process_teams:
+            if obj.can_process(self.request.user):
                 return format_html(
                     '<a href="{}">zpracovat</a>',
                     reverse("admin:supporter_application_process", args=(obj.id,)),
@@ -302,7 +293,6 @@ class SupporterApplicationAdmin(
 class MembershipApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
-    show_whole_region = True
     actions = None
     preserve_filters = True
 
@@ -394,31 +384,20 @@ class MembershipApplicationAdmin(
         qs = super().get_queryset(request)
         config = request.user.get_active_group_config()
 
-        self._can_confirm_membership = request.user.has_perm(
-            "applications.confirm_membership"
-        )
-        self._can_process_membership = request.user.has_perm(
-            "applications.process_membership"
-        )
-        # poznačíme si teamy které může uživatel procesovat (pokud má nějaké
-        # omezení) kvůli vypsání `is_approved_with_link`
-        self._process_teams = None
+        # poznačíme si request kvůli process_link()
+        self.request = request
 
-        # uživatelé s omezením na KS či MS mohou vidět žádosti pro celé KS a
-        # podřízená MS
-        regions = None
-
-        if config.limit_by_region:
+        if config.limit_view_by_region(self.model):
             regions = config.get_user_regions(request.user)
-            self._process_teams = regions
-
-        if config.limit_by_district:
-            districts = config.get_user_districts(request.user)
-            regions = [d.parent for d in districts]
-            self._process_teams = districts
-
-        if regions is not None:
             qs = qs.filter(Q(team__in=regions) | Q(team__parent__in=regions))
+
+        if config.limit_view_by_region_only(self.model):
+            regions = config.get_user_regions(request.user)
+            qs = qs.filter(team__in=regions)
+
+        if config.limit_view_by_district(self.model):
+            districts = config.get_user_districts(request.user)
+            qs = qs.filter(team__in=districts)
 
         return qs
 
@@ -442,12 +421,11 @@ class MembershipApplicationAdmin(
         if obj.is_approved:
             return format_html('<img src="/static/admin/img/icon-yes.svg">')
 
-        if self._can_process_membership and obj.can_be_approved():
-            if self._process_teams is None or obj.team in self._process_teams:
-                return format_html(
-                    '<img src="/static/admin/img/icon-no.svg"> <a href="{}">schválit</a>',
-                    reverse("admin:membership_application_process", args=(obj.id,)),
-                )
+        if obj.can_be_approved() and obj.can_process(self.request.user):
+            return format_html(
+                '<img src="/static/admin/img/icon-no.svg"> <a href="{}">schválit</a>',
+                reverse("admin:membership_application_process", args=(obj.id,)),
+            )
 
         return format_html('<img src="/static/admin/img/icon-no.svg">')
 
@@ -456,12 +434,11 @@ class MembershipApplicationAdmin(
         if obj.is_confirmed:
             return format_html('<img src="/static/admin/img/icon-yes.svg">')
 
-        if self._can_confirm_membership and obj.can_be_confirmed():
-            if self._process_teams is None or obj.team in self._process_teams:
-                return format_html(
-                    '<img src="/static/admin/img/icon-no.svg"> <a href="{}">potvrdit</a>',
-                    reverse("admin:membership_application_confirm", args=(obj.id,)),
-                )
+        if obj.can_confirm(self.request.user) and obj.can_be_confirmed():
+            return format_html(
+                '<img src="/static/admin/img/icon-no.svg"> <a href="{}">potvrdit</a>',
+                reverse("admin:membership_application_confirm", args=(obj.id,)),
+            )
 
         return format_html('<img src="/static/admin/img/icon-no.svg">')
 
@@ -472,7 +449,7 @@ class MembershipApplicationAdmin(
     @admin.display(description="PDF pro tisk")
     def print_pdf_link(self, obj):
         if obj.status in [MembershipApplication.NEW, MembershipApplication.APPROVED]:
-            if self._process_teams is None or obj.team in self._process_teams:
+            if obj.can_process(self.request.user):
                 if obj.is_printable:
                     return format_html(
                         '<a href="{}">prihlaska_pirati_{}.pdf</a>',
@@ -488,7 +465,6 @@ class MembershipApplicationAdmin(
 
 @admin.register(PaperApplication)
 class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMixin):
-    show_whole_region = True
     actions = None
     preserve_filters = True
 
@@ -527,13 +503,10 @@ class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMi
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         config = request.user.get_active_group_config()
-        if config.limit_by_region:
+        if config.limit_view_by_region(self.model):
             qs = qs.filter(person__region__in=config.get_user_regions(request.user))
-        if config.limit_by_district:
-            # pro limit_by_district omezujeme dle regionu, protože PMS může
-            # vidět přihlášky pro kraj
-            regions = [t.parent for t in config.get_user_districts(request.user)]
-            qs = qs.filter(person__region__in=regions)
+        if config.limit_view_by_district(self.model):
+            qs = qs.filter(person__district__in=config.get_user_districts(request.user))
         return qs
 
     def get_fields(self, request, obj=None):

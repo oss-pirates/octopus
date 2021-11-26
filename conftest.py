@@ -68,6 +68,8 @@ def teams_set(team_factory):
     regp_ks_b = team_factory(type=Team.KS_REGP, parent=ks_b, name="RegP KS B")
     team_ks_a = team_factory(type=Team.KS_TEAM, parent=kf_a, name="Team KS A")
     team_ks_b = team_factory(type=Team.KS_TEAM, parent=kf_b, name="Team KS B")
+    koks_a = team_factory(type=Team.KOKS, parent=ks_a, name="KoKs A")
+    koks_b = team_factory(type=Team.KOKS, parent=ks_b, name="KoKs B")
     ms_a = team_factory(type=Team.MS, parent=ks_a, name="MS A")
     ms_a2 = team_factory(type=Team.MS, parent=ks_a, name="MS A2")
     ms_b = team_factory(type=Team.MS, parent=ks_b, name="MS B")
@@ -97,6 +99,8 @@ def teams_set(team_factory):
         "regp_ks_b": regp_ks_b,
         "team_ks_a": team_ks_a,
         "team_ks_b": team_ks_b,
+        "koks_a": koks_a,
+        "koks_b": koks_b,
         "ms_a": ms_a,
         "ms_a2": ms_a2,
         "ms_b": ms_b,

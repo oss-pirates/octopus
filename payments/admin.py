@@ -21,8 +21,6 @@ from .models import Payment
 @admin.register(Payment)
 class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
     change_form_template = "admin/payment_change_form.html"
-    show_all_regions = True
-    show_whole_region = True
     actions = None
     preserve_filters = True
 
