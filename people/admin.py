@@ -16,7 +16,9 @@ from .filters import (
     HasZulipListFilter,
     MemberProblemTagListFilter,
     MemberStatusListFilter,
+    PersonDistrictListFilter,
     PersonEventSyncEventsFilter,
+    PersonRegionListFilter,
     ProblemTagListFilter,
     RegionListFilter,
     SupporterProblemTagListFilter,
@@ -388,7 +390,13 @@ class PersonEventAdmin(admin.ModelAdmin, PersonExtrasMixin):
         "set_by",
         "created_at",
     )
-    list_filter = (("date", DateRangeFilter), "event", "is_auto")
+    list_filter = (
+        ("date", DateRangeFilter),
+        "event",
+        "is_auto",
+        PersonRegionListFilter,
+        PersonDistrictListFilter,
+    )
 
     # to show search box
     search_fields = ["id"]
