@@ -2,12 +2,18 @@ from datetime import date, timedelta
 
 import bleach
 from django.contrib import admin
+from django.db.models import Q
 from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from people.search import related_person_search
 
+from .filters import (
+    NotificationDistrictListFilter,
+    NotificationRegionListFilter,
+    TargetListFilter,
+)
 from .models import EmailTemplate, Notification
 
 BODY_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
@@ -38,7 +44,13 @@ class NotificationAdmin(admin.ModelAdmin):
 
     list_display = ("type", "subject", "target", "created_at", "sent_at")
     list_display_links = ("subject",)
-    list_filter = (("created_at", DateRangeFilter), "type")
+    list_filter = (
+        ("created_at", DateRangeFilter),
+        "type",
+        TargetListFilter,
+        NotificationRegionListFilter,
+        NotificationDistrictListFilter,
+    )
 
     search_fields = (
         "subject",
@@ -74,9 +86,13 @@ class NotificationAdmin(admin.ModelAdmin):
         qs = qs.select_related("person", "team")
         gconfig = request.user.get_active_group_config()
         if gconfig.limit_view_by_region(self.model):
-            qs = qs.filter(person__region__in=request.user.get_active_regions())
+            regions = request.user.get_active_regions()
+            qs = qs.filter(Q(person__region__in=regions) | Q(team__region__in=regions))
         if gconfig.limit_view_by_district(self.model):
-            qs = qs.filter(person__district__in=request.user.get_active_districts())
+            districts = request.user.get_active_districts()
+            qs = qs.filter(
+                Q(person__district__in=districts) | Q(team__district__in=districts)
+            )
         return qs
 
     def get_rangefilter_created_at_default(self, request):
