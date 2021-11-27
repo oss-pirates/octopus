@@ -3,6 +3,7 @@ from django.contrib.auth.models import Group
 from rangefilter.filters import DateRangeFilter
 
 from octopus.models import News
+from octopus.utils import RadioBooleanListFilter
 
 admin.site.unregister(Group)
 
@@ -14,7 +15,10 @@ class NewsAdmin(admin.ModelAdmin):
     actions = None
     preserve_filters = True
     list_display = ("date", "text_html", "show_on_dashboard")
-    list_filter = (("date", DateRangeFilter), "show_on_dashboard")
+    list_filter = (
+        ("date", DateRangeFilter),
+        ("show_on_dashboard", RadioBooleanListFilter),
+    )
 
     def get_fields(self, request, obj=None):
         if self.has_change_permission(request) or self.has_add_permission(request):

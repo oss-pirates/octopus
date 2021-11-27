@@ -1,6 +1,6 @@
-from django.contrib import admin
 from django.db.models import Q
 
+from octopus.utils import RadioListFilter
 from organization.models import Team
 from people.filters import NONE, DistrictListFilter, RegionListFilter
 
@@ -30,7 +30,7 @@ class TeamDistrictListFilter(DistrictListFilter):
         return queryset
 
 
-class IsReadyListFilter(admin.SimpleListFilter):
+class IsReadyListFilter(RadioListFilter):
     title = "ihned"
     parameter_name = "is_ready"
 

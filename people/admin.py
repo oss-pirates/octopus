@@ -7,7 +7,7 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonExtrasMixin
+from octopus.utils import PersonExtrasMixin, RadioBooleanListFilter
 from sync.forumdb import ForumDB
 from sync.keycloakapi import KeycloakAPI
 
@@ -70,9 +70,9 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "status",
         RegionListFilter,
         DistrictListFilter,
-        "is_verified",
-        "has_nda",
-        "can_be_contacted",
+        ("is_verified", RadioBooleanListFilter),
+        ("has_nda", RadioBooleanListFilter),
+        ("can_be_contacted", RadioBooleanListFilter),
         ProblemTagListFilter,
         HasZulipListFilter,
     )
@@ -337,9 +337,9 @@ class MembersAdmin(PeopleAdmin):
         MemberStatusListFilter,
         RegionListFilter,
         DistrictListFilter,
-        "is_verified",
-        "has_nda",
-        "sms_notifications",
+        ("is_verified", RadioBooleanListFilter),
+        ("has_nda", RadioBooleanListFilter),
+        ("sms_notifications", RadioBooleanListFilter),
         MemberProblemTagListFilter,
     )
 
@@ -367,7 +367,7 @@ class SupportersAdmin(PeopleAdmin):
         SupporterStatusListFilter,
         RegionListFilter,
         DistrictListFilter,
-        "has_nda",
+        ("has_nda", RadioBooleanListFilter),
         SupporterProblemTagListFilter,
     )
 
@@ -393,7 +393,7 @@ class PersonEventAdmin(admin.ModelAdmin, PersonExtrasMixin):
     list_filter = (
         ("date", DateRangeFilter),
         "event",
-        "is_auto",
+        ("is_auto", RadioBooleanListFilter),
         PersonRegionListFilter,
         PersonDistrictListFilter,
     )
@@ -455,9 +455,9 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
     )
     list_filter = (
         ("date", DateRangeFilter),
-        "is_processed",
+        ("is_processed", RadioBooleanListFilter),
         PersonEventSyncEventsFilter,
-        "is_auto",
+        ("is_auto", RadioBooleanListFilter),
     )
 
     actions = ["mark_as_processed", "mark_as_not_processed"]

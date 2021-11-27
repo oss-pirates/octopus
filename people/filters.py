@@ -2,7 +2,7 @@ from dal_admin_filters import AutocompleteFilter
 from django.contrib import admin
 from django.db.models import Count, Q
 
-from octopus.utils import RelatedPrefixFieldLookupMixin
+from octopus.utils import RadioListFilter, RelatedPrefixFieldLookupMixin
 from organization.models import Team
 
 from .models import Person, ProblemTag
@@ -180,7 +180,7 @@ class SupporterProblemTagListFilter(ProblemTagListFilter):
         ).filter(count__gt=0)
 
 
-class HasZulipListFilter(admin.SimpleListFilter):
+class HasZulipListFilter(RadioListFilter):
     title = "má účet v Zulipu"
     parameter_name = "has_zulip"
 

@@ -6,7 +6,7 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonExtrasMixin
+from octopus.utils import PersonExtrasMixin, RadioBooleanListFilter
 from people.filters import (
     PersonAutocompleteFilter,
     PersonDistrictListFilter,
@@ -46,7 +46,7 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         ("date", DateRangeFilter),
         PersonAutocompleteFilter,
         PaymentStatusListFilter,
-        "is_paired_automatically",
+        ("is_paired_automatically", RadioBooleanListFilter),
         PersonRegionListFilter,
         PersonDistrictListFilter,
     )

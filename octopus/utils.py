@@ -73,3 +73,15 @@ class RelatedPrefixFieldLookupMixin:
 
 class DropdownListFilter(admin.ChoicesFieldListFilter):
     template = "admin_interface/dropdown_filter.html"
+
+
+class RadioListFilter(admin.SimpleListFilter):
+    template = "admin/radio_filter.html"
+
+
+class RadioBooleanListFilter(admin.BooleanFieldListFilter):
+    template = "admin/radio_filter.html"
+
+
+class RadioChoicesListFilter(admin.ChoicesFieldListFilter):
+    template = "admin/radio_filter.html"

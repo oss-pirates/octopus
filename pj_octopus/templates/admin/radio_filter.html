@@ -1,0 +1,12 @@
+{% load i18n %}
+<h3>{% blocktranslate with filter_title=title %} By {{ filter_title }} {% endblocktranslate %}</h3>
+<div class="radio-choice-filter">
+  {% for choice in choices %}
+    <input id="choice_{{ title|slugify }}_{{ choice.display|slugify }}"
+      name="{{ title|slugify }}" type="radio"
+      onclick="location.href='{{ choice.query_string|iriencode }}'"
+      {% if choice.selected %} checked{% endif %}>
+    <label for="choice_{{ title|slugify }}_{{ choice.display|slugify }}"
+      name="{{ title|slugify }}">{{ choice.display|lower }}</label>
+  {% endfor %}
+</div>

@@ -1,26 +1,9 @@
 from dal_admin_filters import AutocompleteFilter
-from django.contrib import admin
+
+from octopus.utils import RadioListFilter
 
 
-class TerminatedFilter(admin.SimpleListFilter):
-    title = "zrušený"
-    parameter_name = "terminated"
-
-    def lookups(self, request, model_admin):
-        return (
-            ("1", "Ano"),
-            ("0", "Ne"),
-        )
-
-    def queryset(self, request, queryset):
-        if self.value() == "1":
-            return queryset.filter(is_terminated=True)
-        if self.value() == "0":
-            return queryset.filter(is_terminated=False)
-        return queryset
-
-
-class ActiveMembershipFilter(admin.SimpleListFilter):
+class ActiveMembershipFilter(RadioListFilter):
     title = "aktivní členství"
     parameter_name = "active"
 

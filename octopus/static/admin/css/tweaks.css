@@ -159,3 +159,15 @@ fieldset.module {
 .dropdown:hover .dropdown-content {
     display: block;
 }
+
+/****************************************************************************/
+/* Radio choice filter                                                      */
+
+.radio-choice-filter {
+    padding: 0 15px 15px 15px;
+    margin: 5px 0;
+    border-bottom: 1px solid var(--hairline-color);
+}
+.radio-choice-filter label {
+    margin-right: 10px;
+}
