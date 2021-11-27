@@ -106,6 +106,24 @@ class Team(models.Model):
         "ID v databázi Lidé", unique=True, null=True, blank=True
     )
     is_managed_manually = models.BooleanField("ručně spravovaný", default=False)
+    # denormalizované KS a MS pro efektivní filtrování
+    region = models.ForeignKey(
+        "self",
+        verbose_name="krajské sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    district = models.ForeignKey(
+        "self",
+        verbose_name="místní sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
     history = HistoricalRecords()
 
     objects = TeamQuerySet.as_manager()
@@ -135,6 +153,15 @@ class Team(models.Model):
             raise ValueError(
                 f"Wrong parent Team type '{self.parent.type}' for child type '{self.type}'."
             )
+
+        ancestor = self.parent
+        while ancestor:
+            if ancestor.type == Team.MS:
+                self.district = ancestor
+            if ancestor.type == Team.KS:
+                self.region = ancestor
+                break
+            ancestor = ancestor.parent
 
         super().save(*args, **kwargs)
 

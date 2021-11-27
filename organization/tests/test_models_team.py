@@ -203,3 +203,22 @@ def test_members_emails(team, person_factory, team_membership_factory):
         "info@charmander.name",
         "bulbasaur@pokemon.jp",
     }
+
+
+def test_save__denormalize_region_and_district(teams_set):
+    assert teams_set["party"].region is None
+    assert teams_set["party"].district is None
+    assert teams_set["cf"].region is None
+    assert teams_set["cf"].district is None
+    assert teams_set["ks_a"].region is None
+    assert teams_set["ks_a"].district is None
+    assert teams_set["pks_a"].region == teams_set["ks_a"]
+    assert teams_set["pks_a"].district is None
+    assert teams_set["team_ks_a"].region == teams_set["ks_a"]
+    assert teams_set["team_ks_a"].district is None
+    assert teams_set["ms_a"].region == teams_set["ks_a"]
+    assert teams_set["ms_a"].district is None
+    assert teams_set["pms_a"].region == teams_set["ks_a"]
+    assert teams_set["pms_a"].district == teams_set["ms_a"]
+    assert teams_set["mf_a"].region == teams_set["ks_a"]
+    assert teams_set["mf_a"].district == teams_set["ms_a"]

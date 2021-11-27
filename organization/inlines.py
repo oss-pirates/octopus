@@ -55,6 +55,7 @@ class ChildTeamsInline(admin.TabularInline):
     verbose_name_plural = "podřazené týmy"
     extra = 0
     fields = ("change_link", "type", "is_terminated_alt")
+    fk_name = "parent"
 
     def has_add_permission(self, request, obj=None):
         return False
