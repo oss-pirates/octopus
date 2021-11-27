@@ -9,11 +9,14 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin
-from organization.filters import TeamDistrictListFilter, TeamRegionListFilter
 from people.filters import PersonDistrictListFilter, PersonRegionListFilter
 from people.search import related_person_search
 
-from .filters import IsReadyListFilter
+from .filters import (
+    ApplicationDistrictListFilter,
+    ApplicationRegionListFilter,
+    IsReadyListFilter,
+)
 from .models import (
     MembershipApplication,
     PaperApplication,
@@ -70,8 +73,8 @@ class VerificationApplicationAdmin(
         ("created_at", DateRangeFilter),
         "status",
         IsReadyListFilter,
-        TeamRegionListFilter,
-        TeamDistrictListFilter,
+        ApplicationRegionListFilter,
+        ApplicationDistrictListFilter,
     )
 
     fields = (
@@ -217,8 +220,8 @@ class SupporterApplicationAdmin(
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
-        TeamRegionListFilter,
-        TeamDistrictListFilter,
+        ApplicationRegionListFilter,
+        ApplicationDistrictListFilter,
     )
 
     fields = (
@@ -322,8 +325,8 @@ class MembershipApplicationAdmin(
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
-        TeamRegionListFilter,
-        TeamDistrictListFilter,
+        ApplicationRegionListFilter,
+        ApplicationDistrictListFilter,
     )
 
     fieldsets = (

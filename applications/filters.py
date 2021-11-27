@@ -1,4 +1,8 @@
+from django.db.models import Q
+
 from octopus.utils import RadioListFilter
+from organization.models import Team
+from people.filters import NONE, DistrictListFilter, RegionListFilter
 
 from .models import VerificationApplication
 
@@ -24,4 +28,27 @@ class IsReadyListFilter(RadioListFilter):
             return queryset.exclude(
                 new_supporter_applications_count=0, new_membership_applications_count=0
             )
+        return queryset
+
+
+class ApplicationRegionListFilter(RegionListFilter):
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == NONE:
+                return queryset.filter(team_id__isnull=True)
+            return queryset.filter(
+                Q(team_id=self.value()) | Q(team__region_id=self.value())
+            )
+        return queryset
+
+
+class ApplicationDistrictListFilter(DistrictListFilter):
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == NONE:
+                return queryset.filter(team__type=Team.KS)
+            # při přepínání region tu zůstane ID district z jiného kraje
+            available = [str(ch[0]) for ch in self.lookups(request, None)]
+            if self.value() in available:
+                return queryset.filter(team_id=self.value())
         return queryset

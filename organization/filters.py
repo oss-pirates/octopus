@@ -1,9 +1,7 @@
 from dal_admin_filters import AutocompleteFilter
-from django.db.models import Q
 
 from octopus.utils import RadioListFilter
-from organization.models import Team
-from people.filters import NONE, DistrictListFilter, RegionListFilter
+from people.filters import DistrictListFilter, RegionListFilter
 
 
 class ActiveMembershipFilter(RadioListFilter):
@@ -32,21 +30,8 @@ class TeamAutocompleteFilter(AutocompleteFilter):
 
 
 class TeamRegionListFilter(RegionListFilter):
-    def queryset(self, request, queryset):
-        if self.value():
-            if self.value() == NONE:
-                return queryset.filter(team__region_id__isnull=True)
-            return queryset.filter(team__region_id=self.value())
-        return queryset
+    related_prefix = "team"
 
 
 class TeamDistrictListFilter(DistrictListFilter):
-    def queryset(self, request, queryset):
-        if self.value():
-            if self.value() == NONE:
-                return queryset.filter(team__district_id__isnull=True)
-            # při přepínání region tu zůstane ID district z jiného kraje
-            available = [str(ch[0]) for ch in self.lookups(request, None)]
-            if self.value() in available:
-                return queryset.filter(team__district_id=self.value())
-        return queryset
+    related_prefix = "team"
