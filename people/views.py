@@ -154,7 +154,7 @@ class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
 
 class PersonWithTeamAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        qs = Person.objects.all().select_related("home_team__parent")
+        qs = Person.objects.all().select_related("home_team__region")
         if self.q:
             qs = qs.search(self.q)
         return qs
@@ -170,7 +170,7 @@ class PersonWithTeamAutocomplete(autocomplete.Select2QuerySetView):
 
 class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        qs = Person.objects.all().select_related("home_team__parent")
+        qs = Person.objects.all().select_related("home_team__region")
         if self.q:
             qs = qs.search(self.q)
         return qs

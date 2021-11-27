@@ -83,7 +83,7 @@ class ApplicationsView(
     def get_districts(self):
         districts = defaultdict(list)
         for district in Team.objects.live().filter(type=Team.MS):
-            districts[district.parent_id].append(
+            districts[district.region_id].append(
                 {"id": district.id, "name": district.name}
             )
         return districts
@@ -144,7 +144,7 @@ class ApplicationsView(
                     try:
                         district = Team.objects.get(
                             id=district_id,
-                            parent=region,
+                            region=region,
                             type=Team.MS,
                             is_terminated=False,
                         )

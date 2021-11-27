@@ -372,7 +372,7 @@ class Person(models.Model):
 
         if self.home_team:
             if self.home_team.type == self.home_team.MS:
-                self.region = self.home_team.parent
+                self.region = self.home_team.region
                 self.district = self.home_team
             elif self.home_team.type == self.home_team.KS:
                 self.region = self.home_team

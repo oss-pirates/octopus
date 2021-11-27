@@ -13,7 +13,7 @@ class TeamRegionListFilter(RegionListFilter):
             if self.value() == NONE:
                 return queryset.filter(team_id__isnull=True)
             return queryset.filter(
-                Q(team_id=self.value()) | Q(team__parent_id=self.value())
+                Q(team_id=self.value()) | Q(team__region_id=self.value())
             )
         return queryset
 

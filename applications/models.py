@@ -161,8 +161,8 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
 
         if gconfig.limit_process_by_region(VerificationApplication):
             regions = user.get_active_regions()
-            # porovnáváme self.team pro KS a self.team.parent pro MS
-            return self.team in regions or self.team.parent in regions
+            # porovnáváme self.team pro KS a self.team.region pro MS
+            return self.team in regions or self.team.region in regions
 
         if gconfig.limit_process_by_region_only(VerificationApplication):
             raise NotImplementedError("No use case. No tests.")
@@ -338,8 +338,8 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         if gconfig.limit_process_by_region(SupporterApplication):
             raise NotImplementedError("No use case. No tests.")
             # regions = user.get_active_regions()
-            # # porovnáváme self.team pro KS a self.team.parent pro MS
-            # return self.team in regions or self.team.parent in regions
+            # # porovnáváme self.team pro KS a self.team.region pro MS
+            # return self.team in regions or self.team.region in regions
 
         if gconfig.limit_process_by_region_only(SupporterApplication):
             return self.team in user.get_active_regions()
@@ -563,8 +563,8 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         if gconfig.limit_process_by_region(MembershipApplication):
             raise NotImplementedError("No use case. No tests.")
             # regions = user.get_active_regions()
-            # # porovnáváme self.team pro KS a self.team.parent pro MS
-            # return self.team in regions or self.team.parent in regions
+            # # porovnáváme self.team pro KS a self.team.region pro MS
+            # return self.team in regions or self.team.region in regions
 
         if gconfig.limit_process_by_region_only(MembershipApplication):
             return self.team in user.get_active_regions()

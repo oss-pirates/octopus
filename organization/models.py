@@ -179,7 +179,7 @@ class Team(models.Model):
 
     def full_name(self):
         if self.type == Team.MS:
-            return f"{self.parent.name} – {self.name}"
+            return f"{self.region.name} – {self.name}"
         if self.type == Team.KS:
             return self.name
         raise NotImplementedError("Team.full_name works now only for type KS or MS.")

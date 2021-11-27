@@ -80,7 +80,7 @@ def vap_ready_count():
 
 def filter_region_teams(region, teams):
     region_teams = [t for t in teams if t == region]
-    region_teams += [t for t in teams if t.parent == region]
+    region_teams += [t for t in teams if t.region == region]
     return sorted(region_teams, key=attrgetter("name"))
 
 
@@ -96,7 +96,7 @@ def create_summary_email_to_koks(mark, target_team, teams):
     context = {"tables": tables}
     body = template.render(context)
 
-    koks_team = Team.objects.get(type=Team.KOKS, parent=target_team)
+    koks_team = Team.objects.get(type=Team.KOKS, region=target_team)
     recipients = list(koks_team.members_emails())
 
     return Notification.objects.create(
@@ -117,9 +117,9 @@ def create_summary_email_to_pos(mark, target_team, teams):
     body = template.render(context)
 
     if target_team.type == Team.KS:
-        pos_team = Team.objects.get(type=Team.PKS, parent__parent=target_team)
+        pos_team = Team.objects.get(type=Team.PKS, region=target_team)
     else:
-        pos_team = Team.objects.get(type=Team.PMS, parent__parent=target_team)
+        pos_team = Team.objects.get(type=Team.PMS, district=target_team)
     recipients = list(pos_team.members_emails())
 
     return Notification.objects.create(
@@ -169,7 +169,7 @@ class Command(BaseCommand):
                 vap_ready=vap_ready_count(),
             )
             .exclude(map_total=0, sap_total=0, vap_total=0)
-            .select_related("parent")
+            .select_related("region")
         )
 
         # print("   členství    |      RegP      |    ověření     | tým")
@@ -181,7 +181,7 @@ class Command(BaseCommand):
         #     )
 
         regions = {t for t in teams if t.type == Team.KS}
-        regions |= {t.parent for t in teams if t.type == Team.MS}
+        regions |= {t.region for t in teams if t.type == Team.MS}
 
         # pro KoKs
         if weekday in settings.APPLICATIONS_EMAIL_KOKS_WEEKDAYS:

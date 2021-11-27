@@ -63,7 +63,7 @@ class VerificationApplicationAdmin(
 
     list_display_links = ("detail_link",)
 
-    list_select_related = ("person", "team__parent", "created_by", "approved_by")
+    list_select_related = ("person", "team__region", "created_by", "approved_by")
 
     list_filter = (
         ("created_at", DateRangeFilter),
@@ -211,7 +211,7 @@ class SupporterApplicationAdmin(
 
     list_display_links = ("detail_link",)
 
-    list_select_related = ("person", "team__parent", "created_by", "approved_by")
+    list_select_related = ("person", "team__region", "created_by", "approved_by")
 
     list_filter = (
         ("created_at", DateRangeFilter),
@@ -250,7 +250,7 @@ class SupporterApplicationAdmin(
 
         if gconfig.limit_view_by_region(self.model):
             regions = request.user.get_active_regions()
-            qs = qs.filter(Q(team__in=regions) | Q(team__parent__in=regions))
+            qs = qs.filter(Q(team__in=regions) | Q(team__region__in=regions))
 
         if gconfig.limit_view_by_region_only(self.model):
             regions = request.user.get_active_regions()
@@ -316,7 +316,7 @@ class MembershipApplicationAdmin(
 
     list_display_links = ("detail_link",)
 
-    list_select_related = ("person", "team__parent", "created_by", "approved_by")
+    list_select_related = ("person", "team__region", "created_by", "approved_by")
 
     list_filter = (
         ("created_at", DateRangeFilter),
@@ -388,7 +388,7 @@ class MembershipApplicationAdmin(
 
         if gconfig.limit_view_by_region(self.model):
             regions = request.user.get_active_regions()
-            qs = qs.filter(Q(team__in=regions) | Q(team__parent__in=regions))
+            qs = qs.filter(Q(team__in=regions) | Q(team__region__in=regions))
 
         if gconfig.limit_view_by_region_only(self.model):
             regions = request.user.get_active_regions()

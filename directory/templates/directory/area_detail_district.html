@@ -6,7 +6,7 @@
 
 <h1 class="head-alt-md md:head-alt-lg my-4">{{ object.name }}</h1>
 <div class="content-block">
-  <p>patří pod <a href="{% url "directory:area_detail" object.parent.id %}">{{ object.parent.name }}</a></p>
+  <p>patří pod <a href="{% url "directory:area_detail" object.region.id %}">{{ object.region.name }}</a></p>
 
   <h2 class="head-alt-sm">předsednictvo</h2>
 </div>

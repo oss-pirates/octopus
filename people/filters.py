@@ -59,12 +59,12 @@ class DistrictListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
         if "region" in request.GET:
             region_id = request.GET["region"]
             if region_id != NONE:
-                choices = Team.objects.filter(type=Team.MS, parent_id=region_id)
+                choices = Team.objects.filter(type=Team.MS, region_id=region_id)
 
         if gconfig.limit_view_by_region(self.model):
             regions = request.user.get_active_regions()
             if len(regions) == 1:
-                choices = Team.objects.filter(type=Team.MS, parent=regions[0])
+                choices = Team.objects.filter(type=Team.MS, region=regions[0])
 
         if gconfig.limit_view_by_district(self.model):
             districts = request.user.get_active_districts()

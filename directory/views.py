@@ -29,7 +29,7 @@ class AreaIndexView(TemplateView):
         regions = Team.objects.live().filter(type=Team.KS)
         districts = Team.objects.live().filter(type=Team.MS)
         for region in regions:
-            region.districts = [d for d in districts if d.parent_id == region.id]
+            region.districts = [d for d in districts if d.region_id == region.id]
 
         context["regions"] = regions
         return context
@@ -48,7 +48,7 @@ class AreaDetailView(DetailView):
 
         context["leaders"] = (
             TeamMembership.objects.active()
-            .filter(team__type=Team.PKS, team__parent__parent=self.object)
+            .filter(team__type=Team.PKS, team__region=self.object)
             .exclude(role=TeamMembership.ASSISTANT)
             .select_related("person")
         )
@@ -56,7 +56,8 @@ class AreaDetailView(DetailView):
         tms = (
             TeamMembership.objects.active()
             .filter(
-                team=self.object.children.get(type=Team.KF),
+                team__type=Team.KF,
+                team__region=self.object,
                 person__status=Person.MEMBER,
             )
             .only("person")
@@ -67,7 +68,8 @@ class AreaDetailView(DetailView):
         tms = (
             TeamMembership.objects.active()
             .filter(
-                team=self.object.children.get(type=Team.KS_REGP),
+                team__type=Team.KS_REGP,
+                team__region=self.object,
                 person__status=Person.SUPPORTER,
             )
             .only("person")
@@ -78,7 +80,7 @@ class AreaDetailView(DetailView):
     def set_district_context(self, context):
         context["leaders"] = (
             TeamMembership.objects.active()
-            .filter(team__type=Team.PMS, team__parent__parent=self.object)
+            .filter(team__type=Team.PMS, team__district=self.object)
             .exclude(role=TeamMembership.ASSISTANT)
             .select_related("person")
         )
@@ -86,7 +88,8 @@ class AreaDetailView(DetailView):
         tms = (
             TeamMembership.objects.active()
             .filter(
-                team=self.object.children.get(type=Team.MF),
+                team__type=Team.MF,
+                team__district=self.object,
                 person__status=Person.MEMBER,
             )
             .only("person")
@@ -97,7 +100,8 @@ class AreaDetailView(DetailView):
         tms = (
             TeamMembership.objects.active()
             .filter(
-                team=self.object.children.get(type=Team.MS_REGP),
+                team__type=Team.MS_REGP,
+                team__district=self.object,
                 person__status=Person.SUPPORTER,
             )
             .only("person")
