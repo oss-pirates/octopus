@@ -10,7 +10,7 @@
   <div class="flex flex-wrap gap-4 items-center w-full sm:w-2/3 md:w-1/2">
     <div class="form-field flex-grow {% if form.q.errors %}form-field--error{% endif %}">
       <div class="form-field__wrapper form-field__wrapper--shadowed">
-        {{ form.q|add_class:"text-input form-field__control" }}
+        {{ form.q|add_class:"text-input form-field__control"|attr:"autofocus" }}
       </div>
       {% if form.q.errors %}
         <div class="form-field__error">{{ form.q.errors }}</div>
