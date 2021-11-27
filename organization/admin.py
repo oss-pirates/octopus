@@ -6,8 +6,12 @@ from django.templatetags.static import static
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonExtrasMixin, TeamExtrasMixin
-from people.filters import PersonAutocompleteFilter
+from octopus.utils import DropdownListFilter, PersonExtrasMixin, TeamExtrasMixin
+from people.filters import (
+    DistrictListFilter,
+    PersonAutocompleteFilter,
+    RegionListFilter,
+)
 from people.search import related_person_search
 
 from .filters import ActiveMembershipFilter, TeamAutocompleteFilter, TerminatedFilter
@@ -33,7 +37,14 @@ class TeamAdmin(SimpleHistoryAdmin):
         "is_terminated_alt",
     )
     list_display_links = ("name",)
-    list_filter = ("is_managed_manually", TerminatedFilter, "level", "type")
+    list_filter = (
+        "is_managed_manually",
+        TerminatedFilter,
+        "level",
+        ("type", DropdownListFilter),
+        RegionListFilter,
+        DistrictListFilter,
+    )
     search_fields = ("name",)
 
     readonly_fields = (

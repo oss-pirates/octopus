@@ -69,3 +69,7 @@ class RelatedPrefixFieldLookupMixin:
         if self.related_prefix:
             name = f"{self.related_prefix}__{name}"
         return Q(**{name: value})
+
+
+class DropdownListFilter(admin.ChoicesFieldListFilter):
+    template = "admin_interface/dropdown_filter.html"

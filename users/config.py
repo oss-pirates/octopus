@@ -216,6 +216,7 @@ MODEL_VIEW_RESTRICTIONS = {
     Person:                         (A,  A,  A,  A,  A,  A,  RA, DA),
     PersonEvent:                    (A,  A,  A,  A,  A,  A,  RA, DA),
     SupporterApplication:           (A,  A,  A,  A,  A,  A,  RA, RA),
+    Team:                           (A,  A,  A,  A,  A,  A,  A,  A ),
     VerificationApplication:        (A,  A,  A,  A,  A,  A,  RA, RA),
 }
 
