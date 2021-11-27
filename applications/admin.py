@@ -9,10 +9,11 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin
+from organization.filters import TeamDistrictListFilter, TeamRegionListFilter
 from people.filters import PersonDistrictListFilter, PersonRegionListFilter
 from people.search import related_person_search
 
-from .filters import IsReadyListFilter, TeamDistrictListFilter, TeamRegionListFilter
+from .filters import IsReadyListFilter
 from .models import (
     MembershipApplication,
     PaperApplication,

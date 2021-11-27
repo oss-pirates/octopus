@@ -12,6 +12,7 @@ from octopus.utils import (
     RadioBooleanListFilter,
     TeamExtrasMixin,
 )
+from organization.filters import TeamDistrictListFilter, TeamRegionListFilter
 from people.filters import (
     DistrictListFilter,
     PersonAutocompleteFilter,
@@ -187,7 +188,9 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         PersonAutocompleteFilter,
         ActiveMembershipFilter,
         "team__level",
-        "team__type",
+        ("team__type", DropdownListFilter),
+        TeamRegionListFilter,
+        TeamDistrictListFilter,
     )
     search_fields = ("team__name",)
 
