@@ -406,8 +406,9 @@ class Person(models.Model):
         if not self.display_first_name and not self.display_last_name:
             self.is_display_name_approved = False
 
-        self._update_related_user()
         super().save(*args, **kwargs)
+
+        self._update_related_user()
 
     def save_without_historical_record(self, *args, **kwargs):
         self.skip_history_when_saving = True
@@ -417,7 +418,7 @@ class Person(models.Model):
             del self.skip_history_when_saving
 
     def _update_related_user(self):
-        user = self.user_set.first()
+        user = self.get_user()
         if user:
             if self.is_display_name_approved:
                 first_name = self.display_first_name or self.official_first_name
@@ -435,6 +436,9 @@ class Person(models.Model):
                 changed = True
             if changed:
                 user.save()
+
+    def get_user(self):
+        return self.user_set.first()
 
     @property
     def display_name(self):

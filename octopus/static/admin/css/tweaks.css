@@ -159,6 +159,9 @@ fieldset.module {
 .dropdown:hover .dropdown-content {
     display: block;
 }
+.text-normal {
+    text-transform: none;
+}
 
 /****************************************************************************/
 /* Radio choice filter                                                      */
