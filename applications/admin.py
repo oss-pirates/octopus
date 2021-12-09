@@ -1,3 +1,4 @@
+import re
 from datetime import date, timedelta
 
 from django.contrib import admin
@@ -304,6 +305,7 @@ class MembershipApplicationAdmin(
         "colored_status",
         "person_link",
         "forum_link",
+        "redmine_issue_link_short",
         "is_verified",
         "paper_application_status",
         "is_approved_with_link",
@@ -338,6 +340,8 @@ class MembershipApplicationAdmin(
                     "team_name",
                     "paper_application_status",
                     "has_payment",
+                    "redmine_issue_url",
+                    "redmine_issue_link",
                 ),
             },
         ),
@@ -405,22 +409,51 @@ class MembershipApplicationAdmin(
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         gconfig = request.user.get_active_group_config()
-        if obj and (
-            obj.status
-            not in [
-                MembershipApplication.NEW,
-                MembershipApplication.APPROVED,
-            ]
-            or not obj.can_process(self.request.user)
-        ):
-            restricted_fields = ["acceptation_url"]
-        else:
-            restricted_fields = ["acceptation_link"]
+
+        restricted_fields = []
+        if obj:
+            if (
+                obj.status
+                in [
+                    MembershipApplication.NEW,
+                    MembershipApplication.APPROVED,
+                ]
+                and obj.can_process(self.request.user)
+            ):
+                restricted_fields.append("acceptation_link")
+            else:
+                restricted_fields.append("acceptation_url")
+
+            if self.has_change_permission(request, obj):
+                restricted_fields.append("redmine_issue_link")
+            else:
+                restricted_fields.append("redmine_issue_url")
+
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):
         gconfig = request.user.get_active_group_config()
         return gconfig.get_readonly_fields(self.model)
+
+    def has_change_permission(self, request, obj=None):
+        can_change = super().has_change_permission(request, obj)
+
+        if can_change and obj:
+            gconfig = request.user.get_active_group_config()
+
+            if gconfig.limit_change_by_region(self.model):
+                regions = request.user.get_active_regions()
+                return obj.team in regions or obj.team.region in regions
+
+            if gconfig.limit_change_by_region_only(self.model):
+                regions = request.user.get_active_regions()
+                return obj.team in regions
+
+            if gconfig.limit_change_by_district(self.model):
+                districts = request.user.get_active_districts()
+                return obj.team in districts
+
+        return can_change
 
     @admin.display(description="odkaz na zápis či jednání o přijetí")
     def acceptation_link(self, obj):
@@ -473,6 +506,31 @@ class MembershipApplicationAdmin(
                         obj.id,
                     )
                 return "starší žádost s neúplnými daty pro tisk, přihlášku je třeba vyplnit ručně"
+        return "-"
+
+    @admin.display(description="odkaz na podání v Redmine")
+    def redmine_issue_link(self, obj):
+        if obj.redmine_issue_url:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                obj.redmine_issue_url,
+                obj.redmine_issue_url,
+            )
+        return "-"
+
+    @admin.display(description="Redmine")
+    def redmine_issue_link_short(self, obj):
+        if obj.redmine_issue_url:
+            match = re.match(
+                r".+/issues/(?P<issue_number>\d+).*", obj.redmine_issue_url
+            )
+            if match:
+                label = f"#{match.group('issue_number')}"
+            else:
+                label = obj.redmine_issue_url
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>', obj.redmine_issue_url, label
+            )
         return "-"
 
     def get_rangefilter_created_at_default(self, request):

@@ -413,6 +413,9 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
     acceptation_url = models.URLField(
         "odkaz na zápis či jednání o přijetí", max_length=255, null=True, blank=True
     )
+    redmine_issue_url = models.URLField(
+        "odkaz na podání v Redmine", max_length=255, null=True, blank=True
+    )
 
     is_confirmed = models.BooleanField("potvrzena", default=False)
     confirmed_by = models.ForeignKey(

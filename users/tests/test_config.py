@@ -8,6 +8,7 @@ from people.models import Person
 from ..config import (
     DA,
     GROUPS,
+    MODEL_CHANGE_RESTRICTIONS,
     MODEL_PROCESS_RESTRICTIONS,
     MODEL_VIEW_RESTRICTIONS,
     RA,
@@ -324,6 +325,33 @@ def test_limit_view_by_region_only(table_value, expected, mocker):
 def test_limit_view_by_district(table_value, expected, mocker):
     mocker.patch.dict(MODEL_VIEW_RESTRICTIONS, {"Model": [table_value]})
     assert dummy_gconfig.limit_view_by_district("Model") == expected
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, True), (RO, False), (DA, False)],
+)
+def test_limit_change_by_region(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_CHANGE_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_change_by_region("Model") == expected
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, False), (RO, True), (DA, False)],
+)
+def test_limit_change_by_region_only(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_CHANGE_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_change_by_region_only("Model") == expected
+
+
+@pytest.mark.parametrize(
+    "table_value, expected",
+    [(A, False), (RA, False), (RO, False), (DA, True)],
+)
+def test_limit_change_by_district(table_value, expected, mocker):
+    mocker.patch.dict(MODEL_CHANGE_RESTRICTIONS, {"Model": [table_value]})
+    assert dummy_gconfig.limit_change_by_district("Model") == expected
 
 
 @pytest.mark.parametrize(

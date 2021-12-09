@@ -142,6 +142,9 @@ membership_application_row_persmissions = {
     "paper_application_status":     (R,  R,  R,  R,  R,  R,  R,  R),
     "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R),
     "print_pdf_link":               (R,  R,  R,  _,  R,  R,  R,  R),
+    "redmine_issue_link":           (R,  R,  R,  R,  R,  R,  R,  R),
+    "redmine_issue_link_short":     (R,  R,  R,  R,  R,  R,  R,  R),
+    "redmine_issue_url":            (_,  _,  W,  _,  _,  W,  W,  W),
     "team_name":                    (R,  R,  R,  R,  R,  R,  R,  R),
 }
 
@@ -259,6 +262,11 @@ MODEL_VIEW_RESTRICTIONS = {
 MODEL_VIEW_RESTRICTIONS[MemberProxy] = MODEL_VIEW_RESTRICTIONS[Person]
 MODEL_VIEW_RESTRICTIONS[SupporterProxy] = MODEL_VIEW_RESTRICTIONS[Person]
 MODEL_VIEW_RESTRICTIONS[PersonEventSyncProxy] = MODEL_VIEW_RESTRICTIONS[PersonEvent]
+
+MODEL_CHANGE_RESTRICTIONS = {
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    MembershipApplication:          (_,  _,  A,  _,  _,  RA, RO, DA),
+}
 
 MODEL_PROCESS_RESTRICTIONS = {
     # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
@@ -412,6 +420,9 @@ class GroupConfig:
     limit_view_by_region = partialmethod(limit_by, MODEL_VIEW_RESTRICTIONS, RA)
     limit_view_by_region_only = partialmethod(limit_by, MODEL_VIEW_RESTRICTIONS, RO)
     limit_view_by_district = partialmethod(limit_by, MODEL_VIEW_RESTRICTIONS, DA)
+    limit_change_by_region = partialmethod(limit_by, MODEL_CHANGE_RESTRICTIONS, RA)
+    limit_change_by_region_only = partialmethod(limit_by, MODEL_CHANGE_RESTRICTIONS, RO)
+    limit_change_by_district = partialmethod(limit_by, MODEL_CHANGE_RESTRICTIONS, DA)
     limit_process_by_region = partialmethod(limit_by, MODEL_PROCESS_RESTRICTIONS, RA)
     limit_process_by_region_only = partialmethod(
         limit_by, MODEL_PROCESS_RESTRICTIONS, RO
