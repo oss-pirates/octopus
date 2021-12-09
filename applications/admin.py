@@ -59,7 +59,6 @@ class VerificationApplicationAdmin(
         "forum_link",
         "is_ready_icon",
         "team_name",
-        "created_by",
         "approved_by",
         "created_at",
         "changed_at",
@@ -67,7 +66,7 @@ class VerificationApplicationAdmin(
 
     list_display_links = ("detail_link",)
 
-    list_select_related = ("person", "team__region", "created_by", "approved_by")
+    list_select_related = ("person", "team__region", "approved_by")
 
     list_filter = (
         ("created_at", DateRangeFilter),
@@ -207,7 +206,6 @@ class SupporterApplicationAdmin(
         "forum_link",
         "is_verified",
         "team_name",
-        "created_by",
         "approved_by",
         "created_at",
         "changed_at",
@@ -215,7 +213,7 @@ class SupporterApplicationAdmin(
 
     list_display_links = ("detail_link",)
 
-    list_select_related = ("person", "team__region", "created_by", "approved_by")
+    list_select_related = ("person", "team__region", "approved_by")
 
     list_filter = (
         ("created_at", DateRangeFilter),
@@ -312,7 +310,6 @@ class MembershipApplicationAdmin(
         "has_payment",
         "is_confirmed_with_link",
         "team_name",
-        "created_by",
         "approved_by",
         "created_at",
         "changed_at",
@@ -320,7 +317,7 @@ class MembershipApplicationAdmin(
 
     list_display_links = ("detail_link",)
 
-    list_select_related = ("person", "team__region", "created_by", "approved_by")
+    list_select_related = ("person", "team__region", "approved_by")
 
     list_filter = (
         ("created_at", DateRangeFilter),
