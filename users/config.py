@@ -144,6 +144,39 @@ membership_application_row_persmissions = {
     "team_name":                    (R,  R,  R,  R,  R,  R,  R,  R),
 }
 
+payment_row_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "account_name":                 (R,  R,  R,  R,  R,  R,  R,  R),
+    "account_number":               (R,  R,  R,  R,  R,  R,  R,  R),
+    "account_number_full":          (R,  R,  R,  R,  R,  R,  R,  R),
+    "amount":                       (R,  R,  R,  R,  R,  R,  R,  R),
+    "amount_with_currency":         (R,  R,  R,  R,  R,  R,  R,  R),
+    "bank_code":                    (R,  R,  R,  R,  R,  R,  R,  R),
+    "bank_name":                    (R,  R,  R,  R,  R,  R,  R,  R),
+    "bic":                          (R,  R,  R,  R,  R,  R,  R,  R),
+    "colored_status":               (R,  R,  R,  R,  R,  R,  R,  R),
+    "comment":                      (R,  R,  R,  R,  R,  R,  R,  R),
+    "constant_symbol":              (R,  R,  R,  R,  R,  R,  R,  R),
+    "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R),
+    "currency":                     (R,  R,  R,  R,  R,  R,  R,  R),
+    "date":                         (R,  R,  R,  R,  R,  R,  R,  R),
+    "executor":                     (R,  R,  R,  R,  R,  R,  R,  R),
+    "history_change_reason":        (_,  _,  W,  _,  _,  _,  _,  _),
+    "instruction_id":               (R,  R,  R,  R,  R,  R,  R,  R),
+    "is_paired_automatically":      (R,  R,  R,  R,  R,  R,  R,  R),
+    "note":                         (R,  R,  W,  R,  R,  R,  R,  R),
+    "person":                       (R,  R,  R,  R,  R,  R,  R,  R),
+    "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R),
+    "recipient_message":            (R,  R,  R,  R,  R,  R,  R,  R),
+    "reference":                    (R,  R,  R,  R,  R,  R,  R,  R),
+    "specific_symbol":              (R,  R,  R,  R,  R,  R,  R,  R),
+    "specification":                (R,  R,  R,  R,  R,  R,  R,  R),
+    "transaction_id":               (R,  R,  R,  R,  R,  R,  R,  R),
+    "type":                         (R,  R,  R,  R,  R,  R,  R,  R),
+    "user_identification":          (R,  R,  R,  R,  R,  R,  R,  R),
+    "variable_symbol":              (R,  R,  R,  R,  R,  R,  R,  R),
+}
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -153,6 +186,7 @@ MODEL_PERMISSIONS = {
     SupporterProxy: person_row_permissions,
     PersonEvent: person_event_row_persmissions,
     PaperApplication: paper_application_row_persmissions,
+    Payment: payment_row_permissions,
 }
 
 ###############################################################################
@@ -435,6 +469,7 @@ GROUPS = {
                     "view_personeventsyncproxy",
                     "transfer_person",
                     "add_team",
+                    "change_payment",
                     "can_pair_payments",
                     "approve_display_name",
                 ]

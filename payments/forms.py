@@ -1,7 +1,10 @@
 from dal import autocomplete
 from django import forms
 
+from octopus.forms import HistoryForm
 from people.models import Person
+
+from .models import Payment
 
 
 class PaymentPairingForm(forms.Form):
@@ -17,3 +20,12 @@ class PaymentPairingForm(forms.Form):
 
 class PaymentReturnForm(forms.Form):
     pass
+
+
+class PaymentIgnoreForm(forms.Form):
+    pass
+
+
+class HistoryPaymentForm(HistoryForm):
+    class Meta(HistoryForm.Meta):
+        model = Payment

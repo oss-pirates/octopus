@@ -4,7 +4,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import FormView
 
-from .forms import PaymentPairingForm, PaymentReturnForm
+from .forms import PaymentIgnoreForm, PaymentPairingForm, PaymentReturnForm
 from .models import Payment
 
 
@@ -37,6 +37,7 @@ class PaymentPairingView(PermissionRequiredMixin, FormView):
     def form_valid(self, form):
         payment = self.get_payment()
         person = form.cleaned_data["person"]
+        payment._change_reason = "ruční spárování platby"
         payment.pair_with_person(person, user=self.request.user)
         return super().form_valid(form)
 
@@ -72,6 +73,44 @@ class PaymentReturnView(PermissionRequiredMixin, FormView):
     def form_valid(self, form):
         payment = self.get_payment()
         payment.status = Payment.RETURNED
+        payment._change_reason = "ruční vrácení platby"
         payment.save()
         messages.success(self.request, "Platba byla nastavena jako vrácená.")
+        return super().form_valid(form)
+
+
+class PaymentIgnoreView(PermissionRequiredMixin, FormView):
+    template_name = "admin/payment_ignore.html"
+    form_class = PaymentIgnoreForm
+    permission_required = "payments.can_pair_payments"
+
+    def get_success_url(self):
+        return reverse("admin:payments_payment_change", args=(self.kwargs["id"],))
+
+    def get_payment(self):
+        return Payment.objects.get(id=self.kwargs["id"])
+
+    def get(self, request, *args, **kwargs):
+        payment = self.get_payment()
+
+        if payment.status not in [Payment.NEW, Payment.REPEATED, Payment.INSUFFICIENT]:
+            messages.warning(
+                self.request, "Odložit lze pouze nové, opakované a nedostatečné platby."
+            )
+            return redirect(self.get_success_url())
+
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["payment"] = self.get_payment()
+        return context
+
+    def form_valid(self, form):
+        payment = self.get_payment()
+        payment.status = Payment.IGNORED
+        payment._change_reason = "ruční odložení platby"
+        payment.save()
+        messages.success(self.request, "Platba byla nastavena jako odložená.")
         return super().form_valid(form)

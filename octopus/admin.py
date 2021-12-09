@@ -17,7 +17,7 @@ from organization.views import (
     TeamSubtypesAutocomplete,
     TeamWithParentAutocomplete,
 )
-from payments.views import PaymentPairingView, PaymentReturnView
+from payments.views import PaymentIgnoreView, PaymentPairingView, PaymentReturnView
 from people.models import Person
 from people.views import (
     PersonActionsView,
@@ -125,6 +125,9 @@ class OctopusAdminSite(AdminSite):
             ),
             self.make_url(
                 "payment_return/<int:id>/", PaymentReturnView, "payment_return"
+            ),
+            self.make_url(
+                "payment_ignore/<int:id>/", PaymentIgnoreView, "payment_ignore"
             ),
             self.make_url(
                 "_tags/person_system_tags/", SystemTagAutocomplete, "person_system_tags"

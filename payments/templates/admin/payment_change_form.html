@@ -7,5 +7,8 @@
   {% if show_return_button %}
     <li><a href="{% url "admin:payment_return" id=original.id %}">vrácení platby</a></li>
   {% endif %}
+  {% if show_ignore_button %}
+    <li><a href="{% url "admin:payment_ignore" id=original.id %}">odložení platby</a></li>
+  {% endif %}
   {{ block.super }}
 {% endblock %}

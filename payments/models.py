@@ -26,6 +26,7 @@ class Payment(models.Model, ColoredStatusMixin):
     INSUFFICIENT = "insufficient"
     RETURNED = "returned"
     OUTGOING = "outgoing"
+    IGNORED = "ignored"
 
     STATUS_CHOICES = (
         (NEW, "nová"),
@@ -34,6 +35,7 @@ class Payment(models.Model, ColoredStatusMixin):
         (INSUFFICIENT, "nedostatečná"),
         (RETURNED, "vrácená"),
         (OUTGOING, "odchozí"),
+        (IGNORED, "odloženo"),
     )
 
     STATUS_COLORS = {
@@ -43,7 +45,10 @@ class Payment(models.Model, ColoredStatusMixin):
         INSUFFICIENT: Color.RED,
         RETURNED: Color.PURPLE,
         OUTGOING: Color.GREY,
+        IGNORED: Color.GREY,
     }
+
+    EDITABLE_STATUSES = (NEW, REPEATED, INSUFFICIENT, RETURNED, IGNORED)
 
     status = models.CharField(
         "status", max_length=15, choices=STATUS_CHOICES, default=NEW, db_index=True
@@ -55,6 +60,7 @@ class Payment(models.Model, ColoredStatusMixin):
         "spárovaná automaticky", default=False
     )
     created_at = models.DateTimeField("importováno", auto_now_add=True)
+    note = models.CharField("poznámka", max_length=255, blank=True, null=True)
 
     # info z API banky
 
