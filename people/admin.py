@@ -3,6 +3,7 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import admin, messages
+from django.db.models import Max, Q
 from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
@@ -331,6 +332,7 @@ class MembersAdmin(PeopleAdmin):
         "forum_link",
         "region",
         "district",
+        "membership_begin",
     )
 
     list_filter = (
@@ -345,7 +347,17 @@ class MembersAdmin(PeopleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.members_like()
+        qs = qs.members_like()
+        return qs.annotate(
+            membership_begin=Max(
+                "personevent__date",
+                filter=Q(personevent__event=PersonEvent.MEMBERSHIP_BEGIN),
+            )
+        )
+
+    @admin.display(description="vznik členství", ordering="membership_begin")
+    def membership_begin(self, obj):
+        return obj.membership_begin
 
 
 @admin.register(SupporterProxy)
@@ -361,6 +373,7 @@ class SupportersAdmin(PeopleAdmin):
         "forum_link",
         "region",
         "district",
+        "supporter_begin",
     )
 
     list_filter = (
@@ -373,7 +386,17 @@ class SupportersAdmin(PeopleAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.supporters_like()
+        qs = qs.supporters_like()
+        return qs.annotate(
+            supporter_begin=Max(
+                "personevent__date",
+                filter=Q(personevent__event=PersonEvent.SUPPORTER_BEGIN),
+            )
+        )
+
+    @admin.display(description="vznik RegP", ordering="supporter_begin")
+    def supporter_begin(self, obj):
+        return obj.supporter_begin
 
 
 @admin.register(PersonEvent)
