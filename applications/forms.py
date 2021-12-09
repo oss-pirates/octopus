@@ -32,7 +32,9 @@ class MembershipApplicationProcessForm(forms.Form):
         required=True,
     )
     acceptation_url = forms.URLField(
-        label="odkaz na zápis či jednání o přijetí", required=True
+        label="odkaz na zápis či jednání o přijetí",
+        required=True,
+        widget=forms.TextInput(attrs={"class": "wide-input"}),
     )
 
 

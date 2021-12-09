@@ -348,6 +348,7 @@ class MembershipApplicationAdmin(
                     "print_pdf_link",
                     "is_approved_with_link",
                     "approved_by",
+                    "acceptation_url",
                     "acceptation_link",
                 )
             },
@@ -404,7 +405,22 @@ class MembershipApplicationAdmin(
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         gconfig = request.user.get_active_group_config()
-        return gconfig.filter_fieldsets(self.model, fieldsets)
+        if obj and (
+            obj.status
+            not in [
+                MembershipApplication.NEW,
+                MembershipApplication.APPROVED,
+            ]
+            or not obj.can_process(self.request.user)
+        ):
+            restricted_fields = ["acceptation_url"]
+        else:
+            restricted_fields = ["acceptation_link"]
+        return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
+
+    def get_readonly_fields(self, request, obj=None):
+        gconfig = request.user.get_active_group_config()
+        return gconfig.get_readonly_fields(self.model)
 
     @admin.display(description="odkaz na zápis či jednání o přijetí")
     def acceptation_link(self, obj):

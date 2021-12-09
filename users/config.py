@@ -127,6 +127,7 @@ paper_application_row_persmissions = {
 membership_application_row_persmissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
     "acceptation_link":             (R,  R,  R,  R,  R,  R,  R,  R),
+    "acceptation_url":              (_,  _,  W,  _,  _,  _,  W,  W),
     "approved_by":                  (R,  R,  R,  R,  R,  R,  R,  R),
     "changed_at":                   (R,  R,  R,  R,  R,  R,  R,  R),
     "colored_status":               (R,  R,  R,  R,  R,  R,  R,  R),
@@ -463,6 +464,7 @@ GROUPS = {
                     "process_supporter",
                     "process_membership",
                     "confirm_membership",
+                    "change_membershipapplication",
                     "add_paperapplication",
                     "change_paperapplication",
                     "view_archived_paper_applications",
@@ -504,7 +506,11 @@ GROUPS = {
             bound_roles={
                 MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)
             },
-            permissions=default_permissions + ["add_paperapplication"],
+            permissions=default_permissions
+            + [
+                "add_paperapplication",
+                "change_membershipapplication",
+            ],
             table_column=COL_KOKS,
             can_be_limited_by_region=True,
         ),
@@ -523,6 +529,7 @@ GROUPS = {
                     "process_verification",
                     "process_supporter",
                     "process_membership",
+                    "change_membershipapplication",
                     "add_paperapplication",
                 ]
             ),
@@ -544,6 +551,7 @@ GROUPS = {
                     "process_verification",
                     "process_supporter",
                     "process_membership",
+                    "change_membershipapplication",
                     "add_paperapplication",
                 ]
             ),
