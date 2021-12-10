@@ -8,6 +8,7 @@ from django.db import models
 from simple_history.models import HistoricalRecords
 
 from octopus.utils import Color, ColoredStatusMixin
+from organization.models import Team
 from people.models import Person, PersonEvent
 
 from .process import process_suspension_end
@@ -232,3 +233,10 @@ class Payment(models.Model, ColoredStatusMixin):
     @admin.display(description="částka")
     def amount_with_currency(self):
         return f"{self.amount} {self.currency}"
+
+
+class TeamPaymentsSummaryProxy(Team):
+    class Meta:
+        proxy = True
+        verbose_name = "přehled plateb"
+        verbose_name_plural = "přehled plateb"

@@ -1,0 +1,16 @@
+{% extends "admin/import_export/change_list_export.html" %}
+{% block extrastyle %}
+  {{ block.super }}
+  <style type="text/css">
+    th[class^="column-payments"], td[class^="field-payments"] {
+      text-align: right;
+    }
+  </style>
+{% endblock %}
+{% block content %}
+  {{ block.super }}
+  <div>
+    <p>Roční součty členských příspěvků od osob, které byly členy krajského sdružení 31. prosince daného roku, nebo v průběhu roku ukončili členství.</p>
+    <p>Přehledy z období před rokem 2021 jsou pouze orientační z důvodů nepřesných historických údajů o platbách a členství.</p>
+  </div>
+{% endblock %}

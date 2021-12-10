@@ -212,6 +212,7 @@ default_permissions = [
     "view_paperapplication",
     "change_paperapplication",
     "view_payment",
+    "view_teampaymentssummaryproxy",
     "view_news",
     "view_notification",
 ]

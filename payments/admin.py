@@ -1,14 +1,19 @@
+import locale
 from datetime import date, timedelta
 
 from django.contrib import admin
 from django.db import models
+from django.db.models import F
 from django.forms import TextInput
 from django.templatetags.static import static
 from django.utils.html import format_html
+from import_export import resources
+from import_export.admin import ExportMixin
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import PersonExtrasMixin, RadioBooleanListFilter
+from organization.models import Team
 from people.filters import (
     PersonAutocompleteFilter,
     PersonDistrictListFilter,
@@ -18,7 +23,10 @@ from people.search import related_person_search
 
 from .filters import PaymentStatusListFilter
 from .forms import HistoryPaymentForm
-from .models import Payment
+from .models import Payment, TeamPaymentsSummaryProxy
+from .utils import payments_sum
+
+locale.setlocale(locale.LC_ALL, "")
 
 
 @admin.register(Payment)
@@ -189,3 +197,92 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
                 static("admin/img/search.svg"),
             )
         return ""
+
+
+class TeamPaymentsSummaryResource(resources.ModelResource):
+    region_name = resources.Field(
+        attribute="region_name", column_name="krajské sdružení"
+    )
+    payments_2022 = resources.Field(attribute="payments_2022", column_name="2022")
+    payments_2021 = resources.Field(attribute="payments_2021", column_name="2021")
+    payments_2020 = resources.Field(attribute="payments_2020", column_name="2020")
+    payments_2019 = resources.Field(attribute="payments_2019", column_name="2019")
+    payments_2018 = resources.Field(attribute="payments_2018", column_name="2018")
+
+    class Meta:
+        model = TeamPaymentsSummaryProxy
+        fields = (
+            "region_name",
+            "payments_2022",
+            "payments_2021",
+            "payments_2020",
+            "payments_2019",
+            "payments_2018",
+        )
+        export_order = (
+            "region_name",
+            "payments_2022",
+            "payments_2021",
+            "payments_2020",
+            "payments_2019",
+            "payments_2018",
+        )
+
+
+@admin.register(TeamPaymentsSummaryProxy)
+class TeamPaymentsSummaryAdmin(ExportMixin, SimpleHistoryAdmin):
+    change_list_template = "admin/team_payments_summary_change_list.html"
+    actions = None
+    preserve_filters = True
+    resource_class = TeamPaymentsSummaryResource
+
+    list_display = (
+        "region_name",
+        "payments_2022",
+        "payments_2021",
+        "payments_2020",
+        "payments_2019",
+        "payments_2018",
+    )
+
+    list_display_links = None
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return (
+            qs.filter(type=Team.KF)
+            .annotate(
+                region_name=F("region__name"),
+                payments_2018=payments_sum(2018),
+                payments_2019=payments_sum(2019),
+                payments_2020=payments_sum(2020),
+                payments_2021=payments_sum(2021),
+                payments_2022=payments_sum(2022),
+            )
+            .order_by("region_name")
+            .only("pk")
+        )
+
+    @admin.display(description="krajské sdružení")
+    def region_name(self, obj):
+        return obj.region_name
+
+    @admin.display(description="2018")
+    def payments_2018(self, obj):
+        return locale.currency(obj.payments_2018, grouping=True)
+
+    @admin.display(description="2019")
+    def payments_2019(self, obj):
+        return locale.currency(obj.payments_2019, grouping=True)
+
+    @admin.display(description="2020")
+    def payments_2020(self, obj):
+        return locale.currency(obj.payments_2020, grouping=True)
+
+    @admin.display(description="2021")
+    def payments_2021(self, obj):
+        return locale.currency(obj.payments_2021, grouping=True)
+
+    @admin.display(description="2022")
+    def payments_2022(self, obj):
+        return locale.currency(obj.payments_2022, grouping=True)

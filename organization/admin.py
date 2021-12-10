@@ -182,7 +182,9 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         "expected_end_at",
         "is_suspended_alt",
     )
+
     list_select_related = ("team", "person")
+
     list_filter = (
         TeamAutocompleteFilter,
         PersonAutocompleteFilter,
@@ -192,7 +194,10 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         TeamRegionListFilter,
         TeamDistrictListFilter,
     )
+
     search_fields = ("team__name",)
+
+    ordering = ["-changed_at"]
 
     fields = (
         "team",

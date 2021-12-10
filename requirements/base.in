@@ -11,6 +11,7 @@ django-markdownx
 django-taggit
 django-autocomplete-light
 django-weasyprint
+django-import-export
 psycopg2-binary
 pirates<=0.6
 whitenoise
