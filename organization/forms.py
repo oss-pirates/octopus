@@ -67,7 +67,6 @@ class TeamMembershipForm(forms.ModelForm):
                 url="admin:team_membership_role_autocomplete",
                 forward=["team"],
             ),
-            "note": forms.TextInput(attrs={"class": "wide-input"}),
         }
 
     class Media:
@@ -78,8 +77,6 @@ class TeamMembershipForm(forms.ModelForm):
         if "role" in self.initial:
             team = Team.objects.get(id=self.initial["team"])
             self.fields["role"].choices = team.available_roles.items()
-        if "note" in self.fields:
-            self.fields["note"].help_text = "odkaz na hlasování o přijetí apod."
         if "expected_end_at" in self.fields:
             self.fields[
                 "expected_end_at"
@@ -88,6 +85,8 @@ class TeamMembershipForm(forms.ModelForm):
             self.fields["started_at"].help_text = "prázdná hodnota znamená „odjakživa“"
         if "ended_at" in self.fields:
             self.fields["ended_at"].help_text = "prázdná hodnota znamená „do nekonečna“"
+        if "started_url" in self.fields:
+            self.fields["started_url"].help_text = "odkaz na hlasování o přijetí apod."
 
     def clean(self):
         cleaned_data = super().clean()

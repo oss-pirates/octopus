@@ -207,6 +207,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         "started_at",
         "ended_at",
         "expected_end_at",
+        "started_url",
         "note",
         "is_suspended_alt",
         "created_at",

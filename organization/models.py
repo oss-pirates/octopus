@@ -262,8 +262,9 @@ class TeamMembership(models.Model):
     started_at = models.DateField("začátek", null=True, blank=True)
     ended_at = models.DateField("konec", null=True, blank=True)
     expected_end_at = models.DateField("očekávaný konec", null=True, blank=True)
-    note = models.CharField("poznámka", max_length=255, null=True, blank=True)
+    note = models.TextField("poznámka", null=True, blank=True)
     role_order = models.IntegerField("pořadí dle role")
+    started_url = models.URLField("odkaz na začátek", null=True, blank=True)
 
     objects = TeamMembershipQuerySet.as_manager()
 
