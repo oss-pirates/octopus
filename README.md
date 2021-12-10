@@ -94,7 +94,7 @@ Různé:
 
 Pro vytvoření nebo aktualizaci skupin oprávnění je třeba zavolat command:
 
-* `load_groups`
+* `load_auth_groups`
 
 Je součástí `run.sh` pro spuštění aplikace v Docker kontejneru.
 

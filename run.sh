@@ -7,7 +7,7 @@ set -e
 python manage.py migrate
 
 # load user groups
-python manage.py load_groups
+python manage.py load_auth_groups
 
 # start webserver
 exec gunicorn -c gunicorn.conf.py ${DJANGO_SETTINGS_MODULE%%.*}.wsgi
