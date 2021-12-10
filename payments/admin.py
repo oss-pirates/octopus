@@ -1,4 +1,3 @@
-import locale
 from datetime import date, timedelta
 
 from django.contrib import admin
@@ -25,8 +24,6 @@ from .filters import PaymentStatusListFilter
 from .forms import HistoryPaymentForm
 from .models import Payment, TeamPaymentsSummaryProxy
 from .utils import payments_sum
-
-locale.setlocale(locale.LC_ALL, "")
 
 
 @admin.register(Payment)
@@ -229,6 +226,10 @@ class TeamPaymentsSummaryResource(resources.ModelResource):
         )
 
 
+def format_currency(amount):
+    return f"{amount:,} Kč".replace(",", " ")
+
+
 @admin.register(TeamPaymentsSummaryProxy)
 class TeamPaymentsSummaryAdmin(ExportMixin, SimpleHistoryAdmin):
     change_list_template = "admin/team_payments_summary_change_list.html"
@@ -269,20 +270,20 @@ class TeamPaymentsSummaryAdmin(ExportMixin, SimpleHistoryAdmin):
 
     @admin.display(description="2018")
     def payments_2018(self, obj):
-        return locale.currency(obj.payments_2018, grouping=True)
+        return format_currency(obj.payments_2018)
 
     @admin.display(description="2019")
     def payments_2019(self, obj):
-        return locale.currency(obj.payments_2019, grouping=True)
+        return format_currency(obj.payments_2019)
 
     @admin.display(description="2020")
     def payments_2020(self, obj):
-        return locale.currency(obj.payments_2020, grouping=True)
+        return format_currency(obj.payments_2020)
 
     @admin.display(description="2021")
     def payments_2021(self, obj):
-        return locale.currency(obj.payments_2021, grouping=True)
+        return format_currency(obj.payments_2021)
 
     @admin.display(description="2022")
     def payments_2022(self, obj):
-        return locale.currency(obj.payments_2022, grouping=True)
+        return format_currency(obj.payments_2022)
