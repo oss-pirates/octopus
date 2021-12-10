@@ -391,9 +391,9 @@ class AuthGroupConfig:
 
 
 # skupina se identifikuje podle `name`, tak je neměň!!!
-GROUPS = {
-    group.name: group
-    for group in (
+AUTH_GROUPS = {
+    gconfig.name: gconfig
+    for gconfig in (
         AuthGroupConfig(
             name="Admin TO",
             bound_roles={

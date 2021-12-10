@@ -3,7 +3,7 @@ import logging
 from django.contrib import messages
 from django.contrib.auth.models import Group as AuthGroup
 
-from .config import GROUPS, MembershipCondition
+from .config import AUTH_GROUPS, MembershipCondition
 
 logger = logging.getLogger()
 
@@ -41,7 +41,7 @@ def reset_user_auth_groups(user, request=None):
 
     # zjistíme, které skupiny má mít uživatel přiřazeny
     available_groups_configs = []
-    for group in GROUPS.values():
+    for group in AUTH_GROUPS.values():
         # kvůli speciální __eq__ metodě nelze použít průnik množin :-(
         for group_role in group.bound_roles:
             for role in roles:

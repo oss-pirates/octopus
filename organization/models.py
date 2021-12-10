@@ -298,9 +298,9 @@ class TeamMembership(models.Model):
         # reset user groups for roles and persmissions
         user = self.person.get_user()
         if user:
-            from users.utils import reset_user_groups  # circular import
+            from users.utils import reset_user_auth_groups  # circular import
 
-            reset_user_groups(user)
+            reset_user_auth_groups(user)
 
     @admin.display(description="role", ordering="role")
     def get_role_display(self):

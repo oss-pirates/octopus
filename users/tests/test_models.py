@@ -4,7 +4,7 @@ from faker import Faker
 
 from organization.models import TeamMembership
 
-from ..config import GROUPS
+from ..config import AUTH_GROUPS
 from ..models import User
 
 pytestmark = pytest.mark.django_db
@@ -61,7 +61,7 @@ def test_user__has_multiple_groups__no(user):
 def test_user__get_active_group_config(user):
     group = AuthGroup.objects.last()
     user.groups.set([group])
-    assert user.get_active_group_config() == GROUPS[group.name]
+    assert user.get_active_group_config() == AUTH_GROUPS[group.name]
 
 
 def test_user__save_related_person(person_factory):

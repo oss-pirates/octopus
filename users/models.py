@@ -6,7 +6,7 @@ from pirates.models import AbstractUser
 
 from people.models import Person
 
-from .config import GROUPS
+from .config import AUTH_GROUPS
 
 logger = logging.getLogger()
 
@@ -53,7 +53,7 @@ class User(AbstractUser):
 
     def get_active_group_config(self):
         group = self.get_active_group()
-        return GROUPS[group.name]
+        return AUTH_GROUPS[group.name]
 
     def get_active_regions(self):
         gconfig = self.get_active_group_config()
