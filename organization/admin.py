@@ -234,6 +234,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
                 fields.remove("is_suspended_alt")
             if obj.team.type_config.auto_members:
                 fields.remove("note")
+                fields.remove("started_url")
                 fields.remove("expected_end_at")
             fields[fields.index("team")] = "team_link"
             fields[fields.index("person")] = "person_link"
