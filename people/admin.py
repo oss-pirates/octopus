@@ -471,6 +471,7 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
         "is_processed",
         "event",
         "person_link",
+        "forum_link",
         "note",
         "is_auto",
         "set_by",
@@ -496,3 +497,7 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.filter(event__in=self.FILTER_EVENTS)
+
+    @admin.display(description="ID ve fóru")
+    def forum_link(self, obj):
+        return obj.person.forum_link()
