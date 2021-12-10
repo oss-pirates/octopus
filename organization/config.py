@@ -1,6 +1,11 @@
 from collections import defaultdict
 from dataclasses import dataclass
 
+from django.db.models import Q
+
+###############################################################################
+# Konfigurace Týmů
+
 # definice úrovní
 ROOT = "root"
 REGION = "region"
@@ -416,3 +421,49 @@ for conf in TYPE_CONFIGS.values():
     if conf.subtypes:
         for subtype in conf.subtypes:
             VALID_PARENT_TYPES[subtype].add(conf.type)
+
+
+###############################################################################
+# Konfigurace Skupin
+
+
+@dataclass(frozen=True)
+class MembershipCondition:
+    """Podmínka členství v týmu."""
+
+    ANY = None
+
+    role: str  # TeamMembership.role
+    type: str = ANY  # Team.type
+    shortcut: str = ANY  # Team.shortcut
+
+    def __eq__(self, other):
+        same_role = self.role == other.role
+
+        if (self.type is self.ANY and other.shortcut is self.ANY) or (
+            self.shortcut is self.ANY and other.type is self.ANY
+        ):
+            raise ValueError(
+                f"I'm not a wizard! Type and shortcut conditions mismatch for {self} and {other}"
+            )
+
+        if self.type is self.ANY or other.type is self.ANY:
+            same_type = True
+        else:
+            same_type = self.type == other.type
+
+        if self.shortcut is self.ANY or other.shortcut is self.ANY:
+            same_shortcut = True
+        else:
+            same_shortcut = self.shortcut == other.shortcut
+
+        return all((same_role, same_type, same_shortcut))
+
+    def as_q(self):
+        # tohle je hrozně cool!
+        params = {"role": self.role}
+        if self.type:
+            params["team__type"] = self.type
+        if self.shortcut:
+            params["team__shortcut"] = self.shortcut
+        return Q(**params)

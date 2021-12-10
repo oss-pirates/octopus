@@ -11,6 +11,7 @@ from applications.models import (
     VerificationApplication,
 )
 from notifications.models import Notification
+from organization.config import MembershipCondition
 from organization.models import Team, TeamMembership
 from payments.models import Payment
 from people.models import (
@@ -281,48 +282,6 @@ MODEL_PROCESS_RESTRICTIONS = {
 
 ###############################################################################
 # Konfigurace Django AuthGroup pro oprávnění
-
-
-@dataclass(frozen=True)
-class MembershipCondition:
-    """Podmínka členství v týmu."""
-
-    ANY = None
-
-    role: str  # TeamMembership.role
-    type: str = ANY  # Team.type
-    shortcut: str = ANY  # Team.shortcut
-
-    def __eq__(self, other):
-        same_role = self.role == other.role
-
-        if (self.type is self.ANY and other.shortcut is self.ANY) or (
-            self.shortcut is self.ANY and other.type is self.ANY
-        ):
-            raise ValueError(
-                f"I'm not a wizard! Type and shortcut conditions mismatch for {self} and {other}"
-            )
-
-        if self.type is self.ANY or other.type is self.ANY:
-            same_type = True
-        else:
-            same_type = self.type == other.type
-
-        if self.shortcut is self.ANY or other.shortcut is self.ANY:
-            same_shortcut = True
-        else:
-            same_shortcut = self.shortcut == other.shortcut
-
-        return all((same_role, same_type, same_shortcut))
-
-    def as_q(self):
-        # tohle je hrozně cool!
-        params = {"role": self.role}
-        if self.type:
-            params["team__type"] = self.type
-        if self.shortcut:
-            params["team__shortcut"] = self.shortcut
-        return Q(**params)
 
 
 def get_fields(table, column):
