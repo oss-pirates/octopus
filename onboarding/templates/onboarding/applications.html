@@ -215,8 +215,9 @@ $(function () {
         {% if membership_application.status == membership_application.NEW %}
           {% if membership_application.is_printable %}
             <p>
-              <a href="{% url "onboarding:membership_application_pdf" %}">Stáhněte si přihlášku pro tisk</a> a podepsanou ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
+              <a href="{% url "onboarding:membership_application_pdf" %}">Stáhněte si přihlášku pro tisk</a> a podepsanou* ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
             </p>
+            <p><em>* V současné době nemáme technické prostředky k ověřování různých elektronických podpisů. Přihlášku je třeba vytisknout a podepsat ručně.</em></p>
           {% endif %}
           <form class="my-6 flex justify-end" method="post">
             {% csrf_token %}
