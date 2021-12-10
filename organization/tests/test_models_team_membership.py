@@ -216,13 +216,13 @@ def test_has_collision__edge_cases(
     assert result_excluded is False
 
 
-def test_save__reset_user_groups(user, mocker, team_membership_factory):
-    m_reset = mocker.patch("users.utils.reset_user_groups")
+def test_save__reset_user_auth_groups(user, mocker, team_membership_factory):
+    m_reset = mocker.patch("users.utils.reset_user_auth_groups")
     team_membership_factory(person=user.person)
     m_reset.assert_called_once_with(user)
 
 
-def test_save__reset_user_groups__no_user(person, mocker, team_membership_factory):
-    m_reset = mocker.patch("users.utils.reset_user_groups")
+def test_save__reset_user_auth_groups__no_user(person, mocker, team_membership_factory):
+    m_reset = mocker.patch("users.utils.reset_user_auth_groups")
     team_membership_factory(person=person)
     m_reset.assert_not_called()

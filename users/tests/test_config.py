@@ -14,7 +14,7 @@ from ..config import (
     RA,
     RO,
     A,
-    GroupConfig,
+    AuthGroupConfig,
     MembershipCondition,
 )
 
@@ -22,7 +22,7 @@ pytestmark = pytest.mark.django_db
 
 fake = Faker()
 
-dummy_gconfig = GroupConfig(
+dummy_gconfig = AuthGroupConfig(
     name="Dummy", table_column=0, permissions=[], bound_roles=set()
 )
 
@@ -129,7 +129,9 @@ def test_membership_condition__as_q(condition, expected):
 
 
 def test_group_config__filter_fields(mocker):
-    config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
+    config = AuthGroupConfig(
+        name="test", permissions=[], bound_roles=set(), table_column=0
+    )
     mocker.patch(
         "users.config.get_fields", return_value={"username", "first_name", "last_name"}
     )
@@ -139,7 +141,9 @@ def test_group_config__filter_fields(mocker):
 
 
 def test_group_config__filter_fields__restricted_fields(mocker):
-    config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
+    config = AuthGroupConfig(
+        name="test", permissions=[], bound_roles=set(), table_column=0
+    )
     mocker.patch(
         "users.config.get_fields",
         return_value={"username", "first_name", "last_name", "email"},
@@ -151,7 +155,9 @@ def test_group_config__filter_fields__restricted_fields(mocker):
 
 
 def test_group_config__filter_fieldsets(mocker):
-    config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
+    config = AuthGroupConfig(
+        name="test", permissions=[], bound_roles=set(), table_column=0
+    )
     mocker.patch(
         "users.config.get_fields", return_value={"username", "first_name", "last_name"}
     )
@@ -168,7 +174,9 @@ def test_group_config__filter_fieldsets(mocker):
 
 
 def test_group_config__filter_fieldsets__restricted_fields(mocker):
-    config = GroupConfig(name="test", permissions=[], bound_roles=set(), table_column=0)
+    config = AuthGroupConfig(
+        name="test", permissions=[], bound_roles=set(), table_column=0
+    )
     mocker.patch(
         "users.config.get_fields",
         return_value={"username", "first_name", "last_name", "email"},

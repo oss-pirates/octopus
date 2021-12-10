@@ -1,5 +1,5 @@
 import pytest
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group as AuthGroup
 
 pytestmark = pytest.mark.django_db
 
@@ -150,14 +150,14 @@ def test_verification_application__can_process__no_permisson(
 def test_verification_application__can_process__ao_admin(
     verification_application, approver
 ):
-    approver.set_active_group(Group.objects.get(name="Správce AO"))
+    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
     assert verification_application.can_process(approver) is True
 
 
 def test_verification_application__can_process__to_admin(
     verification_application, approver
 ):
-    approver.set_active_group(Group.objects.get(name="Admin TO"))
+    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
     assert verification_application.can_process(approver) is False
 
 
@@ -187,7 +187,7 @@ def test_verification_application__can_process__region_by_pks(
     team_membership_factory(
         person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
     )
-    approver.set_active_group(Group.objects.get(name="Člen PKS"))
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
     assert verification_application.can_process(approver) is expected
 
 
@@ -217,7 +217,7 @@ def test_verification_application__can_process__region_by_pms(
     team_membership_factory(
         person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
     )
-    approver.set_active_group(Group.objects.get(name="Člen PMS"))
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
     assert verification_application.can_process(approver) is expected
 
 
@@ -381,12 +381,12 @@ def test_supporter_application__can_process__no_permission(
 
 
 def test_supporter_application__can_process__ao_admin(supporter_application, approver):
-    approver.set_active_group(Group.objects.get(name="Správce AO"))
+    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
     assert supporter_application.can_process(approver) is True
 
 
 def test_supporter_application__can_process__to_admin(supporter_application, approver):
-    approver.set_active_group(Group.objects.get(name="Admin TO"))
+    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
     assert supporter_application.can_process(approver) is False
 
 
@@ -416,7 +416,7 @@ def test_supporter_application__can_process__pks(
     team_membership_factory(
         person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
     )
-    approver.set_active_group(Group.objects.get(name="Člen PKS"))
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
     assert supporter_application.can_process(approver) is expected
 
 
@@ -446,7 +446,7 @@ def test_supporter_application__can_process__pms(
     team_membership_factory(
         person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
     )
-    approver.set_active_group(Group.objects.get(name="Člen PMS"))
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
     assert supporter_application.can_process(approver) is expected
 
 
@@ -671,14 +671,14 @@ def test_membership_application__can_process__no_permission(
 def test_membership_application__can_process__ao_admin(
     membership_application, approver
 ):
-    approver.set_active_group(Group.objects.get(name="Správce AO"))
+    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
     assert membership_application.can_process(approver) is True
 
 
 def test_membership_application__can_process__to_admin(
     membership_application, approver
 ):
-    approver.set_active_group(Group.objects.get(name="Admin TO"))
+    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
     assert membership_application.can_process(approver) is False
 
 
@@ -708,7 +708,7 @@ def test_membership_application__can_process__pks(
     team_membership_factory(
         person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
     )
-    approver.set_active_group(Group.objects.get(name="Člen PKS"))
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
     assert membership_application.can_process(approver) is expected
 
 
@@ -738,7 +738,7 @@ def test_membership_application__can_process__pms(
     team_membership_factory(
         person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
     )
-    approver.set_active_group(Group.objects.get(name="Člen PMS"))
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
     assert membership_application.can_process(approver) is expected
 
 

@@ -1,5 +1,5 @@
 import pytest
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group as AuthGroup
 from faker import Faker
 
 from organization.models import TeamMembership
@@ -13,7 +13,7 @@ faker = Faker()
 
 
 def test_user__get_active_group(user):
-    group = Group.objects.first()
+    group = AuthGroup.objects.first()
     user.groups.set([group])
     assert user.get_active_group() == group
 
@@ -23,43 +23,43 @@ def test_user__get_active_group__does_not_exist(user):
 
 
 def test_user__set_active_group(user):
-    group = Group.objects.first()
+    group = AuthGroup.objects.first()
     user.set_active_group(group)
     assert set(user.groups.all()) == {group}
 
 
 def test_user__get_active_group__sets_instance_cache(user):
-    group = Group.objects.first()
+    group = AuthGroup.objects.first()
     user.groups.set([group])
     assert user.get_active_group() == group
     assert user._active_group == group
 
 
 def test_user__get_active_group__uses_instance_cache(user):
-    group = Group.objects.first()
+    group = AuthGroup.objects.first()
     user._active_group = group
     assert user.get_active_group() == group
 
 
 def test_user__set_active_group__sets_instance_cache(user):
-    group = Group.objects.last()
+    group = AuthGroup.objects.last()
     user.set_active_group(group)
     assert user._active_group == group
 
 
 def test_user__has_multiple_groups__yes(user):
-    user.available_groups.set(Group.objects.all())
+    user.available_groups.set(AuthGroup.objects.all())
     assert user.has_multiple_groups()
 
 
 def test_user__has_multiple_groups__no(user):
-    group = Group.objects.first()
+    group = AuthGroup.objects.first()
     user.available_groups.set([group])
     assert not user.has_multiple_groups()
 
 
 def test_user__get_active_group_config(user):
-    group = Group.objects.last()
+    group = AuthGroup.objects.last()
     user.groups.set([group])
     assert user.get_active_group_config() == GROUPS[group.name]
 
@@ -102,7 +102,7 @@ def test_user__get_active_regions(
     team_membership_factory(
         person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
     )
-    group = Group.objects.get(name=group_name)
+    group = AuthGroup.objects.get(name=group_name)
     user.set_active_group(group)
     assert set(user.get_active_regions()) == {teams_set[t] for t in expected}
 
@@ -125,6 +125,6 @@ def test_user__get_active_districts(
     team_membership_factory(
         person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
     )
-    group = Group.objects.get(name=group_name)
+    group = AuthGroup.objects.get(name=group_name)
     user.set_active_group(group)
     assert set(user.get_active_districts()) == {teams_set[t] for t in expected}

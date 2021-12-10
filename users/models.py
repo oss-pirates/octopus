@@ -1,6 +1,6 @@
 import logging
 
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import Group as AuthGroup
 from django.db import models
 from pirates.models import AbstractUser
 
@@ -15,19 +15,19 @@ class User(AbstractUser):
     """
     Custom User model.
 
-    Django Group na oprávnění se používají tak, že v `User.groups` je právě
-    jedna aktivní Group. A v `User.available_groups` jsou jedna nebo více Group,
-    které má uživatel dostupné.
+    Django AuthGroup na oprávnění se používají tak, že v `User.groups` je právě
+    jedna aktivní AuthGroup. A v `User.available_groups` jsou jedna nebo více
+    AuthGroup, které má uživatel dostupné.
 
     `User.available_groups` nastavuje receiver `signals.set_user_groups`
     navěšený na signal `pirates.signals.post_login`.
 
-    Pokud má uživatel více `available_groups`, může si měnit aktivní Group přes
-    view `octopus.views.UserGroupsChangeView`.
+    Pokud má uživatel více `available_groups`, může si měnit aktivní AuthGroup
+    přes view `octopus.views.UserAuthGroupsChangeView`.
     """
 
     available_groups = models.ManyToManyField(
-        Group,
+        AuthGroup,
         verbose_name="dostupné skupiny oprávnění",
         blank=True,
         related_name="+",

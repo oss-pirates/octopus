@@ -280,7 +280,7 @@ MODEL_PROCESS_RESTRICTIONS = {
 
 
 ###############################################################################
-# Konfigurace Django Group pro oprávnění
+# Konfigurace Django AuthGroup pro oprávnění
 
 
 @dataclass(frozen=True)
@@ -334,9 +334,9 @@ def get_readonly_fields(table, column):
 
 
 @dataclass(frozen=True)
-class GroupConfig:
+class AuthGroupConfig:
     """
-    Konfigurace Django Group pro oprávnění.
+    Konfigurace Django AuthGroup pro oprávnění.
 
     Skupina se identifikuje podle `name`, tak je neměň!!!
 
@@ -344,8 +344,8 @@ class GroupConfig:
     can_be_limited_by_district = lze filtrovat lidi district
     """
 
-    name: str  # Group.name
-    permissions: list  # Group.permissions
+    name: str  # AuthGroup.name
+    permissions: list  # AuthGroup.permissions
     bound_roles: set  # {MembershipCondition(), ...}
     table_column: int
     can_be_limited_by_region: bool = False
@@ -386,7 +386,7 @@ class GroupConfig:
         """
         if not self.can_be_limited_by_region:
             raise RuntimeError(
-                "GroupConfig.get_user_regions() available only when can_be_limited_by_region=True."
+                "AuthGroupConfig.get_user_regions() available only when can_be_limited_by_region=True."
             )
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
         memberships = user.person.teammembership_set.active().filter(cond)
@@ -405,7 +405,7 @@ class GroupConfig:
         """
         if not self.can_be_limited_by_district:
             raise RuntimeError(
-                "GroupConfig.get_user_districts() available only when can_be_limited_by_district=True."
+                "AuthGroupConfig.get_user_districts() available only when can_be_limited_by_district=True."
             )
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
         memberships = user.person.teammembership_set.active().filter(cond)
@@ -435,7 +435,7 @@ class GroupConfig:
 GROUPS = {
     group.name: group
     for group in (
-        GroupConfig(
+        AuthGroupConfig(
             name="Admin TO",
             bound_roles={
                 MembershipCondition(shortcut="TO", role=TeamMembership.HEAD),
@@ -459,7 +459,7 @@ GROUPS = {
             ),
             table_column=COL_TO,
         ),
-        GroupConfig(
+        AuthGroupConfig(
             name="Správce AO",
             bound_roles={
                 MembershipCondition(shortcut="AO", role=TeamMembership.HEAD),
@@ -490,7 +490,7 @@ GROUPS = {
             ),
             table_column=COL_AO,
         ),
-        GroupConfig(
+        AuthGroupConfig(
             name="Správce KaS",
             bound_roles={
                 MembershipCondition(shortcut="KaS", role=TeamMembership.HEAD),
@@ -504,7 +504,7 @@ GROUPS = {
             ],
             table_column=COL_KAS,
         ),
-        GroupConfig(
+        AuthGroupConfig(
             name="Správce PO",
             bound_roles={
                 MembershipCondition(shortcut="PO", role=TeamMembership.HEAD),
@@ -513,7 +513,7 @@ GROUPS = {
             permissions=default_permissions,
             table_column=COL_PO,
         ),
-        GroupConfig(
+        AuthGroupConfig(
             name="KoKs",
             bound_roles={
                 MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)
@@ -526,7 +526,7 @@ GROUPS = {
             table_column=COL_KOKS,
             can_be_limited_by_region=True,
         ),
-        GroupConfig(
+        AuthGroupConfig(
             name="Člen PKS",
             bound_roles={
                 MembershipCondition(type=Team.PKS, role=TeamMembership.HEAD),
@@ -548,7 +548,7 @@ GROUPS = {
             table_column=COL_PKS,
             can_be_limited_by_region=True,
         ),
-        GroupConfig(
+        AuthGroupConfig(
             name="Člen PMS",
             bound_roles={
                 MembershipCondition(type=Team.PMS, role=TeamMembership.HEAD),
@@ -571,7 +571,7 @@ GROUPS = {
             can_be_limited_by_region=True,
             can_be_limited_by_district=True,
         ),
-        GroupConfig(
+        AuthGroupConfig(
             name="Člen KK",
             bound_roles={
                 MembershipCondition(shortcut="KK", role=TeamMembership.HEAD),
