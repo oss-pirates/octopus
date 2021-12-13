@@ -350,12 +350,10 @@ class AuthGroupConfig:
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
         memberships = user.person.teammembership_set.active().filter(cond)
         return Team.objects.filter(
-            # podmínka pro KS -> KOKS
+            # podmínka pro KS -> KOKS ; KS -> PMS
             Q(type=Team.KS, child__teammembership__in=memberships)
-            # podmínka pro KS -> KF -> PKS
+            # podmínka pro KS -> MS -> PMS
             | Q(type=Team.KS, child__child__teammembership__in=memberships)
-            # podmínka pro KS -> MS -> MF -> PMS
-            | Q(type=Team.KS, child__child__child__teammembership__in=memberships)
         ).distinct()
 
     def get_user_districts(self, user):
@@ -369,9 +367,9 @@ class AuthGroupConfig:
         cond = reduce(or_, (r.as_q() for r in self.bound_roles))
         memberships = user.person.teammembership_set.active().filter(cond)
         return Team.objects.filter(
-            # podmínka pro MS -> MF -> PMS
+            # podmínka pro MS -> PMS
             type=Team.MS,
-            child__child__teammembership__in=memberships,
+            child__teammembership__in=memberships,
         ).distinct()
 
     def limit_by(self, table, value, model):

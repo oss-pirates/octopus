@@ -64,14 +64,14 @@ def create_default_district_teams(district):
 
     name = district.name[len(prefix) :]
 
-    mf = Team.objects.create(
+    Team.objects.create(
         type=Team.MF,
         parent=district,
         name=f"{TYPE_CONFIGS[Team.MF].name_prefix}{name}",
     )
     Team.objects.create(
         type=Team.PMS,
-        parent=mf,
+        parent=district,
         name=f"{TYPE_CONFIGS[Team.PMS].name_prefix}{name}",
     )
     Team.objects.create(

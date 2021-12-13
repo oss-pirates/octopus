@@ -13,6 +13,7 @@ DISTRICT = "district"
 
 # typy na celostátní úrovni
 PARTY = "party"
+CEN = "cen"
 CF = "cf"
 RP = "rp"
 RV = "rv"
@@ -120,22 +121,21 @@ TYPE_CONFIGS = {
             type=PARTY,
             name="(ce) strana",
             level=ROOT,
-            subtypes=(KS, CF, REGP, TEAM),
+            subtypes=(CEN,),
+            is_singleton=True,
+        ),
+        TeamTypeConfig(
+            type=CEN,
+            name="(ce) centrála",
+            level=ROOT,
+            subtypes=(KS, CF, REGP, RP, RV, KK, RK, DEPARTMENT, COMMISSION, TEAM),
             is_singleton=True,
         ),
         TeamTypeConfig(
             type=CF,
             name="(ce) CF",
             level=ROOT,
-            subtypes=(
-                RP,
-                RV,
-                KK,
-                RK,
-                DEPARTMENT,
-                COMMISSION,
-                TEAM,
-            ),
+            subtypes=(TEAM,),
             is_singleton=True,
             roles=roles_member_only,
             hide_members=True,
@@ -246,14 +246,23 @@ TYPE_CONFIGS = {
             type=KS,
             name="(ks) KS",
             level=REGION,
-            subtypes=(MS, KF, KS_REGP, KOKS, KS_TEAM),
+            subtypes=(
+                MS,
+                KF,
+                KS_REGP,
+                KOKS,
+                PKS,
+                KS_DEPARTMENT,
+                KS_COMMISSION,
+                KS_TEAM,
+            ),
             name_prefix="KS ",
         ),
         TeamTypeConfig(
             type=KF,
             name="(ks) KF",
             level=REGION,
-            subtypes=(PKS, KS_DEPARTMENT, KS_COMMISSION, KS_TEAM),
+            subtypes=(KS_TEAM,),
             is_singleton=True,
             roles=roles_forum,
             auto_members=True,
@@ -343,14 +352,14 @@ TYPE_CONFIGS = {
             type=MS,
             name="(ms) MS",
             level=DISTRICT,
-            subtypes=(MF, MS_REGP, MS_TEAM),
+            subtypes=(MF, MS_REGP, PMS, MS_TEAM),
             name_prefix="MS ",
         ),
         TeamTypeConfig(
             type=MF,
             name="(ms) MF",
             level=DISTRICT,
-            subtypes=(PMS, MS_TEAM),
+            subtypes=(MS_TEAM,),
             is_singleton=True,
             roles=roles_forum,
             auto_members=True,

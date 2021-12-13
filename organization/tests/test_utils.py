@@ -160,8 +160,7 @@ def test_create_default_district_teams(team_factory):
     team = team_factory(type=Team.MS, name="MS Nové")
     create_default_district_teams(team)
     assert Team.objects.filter(type=Team.MF, parent=team, name="MF Nové").exists()
-    mf = Team.objects.get(type=Team.MF, parent=team, name="MF Nové")
-    assert Team.objects.filter(type=Team.PMS, parent=mf, name="PMS Nové").exists()
+    assert Team.objects.filter(type=Team.PMS, parent=team, name="PMS Nové").exists()
     assert Team.objects.filter(
         type=Team.MS_REGP, parent=team, name="RegP Nové"
     ).exists()

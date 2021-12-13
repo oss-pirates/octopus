@@ -55,15 +55,16 @@ def date_gen():
 @pytest.fixture
 def teams_set(team_factory):
     party = team_factory(type=Team.PARTY, name="Party")
-    cf = team_factory(type=Team.CF, parent=party, name="CF")
-    regp = team_factory(type=Team.REGP, parent=party, name="RegP")
+    cen = team_factory(type=Team.CEN, parent=party, name="CF")
+    cf = team_factory(type=Team.CF, parent=cen, name="Centrála")
+    regp = team_factory(type=Team.REGP, parent=cen, name="RegP")
     some_team = team_factory(type=Team.TEAM, parent=cf, name="some team")
-    ks_a = team_factory(type=Team.KS, parent=party, name="KS A", people_db_id=10001)
-    ks_b = team_factory(type=Team.KS, parent=party, name="KS B", people_db_id=20002)
+    ks_a = team_factory(type=Team.KS, parent=cen, name="KS A", people_db_id=10001)
+    ks_b = team_factory(type=Team.KS, parent=cen, name="KS B", people_db_id=20002)
     kf_a = team_factory(type=Team.KF, parent=ks_a, name="KF A")
     kf_b = team_factory(type=Team.KF, parent=ks_b, name="KF B")
-    pks_a = team_factory(type=Team.PKS, parent=kf_a, name="PKS A")
-    pks_b = team_factory(type=Team.PKS, parent=kf_b, name="PKS B")
+    pks_a = team_factory(type=Team.PKS, parent=ks_a, name="PKS A")
+    pks_b = team_factory(type=Team.PKS, parent=ks_b, name="PKS B")
     regp_ks_a = team_factory(type=Team.KS_REGP, parent=ks_a, name="RegP KS A")
     regp_ks_b = team_factory(type=Team.KS_REGP, parent=ks_b, name="RegP KS B")
     team_ks_a = team_factory(type=Team.KS_TEAM, parent=kf_a, name="Team KS A")
@@ -76,9 +77,9 @@ def teams_set(team_factory):
     mf_a = team_factory(type=Team.MF, parent=ms_a, name="MF A")
     mf_a2 = team_factory(type=Team.MF, parent=ms_a2, name="MF A2")
     mf_b = team_factory(type=Team.MF, parent=ms_b, name="MF B")
-    pms_a = team_factory(type=Team.PMS, parent=mf_a, name="PMS A")
-    pms_a2 = team_factory(type=Team.PMS, parent=mf_a2, name="PMS A2")
-    pms_b = team_factory(type=Team.PMS, parent=mf_b, name="PMS B")
+    pms_a = team_factory(type=Team.PMS, parent=ms_a, name="PMS A")
+    pms_a2 = team_factory(type=Team.PMS, parent=ms_a2, name="PMS A2")
+    pms_b = team_factory(type=Team.PMS, parent=ms_b, name="PMS B")
     regp_ms_a = team_factory(type=Team.MS_REGP, parent=ms_a, name="RegP MS A")
     regp_ms_a2 = team_factory(type=Team.MS_REGP, parent=ms_a2, name="RegP MS A2")
     regp_ms_b = team_factory(type=Team.MS_REGP, parent=ms_b, name="RegP MS B")
@@ -86,6 +87,7 @@ def teams_set(team_factory):
     team_ms_b = team_factory(type=Team.MS_TEAM, parent=ms_b, name="Team MS B")
     return {
         "party": party,
+        "cen": cen,
         "cf": cf,
         "regp": regp,
         "some_team": some_team,

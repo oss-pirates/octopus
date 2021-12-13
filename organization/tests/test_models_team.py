@@ -66,11 +66,12 @@ def test_has_editable_members(team_factory, type, expected):
     "type, parent_type",
     [
         # namátkový check několika variant
-        (Team.CF, Team.PARTY),
-        (Team.RP, Team.CF),
-        (Team.KK, Team.CF),
-        (Team.PKS, Team.KF),
-        (Team.PMS, Team.MF),
+        (Team.CEN, Team.PARTY),
+        (Team.CF, Team.CEN),
+        (Team.RP, Team.CEN),
+        (Team.KK, Team.CEN),
+        (Team.PKS, Team.KS),
+        (Team.PMS, Team.MS),
     ],
 )
 def test_is_singleton(team_factory, type, parent_type):
@@ -84,11 +85,12 @@ def test_is_singleton(team_factory, type, parent_type):
     "type, parent_type",
     [
         # namátkový check několika variant
-        (Team.CF, Team.PARTY),
-        (Team.RP, Team.CF),
-        (Team.KK, Team.CF),
-        (Team.PKS, Team.KF),
-        (Team.PMS, Team.MF),
+        (Team.CEN, Team.PARTY),
+        (Team.CF, Team.CEN),
+        (Team.RP, Team.CEN),
+        (Team.KK, Team.CEN),
+        (Team.PKS, Team.KS),
+        (Team.PMS, Team.MS),
     ],
 )
 def test_is_singleton__can_be_saved(team_factory, type, parent_type):
@@ -104,7 +106,7 @@ def test_is_singleton__can_be_saved(team_factory, type, parent_type):
     "type, parent_type",
     [
         # namátkový check několika variant
-        (Team.KS, Team.PARTY),
+        (Team.KS, Team.CEN),
         (Team.MS, Team.KS),
         (Team.TEAM, Team.CF),
         (Team.KS_TEAM, Team.PKS),

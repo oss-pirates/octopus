@@ -36,6 +36,7 @@ class Team(models.Model):
 
     # typy na celostátní úrovni
     PARTY = config.PARTY
+    CEN = config.CEN
     CF = config.CF
     RP = config.RP
     RV = config.RV
