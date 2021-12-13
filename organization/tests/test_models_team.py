@@ -106,7 +106,7 @@ def test_is_singleton__can_be_saved(team_factory, type, parent_type):
     "type, parent_type",
     [
         # namátkový check několika variant
-        (Team.KS, Team.CEN),
+        (Team.KS, Team.PARTY),
         (Team.MS, Team.KS),
         (Team.TEAM, Team.CF),
         (Team.KS_TEAM, Team.PKS),

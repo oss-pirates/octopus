@@ -121,14 +121,14 @@ TYPE_CONFIGS = {
             type=PARTY,
             name="(ce) strana",
             level=ROOT,
-            subtypes=(CEN,),
+            subtypes=(CEN, KS, TEAM),
             is_singleton=True,
         ),
         TeamTypeConfig(
             type=CEN,
             name="(ce) centrála",
             level=ROOT,
-            subtypes=(KS, CF, REGP, RP, RV, KK, RK, DEPARTMENT, COMMISSION, TEAM),
+            subtypes=(CF, REGP, RP, RV, KK, RK, DEPARTMENT, COMMISSION, TEAM),
             is_singleton=True,
         ),
         TeamTypeConfig(
