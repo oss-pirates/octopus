@@ -13,7 +13,7 @@ class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
 
     def get_result_label(self, item):
         if item.parent:
-            if item.parent.parent:
+            if item.parent.parent and item.parent.type not in [Team.KS, Team.CEN]:
                 return format_html(
                     '{} <span class="text-quiet">&nbsp;&lt;&nbsp; {} &nbsp;&lt;&nbsp; {}</span>',
                     item,
