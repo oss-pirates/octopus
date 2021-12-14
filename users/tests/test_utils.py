@@ -185,7 +185,7 @@ def test_reset_user_auth_groups__condition_mismatch(
     team_membership_factory(person=user_nda.person, team=team, role=TeamMembership.HEAD)
     # tohle by mělo padnout na `ValueError` kvůli mixu podmínek pro `type` a `shortcut`:
     #  - MembershipCondition(role='head', type='team', shortcut=None)
-    #  - MembershipCondition(role='head', type=shortcut='TO')
+    #  - MembershipCondition(role='head', type=None, shortcut='TO')
     # ale je to ošetřeno, tak by to padnout nemělo!
     try:
         reset_user_auth_groups(user_nda)

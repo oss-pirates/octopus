@@ -6,85 +6,130 @@ from ..config import MembershipCondition
 pytestmark = pytest.mark.django_db
 
 
-@pytest.mark.parametrize(
-    "first, second",
-    [
-        (
-            MembershipCondition(role="R", type="T"),
-            MembershipCondition(role="R", type="T"),
-        ),
-        (
-            MembershipCondition(role="R", shortcut="S"),
-            MembershipCondition(role="R", shortcut="S"),
-        ),
-        (
-            MembershipCondition(role="R", type="T", shortcut="S"),
-            MembershipCondition(role="R", type="T", shortcut="S"),
-        ),
-        (
-            MembershipCondition(role="R", type="T", shortcut="S"),
-            MembershipCondition(role="R", type="T"),
-        ),
-        (
-            MembershipCondition(role="R", type="T", shortcut="S"),
-            MembershipCondition(role="R", shortcut="S"),
-        ),
-    ],
-)
-def test_membership_condition__equal(first, second):
-    assert first == second
-    assert second == first
+ANY = MembershipCondition.ANY
 
 
 @pytest.mark.parametrize(
-    "first, second",
+    "sus1, sus2",
     [
-        (
-            MembershipCondition(role="R", type="T"),
-            MembershipCondition(role="R", type="X"),
-        ),
-        (
-            MembershipCondition(role="R", type="T"),
-            MembershipCondition(role="X", type="T"),
-        ),
-        (
-            MembershipCondition(role="R", shortcut="S"),
-            MembershipCondition(role="R", shortcut="X"),
-        ),
-        (
-            MembershipCondition(role="R", shortcut="S"),
-            MembershipCondition(role="X", shortcut="S"),
-        ),
-        (
-            MembershipCondition(role="R", type="T", shortcut="S"),
-            MembershipCondition(role="X", type="T", shortcut="S"),
-        ),
-        (
-            MembershipCondition(role="R", type="T", shortcut="S"),
-            MembershipCondition(role="R", type="X", shortcut="S"),
-        ),
-        (
-            MembershipCondition(role="R", type="T", shortcut="S"),
-            MembershipCondition(role="R", type="T", shortcut="X"),
-        ),
-        (
-            MembershipCondition(role="R", type="T", shortcut="S"),
-            MembershipCondition(role="R", type="X"),
-        ),
-        (
-            MembershipCondition(role="R", type="T", shortcut="S"),
-            MembershipCondition(role="R", shortcut="X"),
-        ),
+        (ANY, ANY),
+        (True, True),
+        (False, False),
+        (ANY, True),
+        (ANY, False),
     ],
 )
-def test_membership_condition__not_equal(first, second):
-    assert first != second
-    assert second != first
+@pytest.mark.parametrize(
+    "typ1, typ2, sho1, sho2",
+    [
+        ("T", "T", ANY, ANY),
+        ("T", "T", ANY, "S"),
+        (ANY, ANY, "S", "S"),
+        (ANY, "T", "S", "S"),
+    ],
+)
+def test_membership_condition__equal(typ1, typ2, sho1, sho2, sus1, sus2):
+    a = MembershipCondition(role="R", type=typ1, shortcut=sho1, is_suspended=sus1)
+    b = MembershipCondition(role="R", type=typ2, shortcut=sho2, is_suspended=sus2)
+    assert a == b
+    assert b == a
+
+
+@pytest.mark.parametrize(
+    "sus1, sus2",
+    [
+        (ANY, ANY),
+        (True, True),
+        (False, False),
+        (ANY, True),
+        (ANY, False),
+    ],
+)
+@pytest.mark.parametrize(
+    "typ1, typ2, sho1, sho2",
+    [
+        ("T", "T", ANY, ANY),
+        ("T", "T", ANY, "S"),
+        (ANY, ANY, "S", "S"),
+        (ANY, "T", "S", "S"),
+    ],
+)
+def test_membership_condition__not_equal__role(typ1, typ2, sho1, sho2, sus1, sus2):
+    a = MembershipCondition(role="R", type=typ1, shortcut=sho1, is_suspended=sus1)
+    b = MembershipCondition(role="x", type=typ2, shortcut=sho2, is_suspended=sus2)
+    assert a != b
+    assert b != a
+
+
+@pytest.mark.parametrize(
+    "sus1, sus2",
+    [
+        (ANY, ANY),
+        (True, True),
+        (False, False),
+        (ANY, True),
+        (ANY, False),
+    ],
+)
+@pytest.mark.parametrize(
+    "sho1, sho2",
+    [
+        (ANY, ANY),
+        (ANY, "S"),
+        ("S", "S"),
+    ],
+)
+def test_membership_condition__not_equal__type(sho1, sho2, sus1, sus2):
+    a = MembershipCondition(role="R", type="T", shortcut=sho1, is_suspended=sus1)
+    b = MembershipCondition(role="R", type="x", shortcut=sho2, is_suspended=sus2)
+    assert a != b
+    assert b != a
+
+
+@pytest.mark.parametrize(
+    "sus1, sus2",
+    [
+        (ANY, ANY),
+        (True, True),
+        (False, False),
+        (ANY, True),
+        (ANY, False),
+    ],
+)
+@pytest.mark.parametrize(
+    "typ1, typ2",
+    [
+        (ANY, ANY),
+        (ANY, "T"),
+        ("T", "T"),
+    ],
+)
+def test_membership_condition__not_equal__shortcut(typ1, typ2, sus1, sus2):
+    a = MembershipCondition(role="R", type=typ1, shortcut="S", is_suspended=sus1)
+    b = MembershipCondition(role="x", type=typ2, shortcut="x", is_suspended=sus2)
+    assert a != b
+    assert b != a
+
+
+@pytest.mark.parametrize(
+    "typ1, typ2, sho1, sho2",
+    [
+        ("T", "T", ANY, ANY),
+        ("T", "T", ANY, "S"),
+        (ANY, ANY, "S", "S"),
+        (ANY, "T", "S", "S"),
+    ],
+)
+def test_membership_condition__not_equal__is_suspended(typ1, typ2, sho1, sho2):
+    a = MembershipCondition(role="R", type=typ1, shortcut=sho1, is_suspended=True)
+    b = MembershipCondition(role="R", type=typ2, shortcut=sho2, is_suspended=False)
+    assert a != b
+    assert b != a
 
 
 def test_membership_condition__mismatch():
-    first = (MembershipCondition(role="R", type="T"),)
-    second = (MembershipCondition(role="R", shortcut="S"),)
+    first = MembershipCondition(role="R", type="T")
+    second = MembershipCondition(role="R", shortcut="S")
     with pytest.raises(ValueError):
         assert first == second
     with pytest.raises(ValueError):
@@ -94,12 +139,53 @@ def test_membership_condition__mismatch():
 @pytest.mark.parametrize(
     "condition, expected",
     [
-        (MembershipCondition(role="A"), Q(role="A")),
-        (MembershipCondition(role="B", type="X"), Q(role="B", team__type="X")),
-        (MembershipCondition(role="C", shortcut="Y"), Q(role="C", team__shortcut="Y")),
+        (
+            MembershipCondition(role="A"),
+            Q(role="A"),
+        ),
+        (
+            MembershipCondition(role="B", type="X"),
+            Q(role="B", team__type="X"),
+        ),
+        (
+            MembershipCondition(role="C", shortcut="Y"),
+            Q(role="C", team__shortcut="Y"),
+        ),
         (
             MembershipCondition(role="D", type="T", shortcut="Z"),
             Q(role="D", team__type="T", team__shortcut="Z"),
+        ),
+        (
+            MembershipCondition(role="A", is_suspended=False),
+            Q(role="A", is_suspended=False),
+        ),
+        (
+            MembershipCondition(role="B", type="X", is_suspended=False),
+            Q(role="B", team__type="X", is_suspended=False),
+        ),
+        (
+            MembershipCondition(role="C", shortcut="Y", is_suspended=False),
+            Q(role="C", team__shortcut="Y", is_suspended=False),
+        ),
+        (
+            MembershipCondition(role="D", type="T", shortcut="Z", is_suspended=False),
+            Q(role="D", team__type="T", team__shortcut="Z", is_suspended=False),
+        ),
+        (
+            MembershipCondition(role="A", is_suspended=True),
+            Q(role="A", is_suspended=True),
+        ),
+        (
+            MembershipCondition(role="B", type="X", is_suspended=True),
+            Q(role="B", team__type="X", is_suspended=True),
+        ),
+        (
+            MembershipCondition(role="C", shortcut="Y", is_suspended=True),
+            Q(role="C", team__shortcut="Y", is_suspended=True),
+        ),
+        (
+            MembershipCondition(role="D", type="T", shortcut="Z", is_suspended=True),
+            Q(role="D", team__type="T", team__shortcut="Z", is_suspended=True),
         ),
     ],
 )

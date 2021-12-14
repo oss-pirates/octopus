@@ -445,6 +445,7 @@ class MembershipCondition:
     role: str  # TeamMembership.role
     type: str = ANY  # Team.type
     shortcut: str = ANY  # Team.shortcut
+    is_suspended: bool = ANY  # TeamMembership.is_suspended
 
     def __eq__(self, other):
         same_role = self.role == other.role
@@ -466,13 +467,20 @@ class MembershipCondition:
         else:
             same_shortcut = self.shortcut == other.shortcut
 
-        return all((same_role, same_type, same_shortcut))
+        if self.is_suspended is self.ANY or other.is_suspended is self.ANY:
+            same_suspended = True
+        else:
+            same_suspended = self.is_suspended == other.is_suspended
+
+        return all((same_role, same_type, same_shortcut, same_suspended))
 
     def as_q(self):
         # tohle je hrozně cool!
         params = {"role": self.role}
-        if self.type:
+        if self.type is not self.ANY:
             params["team__type"] = self.type
-        if self.shortcut:
+        if self.shortcut is not self.ANY:
             params["team__shortcut"] = self.shortcut
+        if self.is_suspended is not self.ANY:
+            params["is_suspended"] = self.is_suspended
         return Q(**params)
