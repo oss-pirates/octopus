@@ -7,6 +7,7 @@ from functools import partial
 
 import pytest
 
+from ..config import MembershipCondition
 from ..models import Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
@@ -226,3 +227,44 @@ def test_save__reset_user_auth_groups__no_user(person, mocker, team_membership_f
     m_reset = mocker.patch("users.utils.reset_user_auth_groups")
     team_membership_factory(person=person)
     m_reset.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "team_name, role, is_suspended, expected",
+    [
+        (
+            "kf_a",
+            TeamMembership.MEMBER,
+            False,
+            MembershipCondition(
+                type=Team.KF, role=TeamMembership.MEMBER, is_suspended=False
+            ),
+        ),
+        (
+            "mf_b",
+            TeamMembership.GUEST_MEMBER,
+            True,
+            MembershipCondition(
+                type=Team.MF, role=TeamMembership.GUEST_MEMBER, is_suspended=True
+            ),
+        ),
+        (
+            "pks_a",
+            TeamMembership.DEPUTY_1,
+            False,
+            MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_1),
+        ),
+        (
+            "pms_b",
+            TeamMembership.HEAD,
+            True,
+            MembershipCondition(type=Team.PMS, role=TeamMembership.HEAD),
+        ),
+    ],
+)
+def test_membership_condition(
+    teams_set, team_membership_factory, team_name, role, is_suspended, expected
+):
+    team = teams_set[team_name]
+    tm = team_membership_factory(team=team, role=role, is_suspended=is_suspended)
+    assert tm.membership_condition() == expected

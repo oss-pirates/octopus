@@ -19,7 +19,7 @@ class User(AbstractUser):
     jedna aktivní AuthGroup. A v `User.available_groups` jsou jedna nebo více
     AuthGroup, které má uživatel dostupné.
 
-    `User.available_groups` nastavuje receiver `signals.set_user_groups`
+    `User.available_groups` nastavuje receiver `signals._reset_user_auth_groups`
     navěšený na signal `pirates.signals.post_login`.
 
     Pokud má uživatel více `available_groups`, může si měnit aktivní AuthGroup

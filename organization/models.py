@@ -12,6 +12,7 @@ from simple_history.models import HistoricalRecords
 from octopus.utils import bool_icon_alt
 
 from . import config
+from .config import MembershipCondition
 from .managers import TeamMembershipQuerySet, TeamQuerySet
 
 logger = logging.getLogger()
@@ -357,3 +358,10 @@ class TeamMembership(models.Model):
                 return True
 
         return False
+
+    def membership_condition(self):
+        if self.team.type_config.suspendable:
+            return MembershipCondition(
+                type=self.team.type, role=self.role, is_suspended=self.is_suspended
+            )
+        return MembershipCondition(type=self.team.type, role=self.role)
