@@ -224,3 +224,48 @@ def test_save__denormalize_region_and_district(teams_set):
     assert teams_set["pms_a"].district == teams_set["ms_a"]
     assert teams_set["mf_a"].region == teams_set["ks_a"]
     assert teams_set["mf_a"].district == teams_set["ms_a"]
+
+
+def test_save__shortcut_part__predefined(team_factory):
+    team = team_factory(type=Team.PARTY, shortcut_part="wrong")
+    assert team.shortcut_part == "PIR"
+
+
+def test_save__shortcut_part__custom(team_factory):
+    team = team_factory(type=Team.TEAM, shortcut_part="ACME")
+    assert team.shortcut_part == "ACME"
+
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("cf", "CF"),
+        ("ks_a", "KSA"),
+        ("pks_a", "KSA-PKS"),
+        ("ms_b", "KSB-MSB"),
+        ("pms_b", "KSB-MSB-PMS"),
+    ],
+)
+def test_make_shortcut(teams_set, name, expected):
+    assert teams_set[name].make_shortcut() == expected
+
+
+@pytest.mark.parametrize(
+    "type, parent, shortcut_part, expected",
+    [
+        (Team.TEAM, "party", "LSD", "LSD"),
+        (Team.RP, "cen", "wrong", "RP"),
+        (Team.TEAM, "cen", "TNT", "TNT"),
+        (Team.KS_VK, "pks_a", "wrong", "KSA-VK"),
+        (Team.KS_TEAM, "ks_b", "LOL", "KSB-LOL"),
+        (Team.MS_VV, "pms_b", "wrong", "KSB-MSB-VV"),
+        (Team.MS_TEAM, "ms_a", "OMG", "KSA-MSA-OMG"),
+    ],
+)
+def test_save__shortcut__root_level__predefined(
+    team_factory, teams_set, type, parent, shortcut_part, expected
+):
+    team = team_factory(
+        type=type, parent=teams_set[parent], shortcut_part=shortcut_part
+    )
+    assert team.shortcut == expected

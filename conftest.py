@@ -55,12 +55,16 @@ def date_gen():
 @pytest.fixture
 def teams_set(team_factory):
     party = team_factory(type=Team.PARTY, name="Party")
-    cen = team_factory(type=Team.CEN, parent=party, name="CF")
-    cf = team_factory(type=Team.CF, parent=cen, name="Centrála")
+    cen = team_factory(type=Team.CEN, parent=party, name="Centrála")
+    cf = team_factory(type=Team.CF, parent=cen, name="Celostátní fórum")
     regp = team_factory(type=Team.REGP, parent=cen, name="RegP")
     some_team = team_factory(type=Team.TEAM, parent=cf, name="some team")
-    ks_a = team_factory(type=Team.KS, parent=party, name="KS A", people_db_id=10001)
-    ks_b = team_factory(type=Team.KS, parent=party, name="KS B", people_db_id=20002)
+    ks_a = team_factory(
+        type=Team.KS, parent=party, name="KS A", shortcut_part="KSA", people_db_id=10001
+    )
+    ks_b = team_factory(
+        type=Team.KS, parent=party, name="KS B", shortcut_part="KSB", people_db_id=20002
+    )
     kf_a = team_factory(type=Team.KF, parent=ks_a, name="KF A")
     kf_b = team_factory(type=Team.KF, parent=ks_b, name="KF B")
     pks_a = team_factory(type=Team.PKS, parent=ks_a, name="PKS A")
@@ -71,9 +75,9 @@ def teams_set(team_factory):
     team_ks_b = team_factory(type=Team.KS_TEAM, parent=kf_b, name="Team KS B")
     koks_a = team_factory(type=Team.KOKS, parent=ks_a, name="KoKs A")
     koks_b = team_factory(type=Team.KOKS, parent=ks_b, name="KoKs B")
-    ms_a = team_factory(type=Team.MS, parent=ks_a, name="MS A")
-    ms_a2 = team_factory(type=Team.MS, parent=ks_a, name="MS A2")
-    ms_b = team_factory(type=Team.MS, parent=ks_b, name="MS B")
+    ms_a = team_factory(type=Team.MS, parent=ks_a, name="MS A", shortcut_part="MSA")
+    ms_a2 = team_factory(type=Team.MS, parent=ks_a, name="MS A2", shortcut_part="MSA2")
+    ms_b = team_factory(type=Team.MS, parent=ks_b, name="MS B", shortcut_part="MSB")
     mf_a = team_factory(type=Team.MF, parent=ms_a, name="MF A")
     mf_a2 = team_factory(type=Team.MF, parent=ms_a2, name="MF A2")
     mf_b = team_factory(type=Team.MF, parent=ms_b, name="MF B")

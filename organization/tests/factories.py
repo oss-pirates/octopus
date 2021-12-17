@@ -9,6 +9,7 @@ from ..models import Team, TeamMembership
 class TeamFactory(DjangoModelFactory):
     name = Faker("company")
     type = Team.TEAM
+    shortcut_part = Faker("pystr", min_chars=4, max_chars=4)
 
     class Meta:
         model = Team

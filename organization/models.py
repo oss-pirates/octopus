@@ -97,6 +97,9 @@ class Team(models.Model):
     shortcut = models.CharField(
         "zkratka", max_length=20, unique=True, null=True, blank=True
     )
+    shortcut_part = models.CharField(
+        "část zkratky", max_length=20, null=True, blank=True
+    )
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
     )
@@ -165,6 +168,12 @@ class Team(models.Model):
                 break
             ancestor = ancestor.parent
 
+        if self.type_config.shortcut_part:
+            self.shortcut_part = self.type_config.shortcut_part
+
+        if self.shortcut_part:
+            self.shortcut = self.make_shortcut()
+
         super().save(*args, **kwargs)
 
     @property
@@ -185,6 +194,24 @@ class Team(models.Model):
         if self.type == Team.KS:
             return self.name
         raise NotImplementedError("Team.full_name works now only for type KS or MS.")
+
+    def make_shortcut(self):
+        parts = []
+
+        if self.level == Team.REGION and self.type != Team.KS and self.region:
+            parts.append(self.region.shortcut_part)
+
+        elif self.type == Team.MS and self.region:
+            parts.append(self.region.shortcut_part)
+
+        elif self.level == Team.DISTRICT and self.type != Team.MS:
+            if self.region:
+                parts.append(self.region.shortcut_part)
+            if self.district:
+                parts.append(self.district.shortcut_part)
+
+        parts.append(self.shortcut_part)
+        return "-".join(parts)
 
     @property
     def group_email(self):

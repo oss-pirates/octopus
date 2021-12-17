@@ -103,6 +103,7 @@ class TeamTypeConfig:
     level: str
     subtypes: tuple = None
     is_singleton: bool = False
+    shortcut_part: str = None
     roles: dict = None  # slovník {role: "pojmenování"}
     hide_members: bool = False
     auto_members: bool = False
@@ -123,6 +124,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(CEN, KS, TEAM),
             is_singleton=True,
+            shortcut_part="PIR",
         ),
         TeamTypeConfig(
             type=CEN,
@@ -130,6 +132,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(CF, REGP, RP, RV, KK, RK, DEPARTMENT, COMMISSION, TEAM),
             is_singleton=True,
+            shortcut_part="CEN",
         ),
         TeamTypeConfig(
             type=CF,
@@ -137,6 +140,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
+            shortcut_part="CF",
             roles=roles_member_only,
             hide_members=True,
             auto_members=True,
@@ -148,6 +152,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(VS, VV, TEAM),
             is_singleton=True,
+            shortcut_part="RP",
             expected_end=True,
             roles=roles_presidium,
         ),
@@ -157,6 +162,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(JRV, TEAM),
             is_singleton=True,
+            shortcut_part="RV",
             expected_end=True,
             roles={
                 CF_REPRESENTATIVE: "zástupce/kyně celostátního fóra",
@@ -169,6 +175,7 @@ TYPE_CONFIGS = {
             name="(ce) JRV",
             level=ROOT,
             is_singleton=True,
+            shortcut_part="JRV",
             expected_end=True,
             roles={MEMBER: "jednatel/ka", HEAD: "vedoucí jednatel/ka"},
         ),
@@ -178,6 +185,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
+            shortcut_part="KK",
             expected_end=True,
             roles=roles_commission,
         ),
@@ -187,6 +195,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
+            shortcut_part="RK",
             expected_end=True,
             roles=roles_commission,
         ),
@@ -212,6 +221,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
+            shortcut_part="VS",
             roles=roles_vs,
         ),
         TeamTypeConfig(
@@ -220,6 +230,7 @@ TYPE_CONFIGS = {
             level=ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
+            shortcut_part="VV",
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -227,6 +238,7 @@ TYPE_CONFIGS = {
             name="(ce) registrovaní příznivci",
             level=ROOT,
             is_singleton=True,
+            shortcut_part="REGP",
             roles=roles_regp,
             hide_members=True,
             auto_members=True,
@@ -264,6 +276,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
+            shortcut_part="KF",
             roles=roles_forum,
             auto_members=True,
             suspendable=True,
@@ -275,6 +288,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_VS, KS_VK, KS_VV, KS_TEAM),
             is_singleton=True,
+            shortcut_part="PKS",
             expected_end=True,
             roles=roles_presidium,
             name_prefix="PKS ",
@@ -284,6 +298,7 @@ TYPE_CONFIGS = {
             name="(ks) registrovaní příznivci",
             level=REGION,
             is_singleton=True,
+            shortcut_part="REGP",
             roles=roles_regp,
             auto_members=True,
             suspendable=True,
@@ -295,6 +310,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
+            shortcut_part="KOKS",
             roles={MEMBER: "koordinátor/ka"},
             name_prefix="KoKs ",
         ),
@@ -320,6 +336,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
+            shortcut_part="VS",
             roles=roles_vs,
         ),
         TeamTypeConfig(
@@ -328,6 +345,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
+            shortcut_part="VV",
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -336,6 +354,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
+            shortcut_part="VK",
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -361,6 +380,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_TEAM,),
             is_singleton=True,
+            shortcut_part="MF",
             roles=roles_forum,
             auto_members=True,
             suspendable=True,
@@ -372,6 +392,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_VS, MS_VV, MS_VK, MS_TEAM),
             is_singleton=True,
+            shortcut_part="PMS",
             expected_end=True,
             roles=roles_presidium,
             name_prefix="PMS ",
@@ -382,6 +403,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             is_singleton=True,
             roles=roles_regp,
+            shortcut_part="REGP",
             auto_members=True,
             suspendable=True,
             name_prefix="RegP ",
@@ -392,6 +414,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_TEAM,),
             is_singleton=True,
+            shortcut_part="VS",
             roles=roles_vs,
         ),
         TeamTypeConfig(
@@ -400,6 +423,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_TEAM,),
             is_singleton=True,
+            shortcut_part="VV",
             roles=roles_member_only,
         ),
         TeamTypeConfig(
@@ -408,6 +432,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             subtypes=(MS_TEAM,),
             is_singleton=True,
+            shortcut_part="VK",
             roles=roles_member_only,
         ),
         TeamTypeConfig(
