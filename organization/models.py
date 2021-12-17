@@ -98,7 +98,7 @@ class Team(models.Model):
         "zkratka", max_length=20, unique=True, null=True, blank=True
     )
     shortcut_part = models.CharField(
-        "část zkratky", max_length=20, null=True, blank=True
+        "specifická část zkratky", max_length=20, null=True, blank=True
     )
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True

@@ -37,12 +37,15 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     list_display = (
         "name",
+        "shortcut",
         "type",
         "members_count",
         "is_managed_manually_alt",
         "is_terminated_alt",
     )
+
     list_display_links = ("name",)
+
     list_filter = (
         ("is_managed_manually", RadioBooleanListFilter),
         ("is_terminated", RadioBooleanListFilter),
@@ -51,27 +54,32 @@ class TeamAdmin(SimpleHistoryAdmin):
         RegionListFilter,
         DistrictListFilter,
     )
+
     search_fields = ("name",)
+
+    fields = (
+        "parent",
+        "type",
+        "name",
+        "shortcut",
+        "shortcut_part",
+        "level",
+        "forum_id",
+        "is_managed_manually_alt",
+        "is_terminated_alt",
+    )
 
     readonly_fields = (
         "members_count",
         "level",
         "people_db_id",
         "parent_link",
-        "is_managed_manually_alt",
-        "is_terminated_alt",
-    )
-    autocomplete_fields = ("parent",)
-    fields = (
-        "parent",
-        "type",
-        "name",
         "shortcut",
-        "level",
-        "forum_id",
         "is_managed_manually_alt",
         "is_terminated_alt",
     )
+
+    autocomplete_fields = ("parent",)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -142,6 +150,8 @@ class TeamAdmin(SimpleHistoryAdmin):
         fields = list(super().get_readonly_fields(request, obj))
         if obj:
             fields += ["type"]
+        if obj and obj.type_config.shortcut_part:
+            fields += ["shortcut_part"]
         return fields
 
     def save_model(self, request, obj, form, change):
