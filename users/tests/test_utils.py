@@ -13,12 +13,7 @@ fake = Faker()
 
 @pytest.fixture
 def team_to(team_factory):
-    return team_factory(type=Team.DEPARTMENT, shortcut="TO")
-
-
-@pytest.fixture
-def team_pks(team_factory):
-    return team_factory(type=Team.PKS, shortcut="PKS OLK")
+    return team_factory(type=Team.DEPARTMENT, shortcut_part="TO")
 
 
 @pytest.fixture
@@ -94,13 +89,13 @@ def test_reset_user_auth_groups__has_bound_group(
 
 
 def test_reset_user_auth_groups__has_multiple_bound_groups(
-    user_nda, team_to, team_pks, team_membership_factory
+    user_nda, team_to, teams_set, team_membership_factory
 ):
     team_membership_factory(
         person=user_nda.person, team=team_to, role=TeamMembership.HEAD
     )
     team_membership_factory(
-        person=user_nda.person, team=team_pks, role=TeamMembership.DEPUTY_3
+        person=user_nda.person, team=teams_set["pks_a"], role=TeamMembership.DEPUTY_3
     )
     user_nda.available_groups.clear()
     user_nda.groups.clear()
@@ -113,14 +108,14 @@ def test_reset_user_auth_groups__has_multiple_bound_groups(
 
 
 def test_reset_user_auth_groups__ignore_past_membership(
-    user_nda, team_to, team_pks, team_membership_factory
+    user_nda, team_to, teams_set, team_membership_factory
 ):
     team_membership_factory(
         person=user_nda.person, team=team_to, role=TeamMembership.HEAD
     )
     team_membership_factory(
         person=user_nda.person,
-        team=team_pks,
+        team=teams_set["pks_a"],
         role=TeamMembership.HEAD,
         ended_at=fake.past_date(),
     )
@@ -149,13 +144,13 @@ def test_reset_user_auth_groups__sets_available_groups_and_active_group(
 
 
 def test_reset_user_auth_groups__keep_active_group_if_available(
-    user_nda, team_to, team_pks, team_membership_factory
+    user_nda, team_to, teams_set, team_membership_factory
 ):
     team_membership_factory(
         person=user_nda.person, team=team_to, role=TeamMembership.HEAD
     )
     team_membership_factory(
-        person=user_nda.person, team=team_pks, role=TeamMembership.DEPUTY_3
+        person=user_nda.person, team=teams_set["pks_a"], role=TeamMembership.DEPUTY_3
     )
     user_nda.available_groups.set(AuthGroup.objects.filter(name="Člen PKS"))
     user_nda.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
