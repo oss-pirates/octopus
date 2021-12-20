@@ -83,7 +83,7 @@ def test_create_summary_email_to_ao(
         subject=subject,
         body=dummy_body,
     )
-    ao_team = team_factory(type=Team.DEPARTMENT, shortcut="AO")
+    ao_team = team_factory(type=Team.DEPARTMENT, shortcut_part="AO")
     mark = fake.word()
     notification = create_summary_email_to_ao(mark)
     assert notification.type == Notification.EMAIL
