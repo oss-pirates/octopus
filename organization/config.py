@@ -238,7 +238,7 @@ TYPE_CONFIGS = {
             name="(ce) registrovaní příznivci",
             level=ROOT,
             is_singleton=True,
-            shortcut_part="REGP",
+            shortcut_part="RegP",
             roles=roles_regp,
             hide_members=True,
             auto_members=True,
@@ -298,7 +298,7 @@ TYPE_CONFIGS = {
             name="(ks) registrovaní příznivci",
             level=REGION,
             is_singleton=True,
-            shortcut_part="REGP",
+            shortcut_part="RegP",
             roles=roles_regp,
             auto_members=True,
             suspendable=True,
@@ -310,7 +310,7 @@ TYPE_CONFIGS = {
             level=REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
-            shortcut_part="KOKS",
+            shortcut_part="KoKs",
             roles={MEMBER: "koordinátor/ka"},
             name_prefix="KoKs ",
         ),
@@ -403,7 +403,7 @@ TYPE_CONFIGS = {
             level=DISTRICT,
             is_singleton=True,
             roles=roles_regp,
-            shortcut_part="REGP",
+            shortcut_part="RegP",
             auto_members=True,
             suspendable=True,
             name_prefix="RegP ",
@@ -460,6 +460,11 @@ for conf in TYPE_CONFIGS.values():
 ###############################################################################
 # Konfigurace Skupin
 
+# typ skupiny
+AUTO = "auto"
+SEMIAUTO = "semiauto"
+MANUAL = "manual"
+
 
 @dataclass(frozen=True)
 class MembershipCondition:
@@ -509,3 +514,341 @@ class MembershipCondition:
         if self.is_suspended is not self.ANY:
             params["is_suspended"] = self.is_suspended
         return Q(**params)
+
+
+@dataclass(frozen=True)
+class AutoGroupConfig:
+    """
+    Konfigurace automaticky vytvářených Group.
+    """
+
+    team_type: str  # typ týmu pro který se skupina generuje
+    shortcut_part: str  # Group.shortcut part
+    management: str  # Group.management
+    bound_roles: set  # {MembershipCondition(), ...}
+    name_format: str = "{team_name}"  # Group.name format string
+    create_when_roles: set = None  # vytvořit až když jsou osoby v roli
+
+    @property
+    def key(self):
+        return f"{self.team_type}_{self.shortcut_part}"
+
+
+_auto_group_configs = (
+    ####################################
+    # celostátní úroveň
+    ####################################
+    AutoGroupConfig(
+        team_type=CF,
+        shortcut_part="clenove",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=CF, role=MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=REGP,
+        shortcut_part="regp",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=REGP, role=MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=CEN,
+        name_format="Členové strany a registrovaní příznivci",
+        shortcut_part="clenove-regp",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=CF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=REGP, role=MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PARTY,
+        name_format="Předsedové KS",
+        shortcut_part="predsedove-ks",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PKS, role=HEAD),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PARTY,
+        name_format="Předsedové MS",
+        shortcut_part="predsedove-ms",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PMS, role=HEAD),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PARTY,
+        name_format="Členové PKS",
+        shortcut_part="clenove-pks",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PKS, role=HEAD),
+            MembershipCondition(type=PKS, role=DEPUTY_1),
+            MembershipCondition(type=PKS, role=DEPUTY_2),
+            MembershipCondition(type=PKS, role=DEPUTY_3),
+            MembershipCondition(type=PKS, role=DEPUTY_4),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PARTY,
+        name_format="Členové PMS",
+        shortcut_part="clenove-pms",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PMS, role=HEAD),
+            MembershipCondition(type=PMS, role=DEPUTY_1),
+            MembershipCondition(type=PMS, role=DEPUTY_2),
+            MembershipCondition(type=PMS, role=DEPUTY_3),
+            MembershipCondition(type=PMS, role=DEPUTY_4),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PARTY,
+        name_format="Členové POS",
+        shortcut_part="clenove-pos",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PKS, role=HEAD),
+            MembershipCondition(type=PKS, role=DEPUTY_1),
+            MembershipCondition(type=PKS, role=DEPUTY_2),
+            MembershipCondition(type=PKS, role=DEPUTY_3),
+            MembershipCondition(type=PKS, role=DEPUTY_4),
+            MembershipCondition(type=PMS, role=HEAD),
+            MembershipCondition(type=PMS, role=DEPUTY_1),
+            MembershipCondition(type=PMS, role=DEPUTY_2),
+            MembershipCondition(type=PMS, role=DEPUTY_3),
+            MembershipCondition(type=PMS, role=DEPUTY_4),
+        },
+    ),
+    ####################################
+    # krajská úroveň
+    ####################################
+    AutoGroupConfig(
+        team_type=KF,
+        shortcut_part="clenove",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=KF,
+        name_format="{team_name} hostující",
+        shortcut_part="hostujici",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+        },
+        create_when_roles={
+            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=KF,
+        name_format="{team_name} bez hostujících",
+        shortcut_part="bez-hostujicich",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
+        },
+        create_when_roles={
+            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=KS_REGP,
+        shortcut_part="regp",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=KS,
+        name_format="{team_name} členové a RegP",
+        shortcut_part="clenove-regp",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=KS,
+        name_format="{team_name} členové bez hostujících a RegP",
+        shortcut_part="clenove-bez-hostujicich-regp",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
+        },
+        create_when_roles={
+            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PKS,
+        shortcut_part="clenove",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PKS, role=HEAD),
+            MembershipCondition(type=PKS, role=DEPUTY_1),
+            MembershipCondition(type=PKS, role=DEPUTY_2),
+            MembershipCondition(type=PKS, role=DEPUTY_3),
+            MembershipCondition(type=PKS, role=DEPUTY_4),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PKS,
+        name_format="{team_name} asistenti",
+        shortcut_part="asistenti",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PKS, role=ASSISTANT),
+        },
+        create_when_roles={
+            MembershipCondition(type=PKS, role=ASSISTANT),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PKS,
+        name_format="{team_name} členové a asistenti",
+        shortcut_part="clenove-asistenti",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PKS, role=HEAD),
+            MembershipCondition(type=PKS, role=DEPUTY_1),
+            MembershipCondition(type=PKS, role=DEPUTY_2),
+            MembershipCondition(type=PKS, role=DEPUTY_3),
+            MembershipCondition(type=PKS, role=DEPUTY_4),
+            MembershipCondition(type=PKS, role=ASSISTANT),
+        },
+        create_when_roles={
+            MembershipCondition(type=PKS, role=ASSISTANT),
+        },
+    ),
+    ####################################
+    # místní úroveň
+    ####################################
+    AutoGroupConfig(
+        team_type=MF,
+        shortcut_part="clenove",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=MF,
+        name_format="{team_name} hostující",
+        shortcut_part="hostujici",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+        },
+        create_when_roles={
+            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=MF,
+        name_format="{team_name} bez hostujících",
+        shortcut_part="bez-hostujicich",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
+        },
+        create_when_roles={
+            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=MS_REGP,
+        shortcut_part="regp",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=MS,
+        name_format="{team_name} členové a RegP",
+        shortcut_part="clenove-regp",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=MS,
+        name_format="{team_name} členové bez hostujících a RegP",
+        shortcut_part="clenove-bez-hostujicich-regp",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
+        },
+        create_when_roles={
+            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PMS,
+        shortcut_part="clenove",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PMS, role=HEAD),
+            MembershipCondition(type=PMS, role=DEPUTY_1),
+            MembershipCondition(type=PMS, role=DEPUTY_2),
+            MembershipCondition(type=PMS, role=DEPUTY_3),
+            MembershipCondition(type=PMS, role=DEPUTY_4),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PMS,
+        name_format="{team_name} asistenti",
+        shortcut_part="asistenti",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PMS, role=ASSISTANT),
+        },
+        create_when_roles={
+            MembershipCondition(type=PMS, role=ASSISTANT),
+        },
+    ),
+    AutoGroupConfig(
+        team_type=PMS,
+        name_format="{team_name} členové a asistenti",
+        shortcut_part="clenove-asistenti",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=PMS, role=HEAD),
+            MembershipCondition(type=PMS, role=DEPUTY_1),
+            MembershipCondition(type=PMS, role=DEPUTY_2),
+            MembershipCondition(type=PMS, role=DEPUTY_3),
+            MembershipCondition(type=PMS, role=DEPUTY_4),
+            MembershipCondition(type=PMS, role=ASSISTANT),
+        },
+        create_when_roles={
+            MembershipCondition(type=PMS, role=ASSISTANT),
+        },
+    ),
+)
+
+# check that group keys are unique
+assert len(_auto_group_configs) == len(set(c.key for c in _auto_group_configs))
+
+AUTO_GROUP_CONFIGS = {
+    auto_config.key: auto_config for auto_config in _auto_group_configs
+}

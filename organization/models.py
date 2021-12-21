@@ -324,6 +324,9 @@ class TeamMembership(models.Model):
 
         super().save(*args, **kwargs)
 
+        self.create_auto_groups()
+        self.update_auto_group_memberships()
+
         # reset user groups for roles and persmissions
         user = self.person.get_user()
         if user:
@@ -392,3 +395,198 @@ class TeamMembership(models.Model):
                 type=self.team.type, role=self.role, is_suspended=self.is_suspended
             )
         return MembershipCondition(type=self.team.type, role=self.role)
+
+    def create_auto_groups(self):
+        condition = self.membership_condition()
+        for group_config in config.AUTO_GROUP_CONFIGS.values():
+
+            # if group has conditional roles for creating, we don't create it
+            # when just bound roles match
+            if group_config.create_when_roles:
+                group_roles = group_config.create_when_roles
+            else:
+                group_roles = group_config.bound_roles
+
+            for group_role in group_roles:
+                if condition == group_role:
+
+                    team = self.team
+                    while team.type != group_config.team_type:
+                        team = team.parent
+
+                    Group.get_or_create(group_config, team)
+
+    def update_auto_group_memberships(self):
+        condition = self.membership_condition()
+        for group_config in config.AUTO_GROUP_CONFIGS.values():
+            for group_role in group_config.bound_roles:
+                if condition == group_role:
+
+                    team = self.team
+                    while team.type != group_config.team_type:
+                        team = team.parent
+
+                    try:
+                        group = Group.objects.get(
+                            config_key=group_config.key, team=team
+                        )
+                    except Group.DoesNotExist:
+                        continue
+
+                    gm, created = GroupMembership.objects.get_or_create(
+                        person=self.person,
+                        group=group,
+                        is_auto=True,
+                        team_membership=self,
+                        defaults={
+                            "started_at": self.started_at,
+                            "ended_at": self.ended_at,
+                        },
+                    )
+
+                    if (
+                        not created
+                        and gm.started_at != self.started_at
+                        or gm.ended_at != self.ended_at
+                    ):
+                        gm.started_at = self.started_at
+                        gm.ended_at = self.ended_at
+                        gm.save()
+
+
+# Tohle se bude plést s django.contrib.auth.models.Group Ale prostě není dobrá
+# alternativa. (Klidně tohle použijte jako epitaf na můj hrob.)
+class Group(models.Model):
+    """
+    Model reprezentující Skupinu v organizační struktuře.
+    """
+
+    AUTO = config.AUTO
+    SEMIAUTO = config.SEMIAUTO
+    MANUAL = config.MANUAL
+
+    MANAGEMENT_CHOICES = (
+        (AUTO, "automtická"),
+        (SEMIAUTO, "kombinovaná"),
+        (MANUAL, "manuální"),
+    )
+
+    config_key = models.CharField("identifikátor konfigurace", max_length=50)
+    management = models.CharField(
+        "správa", max_length=10, choices=MANAGEMENT_CHOICES, db_index=True
+    )
+    name = models.CharField("název", unique=True, max_length=255)
+    shortcut = models.CharField(
+        "zkratka", max_length=50, unique=True, null=True, blank=True
+    )
+    team = models.ForeignKey(
+        Team, verbose_name="pro tým", on_delete=models.PROTECT, null=True, blank=True
+    )
+    forum_id = models.IntegerField(
+        "ID v databázi fóra", unique=True, null=True, blank=True
+    )
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "skupina"
+        verbose_name_plural = "skupiny"
+        ordering = ("name",)
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def get_or_create(cls, config, team):
+        if team.type != config.team_type:
+            raise ValueError(
+                f"Wrong team type '{team.type}' for group config expecting '{config.team_type}'."
+            )
+
+        try:
+            group = cls.objects.get(config_key=config.key, team=team)
+            created = False
+        except cls.DoesNotExist:
+            group = cls.objects.create(
+                config_key=config.key,
+                team=team,
+                management=config.management,
+                shortcut=cls.make_shortcut(config, team),
+                name=config.name_format.format(team_name=team.name),
+            )
+            created = True
+
+        if created:
+            # TODO create group memberships
+            pass
+
+        return group, created
+
+    @staticmethod
+    def make_shortcut(config, team):
+        parts = []
+
+        if team.level == Team.REGION:
+            if team.type == Team.KS:
+                parts.append(team.shortcut)
+            else:
+                parts.append(team.region.shortcut)
+                parts.append(team.shortcut_part)
+
+        if team.level == Team.DISTRICT:
+            if team.type == Team.MS:
+                parts.append(team.shortcut)
+            else:
+                parts.append(team.district.shortcut)
+                parts.append(team.shortcut_part)
+
+        if team.level == Team.ROOT:
+            ancestor = team.parent
+            while ancestor:
+                if ancestor.type == Team.CEN:
+                    parts.append(ancestor.shortcut)
+                    break
+                if ancestor.type == Team.PARTY:
+                    parts.append(ancestor.shortcut)
+                    break
+                ancestor = ancestor.parent
+            parts.append(team.shortcut_part)
+
+        parts.append(config.shortcut_part)
+        return "_".join(parts).lower()
+
+
+class GroupMembership(models.Model):
+    """
+    Model vazby členství osoby ve skupině.
+    """
+
+    person = models.ForeignKey(
+        "people.Person", verbose_name="osoba", on_delete=models.CASCADE
+    )
+    group = models.ForeignKey(Group, verbose_name="skupina", on_delete=models.CASCADE)
+    team_membership = models.ForeignKey(
+        TeamMembership,
+        verbose_name="související členství v týmu",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+    is_auto = models.BooleanField("auto", default=False)
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+    changed_at = models.DateTimeField("změněno", auto_now=True)
+    started_at = models.DateField("začátek", null=True, blank=True)
+    ended_at = models.DateField("konec", null=True, blank=True)
+    note = models.TextField("poznámka", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "členství ve skupině"
+        verbose_name_plural = "členství ve skupinách"
+        unique_together = (
+            ("person", "group", "started_at"),
+            ("person", "group", "ended_at"),
+        )
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"GM {self.id}: {self.person} - {self.group}"

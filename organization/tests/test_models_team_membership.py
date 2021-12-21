@@ -6,55 +6,51 @@ from datetime import date
 from functools import partial
 
 import pytest
+from faker import Faker
 
 from ..config import MembershipCondition
-from ..models import Team, TeamMembership
+from ..models import Group, GroupMembership, Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
+
+fake = Faker()
 
 D = partial(date, 2000, 1)
 
 
 @pytest.mark.parametrize(
-    "type, role",
+    "team, role",
     [
         # namátkový check několika variant
-        (Team.CF, TeamMembership.MEMBER),
-        (Team.RP, TeamMembership.HEAD),
-        (Team.RP, TeamMembership.DEPUTY_4),
-        (Team.RV, TeamMembership.CF_REPRESENTATIVE),
-        (Team.RV, TeamMembership.KF_REPRESENTATIVE),
-        (Team.RV, TeamMembership.ASSISTANT),
-        (Team.KF, TeamMembership.MEMBER),
-        (Team.KF, TeamMembership.GUEST_MEMBER),
+        ("cf", TeamMembership.MEMBER),
+        ("pks_a", TeamMembership.HEAD),
+        ("pks_a", TeamMembership.DEPUTY_4),
+        ("kf_b", TeamMembership.MEMBER),
+        ("kf_b", TeamMembership.GUEST_MEMBER),
     ],
 )
-def test_available_roles(team_factory, team_membership_factory, type, role):
-    team = team_factory(type=type)
+def test_available_roles(teams_set, team_membership_factory, team, role):
     try:
-        team_membership_factory(team=team, role=role)
+        team_membership_factory(team=teams_set[team], role=role)
     except ValueError:
         pytest.fail("Unexpected ValueError for TeamMembership save.")
 
 
 @pytest.mark.parametrize(
-    "type, role",
+    "team, role",
     [
         # namátkový check několika variant
-        (Team.PARTY, TeamMembership.MEMBER),
-        (Team.CF, TeamMembership.GUEST_MEMBER),
-        (Team.RP, TeamMembership.MEMBER),
-        (Team.RV, TeamMembership.HEAD),
-        (Team.KF, TeamMembership.CF_REPRESENTATIVE),
-        (Team.KF, TeamMembership.ASSISTANT),
-        (Team.KS, TeamMembership.MEMBER),
-        (Team.MS, TeamMembership.MEMBER),
+        ("party", TeamMembership.MEMBER),
+        ("cf", TeamMembership.GUEST_MEMBER),
+        ("kf_a", TeamMembership.CF_REPRESENTATIVE),
+        ("kf_a", TeamMembership.ASSISTANT),
+        ("ks_b", TeamMembership.MEMBER),
+        ("ms_b", TeamMembership.MEMBER),
     ],
 )
-def test_wrong_roles(team_factory, team_membership_factory, type, role):
-    team = team_factory(type=type)
+def test_wrong_roles(teams_set, team_membership_factory, team, role):
     with pytest.raises(ValueError):
-        team_membership_factory(team=team, role=role)
+        team_membership_factory(team=teams_set[team], role=role)
 
 
 @pytest.mark.parametrize(
@@ -81,8 +77,8 @@ def test_wrong_start_end(team_membership_factory):
         )
 
 
-def test_order_by_role_order(team_membership_factory, team_factory):
-    team = team_factory(type=Team.PKS)
+def test_order_by_role_order(team_membership_factory, teams_set):
+    team = teams_set["pks_a"]
     tm1 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_2)
     tm2 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_1)
     tm3 = team_membership_factory(team=team, role=TeamMembership.ASSISTANT)
@@ -268,3 +264,94 @@ def test_membership_condition(
     team = teams_set[team_name]
     tm = team_membership_factory(team=team, role=role, is_suspended=is_suspended)
     assert tm.membership_condition() == expected
+
+
+def test_save__create_auto_groups__conditional__match(
+    teams_set, team_membership_factory
+):
+    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.GUEST_MEMBER)
+    assert Group.objects.filter(shortcut="ksa_kf_hostujici").exists()
+    assert Group.objects.filter(shortcut="ksa_kf_bez-hostujicich").exists()
+
+
+def test_save__create_auto_groups__conditional__no_match(
+    teams_set, team_membership_factory
+):
+    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.MEMBER)
+    assert not Group.objects.filter(shortcut="ksa_kf_hostujici").exists()
+    assert not Group.objects.filter(shortcut="ksa_kf_bez-hostujicich").exists()
+
+
+def test_save__create_auto_groups__bound(teams_set, team_membership_factory):
+    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.MEMBER)
+    assert Group.objects.filter(shortcut="ksa_kf_clenove").exists()
+    assert Group.objects.filter(shortcut="ksa_clenove-regp").exists()
+
+
+def test_save__update_auto_group_memberships__create(
+    person, teams_set, team_membership_factory
+):
+    started_at = fake.past_date()
+    ended_at = fake.future_date()
+    tm = team_membership_factory(
+        person=person,
+        team=teams_set["kf_a"],
+        role=TeamMembership.MEMBER,
+        started_at=started_at,
+        ended_at=ended_at,
+    )
+    assert GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["kf_a"],
+        group__shortcut="ksa_kf_clenove",
+        is_auto=True,
+        started_at=started_at,
+        ended_at=ended_at,
+        team_membership=tm,
+    ).exists()
+    assert GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["ks_a"],
+        group__shortcut="ksa_clenove-regp",
+        is_auto=True,
+        started_at=started_at,
+        ended_at=ended_at,
+        team_membership=tm,
+    ).exists()
+    assert GroupMembership.objects.count() == 2
+
+
+def test_save__update_auto_group_memberships__update(
+    person, teams_set, team_membership_factory
+):
+    tm = team_membership_factory(
+        person=person,
+        team=teams_set["kf_a"],
+        role=TeamMembership.MEMBER,
+        started_at=fake.past_date(),
+        ended_at=fake.future_date(),
+    )
+    started_at = fake.past_date()
+    ended_at = fake.future_date()
+    tm.started_at = started_at
+    tm.ended_at = ended_at
+    tm.save()
+    assert GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["kf_a"],
+        group__shortcut="ksa_kf_clenove",
+        is_auto=True,
+        started_at=started_at,
+        ended_at=ended_at,
+        team_membership=tm,
+    ).exists()
+    assert GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["ks_a"],
+        group__shortcut="ksa_clenove-regp",
+        is_auto=True,
+        started_at=started_at,
+        ended_at=ended_at,
+        team_membership=tm,
+    ).exists()
+    assert GroupMembership.objects.count() == 2
