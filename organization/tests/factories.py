@@ -3,7 +3,7 @@ from factory.django import DjangoModelFactory
 
 from people.tests.factories import PersonFactory
 
-from ..models import Team, TeamMembership
+from ..models import Group, GroupMembership, Team, TeamMembership
 
 
 class TeamFactory(DjangoModelFactory):
@@ -22,3 +22,19 @@ class TeamMembershipFactory(DjangoModelFactory):
 
     class Meta:
         model = TeamMembership
+
+
+class GroupFactory(DjangoModelFactory):
+    name = Faker("company")
+    team = SubFactory(TeamFactory)
+
+    class Meta:
+        model = Group
+
+
+class GroupMembershipFactory(DjangoModelFactory):
+    group = SubFactory(GroupFactory)
+    person = SubFactory(PersonFactory)
+
+    class Meta:
+        model = GroupMembership

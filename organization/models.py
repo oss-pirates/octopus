@@ -13,7 +13,7 @@ from octopus.utils import bool_icon_alt
 
 from . import config
 from .config import MembershipCondition
-from .managers import TeamMembershipQuerySet, TeamQuerySet
+from .managers import GroupMembershipQuerySet, TeamMembershipQuerySet, TeamQuerySet
 
 logger = logging.getLogger()
 
@@ -471,7 +471,9 @@ class Group(models.Model):
         (MANUAL, "manuální"),
     )
 
-    config_key = models.CharField("identifikátor konfigurace", max_length=50)
+    config_key = models.CharField(
+        "identifikátor konfigurace", max_length=50, null=True, blank=True
+    )
     management = models.CharField(
         "správa", max_length=10, choices=MANAGEMENT_CHOICES, db_index=True
     )
@@ -559,6 +561,8 @@ class Group(models.Model):
 class GroupMembership(models.Model):
     """
     Model vazby členství osoby ve skupině.
+
+    Koukni na pomocné objects Manager metody v managers.GroupMembershipQuerySet
     """
 
     person = models.ForeignKey(
@@ -579,6 +583,8 @@ class GroupMembership(models.Model):
     ended_at = models.DateField("konec", null=True, blank=True)
     note = models.TextField("poznámka", null=True, blank=True)
 
+    objects = GroupMembershipQuerySet.as_manager()
+
     class Meta:
         verbose_name = "členství ve skupině"
         verbose_name_plural = "členství ve skupinách"
@@ -590,3 +596,54 @@ class GroupMembership(models.Model):
 
     def __str__(self):
         return f"GM {self.id}: {self.person} - {self.group}"
+
+    def save(self, *args, **kwargs):
+        if self.started_at and self.ended_at and self.started_at > self.ended_at:
+            raise ValueError(
+                f"Start date '{self.started_at}' bigger than end date '{self.ended_at}'."
+            )
+
+        super().save(*args, **kwargs)
+
+    @admin.display(description="aktivní", boolean=True)
+    def is_active(self):
+        when = date.today()
+        return (self.started_at is None or self.started_at <= when) and (
+            self.ended_at is None or self.ended_at >= when
+        )
+
+    @classmethod
+    def has_collision(cls, group, person, started_at, ended_at, exclude_id=None):
+        """
+        Vrací True pokud existuje kolize s existujícím členstvím ve skupině pro
+        zadané parametry.
+        """
+        qs = cls.objects.filter(group=group, person=person)
+        if exclude_id is not None:
+            qs = qs.exclude(id=exclude_id)
+
+        if started_at is not None:
+            if qs.active(started_at).exists():
+                return True
+
+        if ended_at is not None:
+            if qs.active(ended_at).exists():
+                return True
+
+        if started_at is None and ended_at is None:
+            if qs.exists():
+                return True
+
+        if started_at is None and ended_at is not None:
+            if qs.filter(started_at__lte=ended_at).exists():
+                return True
+
+        if ended_at is None and started_at is not None:
+            if qs.filter(ended_at__gte=started_at).exists():
+                return True
+
+        if ended_at is not None and started_at is not None:
+            if qs.filter(started_at__gte=started_at, ended_at__lte=ended_at).exists():
+                return True
+
+        return False
