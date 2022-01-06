@@ -36,22 +36,3 @@ class TeamMembershipQuerySet(QuerySet):
     def not_active(self):
         when = date.today()
         return self.filter(Q(started_at__gt=when) | Q(ended_at__lt=when))
-
-
-class GroupMembershipQuerySet(QuerySet):
-    """
-    To be used as Model Manager like:
-        objects = GroupMembershipQuerySet.as_manager()
-    """
-
-    def active(self, when=None):
-        if when is None:
-            when = date.today()
-        return self.filter(
-            (Q(started_at=None) | Q(started_at__lte=when))
-            & (Q(ended_at=None) | Q(ended_at__gte=when))
-        )
-
-    def not_active(self):
-        when = date.today()
-        return self.filter(Q(started_at__gt=when) | Q(ended_at__lt=when))

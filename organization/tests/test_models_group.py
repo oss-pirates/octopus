@@ -3,11 +3,14 @@ Tests of model organization.Group
 """
 
 import pytest
+from faker import Faker
 
-from ..config import AutoGroupConfig
-from ..models import Group, Team
+from ..config import AUTO_GROUP_CONFIGS, AutoGroupConfig
+from ..models import Group, GroupMembership, Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
+
+fake = Faker()
 
 
 def make_config(team_type, shortcut_part="test", name_format=None):
@@ -102,3 +105,77 @@ def test_get_or_create__already_exists(teams_set):
         shortcut="ksb-msb_pms_clenove",
         team=teams_set["pms_b"],
     )
+
+
+def test_update_auto_memberships__create_memberships(
+    teams_set, team_membership_factory
+):
+    config = AUTO_GROUP_CONFIGS["cf_clenove"]
+    team = teams_set["cf"]
+    group, _ = Group.get_or_create(config, teams_set["cf"])
+    tm1 = team_membership_factory(team=team, role=TeamMembership.MEMBER)
+    tm2 = team_membership_factory(
+        team=team,
+        role=TeamMembership.MEMBER,
+        started_at=fake.past_date(),
+        ended_at=fake.future_date(),
+    )
+    tm3 = team_membership_factory(
+        team=team, role=TeamMembership.MEMBER, is_suspended=True
+    )
+    tm4 = team_membership_factory(
+        team=team, role=TeamMembership.MEMBER, ended_at=fake.past_date()
+    )
+    tm5 = team_membership_factory(
+        team=team, role=TeamMembership.MEMBER, started_at=fake.future_date()
+    )
+    for gm in GroupMembership.objects.all():
+        gm.delete()
+
+    group.update_auto_memberships()
+
+    assert GroupMembership.objects.filter(
+        person=tm1.person,
+        group=group,
+        is_auto=True,
+        team_membership=tm1,
+    ).exists()
+    assert GroupMembership.objects.filter(
+        person=tm2.person,
+        group=group,
+        is_auto=True,
+        team_membership=tm2,
+    ).exists()
+    assert not GroupMembership.objects.filter(person=tm3.person, group=group).exists()
+    assert not GroupMembership.objects.filter(person=tm4.person, group=group).exists()
+    assert not GroupMembership.objects.filter(person=tm5.person, group=group).exists()
+
+
+def test_update_auto_memberships__clean_memberships(teams_set, team_membership_factory):
+    config = AUTO_GROUP_CONFIGS["cf_clenove"]
+    team = teams_set["cf"]
+    group, _ = Group.get_or_create(config, teams_set["cf"])
+    tm1 = team_membership_factory(team=team, role=TeamMembership.MEMBER)
+    tm2 = team_membership_factory(
+        team=team, role=TeamMembership.MEMBER, started_at=fake.future_date()
+    )
+    tm3 = team_membership_factory(
+        team=team, role=TeamMembership.MEMBER, ended_at=fake.past_date()
+    )
+    GroupMembership.objects.create(
+        group=group, person=tm2.person, is_auto=True, team_membership=tm2
+    )
+    GroupMembership.objects.create(
+        group=group, person=tm3.person, is_auto=True, team_membership=tm3
+    )
+
+    group.update_auto_memberships()
+
+    assert GroupMembership.objects.filter(
+        person=tm1.person,
+        group=group,
+        is_auto=True,
+        team_membership=tm1,
+    ).exists()
+    assert not GroupMembership.objects.filter(person=tm2.person, group=group).exists()
+    assert not GroupMembership.objects.filter(person=tm3.person, group=group).exists()

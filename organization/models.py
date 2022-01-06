@@ -1,5 +1,7 @@
 import logging
 from datetime import date
+from functools import reduce
+from operator import or_
 
 from django.conf import settings
 from django.contrib import admin
@@ -13,7 +15,7 @@ from octopus.utils import bool_icon_alt
 
 from . import config
 from .config import MembershipCondition
-from .managers import GroupMembershipQuerySet, TeamMembershipQuerySet, TeamQuerySet
+from .managers import TeamMembershipQuerySet, TeamQuerySet
 
 logger = logging.getLogger()
 
@@ -426,6 +428,8 @@ class TeamMembership(models.Model):
                     while team.type != group_config.team_type:
                         team = team.parent
 
+                    print(group_config.key, team)
+
                     try:
                         group = Group.objects.get(
                             config_key=group_config.key, team=team
@@ -433,25 +437,9 @@ class TeamMembership(models.Model):
                     except Group.DoesNotExist:
                         continue
 
-                    gm, created = GroupMembership.objects.get_or_create(
-                        person=self.person,
-                        group=group,
-                        is_auto=True,
-                        team_membership=self,
-                        defaults={
-                            "started_at": self.started_at,
-                            "ended_at": self.ended_at,
-                        },
-                    )
+                    print(" ", group)
 
-                    if (
-                        not created
-                        and gm.started_at != self.started_at
-                        or gm.ended_at != self.ended_at
-                    ):
-                        gm.started_at = self.started_at
-                        gm.ended_at = self.ended_at
-                        gm.save()
+                    group.update_auto_memberships()
 
 
 # Tohle se bude plést s django.contrib.auth.models.Group Ale prostě není dobrá
@@ -557,12 +545,27 @@ class Group(models.Model):
         parts.append(config.shortcut_part)
         return "_".join(parts).lower()
 
+    def update_auto_memberships(self):
+        auto_config = config.AUTO_GROUP_CONFIGS[self.config_key]
+        cond = reduce(or_, (r.as_q() for r in auto_config.bound_roles))
+        team_memberships = (
+            TeamMembership.objects.active().filter(team=self.team).filter(cond)
+        )
+
+        actual_membership_ids = []
+        for tm in team_memberships:
+            gm, _ = GroupMembership.objects.get_or_create(
+                person=tm.person, group=self, is_auto=True, team_membership=tm
+            )
+            actual_membership_ids.append(gm.id)
+
+        for gm in self.groupmembership_set.exclude(id__in=actual_membership_ids):
+            gm.delete()
+
 
 class GroupMembership(models.Model):
     """
     Model vazby členství osoby ve skupině.
-
-    Koukni na pomocné objects Manager metody v managers.GroupMembershipQuerySet
     """
 
     person = models.ForeignKey(
@@ -579,71 +582,13 @@ class GroupMembership(models.Model):
     is_auto = models.BooleanField("auto", default=False)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     changed_at = models.DateTimeField("změněno", auto_now=True)
-    started_at = models.DateField("začátek", null=True, blank=True)
-    ended_at = models.DateField("konec", null=True, blank=True)
     note = models.TextField("poznámka", null=True, blank=True)
-
-    objects = GroupMembershipQuerySet.as_manager()
 
     class Meta:
         verbose_name = "členství ve skupině"
         verbose_name_plural = "členství ve skupinách"
-        unique_together = (
-            ("person", "group", "started_at"),
-            ("person", "group", "ended_at"),
-        )
+        unique_together = (("person", "group"),)
         ordering = ("-created_at",)
 
     def __str__(self):
         return f"GM {self.id}: {self.person} - {self.group}"
-
-    def save(self, *args, **kwargs):
-        if self.started_at and self.ended_at and self.started_at > self.ended_at:
-            raise ValueError(
-                f"Start date '{self.started_at}' bigger than end date '{self.ended_at}'."
-            )
-
-        super().save(*args, **kwargs)
-
-    @admin.display(description="aktivní", boolean=True)
-    def is_active(self):
-        when = date.today()
-        return (self.started_at is None or self.started_at <= when) and (
-            self.ended_at is None or self.ended_at >= when
-        )
-
-    @classmethod
-    def has_collision(cls, group, person, started_at, ended_at, exclude_id=None):
-        """
-        Vrací True pokud existuje kolize s existujícím členstvím ve skupině pro
-        zadané parametry.
-        """
-        qs = cls.objects.filter(group=group, person=person)
-        if exclude_id is not None:
-            qs = qs.exclude(id=exclude_id)
-
-        if started_at is not None:
-            if qs.active(started_at).exists():
-                return True
-
-        if ended_at is not None:
-            if qs.active(ended_at).exists():
-                return True
-
-        if started_at is None and ended_at is None:
-            if qs.exists():
-                return True
-
-        if started_at is None and ended_at is not None:
-            if qs.filter(started_at__lte=ended_at).exists():
-                return True
-
-        if ended_at is None and started_at is not None:
-            if qs.filter(ended_at__gte=started_at).exists():
-                return True
-
-        if ended_at is not None and started_at is not None:
-            if qs.filter(started_at__gte=started_at, ended_at__lte=ended_at).exists():
-                return True
-
-        return False

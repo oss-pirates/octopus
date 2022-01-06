@@ -4,7 +4,7 @@ import pytest
 
 pytestmark = pytest.mark.django_db
 
-from ..models import GroupMembership, Team, TeamMembership
+from ..models import Team, TeamMembership
 
 
 def test_team__live(team_factory):
@@ -109,84 +109,3 @@ def test_team_membership__not_active(
         assert TeamMembership.objects.not_active().get() == tm
     else:
         assert TeamMembership.objects.not_active().exists() is False
-
-
-@pytest.mark.freeze_time("2000-01-20")
-@pytest.mark.parametrize(
-    "started_at, ended_at, expected",
-    [
-        (None, None, True),
-        (date(2000, 1, 19), None, True),
-        (date(2000, 1, 20), None, True),
-        (date(2000, 1, 21), None, False),
-        (None, date(2000, 1, 21), True),
-        (None, date(2000, 1, 20), True),
-        (None, date(2000, 1, 19), False),
-        (date(2000, 1, 19), date(2000, 1, 21), True),
-        (date(2000, 1, 20), date(2000, 1, 20), True),
-        (date(2000, 1, 15), date(2000, 1, 19), False),
-        (date(2000, 1, 21), date(2000, 1, 25), False),
-    ],
-)
-def test_group_membership__active__now(
-    group_membership_factory, started_at, ended_at, expected
-):
-    gm = group_membership_factory(started_at=started_at, ended_at=ended_at)
-    if expected:
-        assert GroupMembership.objects.active().get() == gm
-    else:
-        assert GroupMembership.objects.active().exists() is False
-
-
-@pytest.mark.parametrize(
-    "started_at, ended_at, expected",
-    [
-        (None, None, True),
-        (date(2020, 7, 19), None, True),
-        (date(2020, 7, 20), None, True),
-        (date(2020, 7, 21), None, False),
-        (None, date(2020, 7, 21), True),
-        (None, date(2020, 7, 20), True),
-        (None, date(2020, 7, 19), False),
-        (date(2020, 7, 19), date(2020, 7, 21), True),
-        (date(2020, 7, 20), date(2020, 7, 20), True),
-        (date(2020, 7, 15), date(2020, 7, 19), False),
-        (date(2020, 7, 21), date(2020, 7, 25), False),
-    ],
-)
-def test_group_membership__active__when(
-    group_membership_factory, started_at, ended_at, expected
-):
-    when = date(2020, 7, 20)
-    gm = group_membership_factory(started_at=started_at, ended_at=ended_at)
-    if expected:
-        assert GroupMembership.objects.active(when).get() == gm
-    else:
-        assert GroupMembership.objects.active(when).exists() is False
-
-
-@pytest.mark.freeze_time("2000-01-20")
-@pytest.mark.parametrize(
-    "started_at, ended_at, expected",
-    [
-        (None, None, False),
-        (date(2000, 1, 19), None, False),
-        (date(2000, 1, 20), None, False),
-        (date(2000, 1, 21), None, True),
-        (None, date(2000, 1, 21), False),
-        (None, date(2000, 1, 20), False),
-        (None, date(2000, 1, 19), True),
-        (date(2000, 1, 19), date(2000, 1, 21), False),
-        (date(2000, 1, 20), date(2000, 1, 20), False),
-        (date(2000, 1, 15), date(2000, 1, 19), True),
-        (date(2000, 1, 21), date(2000, 1, 25), True),
-    ],
-)
-def test_group_membership__not_active(
-    group_membership_factory, started_at, ended_at, expected
-):
-    gm = group_membership_factory(started_at=started_at, ended_at=ended_at)
-    if expected:
-        assert GroupMembership.objects.not_active().get() == gm
-    else:
-        assert GroupMembership.objects.not_active().exists() is False

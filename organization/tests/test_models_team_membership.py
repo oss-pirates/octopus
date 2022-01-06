@@ -288,25 +288,18 @@ def test_save__create_auto_groups__bound(teams_set, team_membership_factory):
     assert Group.objects.filter(shortcut="ksa_clenove-regp").exists()
 
 
+@pytest.mark.only
 def test_save__update_auto_group_memberships__create(
     person, teams_set, team_membership_factory
 ):
-    started_at = fake.past_date()
-    ended_at = fake.future_date()
     tm = team_membership_factory(
-        person=person,
-        team=teams_set["kf_a"],
-        role=TeamMembership.MEMBER,
-        started_at=started_at,
-        ended_at=ended_at,
+        person=person, team=teams_set["kf_a"], role=TeamMembership.MEMBER
     )
     assert GroupMembership.objects.filter(
         person=person,
         group__team=teams_set["kf_a"],
         group__shortcut="ksa_kf_clenove",
         is_auto=True,
-        started_at=started_at,
-        ended_at=ended_at,
         team_membership=tm,
     ).exists()
     assert GroupMembership.objects.filter(
@@ -314,8 +307,6 @@ def test_save__update_auto_group_memberships__create(
         group__team=teams_set["ks_a"],
         group__shortcut="ksa_clenove-regp",
         is_auto=True,
-        started_at=started_at,
-        ended_at=ended_at,
         team_membership=tm,
     ).exists()
     assert GroupMembership.objects.count() == 2
@@ -341,8 +332,6 @@ def test_save__update_auto_group_memberships__update(
         group__team=teams_set["kf_a"],
         group__shortcut="ksa_kf_clenove",
         is_auto=True,
-        started_at=started_at,
-        ended_at=ended_at,
         team_membership=tm,
     ).exists()
     assert GroupMembership.objects.filter(
@@ -350,8 +339,6 @@ def test_save__update_auto_group_memberships__update(
         group__team=teams_set["ks_a"],
         group__shortcut="ksa_clenove-regp",
         is_auto=True,
-        started_at=started_at,
-        ended_at=ended_at,
         team_membership=tm,
     ).exists()
     assert GroupMembership.objects.count() == 2
