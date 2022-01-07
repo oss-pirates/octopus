@@ -1,9 +1,10 @@
 from datetime import date
 
 from django.db.models import Q, QuerySet
+from tree_queries.query import TreeQuerySet
 
 
-class TeamQuerySet(QuerySet):
+class TeamQuerySet(TreeQuerySet):
     """
     To be used as Model Manager like:
         objects = TeamQuerySet.as_manager()

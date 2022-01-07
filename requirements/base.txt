@@ -85,6 +85,8 @@ django-simple-history==3.0.0
     # via -r base.in
 django-taggit==2.0.0
     # via -r base.in
+django-tree-queries==0.7.0
+    # via -r base.in
 django-weasyprint==2.1.0
     # via -r base.in
 django-widget-tweaks==1.4.9

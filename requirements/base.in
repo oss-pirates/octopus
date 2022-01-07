@@ -12,6 +12,7 @@ django-taggit
 django-autocomplete-light
 django-weasyprint
 django-import-export
+django-tree-queries
 psycopg2-binary
 pirates<=0.6
 whitenoise

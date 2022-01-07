@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.text import slugify
 from simple_history.models import HistoricalRecords
+from tree_queries.models import TreeNode, TreeNodeForeignKey
 
 from octopus.utils import bool_icon_alt
 
@@ -20,7 +21,7 @@ from .managers import TeamMembershipQuerySet, TeamQuerySet
 logger = logging.getLogger()
 
 
-class Team(models.Model):
+class Team(TreeNode):
     """
     Model reprezentující Tým v organizační struktuře.
 
@@ -82,7 +83,7 @@ class Team(models.Model):
 
     TYPE_CHOICES = tuple((k, c.name) for k, c in config.TYPE_CONFIGS.items())
 
-    parent = models.ForeignKey(
+    parent = TreeNodeForeignKey(
         "self",
         verbose_name="nadřazený tým",
         null=True,
