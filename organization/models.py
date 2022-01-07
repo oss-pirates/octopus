@@ -429,16 +429,12 @@ class TeamMembership(models.Model):
                     while team.type != group_config.team_type:
                         team = team.parent
 
-                    print(group_config.key, team)
-
                     try:
                         group = Group.objects.get(
                             config_key=group_config.key, team=team
                         )
                     except Group.DoesNotExist:
                         continue
-
-                    print(" ", group)
 
                     group.update_auto_memberships()
 
@@ -550,13 +546,18 @@ class Group(models.Model):
         auto_config = config.AUTO_GROUP_CONFIGS[self.config_key]
         cond = reduce(or_, (r.as_q() for r in auto_config.bound_roles))
         team_memberships = (
-            TeamMembership.objects.active().filter(team=self.team).filter(cond)
+            TeamMembership.objects.active()
+            .filter(team__in=self.team.descendants(include_self=True))
+            .filter(cond)
         )
 
         actual_membership_ids = []
         for tm in team_memberships:
             gm, _ = GroupMembership.objects.get_or_create(
-                person=tm.person, group=self, is_auto=True, team_membership=tm
+                person=tm.person,
+                group=self,
+                is_auto=True,
+                defaults={"team_membership": tm},
             )
             actual_membership_ids.append(gm.id)
 
