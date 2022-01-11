@@ -592,3 +592,53 @@ class GroupMembership(models.Model):
 
     def __str__(self):
         return f"GM {self.id}: {self.person} - {self.group}"
+
+    def save(self, *args, **kwargs):
+        if self._state.adding is True:
+            GroupMembershipLog.objects.create(
+                event=GroupMembershipLog.ADD,
+                person=self.person,
+                group=self.group,
+                is_auto=self.is_auto,
+            )
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        GroupMembershipLog.objects.create(
+            event=GroupMembershipLog.REMOVE,
+            person=self.person,
+            group=self.group,
+            is_auto=self.is_auto,
+        )
+        return super().delete(*args, **kwargs)
+
+
+class GroupMembershipLog(models.Model):
+    """
+    Model pro logování změn členství osoby ve skupině.
+    """
+
+    ADD = "add"
+    REMOVE = "remove"
+    EVENT_CHOICES = (
+        (ADD, "přidání"),
+        (REMOVE, "odebrání"),
+    )
+
+    event = models.CharField(
+        "událost", max_length=10, choices=EVENT_CHOICES, db_index=True
+    )
+    person = models.ForeignKey(
+        "people.Person", verbose_name="osoba", on_delete=models.CASCADE
+    )
+    group = models.ForeignKey(Group, verbose_name="skupina", on_delete=models.CASCADE)
+    is_auto = models.BooleanField("auto", default=False)
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "log změny členství ve skupině"
+        verbose_name_plural = "log změn členství ve skupinách"
+        ordering = ("-created_at",)
+
+    def __str__(self):
+        return f"GML {self.id}: {self.person} - {self.group}"
