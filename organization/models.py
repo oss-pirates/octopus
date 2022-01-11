@@ -162,14 +162,14 @@ class Team(TreeNode):
                 f"Wrong parent Team type '{self.parent.type}' for child type '{self.type}'."
             )
 
-        ancestor = self.parent
-        while ancestor:
-            if ancestor.type == Team.MS:
-                self.district = ancestor
-            if ancestor.type == Team.KS:
-                self.region = ancestor
-                break
-            ancestor = ancestor.parent
+        if self.parent:
+            # team is not saved yet so we can't use ancestors() directly
+            self.region = (
+                self.parent.ancestors(include_self=True).filter(type=Team.KS).first()
+            )
+            self.district = (
+                self.parent.ancestors(include_self=True).filter(type=Team.MS).first()
+            )
 
         if self.type_config.shortcut_part:
             self.shortcut_part = self.type_config.shortcut_part
@@ -412,11 +412,9 @@ class TeamMembership(models.Model):
 
             for group_role in group_roles:
                 if condition == group_role:
-
-                    team = self.team
-                    while team.type != group_config.team_type:
-                        team = team.parent
-
+                    team = self.team.ancestors(include_self=True).get(
+                        type=group_config.team_type
+                    )
                     Group.get_or_create(group_config, team)
 
     def update_auto_group_memberships(self):
@@ -425,9 +423,9 @@ class TeamMembership(models.Model):
             for group_role in group_config.bound_roles:
                 if condition == group_role:
 
-                    team = self.team
-                    while team.type != group_config.team_type:
-                        team = team.parent
+                    team = self.team.ancestors(include_self=True).get(
+                        type=group_config.team_type
+                    )
 
                     try:
                         group = Group.objects.get(
