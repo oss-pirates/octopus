@@ -449,7 +449,7 @@ class Group(models.Model):
     MANUAL = config.MANUAL
 
     MANAGEMENT_CHOICES = (
-        (AUTO, "automtická"),
+        (AUTO, "automatická"),
         (SEMIAUTO, "kombinovaná"),
         (MANUAL, "manuální"),
     )
@@ -502,8 +502,7 @@ class Group(models.Model):
             created = True
 
         if created:
-            # TODO create group memberships
-            pass
+            group.update_auto_memberships()
 
         return group, created
 
@@ -542,6 +541,10 @@ class Group(models.Model):
 
     def update_auto_memberships(self):
         auto_config = config.AUTO_GROUP_CONFIGS[self.config_key]
+
+        if not auto_config.bound_roles:
+            return
+
         cond = reduce(or_, (r.as_q() for r in auto_config.bound_roles))
         team_memberships = (
             TeamMembership.objects.active()

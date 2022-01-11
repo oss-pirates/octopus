@@ -73,8 +73,9 @@ def test_get_or_create__wrong_team_type(teams_set):
         ("{team_name} hard", "Party hard"),
     ],
 )
-def test_get_or_create__name(teams_set, name_format, expected):
+def test_get_or_create__name(teams_set, name_format, expected, mocker):
     config = make_config(Team.PARTY, name_format=name_format)
+    mocker.patch.dict(AUTO_GROUP_CONFIGS, {"party_test": config})
     group, created = Group.get_or_create(config, teams_set["party"])
     assert group.name == expected
 
@@ -105,6 +106,25 @@ def test_get_or_create__already_exists(teams_set):
         shortcut="ksb-msb_pms_clenove",
         team=teams_set["pms_b"],
     )
+
+
+def test_get_or_create__created__creates_memberships(
+    teams_set, team_membership_factory
+):
+    config = AUTO_GROUP_CONFIGS["cf_clenove"]
+    team = teams_set["cf"]
+    tm = team_membership_factory(team=team, role=TeamMembership.MEMBER)
+    Group.objects.all().delete()
+
+    group, created = Group.get_or_create(config, teams_set["cf"])
+
+    assert created
+    assert GroupMembership.objects.filter(
+        person=tm.person,
+        group=group,
+        is_auto=True,
+        team_membership=tm,
+    ).exists()
 
 
 def test_update_auto_memberships__create_memberships(
