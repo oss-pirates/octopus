@@ -5,6 +5,10 @@ from ...utils import Timer
 
 MAIN_SUPPORTERS_GROUP = 74
 
+KS_PHA_MEMBERS_GROUP = 33
+KS_PHA_HOSTS_GROUP = 416
+KS_PHA_MEMBERS_AND_HOSTS_GROUP = 733
+
 
 class Command(BaseCommand):
     help = "Synchronizace Fóra"
@@ -30,6 +34,22 @@ class Command(BaseCommand):
         for user_id in main_supporters - supporters:
             if not options["dry"]:
                 forum.delete_user_group(user_id, MAIN_SUPPORTERS_GROUP)
+            self.stdout.write(f" - {user_id}")
+
+        self.stdout.write("Sync pražských skupin členů a hostujících do jedné...")
+        pha_expected = set(forum.select_group_members(KS_PHA_MEMBERS_GROUP)) | set(
+            forum.select_group_members(KS_PHA_HOSTS_GROUP)
+        )
+        pha_actual = set(forum.select_group_members(KS_PHA_MEMBERS_AND_HOSTS_GROUP))
+
+        for user_id in pha_expected - pha_actual:
+            if not options["dry"]:
+                forum.insert_user_group(user_id, KS_PHA_MEMBERS_AND_HOSTS_GROUP)
+            self.stdout.write(f" + {user_id}")
+
+        for user_id in pha_actual - pha_expected:
+            if not options["dry"]:
+                forum.delete_user_group(user_id, KS_PHA_MEMBERS_AND_HOSTS_GROUP)
             self.stdout.write(f" - {user_id}")
 
         tim.print_elapsed()
