@@ -35,3 +35,10 @@ class TeamRegionListFilter(RegionListFilter):
 
 class TeamDistrictListFilter(DistrictListFilter):
     related_prefix = "team"
+
+
+class GroupAutocompleteFilter(AutocompleteFilter):
+    title = "skupina"
+    field_name = "group"
+    autocomplete_url = "admin:group_autocomplete"
+    widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}

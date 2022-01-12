@@ -275,6 +275,13 @@ OCTOPUS_APP_MODELS_ORDER = {
         "MembershipApplication",
         "PaperApplication",
     ],
+    "organization": [
+        "Team",
+        "TeamMembership",
+        "Group",
+        "GroupMembership",
+        "GroupMembershipLog",
+    ],
 }
 
 LDAP_URL = env.str("LDAP_URL", default="")

@@ -12,7 +12,7 @@ from applications.models import (
 )
 from notifications.models import Notification
 from organization.config import MembershipCondition
-from organization.models import Team, TeamMembership
+from organization.models import Group, GroupMembership, Team, TeamMembership
 from payments.models import Payment
 from people.models import (
     MemberProxy,
@@ -216,6 +216,9 @@ default_permissions = [
     "view_teampaymentssummaryproxy",
     "view_news",
     "view_notification",
+    "view_group",
+    "view_groupmembership",
+    "view_groupmembershiplog",
 ]
 
 teams_persmissions = [
@@ -249,6 +252,8 @@ DA = "district_all"
 
 MODEL_VIEW_RESTRICTIONS = {
     # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    Group:                          (A,  A,  A,  A,  A,  A,  A,  A ),
+    GroupMembership:                (A,  A,  A,  A,  A,  A,  A,  A ),
     MembershipApplication:          (A,  A,  A,  A,  A,  A,  RA, RA),
     Notification:                   (A,  A,  A,  A,  A,  RA, RA, DA),
     PaperApplication:               (A,  A,  A,  A,  A,  RA, RA, DA),

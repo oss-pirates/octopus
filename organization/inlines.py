@@ -5,7 +5,7 @@ from django.utils.html import format_html
 from octopus.utils import PersonExtrasMixin
 from people.models import Person
 
-from .models import Team, TeamMembership
+from .models import GroupMembership, Team, TeamMembership
 
 
 class TeamMembershipReadInline(admin.TabularInline, PersonExtrasMixin):
@@ -65,3 +65,39 @@ class ChildTeamsInline(admin.TabularInline):
 
     def get_readonly_fields(self, request, obj=None):
         return self.get_fields(request, obj)
+
+
+class GroupMembershipReadInline(admin.TabularInline, PersonExtrasMixin):
+    """
+    Inline pro zobrazení osob ve skupinách. Je oddělený od přidávání, protože to
+    nelze kombinovat s custom metodami jako `role_display` a `person_link`.
+    """
+
+    model = GroupMembership
+    verbose_name_plural = "členové skupiny"
+    ordering = Person.get_related_ordering()
+    fields = ["person_link", "is_auto", "team_membership_link", "note", "detail_link"]
+    readonly_fields = fields
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related(
+            "person",
+            "group",
+            "team_membership",
+            "team_membership__team",
+        )
+
+    @admin.display(description="detail")
+    def detail_link(self, obj):
+        url = reverse("admin:organization_groupmembership_change", args=(obj.id,))
+        return format_html('<a href="{}">detail</a>', url)

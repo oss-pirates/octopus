@@ -2,17 +2,15 @@ from datetime import date
 
 from django.contrib import admin, messages
 from django.db.models import Count, Q
-from django.templatetags.static import static
-from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import (
     DropdownListFilter,
+    GroupExtrasMixin,
     PersonExtrasMixin,
     RadioBooleanListFilter,
     TeamExtrasMixin,
 )
-from organization.filters import TeamDistrictListFilter, TeamRegionListFilter
 from people.filters import (
     DistrictListFilter,
     PersonAutocompleteFilter,
@@ -20,10 +18,20 @@ from people.filters import (
 )
 from people.search import related_person_search
 
-from .filters import ActiveMembershipFilter, TeamAutocompleteFilter
+from .filters import (
+    ActiveMembershipFilter,
+    GroupAutocompleteFilter,
+    TeamAutocompleteFilter,
+    TeamDistrictListFilter,
+    TeamRegionListFilter,
+)
 from .forms import HistoryTeamForm, TeamMembershipForm
-from .inlines import ChildTeamsInline, TeamMembershipReadInline
-from .models import Team, TeamMembership
+from .inlines import (
+    ChildTeamsInline,
+    GroupMembershipReadInline,
+    TeamMembershipReadInline,
+)
+from .models import Group, GroupMembership, GroupMembershipLog, Team, TeamMembership
 from .utils import create_default_district_teams
 
 
@@ -223,6 +231,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         "created_at",
         "changed_at",
     )
+
     readonly_fields = ("is_suspended_alt", "created_at", "changed_at", "is_active")
 
     def get_search_results(self, request, queryset, search_term):
@@ -271,22 +280,145 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
     def detail_link(self, obj):
         return "detail"
 
-    @admin.display(description="")
-    def person_search_icon(self, obj):
-        qs = self.request.GET.copy()
-        qs["person__id__exact"] = obj.person.id
-        return format_html(
-            '<a href="?{}"><img src="{}"></a>',
-            qs.urlencode(),
-            static("admin/img/search.svg"),
-        )
 
-    @admin.display(description="")
-    def team_search_icon(self, obj):
-        qs = self.request.GET.copy()
-        qs["team__id__exact"] = obj.team.id
-        return format_html(
-            '<a href="?{}"><img src="{}"></a>',
-            qs.urlencode(),
-            static("admin/img/search.svg"),
+@admin.register(Group)
+class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
+    change_form_template = "admin/group_change_form.html"
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "name",
+        "members_count",
+        "shortcut",
+        "team_link",
+        "team_search_icon",
+        "management",
+    )
+
+    list_select_related = ("team",)
+
+    list_filter = (
+        "management",
+        TeamAutocompleteFilter,
+        TeamRegionListFilter,
+        TeamDistrictListFilter,
+    )
+
+    search_fields = ("name", "team__name")
+
+    fields = ("name", "shortcut", "management", "team", "members_count", "forum_id")
+
+    inlines = (GroupMembershipReadInline,)
+
+    def get_queryset(self, request):
+        # save request for building filtering urls
+        self.request = request
+        qs = super().get_queryset(request)
+        return qs.annotate(members_count=Count("groupmembership", distinct=True))
+
+    @admin.display(description="osob ve skupině", ordering="members_count")
+    def members_count(self, obj):
+        return obj.members_count
+
+    @admin.display(description="pro tým")
+    def team_link(self, obj):
+        return super().team_link(obj)
+
+
+@admin.register(GroupMembership)
+class GroupMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMixin):
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "detail_link",
+        "group_link",
+        "group_search_icon",
+        "person_link",
+        "person_search_icon",
+        "is_auto",
+        "team_membership_link",
+    )
+
+    list_select_related = (
+        "person",
+        "group",
+        "team_membership",
+        "team_membership__team",
+    )
+
+    list_filter = (
+        ("is_auto", RadioBooleanListFilter),
+        PersonAutocompleteFilter,
+        GroupAutocompleteFilter,
+    )
+
+    search_fields = ("group__name",)
+
+    fields = (
+        "person_link",
+        "group",
+        "is_auto",
+        "team_membership",
+        "note",
+        "created_at",
+        "changed_at",
+    )
+
+    def get_search_results(self, request, queryset, search_term):
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
         )
+        qs |= related_person_search(queryset.all(), search_term)
+        return qs, may_have_duplicates
+
+    def get_queryset(self, request):
+        # save request for building filtering urls
+        self.request = request
+        return super().get_queryset(request)
+
+    @admin.display(description="detail")
+    def detail_link(self, obj):
+        return "detail"
+
+
+@admin.register(GroupMembershipLog)
+class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMixin):
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "created_at",
+        "event",
+        "group_link",
+        "group_search_icon",
+        "person_link",
+        "person_search_icon",
+        "is_auto",
+    )
+
+    list_select_related = ("person", "group")
+
+    list_filter = (
+        "event",
+        ("is_auto", RadioBooleanListFilter),
+        PersonAutocompleteFilter,
+        GroupAutocompleteFilter,
+    )
+
+    search_fields = ("group__name",)
+
+    fields = ("event", "person_link", "group", "is_auto", "created_at")
+
+    def get_search_results(self, request, queryset, search_term):
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
+        )
+        qs |= related_person_search(queryset.all(), search_term)
+        return qs, may_have_duplicates
+
+    def get_queryset(self, request):
+        # save request for building filtering urls
+        self.request = request
+        return super().get_queryset(request)

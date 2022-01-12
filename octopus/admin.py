@@ -12,6 +12,7 @@ from applications.views import (
     VerificationApplicationProcessView,
 )
 from organization.views import (
+    GroupAutocomplete,
     TeamHasEditableMembersAutocomplete,
     TeamMembershipRoleAutocomplete,
     TeamSubtypesAutocomplete,
@@ -168,6 +169,11 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/team_membership_role/",
                 TeamMembershipRoleAutocomplete,
                 "team_membership_role_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/group/",
+                GroupAutocomplete,
+                "group_autocomplete",
             ),
         ]
         return urls + super().get_urls()

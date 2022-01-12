@@ -1,7 +1,7 @@
 from dal import autocomplete
 from django.utils.html import format_html
 
-from .models import Team
+from .models import Group, Team
 
 
 class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
@@ -53,3 +53,11 @@ class TeamSubtypesAutocomplete(autocomplete.Select2ListView):
                 ch for ch in Team.TYPE_CHOICES if ch[0] in team.type_config.subtypes
             ]
         return []
+
+
+class GroupAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = Group.objects.all()
+        if self.q:
+            qs = qs.filter(name__icontains=self.q)
+        return qs

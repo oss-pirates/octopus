@@ -2,6 +2,7 @@
 
 {% block object-tools-items %}
   <li><a href="{% url "admin:organization_teammembership_changelist" %}?person__id__exact={{ original.id }}">týmy</a></li>
+  <li><a href="{% url "admin:organization_groupmembership_changelist" %}?person__id__exact={{ original.id }}">skupiny</a></li>
   <li><a href="{% url "admin:person_applications" pk=original.id %}">žádosti</a></li>
   <li><a href="{% url "admin:person_actions" pk=original.id %}">akce</a></li>
   {{ block.super }}

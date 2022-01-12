@@ -183,18 +183,6 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
             request, object_id, form_url, extra_context=extra_context
         )
 
-    @admin.display(description="")
-    def person_search_icon(self, obj):
-        if obj.person:
-            qs = self.request.GET.copy()
-            qs["person__id__exact"] = obj.person.id
-            return format_html(
-                '<a href="?{}"><img src="{}"></a>',
-                qs.urlencode(),
-                static("admin/img/search.svg"),
-            )
-        return ""
-
 
 class TeamPaymentsSummaryResource(resources.ModelResource):
     region_name = resources.Field(

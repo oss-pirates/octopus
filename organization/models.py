@@ -310,7 +310,7 @@ class TeamMembership(models.Model):
         ordering = ("role_order",)
 
     def __str__(self):
-        return f"TM {self.id}: {self.person} - {self.get_role_display()} - {self.team}"
+        return f"{self.person} ~~ {self.get_role_display()} ~~ {self.team}"
 
     def save(self, *args, **kwargs):
         if self.role not in self.team.available_roles:
@@ -565,6 +565,13 @@ class Group(models.Model):
         for gm in self.groupmembership_set.exclude(id__in=actual_membership_ids):
             gm.delete()
 
+    # pomocné funkce pro admin
+
+    @admin.display(description="název")
+    def change_link(self):
+        url = reverse("admin:organization_group_change", args=(self.id,))
+        return format_html('<a href="{}">{}</a>', url, self.name)
+
 
 class GroupMembership(models.Model):
     """
@@ -594,7 +601,7 @@ class GroupMembership(models.Model):
         ordering = ("-created_at",)
 
     def __str__(self):
-        return f"GM {self.id}: {self.person} - {self.group}"
+        return f"{self.person} ~~ {self.group}"
 
     def save(self, *args, **kwargs):
         if self._state.adding is True:
@@ -614,6 +621,20 @@ class GroupMembership(models.Model):
             is_auto=self.is_auto,
         )
         return super().delete(*args, **kwargs)
+
+    # pomocné funkce pro admin
+
+    @admin.display(description="související členství v týmu")
+    def team_membership_link(self):
+        url = reverse(
+            "admin:organization_teammembership_change", args=(self.team_membership.id,)
+        )
+        return format_html(
+            '<a href="{}">{} ~~ {}</a>',
+            url,
+            self.team_membership.get_role_display(),
+            self.team_membership.team,
+        )
 
 
 class GroupMembershipLog(models.Model):
@@ -644,4 +665,4 @@ class GroupMembershipLog(models.Model):
         ordering = ("-created_at",)
 
     def __str__(self):
-        return f"GML {self.id}: {self.person} - {self.group}"
+        return f"{self.person} ~~ {self.get_event_display()} ~~ {self.group}"

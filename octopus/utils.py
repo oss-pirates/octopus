@@ -27,6 +27,16 @@ class PersonExtrasMixin:
             return obj.person.change_link()
         return "-"
 
+    @admin.display(description="")
+    def person_search_icon(self, obj):
+        qs = self.request.GET.copy()
+        qs["person__id__exact"] = obj.person.id
+        return format_html(
+            '<a href="?{}"><img src="{}"></a>',
+            qs.urlencode(),
+            static("admin/img/search.svg"),
+        )
+
 
 class TeamExtrasMixin:
     @admin.display(description="tým", ordering="team")
@@ -34,6 +44,34 @@ class TeamExtrasMixin:
         if obj.team:
             return obj.team.change_link()
         return "-"
+
+    @admin.display(description="")
+    def team_search_icon(self, obj):
+        qs = self.request.GET.copy()
+        qs["team__id__exact"] = obj.team.id
+        return format_html(
+            '<a href="?{}"><img src="{}"></a>',
+            qs.urlencode(),
+            static("admin/img/search.svg"),
+        )
+
+
+class GroupExtrasMixin:
+    @admin.display(description="skupina", ordering="group")
+    def group_link(self, obj):
+        if obj.group:
+            return obj.group.change_link()
+        return "-"
+
+    @admin.display(description="")
+    def group_search_icon(self, obj):
+        qs = self.request.GET.copy()
+        qs["group__id__exact"] = obj.group.id
+        return format_html(
+            '<a href="?{}"><img src="{}"></a>',
+            qs.urlencode(),
+            static("admin/img/search.svg"),
+        )
 
 
 class ColoredStatusMixin:
