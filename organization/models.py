@@ -400,6 +400,7 @@ class TeamMembership(models.Model):
         return MembershipCondition(type=self.team.type, role=self.role)
 
     def create_auto_groups(self):
+        result = []
         condition = self.membership_condition()
         for group_config in config.AUTO_GROUP_CONFIGS.values():
 
@@ -415,7 +416,9 @@ class TeamMembership(models.Model):
                     team = self.team.ancestors(include_self=True).get(
                         type=group_config.team_type
                     )
-                    Group.get_or_create(group_config, team)
+                    group, created = Group.get_or_create(group_config, team)
+                    result.append((group, created))
+        return result
 
     def update_auto_group_memberships(self):
         if self.is_active():
@@ -607,7 +610,7 @@ class GroupMembership(models.Model):
     team_membership = models.ForeignKey(
         TeamMembership,
         verbose_name="související členství v týmu",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         null=True,
         blank=True,
     )

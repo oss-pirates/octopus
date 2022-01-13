@@ -122,6 +122,7 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 * `send_payments_summary_notifications` - notifikace AO, KoKs a POS na členy po
   splatnosti
 * `sync_zulip` - synchronizace se Zulipem
+* `refresh_groups` - aktualizace skupin (pouštět po přidání nových konfigurací skupin)
 
 ### Téma pro admin
 

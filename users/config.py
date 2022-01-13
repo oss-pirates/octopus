@@ -228,6 +228,10 @@ teams_persmissions = [
     "delete_teammembership",
 ]
 
+groups_persmissions = [
+    "delete_groupmembership",
+]
+
 email_template_permissions = [
     "add_emailtemplate",
     "change_emailtemplate",
@@ -401,11 +405,12 @@ AUTH_GROUPS = {
             name="Admin TO",
             bound_roles={
                 MembershipCondition(shortcut="TO", role=TeamMembership.HEAD),
-                MembershipCondition(shortcut="TO admin", role=TeamMembership.MEMBER),
+                MembershipCondition(shortcut="TO-admin", role=TeamMembership.MEMBER),
             },
             permissions=(
                 default_permissions
                 + teams_persmissions
+                + groups_persmissions
                 + email_template_permissions
                 + news_permisions
                 + [
@@ -425,11 +430,12 @@ AUTH_GROUPS = {
             name="Správce AO",
             bound_roles={
                 MembershipCondition(shortcut="AO", role=TeamMembership.HEAD),
-                MembershipCondition(shortcut="AO admin", role=TeamMembership.MEMBER),
+                MembershipCondition(shortcut="AO-admin", role=TeamMembership.MEMBER),
             },
             permissions=(
                 default_permissions
                 + teams_persmissions
+                + groups_persmissions
                 + email_template_permissions
                 + news_permisions
                 + [
