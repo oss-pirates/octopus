@@ -418,23 +418,37 @@ class TeamMembership(models.Model):
                     Group.get_or_create(group_config, team)
 
     def update_auto_group_memberships(self):
-        condition = self.membership_condition()
-        for group_config in config.AUTO_GROUP_CONFIGS.values():
-            for group_role in group_config.bound_roles:
-                if condition == group_role:
+        if self.is_active():
+            condition = self.membership_condition()
+            team_ancestors = self.team.ancestors(include_self=True).only("id", "type")
 
-                    team = self.team.ancestors(include_self=True).get(
-                        type=group_config.team_type
-                    )
+            for group_config in config.AUTO_GROUP_CONFIGS.values():
+                for group_role in group_config.bound_roles:
+                    if condition == group_role:
 
-                    try:
-                        group = Group.objects.get(
-                            config_key=group_config.key, team=team
+                        team = team_ancestors.get(type=group_config.team_type)
+
+                        try:
+                            group = Group.objects.only("id").get(
+                                config_key=group_config.key, team=team
+                            )
+                        except Group.DoesNotExist:
+                            continue
+
+                        GroupMembership.objects.only("id").get_or_create(
+                            person_id=self.person_id,
+                            group_id=group.id,
+                            is_auto=True,
+                            defaults={"team_membership_id": self.id},
                         )
-                    except Group.DoesNotExist:
-                        continue
+        else:
+            for gm in self.groupmembership_set.all():
+                gm.delete()
 
-                    group.update_auto_memberships()
+            # there may be team memberships with colliding group membership
+            # condition, so trigger update
+            for tm in self.person.teammembership_set.active():
+                tm.update_auto_group_memberships()
 
 
 # Tohle se bude plést s django.contrib.auth.models.Group Ale prostě není dobrá
@@ -548,22 +562,30 @@ class Group(models.Model):
         cond = reduce(or_, (r.as_q() for r in auto_config.bound_roles))
         team_memberships = (
             TeamMembership.objects.active()
-            .filter(team__in=self.team.descendants(include_self=True))
+            .filter(team__id__in=self.team.descendants(include_self=True))
             .filter(cond)
+            .only("id", "person_id")
         )
 
-        actual_membership_ids = []
-        for tm in team_memberships:
-            gm, _ = GroupMembership.objects.get_or_create(
-                person=tm.person,
+        expected = {tm.id for tm in team_memberships}
+        actual = set(
+            self.groupmembership_set.values_list("team_membership_id", flat=True)
+        )
+
+        # remove extra
+        for tm_id in actual - expected:
+            for gm in self.groupmembership_set.filter(team_membership_id=tm_id):
+                gm.delete()
+
+        # add missing
+        for tm_id in expected - actual:
+            tm = next(tm for tm in team_memberships if tm.id == tm_id)
+            GroupMembership.objects.only("id").get_or_create(
+                person_id=tm.person_id,
                 group=self,
                 is_auto=True,
-                defaults={"team_membership": tm},
+                defaults={"team_membership_id": tm.id},
             )
-            actual_membership_ids.append(gm.id)
-
-        for gm in self.groupmembership_set.exclude(id__in=actual_membership_ids):
-            gm.delete()
 
     # pomocné funkce pro admin
 
@@ -607,8 +629,8 @@ class GroupMembership(models.Model):
         if self._state.adding is True:
             GroupMembershipLog.objects.create(
                 event=GroupMembershipLog.ADD,
-                person=self.person,
-                group=self.group,
+                person_id=self.person_id,
+                group_id=self.group_id,
                 is_auto=self.is_auto,
             )
         super().save(*args, **kwargs)
@@ -616,8 +638,8 @@ class GroupMembership(models.Model):
     def delete(self, *args, **kwargs):
         GroupMembershipLog.objects.create(
             event=GroupMembershipLog.REMOVE,
-            person=self.person,
-            group=self.group,
+            person_id=self.person_id,
+            group_id=self.group_id,
             is_auto=self.is_auto,
         )
         return super().delete(*args, **kwargs)

@@ -288,7 +288,6 @@ def test_save__create_auto_groups__bound(teams_set, team_membership_factory):
     assert Group.objects.filter(shortcut="ksa_clenove-regp").exists()
 
 
-@pytest.mark.only
 def test_save__update_auto_group_memberships__create(
     person, teams_set, team_membership_factory
 ):
@@ -312,33 +311,55 @@ def test_save__update_auto_group_memberships__create(
     assert GroupMembership.objects.count() == 2
 
 
-def test_save__update_auto_group_memberships__update(
+def test_save__update_auto_group_memberships__remove(
     person, teams_set, team_membership_factory
 ):
     tm = team_membership_factory(
-        person=person,
-        team=teams_set["kf_a"],
-        role=TeamMembership.MEMBER,
-        started_at=fake.past_date(),
-        ended_at=fake.future_date(),
+        person=person, team=teams_set["kf_a"], role=TeamMembership.MEMBER
     )
-    started_at = fake.past_date()
-    ended_at = fake.future_date()
-    tm.started_at = started_at
-    tm.ended_at = ended_at
+    tm.ended_at = fake.past_date()
     tm.save()
+    assert GroupMembership.objects.count() == 0
+
+
+def test_save__update_auto_group_memberships__colliding_conditions(
+    person, teams_set, team_membership_factory
+):
+    tm1 = team_membership_factory(
+        person=person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+    )
+    tm2 = team_membership_factory(
+        person=person, team=teams_set["pms_a"], role=TeamMembership.DEPUTY_1
+    )
     assert GroupMembership.objects.filter(
         person=person,
-        group__team=teams_set["kf_a"],
-        group__shortcut="ksa_kf_clenove",
+        group__team=teams_set["party"],
+        group__shortcut="pir_clenove-pos",
         is_auto=True,
-        team_membership=tm,
+        team_membership=tm1,
+    ).exists()
+    assert not GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["party"],
+        group__shortcut="pir_clenove-pos",
+        is_auto=True,
+        team_membership=tm2,
+    ).exists()
+
+    tm1.ended_at = fake.past_date()
+    tm1.save()
+
+    assert not GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["party"],
+        group__shortcut="pir_clenove-pos",
+        is_auto=True,
+        team_membership=tm1,
     ).exists()
     assert GroupMembership.objects.filter(
         person=person,
-        group__team=teams_set["ks_a"],
-        group__shortcut="ksa_clenove-regp",
+        group__team=teams_set["party"],
+        group__shortcut="pir_clenove-pos",
         is_auto=True,
-        team_membership=tm,
+        team_membership=tm2,
     ).exists()
-    assert GroupMembership.objects.count() == 2
