@@ -14,6 +14,11 @@ from .utils import create_member, create_member_former_supporter, create_support
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def process_team_membership_mock(mocker):
+    mocker.patch("people.models.process_team_membership")
+
+
 def has_status(person, status):
     person.refresh_from_db(fields=["status"])
     return person.status == status

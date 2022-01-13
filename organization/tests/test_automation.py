@@ -119,8 +119,8 @@ def assert_unrelated_memberships(person, teams_set, some_team_ended_at=None):
 
 def assert_person_teams(person, teams_set, home_team, region, district):
     person.refresh_from_db(fields=["home_team", "region", "district"])
-    assert person.home_team == teams_set[home_team]
-    assert person.region == teams_set[region]
+    assert person.home_team == (teams_set[home_team] if home_team else None)
+    assert person.region == (teams_set[region] if region else None)
     assert person.district == (teams_set[district] if district else None)
 
 
@@ -146,6 +146,18 @@ def test_process_team_membership__supporter_begin__home_district(
     assert_member(
         person, teams_set, ["regp_ms_a", "regp_ks_a", "regp"], started_at=event.date
     )
+    assert_suspended(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+
+def test_process_team_membership__supporter_begin__home_void(
+    person_factory, person_event_factory, teams_set, team_membership_factory
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
+    assert_member(person, teams_set, ["regp"], started_at=event.date)
     assert_suspended(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
@@ -318,6 +330,18 @@ def test_process_team_membership__membership_begin__home_district(
 
     event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event.date)
+    assert_suspended(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+
+def test_process_team_membership__membership_begin__home_void(
+    person_factory, person_event_factory, teams_set, team_membership_factory
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    assert_member(person, teams_set, ["cf"], started_at=event.date)
     assert_suspended(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
@@ -678,6 +702,28 @@ def test_transfer_membership__person(person_factory, teams_set):
     assert person.district == teams_set["ms_b"]
 
 
+def test_transfer_membership__person__void_to_region(person_factory, teams_set):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    assert person.region is None
+    assert person.district is None
+    transfer_membership(person, teams_set["ks_b"], fake.date_this_decade())
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.home_team == teams_set["ks_b"]
+    assert person.region == teams_set["ks_b"]
+    assert person.district is None
+
+
+def test_transfer_membership__person__void_to_district(person_factory, teams_set):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    assert person.region is None
+    assert person.district is None
+    transfer_membership(person, teams_set["ms_b"], fake.date_this_decade())
+    person.refresh_from_db(fields=["home_team", "region", "district"])
+    assert person.home_team == teams_set["ms_b"]
+    assert person.region == teams_set["ks_b"]
+    assert person.district == teams_set["ms_b"]
+
+
 def test_transfer_membership__supporter__district_to_district__same_region(
     person_factory, teams_set, person_event_factory
 ):
@@ -854,6 +900,44 @@ def test_transfer_membership__supporter__region_to_region(
         ended_at=transfer_date - relativedelta(days=1),
     )
     assert_member(person, teams_set, ["regp_ks_b"], started_at=transfer_date)
+    assert_suspended(person, teams_set, [])
+
+
+def test_transfer_membership__supporter__void_to_region(
+    person_factory, teams_set, person_event_factory
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
+    assert_person_teams(person, teams_set, None, None, None)
+    assert_member(person, teams_set, ["regp"], started_at=event.date)
+    assert_suspended(person, teams_set, [])
+
+    transfer_date = event.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ks_b"], transfer_date)
+
+    assert_person_teams(person, teams_set, "ks_b", "ks_b", None)
+    assert_member(person, teams_set, ["regp"], started_at=event.date)
+    assert_member(person, teams_set, ["regp_ks_b"], started_at=transfer_date)
+    assert_suspended(person, teams_set, [])
+
+
+def test_transfer_membership__supporter__void_to_district(
+    person_factory, teams_set, person_event_factory
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
+    assert_person_teams(person, teams_set, None, None, None)
+    assert_member(person, teams_set, ["regp"], started_at=event.date)
+    assert_suspended(person, teams_set, [])
+
+    transfer_date = event.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ms_b"], transfer_date)
+
+    assert_person_teams(person, teams_set, "ms_b", "ks_b", "ms_b")
+    assert_member(person, teams_set, ["regp"], started_at=event.date)
+    assert_member(
+        person, teams_set, ["regp_ks_b", "regp_ms_b"], started_at=transfer_date
+    )
     assert_suspended(person, teams_set, [])
 
 
@@ -1071,6 +1155,54 @@ def test_transfer_membership__suspended_supporter__region_to_region(
     assert_member(person, teams_set, [])
 
 
+def test_transfer_membership__suspended_supporter__void_to_region(
+    person_factory, teams_set, person_event_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_BEGIN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_SUSPENSION_BEGIN
+    )
+    assert_person_teams(person, teams_set, None, None, None)
+    assert_suspended(person, teams_set, ["regp"], started_at=event.date)
+    assert_member(person, teams_set, [])
+
+    transfer_date = event.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ks_b"], transfer_date)
+
+    assert_person_teams(person, teams_set, "ks_b", "ks_b", None)
+    assert_suspended(person, teams_set, ["regp"], started_at=event.date)
+    assert_suspended(person, teams_set, ["regp_ks_b"], started_at=transfer_date)
+    assert_member(person, teams_set, [])
+
+
+def test_transfer_membership__suspended_supporter__void_to_district(
+    person_factory, teams_set, person_event_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_BEGIN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_SUSPENSION_BEGIN
+    )
+    assert_person_teams(person, teams_set, None, None, None)
+    assert_suspended(person, teams_set, ["regp"], started_at=event.date)
+    assert_member(person, teams_set, [])
+
+    transfer_date = event.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ms_a"], transfer_date)
+
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a")
+    assert_suspended(person, teams_set, ["regp"], started_at=event.date)
+    assert_suspended(
+        person, teams_set, ["regp_ks_a", "regp_ms_a"], started_at=transfer_date
+    )
+    assert_member(person, teams_set, [])
+
+
 def test_transfer_membership__member__district_to_district__same_region(
     person_factory, teams_set, person_event_factory
 ):
@@ -1235,6 +1367,42 @@ def test_transfer_membership__member__region_to_region(
         ended_at=transfer_date - relativedelta(days=1),
     )
     assert_member(person, teams_set, ["kf_b"], started_at=transfer_date)
+    assert_suspended(person, teams_set, [])
+
+
+def test_transfer_membership__member__void_to_region(
+    person_factory, teams_set, person_event_factory
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    assert_person_teams(person, teams_set, None, None, None)
+    assert_member(person, teams_set, ["cf"], started_at=event.date)
+    assert_suspended(person, teams_set, [])
+
+    transfer_date = event.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ks_b"], transfer_date)
+
+    assert_person_teams(person, teams_set, "ks_b", "ks_b", None)
+    assert_member(person, teams_set, ["cf"], started_at=event.date)
+    assert_member(person, teams_set, ["kf_b"], started_at=transfer_date)
+    assert_suspended(person, teams_set, [])
+
+
+def test_transfer_membership__member__void_to_district(
+    person_factory, teams_set, person_event_factory
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    assert_person_teams(person, teams_set, None, None, None)
+    assert_member(person, teams_set, ["cf"], started_at=event.date)
+    assert_suspended(person, teams_set, [])
+
+    transfer_date = event.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ms_a"], transfer_date)
+
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a")
+    assert_member(person, teams_set, ["cf"], started_at=event.date)
+    assert_member(person, teams_set, ["kf_a", "mf_a"], started_at=transfer_date)
     assert_suspended(person, teams_set, [])
 
 
@@ -1437,4 +1605,50 @@ def test_transfer_membership__suspended_member__region_to_region(
         ended_at=transfer_date - relativedelta(days=1),
     )
     assert_suspended(person, teams_set, ["kf_b"], started_at=transfer_date)
+    assert_member(person, teams_set, [])
+
+
+def test_transfer_membership__suspended_member__void_to_region(
+    person_factory, teams_set, person_event_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert_person_teams(person, teams_set, None, None, None)
+    assert_suspended(person, teams_set, ["cf"], started_at=event.date)
+    assert_member(person, teams_set, [])
+
+    transfer_date = event.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ks_b"], transfer_date)
+
+    assert_person_teams(person, teams_set, "ks_b", "ks_b", None)
+    assert_suspended(person, teams_set, ["cf"], started_at=event.date)
+    assert_suspended(person, teams_set, ["kf_b"], started_at=transfer_date)
+    assert_member(person, teams_set, [])
+
+
+def test_transfer_membership__suspended_member__void_to_district(
+    person_factory, teams_set, person_event_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=None)
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+    )
+    assert_person_teams(person, teams_set, None, None, None)
+    assert_suspended(person, teams_set, ["cf"], started_at=event.date)
+    assert_member(person, teams_set, [])
+
+    transfer_date = event.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ms_b"], transfer_date)
+
+    assert_person_teams(person, teams_set, "ms_b", "ks_b", "ms_b")
+    assert_suspended(person, teams_set, ["cf"], started_at=event.date)
+    assert_suspended(person, teams_set, ["kf_b", "mf_b"], started_at=transfer_date)
     assert_member(person, teams_set, [])

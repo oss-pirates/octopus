@@ -7,8 +7,10 @@ def begin_supporter_memberships(person, started_at, types=None):
     if types is None:
         if person.district:
             types = [Team.REGP, Team.KS_REGP, Team.MS_REGP]
-        else:
+        elif person.region:
             types = [Team.REGP, Team.KS_REGP]
+        else:
+            types = [Team.REGP]
 
     if Team.REGP in types:
         regp = Team.objects.get(type=Team.REGP)
@@ -72,8 +74,10 @@ def begin_member_memberships(person, started_at, types=None):
     if types is None:
         if person.district:
             types = [Team.CF, Team.KF, Team.MF]
-        else:
+        elif person.region:
             types = [Team.CF, Team.KF]
+        else:
+            types = [Team.CF]
 
     if Team.CF in types:
         cf = Team.objects.get(type=Team.CF)
@@ -179,7 +183,13 @@ def transfer_membership(person, new_team, transfer_date):
     end_date = transfer_date - relativedelta(days=1)
 
     if person.status in [person.SUPPORTER, person.SUSPENDED_SUPPORTER]:
-        if old_team.type == Team.MS and new_team.type == Team.MS:
+        if not old_team:
+            end_types = None
+            if new_team.type == Team.MS:
+                begin_types = [Team.KS_REGP, Team.MS_REGP]
+            elif new_team.type == Team.KS:
+                begin_types = [Team.KS_REGP]
+        elif old_team.type == Team.MS and new_team.type == Team.MS:
             if old_team.parent == new_team.parent:
                 end_types = [Team.MS_REGP]
                 begin_types = [Team.MS_REGP]
@@ -213,7 +223,13 @@ def transfer_membership(person, new_team, transfer_date):
             suspend_supporter_memberships(person)
 
     if person.status in [person.MEMBER, person.SUSPENDED_MEMBER]:
-        if old_team.type == Team.MS and new_team.type == Team.MS:
+        if not old_team:
+            end_types = None
+            if new_team.type == Team.MS:
+                begin_types = [Team.KF, Team.MF]
+            elif new_team.type == Team.KS:
+                begin_types = [Team.KF]
+        elif old_team.type == Team.MS and new_team.type == Team.MS:
             if old_team.parent == new_team.parent:
                 end_types = [Team.MF]
                 begin_types = [Team.MF]

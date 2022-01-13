@@ -11,6 +11,11 @@ from ..models import Person, PersonEvent
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def process_team_membership_mock(mocker):
+    mocker.patch("people.models.process_team_membership")
+
+
 @pytest.fixture
 def state():
     """Fixtura vracející defaultní state osoby."""

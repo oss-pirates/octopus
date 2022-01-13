@@ -878,8 +878,7 @@ class PersonEvent(models.Model):
         if adding:
             self._process_person_changes()
             self._process_auto_events()
-            if self.person.home_team:
-                process_team_membership(self)
+            process_team_membership(self)
 
     @classmethod
     def get_events_list(cls, person):

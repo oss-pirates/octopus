@@ -22,6 +22,11 @@ from ..process import (
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def process_team_membership_mock(mocker):
+    mocker.patch("people.models.process_team_membership")
+
+
 @pytest.mark.freeze_time("2020-06-10")
 def test_people_to_be_notified__filtered_by_timeframe(person_factory):
     person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 9))

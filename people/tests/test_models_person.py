@@ -14,6 +14,11 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
+@pytest.fixture(autouse=True)
+def process_team_membership_mock(mocker):
+    mocker.patch("people.models.process_team_membership")
+
+
 @pytest.mark.parametrize(
     "status, expected",
     [

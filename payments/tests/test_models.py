@@ -11,6 +11,11 @@ from ..models import Payment
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def process_team_membership_mock(mocker):
+    mocker.patch("people.models.process_team_membership")
+
+
 def test_payment__create__sufficient_amount(payment_factory):
     payment = payment_factory(amount=200)
     assert payment.status == Payment.NEW
