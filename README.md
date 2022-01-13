@@ -249,6 +249,10 @@ Coverage report:
 
     $ make coverage
 
+Paralelizace testů pro rychlejší běh zejména všech zároveň:
+
+    $ pytest -n auto
+
 ### Code quality
 
 K formátování kódu se používá [black](https://github.com/psf/black). Doporučujeme
