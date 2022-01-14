@@ -4,6 +4,7 @@ from .models import Person, PersonEvent
 
 MANUAL_EVENTS = [
     PersonEvent.VERIFICATION_CANCELLED,
+    PersonEvent.SUPPORTER_ACCEPTED,
     PersonEvent.SUPPORTER_END,
     PersonEvent.SUPPORTER_BAN,
     PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
