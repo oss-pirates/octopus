@@ -239,6 +239,13 @@ def test_determine_state__verification(events, effect, state):
             ],
             {"is_membership_banned": True},
         ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_BAN,
+                PersonEvent.MEMBERSHIP_BAN_END,
+            ],
+            {"is_membership_banned": False},
+        ),
     ],
 )
 def test_determine_state__membership(events, effect, state):
@@ -290,6 +297,13 @@ def test_determine_state__membership(events, effect, state):
                 PersonEvent.SUPPORTER_BAN,
             ],
             {"is_supporter_banned": True},
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_BAN,
+                PersonEvent.SUPPORTER_BAN_END,
+            ],
+            {"is_supporter_banned": False},
         ),
     ],
 )
@@ -465,6 +479,23 @@ def test_determine_state__death(events, effect, state):
             ],
             {"valid_supporter_acceptation": False, "is_supporter_banned": True},
         ),
+        (
+            [
+                PersonEvent.SUPPORTER_ACCEPTED,
+                PersonEvent.SUPPORTER_BAN,
+                PersonEvent.SUPPORTER_BAN_END,
+            ],
+            {"valid_supporter_acceptation": False, "is_supporter_banned": False},
+        ),
+        (
+            [
+                PersonEvent.SUPPORTER_ACCEPTED,
+                PersonEvent.SUPPORTER_BAN,
+                PersonEvent.SUPPORTER_BAN_END,
+                PersonEvent.SUPPORTER_ACCEPTED,
+            ],
+            {"valid_supporter_acceptation": True, "is_supporter_banned": False},
+        ),
     ],
 )
 def test_determine_state__valid_supporter_acceptation(events, effect, state):
@@ -502,6 +533,23 @@ def test_determine_state__valid_supporter_acceptation(events, effect, state):
             ],
             {"valid_membership_acceptation": False, "is_membership_banned": True},
         ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_ACCEPTED,
+                PersonEvent.MEMBERSHIP_BAN,
+                PersonEvent.MEMBERSHIP_BAN_END,
+            ],
+            {"valid_membership_acceptation": False, "is_membership_banned": False},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_ACCEPTED,
+                PersonEvent.MEMBERSHIP_BAN,
+                PersonEvent.MEMBERSHIP_BAN_END,
+                PersonEvent.MEMBERSHIP_ACCEPTED,
+            ],
+            {"valid_membership_acceptation": True, "is_membership_banned": False},
+        ),
     ],
 )
 def test_determine_state__valid_membership_acceptation(events, effect, state):
@@ -538,6 +586,23 @@ def test_determine_state__valid_membership_acceptation(events, effect, state):
                 PersonEvent.MEMBERSHIP_BAN,
             ],
             {"valid_membership_application": False, "is_membership_banned": True},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_APPLICATION,
+                PersonEvent.MEMBERSHIP_BAN,
+                PersonEvent.MEMBERSHIP_BAN_END,
+            ],
+            {"valid_membership_application": False, "is_membership_banned": False},
+        ),
+        (
+            [
+                PersonEvent.MEMBERSHIP_APPLICATION,
+                PersonEvent.MEMBERSHIP_BAN,
+                PersonEvent.MEMBERSHIP_BAN_END,
+                PersonEvent.MEMBERSHIP_APPLICATION,
+            ],
+            {"valid_membership_application": True, "is_membership_banned": False},
         ),
     ],
 )
@@ -607,6 +672,14 @@ def test_person_changes__supporter_ban(person_factory, person_event_factory):
     assert person.is_supporter_banned is True
 
 
+def test_person_changes__supporter_ban_end(person_factory, person_event_factory):
+    person = person_factory(is_supporter_banned=False)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BAN)
+    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BAN_END)
+    person.refresh_from_db(fields=["is_supporter_banned"])
+    assert person.is_supporter_banned is False
+
+
 def test_person_changes__supporter_suspension_begin(
     person_factory, person_event_factory
 ):
@@ -661,6 +734,14 @@ def test_person_changes__membership_ban(person_factory, person_event_factory):
     person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BAN)
     person.refresh_from_db(fields=["is_membership_banned"])
     assert person.is_membership_banned is True
+
+
+def test_person_changes__membership_ban_end(person_factory, person_event_factory):
+    person = person_factory(is_membership_banned=False)
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BAN)
+    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BAN_END)
+    person.refresh_from_db(fields=["is_membership_banned"])
+    assert person.is_membership_banned is False
 
 
 def test_person_changes__suspension_begin(person_factory, person_event_factory):

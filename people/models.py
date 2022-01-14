@@ -469,6 +469,14 @@ class Person(models.Model):
         return self.official_name != self.display_name
 
     def can_event_happen(self, event):
+        if self.is_membership_banned and event == PersonEvent.MEMBERSHIP_BAN:
+            return False
+        if not self.is_membership_banned and event == PersonEvent.MEMBERSHIP_BAN_END:
+            return False
+        if self.is_supporter_banned and event == PersonEvent.SUPPORTER_BAN:
+            return False
+        if not self.is_supporter_banned and event == PersonEvent.SUPPORTER_BAN_END:
+            return False
         return self.status in EVENT_RESTRICTIONS[event]
 
     @property
@@ -640,6 +648,7 @@ class PersonEvent(models.Model):
     SUPPORTER_END_UNVERIFIED = "supporter_end_unverified"
     SUPPORTER_END = "supporter_end"
     SUPPORTER_BAN = "supporter_ban"
+    SUPPORTER_BAN_END = "supporter_ban_end"
     SUPPORTER_SUSPENSION_BEGIN = "supporter_suspension_begin"
     SUPPORTER_SUSPENSION_END = "supporter_suspension_end"
     MEMBERSHIP_APPLIED = "membership_applied"
@@ -649,6 +658,7 @@ class PersonEvent(models.Model):
     MEMBERSHIP_END = "membership_end"
     MEMBERSHIP_EXPULSED = "membership_expulsed"
     MEMBERSHIP_BAN = "membership_ban"
+    MEMBERSHIP_BAN_END = "membership_ban_end"
     SUSPENSION_BEGIN = "suspension_begin"
     SUSPENSION_END = "suspension_end"
     SUSPENSION_PAYMENT = "suspension_payment"
@@ -671,6 +681,7 @@ class PersonEvent(models.Model):
         (SUPPORTER_END_UNVERIFIED, "RegP - ukončení neověřen"),
         (SUPPORTER_END, "RegP - ukončení"),
         (SUPPORTER_BAN, "RegP - zákaz"),
+        (SUPPORTER_BAN_END, "RegP - konec zákazu"),
         (SUPPORTER_SUSPENSION_BEGIN, "PozRegP - začátek"),
         (SUPPORTER_SUSPENSION_END, "PozRegP - konec"),
         (MEMBERSHIP_APPLIED, "členství - žádost"),
@@ -680,6 +691,7 @@ class PersonEvent(models.Model):
         (MEMBERSHIP_END, "členství - ukončení"),
         (MEMBERSHIP_EXPULSED, "členství - vyloučení"),
         (MEMBERSHIP_BAN, "členství - zákaz"),
+        (MEMBERSHIP_BAN_END, "členství - konec zákazu"),
         (SUSPENSION_BEGIN, "PozČ - začátek"),
         (SUSPENSION_END, "PozČ - konec"),
         (SUSPENSION_PAYMENT, "PozČ - platba"),
@@ -944,6 +956,9 @@ class PersonEvent(models.Model):
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
 
+            elif event == PersonEvent.MEMBERSHIP_BAN_END:
+                state["is_membership_banned"] = False
+
             elif event == PersonEvent.SUPPORTER_ACCEPTED:
                 state["valid_supporter_acceptation"] = True
 
@@ -959,6 +974,13 @@ class PersonEvent(models.Model):
                 state["status"] = Person.PERSON
                 state["valid_supporter_acceptation"] = False
                 state["is_former_supporter"] = False
+
+            elif event == PersonEvent.SUPPORTER_BAN:
+                state["is_supporter_banned"] = True
+                state["valid_supporter_acceptation"] = False
+
+            elif event == PersonEvent.SUPPORTER_BAN_END:
+                state["is_supporter_banned"] = False
 
             elif event == PersonEvent.SUPPORTER_BAN:
                 state["is_supporter_banned"] = True
@@ -1039,6 +1061,7 @@ EVENT_RESTRICTIONS = {
     },
     PersonEvent.SUPPORTER_END: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
     PersonEvent.SUPPORTER_BAN: _any_but_dead_statuses,
+    PersonEvent.SUPPORTER_BAN_END: _any_but_dead_statuses,
     PersonEvent.SUPPORTER_SUSPENSION_BEGIN: {Person.SUPPORTER},
     PersonEvent.SUPPORTER_SUSPENSION_END: {Person.SUSPENDED_SUPPORTER},
     PersonEvent.MEMBERSHIP_APPLIED: {Person.PERSON, Person.SUPPORTER},
@@ -1048,6 +1071,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.MEMBERSHIP_END: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.MEMBERSHIP_EXPULSED: _any_but_dead_statuses,
     PersonEvent.MEMBERSHIP_BAN: _any_but_dead_statuses,
+    PersonEvent.MEMBERSHIP_BAN_END: _any_but_dead_statuses,
     PersonEvent.SUSPENSION_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},

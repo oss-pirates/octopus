@@ -281,6 +281,37 @@ def test_can_event_happen(person_factory, status, event, expected):
     assert person.can_event_happen(event) == expected
 
 
+@pytest.mark.parametrize(
+    "is_membership_banned, is_supporter_banned, event, expected",
+    [
+        (False, False, PersonEvent.SUPPORTER_BAN, True),
+        (False, True, PersonEvent.SUPPORTER_BAN, False),
+        (True, False, PersonEvent.SUPPORTER_BAN, True),
+        (True, True, PersonEvent.SUPPORTER_BAN, False),
+        (False, False, PersonEvent.MEMBERSHIP_BAN, True),
+        (False, True, PersonEvent.MEMBERSHIP_BAN, True),
+        (True, False, PersonEvent.MEMBERSHIP_BAN, False),
+        (True, True, PersonEvent.MEMBERSHIP_BAN, False),
+        (False, False, PersonEvent.SUPPORTER_BAN_END, False),
+        (False, True, PersonEvent.SUPPORTER_BAN_END, True),
+        (True, False, PersonEvent.SUPPORTER_BAN_END, False),
+        (True, True, PersonEvent.SUPPORTER_BAN_END, True),
+        (False, False, PersonEvent.MEMBERSHIP_BAN_END, False),
+        (False, True, PersonEvent.MEMBERSHIP_BAN_END, False),
+        (True, False, PersonEvent.MEMBERSHIP_BAN_END, True),
+        (True, True, PersonEvent.MEMBERSHIP_BAN_END, True),
+    ],
+)
+def test_can_event_happen__ban(
+    person_factory, is_membership_banned, is_supporter_banned, event, expected
+):
+    person = person_factory(
+        is_membership_banned=is_membership_banned,
+        is_supporter_banned=is_supporter_banned,
+    )
+    assert person.can_event_happen(event) == expected
+
+
 def test_username_clean(person):
     person.username = "Henry.Morgan"
     person.save()
