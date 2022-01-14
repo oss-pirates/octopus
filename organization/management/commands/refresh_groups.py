@@ -19,6 +19,7 @@ class Command(BaseCommand):
 
         tms = (
             TeamMembership.objects.active()
+            .filter(is_suspended=False)
             .order_by("team_id", "role")
             .distinct("team_id", "role")
         )
