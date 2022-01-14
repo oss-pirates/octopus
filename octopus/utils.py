@@ -29,13 +29,15 @@ class PersonExtrasMixin:
 
     @admin.display(description="")
     def person_search_icon(self, obj):
-        qs = self.request.GET.copy()
-        qs["person__id__exact"] = obj.person.id
-        return format_html(
-            '<a href="?{}"><img src="{}"></a>',
-            qs.urlencode(),
-            static("admin/img/search.svg"),
-        )
+        if obj.person:
+            qs = self.request.GET.copy()
+            qs["person__id__exact"] = obj.person.id
+            return format_html(
+                '<a href="?{}"><img src="{}"></a>',
+                qs.urlencode(),
+                static("admin/img/search.svg"),
+            )
+        return ""
 
 
 class TeamExtrasMixin:
@@ -47,13 +49,15 @@ class TeamExtrasMixin:
 
     @admin.display(description="")
     def team_search_icon(self, obj):
-        qs = self.request.GET.copy()
-        qs["team__id__exact"] = obj.team.id
-        return format_html(
-            '<a href="?{}"><img src="{}"></a>',
-            qs.urlencode(),
-            static("admin/img/search.svg"),
-        )
+        if obj.team:
+            qs = self.request.GET.copy()
+            qs["team__id__exact"] = obj.team.id
+            return format_html(
+                '<a href="?{}"><img src="{}"></a>',
+                qs.urlencode(),
+                static("admin/img/search.svg"),
+            )
+        return ""
 
 
 class GroupExtrasMixin:
@@ -65,13 +69,15 @@ class GroupExtrasMixin:
 
     @admin.display(description="")
     def group_search_icon(self, obj):
-        qs = self.request.GET.copy()
-        qs["group__id__exact"] = obj.group.id
-        return format_html(
-            '<a href="?{}"><img src="{}"></a>',
-            qs.urlencode(),
-            static("admin/img/search.svg"),
-        )
+        if obj.group:
+            qs = self.request.GET.copy()
+            qs["group__id__exact"] = obj.group.id
+            return format_html(
+                '<a href="?{}"><img src="{}"></a>',
+                qs.urlencode(),
+                static("admin/img/search.svg"),
+            )
+        return ""
 
 
 class ColoredStatusMixin:
