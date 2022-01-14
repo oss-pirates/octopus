@@ -672,10 +672,13 @@ def test_person_changes__supporter_ban(person_factory, person_event_factory):
     assert person.is_supporter_banned is True
 
 
-def test_person_changes__supporter_ban_end(person_factory, person_event_factory):
-    person = person_factory(is_supporter_banned=False)
-    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BAN)
-    person_event_factory(person=person, event=PersonEvent.SUPPORTER_BAN_END)
+def test_person_changes__supporter_ban_end(person, person_event_factory, date_gen):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_BAN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_BAN_END
+    )
     person.refresh_from_db(fields=["is_supporter_banned"])
     assert person.is_supporter_banned is False
 
@@ -736,10 +739,13 @@ def test_person_changes__membership_ban(person_factory, person_event_factory):
     assert person.is_membership_banned is True
 
 
-def test_person_changes__membership_ban_end(person_factory, person_event_factory):
-    person = person_factory(is_membership_banned=False)
-    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BAN)
-    person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BAN_END)
+def test_person_changes__membership_ban_end(person, person_event_factory, date_gen):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BAN
+    )
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BAN_END
+    )
     person.refresh_from_db(fields=["is_membership_banned"])
     assert person.is_membership_banned is False
 
