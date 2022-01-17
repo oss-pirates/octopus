@@ -13,7 +13,7 @@
   {% include "shared/favicon_snippet.html" %}
 
   <!-- Styles -->
-  <link href="https://styleguide.pirati.cz/2.3.x/css/styles.css" rel="stylesheet" media="all" />
+  <link href="https://styleguide.pirati.cz/2.7.x/css/styles.css" rel="stylesheet" media="all" />
 
   <style type="text/css">
     .head-alt-md, .head-alt-lg {
@@ -62,7 +62,7 @@
         <div>
           <div class="container container--wide navbar__content" :class="{'navbar__content--initialized': true}">
             <div class="navbar__brand my-4 flex items-center lg:pr-8 lg:my-0">
-              <a href="/"><img src="https://styleguide.pirati.cz/2.3.x/images/logo-round-white.svg" class="w-8"></a>
+              <a href="/"><img src="https://styleguide.pirati.cz/2.7.x/images/logo-round-white.svg" class="w-8"></a>
               <a href="/" class="pl-4 font-bold text-xl lg:border-r lg:border-grey-300 lg:pr-8">
                 Lidé a týmy
                 {% if settings.OCTOPUS_ENV == "dev" %}<sup class="text-cyan-100">(DEV)</sup>{% endif %}
@@ -125,7 +125,7 @@
         <div class="footer__main py-4 lg:py-16 container container--default">
           <section class="footer__brand">
             <a href="https://www.pirati.cz">
-              <img src="https://styleguide.pirati.cz/2.3.x/images/logo-full-white.svg" alt="logo pirátské strany" class="w-32 md:w-40 pb-6" />
+              <img src="https://styleguide.pirati.cz/2.7.x/images/logo-full-white.svg" alt="logo pirátské strany" class="w-32 md:w-40 pb-6" />
             </a>
             <p class="para mb-4 text-grey-200">
               <span class="copyleft inline-block">&copy;</span> {% now "Y" %} Piráti. Všechna práva vyhlazena. Sdílejte a nechte ostatní sdílet za stejných podmínek.
@@ -170,7 +170,7 @@
   </footer>
 
   <script src="{% static "shared/vendor/vue/vue.2.6.11.js" %}"></script>
-  <script src="https://styleguide.pirati.cz/2.3.x/js/main.bundle.js"></script>
+  <script src="https://styleguide.pirati.cz/2.7.x/js/main.bundle.js"></script>
   <script src="{% static "shared/vendor/jquery/jquery-3.4.1.min.js" %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
