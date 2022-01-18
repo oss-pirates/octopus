@@ -12,6 +12,7 @@ from organization.models import Group, Team
 from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
+from .forumdb import DEFAULT_GROUP
 from .zulipapi import ZulipAPI
 
 logger = logging.getLogger()
@@ -353,19 +354,32 @@ def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
             printer(f"   + changed username to {new_username}")
 
 
-def refresh_user_chosen_group(forum, forum_user):
+def refresh_user_chosen_group(forum, forum_user, default_group):
+    """
+    Nastaví výchozí skupinu uživatele a související hodnost a barvu dle priority
+    skupin ve fóru.
+    """
     forum_group_ids = forum.select_user_groups(forum_user.user_id)
     groups = Group.objects.filter(forum_id__in=forum_group_ids, sync_to_forum=True)
-    managed_ids = [g.forum_id for g in groups]
-    if groups:
-        group = sorted(groups, key=lambda g: g.config.forum_priority)[0]
-        if forum_user.group_id in managed_ids and forum_user.group_id != group.forum_id:
-            forum_group = forum.select_group(group.forum_id)
+    managed_ids = [g.forum_id for g in groups] + [default_group.group_id]
+
+    if forum_user.group_id in managed_ids:
+        if groups:
+            groups = sorted(groups, key=lambda g: g.config.forum_priority)
+            chosen_group = forum.select_group(groups[0].forum_id)
+        else:
+            chosen_group = default_group
+
+        if (
+            forum_user.group_id != chosen_group.group_id
+            or forum_user.user_rank != chosen_group.group_rank
+            or forum_user.user_colour != chosen_group.group_colour
+        ):
             forum.update_user(
                 forum_user.user_id,
-                user_rank=forum_group.group_rank,
-                group_id=forum_group.group_id,
-                user_colour=forum_group.group_colour,
+                group_id=chosen_group.group_id,
+                user_rank=chosen_group.group_rank,
+                user_colour=chosen_group.group_colour,
             )
 
 
@@ -373,6 +387,7 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
     """
     Synchronizuje skupinu do fóra.
     """
+    default_group = forum.select_group(DEFAULT_GROUP)
     forum_group = forum.select_group(group.forum_id)
     printer(f" {group} > {forum_group.group_name}")
 
@@ -385,7 +400,7 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
         printer(f"   + {user_id} {forum_user.username}")
         if not dry_run:
             forum.insert_user_group(user_id, forum_group.group_id)
-            refresh_user_chosen_group(forum, forum_user)
+            refresh_user_chosen_group(forum, forum_user, default_group)
 
     # orphaned members
     for user_id in forum_members - members:
@@ -393,4 +408,12 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
         printer(f"   - {user_id} {forum_user.username}")
         if not dry_run:
             forum.delete_user_group(user_id, forum_group.group_id)
-            refresh_user_chosen_group(forum, forum_user)
+            if forum_user.group_id == forum_group.group_id:
+                forum.update_user(
+                    forum_user.user_id,
+                    group_id=default_group.group_id,
+                    user_rank=default_group.group_rank,
+                    user_colour=default_group.group_colour,
+                )
+                forum_user = forum.select_user_by_id(forum_user.user_id)
+            refresh_user_chosen_group(forum, forum_user, default_group)
