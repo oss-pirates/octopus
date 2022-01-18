@@ -27,6 +27,7 @@ NOTE_SUPPORTER_END_UNVERIFIED = (
 NOTE_MEMBERSHIP_BEGIN = "Splněny podmínky členství (přijetí, přihláška a platba)."
 NOTE_MEMBERSHIP_EXPULSED = "Na základě vyloučení člena."
 NOTE_SUSPENSION_PAYMENT_END = "Obnova členství po zaplacení příspěvku."
+NOTE_GUEST_MEMBERSHIP_END = "Na základě ukončení členství."
 
 
 class SystemTag(TagBase):
@@ -327,6 +328,15 @@ class Person(models.Model):
         on_delete=models.SET_NULL,
         related_name="+",
     )
+    # oblastní sdružení kde osoba hostuje
+    guest_team = models.ForeignKey(
+        "organization.Team",
+        verbose_name="hostující sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
 
     # ostatní
 
@@ -382,6 +392,10 @@ class Person(models.Model):
         else:
             self.region = None
             self.district = None
+
+        if self.guest_team:
+            if self.guest_team == self.home_team or self.guest_team == self.region:
+                raise ValueError("Wrong guest team.")
 
         if self.contact_address_is_same:
             self.contact_address_name = self.permanent_address_name
@@ -515,6 +529,10 @@ class Person(models.Model):
     @property
     def is_member_like(self):
         return self.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]
+
+    @property
+    def is_guest_member(self):
+        return self.guest_team_id is not None
 
     @property
     def is_visible_in_directory(self):
@@ -663,6 +681,8 @@ class PersonEvent(models.Model):
     SUSPENSION_END = "suspension_end"
     SUSPENSION_PAYMENT = "suspension_payment"
     SUSPENSION_PAYMENT_END = "suspension_payment_end"
+    GUEST_MEMBERSHIP_BEGIN = "guest_membership_begin"
+    GUEST_MEMBERSHIP_END = "guest_membership_end"
     PAYMENT_RECEIVED = "payment_received"
     PAYMENT_PAIRED = "payment_paired"
     PAYMENT_NOTIFICATION = "payment_notification"
@@ -696,6 +716,8 @@ class PersonEvent(models.Model):
         (SUSPENSION_END, "PozČ - konec"),
         (SUSPENSION_PAYMENT, "PozČ - platba"),
         (SUSPENSION_PAYMENT_END, "PozČ - platba konec"),
+        (GUEST_MEMBERSHIP_BEGIN, "hostování - začátek"),
+        (GUEST_MEMBERSHIP_END, "hostování - konec"),
         (PAYMENT_RECEIVED, "platba - přijata"),
         (PAYMENT_PAIRED, "platba - spárována"),
         (PAYMENT_NOTIFICATION, "platba - notifikace"),
@@ -762,6 +784,10 @@ class PersonEvent(models.Model):
         if self.event in [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_EXPULSED]:
             self.person.last_payment = None
             self.person.next_payment = None
+            changed = True
+
+        if self.person.is_guest_member and not state["is_guest_member"]:
+            self.person.guest_team = None
             changed = True
 
         if changed:
@@ -877,12 +903,30 @@ class PersonEvent(models.Model):
                 note=NOTE_MEMBERSHIP_EXPULSED,
             )
 
+        elif self.event == PersonEvent.MEMBERSHIP_END:
+            if self.person.is_guest_member:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.GUEST_MEMBERSHIP_END,
+                    is_auto=True,
+                    note=NOTE_GUEST_MEMBERSHIP_END,
+                )
+
     def save(self, *args, **kwargs):
         adding = self._state.adding
         if adding and not self.person.can_event_happen(self.event):
             raise ValueError(
                 f"Nepovolená událost '{self.get_event_display()}' pro osobu ID "
                 f"'{self.person.id}' se statusem '{self.person.get_status_display()}'"
+            )
+
+        if (
+            self.event == PersonEvent.GUEST_MEMBERSHIP_BEGIN
+            and not self.person.guest_team
+        ):
+            raise ValueError(
+                f"Can't process guest membership begin. Missing guest team for person: {self.person}"
             )
 
         super().save(*args, **kwargs)
@@ -921,6 +965,7 @@ class PersonEvent(models.Model):
             "active_suspension_payment": False,
             "active_suspension_other": False,
             "can_be_contacted": True,
+            "is_guest_member": False,
         }
 
         for event in events:
@@ -1013,9 +1058,16 @@ class PersonEvent(models.Model):
             elif event == PersonEvent.DEATH:
                 state["status"] = Person.DEAD
                 state["can_be_contacted"] = False
+                state["is_guest_member"] = False
 
             elif event == PersonEvent.PAYMENT_PAIRED:
                 state["valid_payment"] = True
+
+            elif event == PersonEvent.GUEST_MEMBERSHIP_BEGIN:
+                state["is_guest_member"] = True
+
+            elif event == PersonEvent.GUEST_MEMBERSHIP_END:
+                state["is_guest_member"] = False
 
         return state
 
@@ -1076,6 +1128,8 @@ EVENT_RESTRICTIONS = {
     PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT_END: {Person.SUSPENDED_MEMBER},
+    PersonEvent.GUEST_MEMBERSHIP_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.GUEST_MEMBERSHIP_END: _any_but_dead_statuses,
     PersonEvent.PAYMENT_RECEIVED: _any_status,
     PersonEvent.PAYMENT_PAIRED: _any_but_dead_statuses,
     PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},

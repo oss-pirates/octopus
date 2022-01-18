@@ -616,3 +616,39 @@ def test_set_name_of_user__unknown(user):
     user.refresh_from_db()
     assert user.first_name is not None
     assert user.last_name is not None
+
+
+@pytest.mark.parametrize("home_team", ["ks_a", "ms_a"])
+def test_guest_team__same_as_home_team(person_factory, teams_set, home_team):
+    person = person_factory(home_team=teams_set[home_team])
+    person.guest_team = teams_set[home_team]
+    with pytest.raises(ValueError):
+        person.save()
+
+
+def test_guest_team__same_as_region(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ms_a"])
+    person.guest_team = teams_set["ks_a"]
+    with pytest.raises(ValueError):
+        person.save()
+
+
+@pytest.mark.parametrize("home_team", ["ks_a", "ms_a"])
+@pytest.mark.parametrize("guest_team", ["ks_b", "ms_b", "ms_a2"])
+def test_guest_team(person_factory, teams_set, home_team, guest_team):
+    person = person_factory(home_team=teams_set[home_team])
+    person.guest_team = teams_set[guest_team]
+    try:
+        person.save()
+    except ValueError:
+        pytest.fail()
+
+
+def test_is_guest_member__yes(person_factory, teams_set):
+    person = person_factory(guest_team=teams_set["ms_a"])
+    assert person.is_guest_member is True
+
+
+def test_is_guest_member__no(person_factory):
+    person = person_factory(guest_team=None)
+    assert person.is_guest_member is False

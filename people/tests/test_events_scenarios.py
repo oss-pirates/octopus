@@ -1,6 +1,7 @@
 import pytest
 
 from ..models import (
+    NOTE_GUEST_MEMBERSHIP_END,
     NOTE_MEMBERSHIP_BEGIN,
     NOTE_MEMBERSHIP_EXPULSED,
     NOTE_SUPPORTER_BEGIN,
@@ -1306,4 +1307,105 @@ def test_member__end_by_late_payment(date_gen, person, person_event_factory):
         PersonEvent.PAYMENT_REMINDER,
         PersonEvent.SUSPENSION_PAYMENT,
         PersonEvent.MEMBERSHIP_END,
+    ]
+
+
+def test_guest_member__begin(date_gen, person, person_event_factory, team):
+    create_member(person, person_event_factory, date_gen)
+
+    person.guest_team = team
+    person.save()
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert has_status(person, Person.MEMBER)
+    person.refresh_from_db(fields=["guest_team"])
+    assert person.is_guest_member
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_PAIRED,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.GUEST_MEMBERSHIP_BEGIN,
+    ]
+
+
+def test_guest_member__end(date_gen, person, person_event_factory, team):
+    create_member(person, person_event_factory, date_gen)
+
+    person.guest_team = team
+    person.save()
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert has_status(person, Person.MEMBER)
+    person.refresh_from_db(fields=["guest_team"])
+    assert person.is_guest_member
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_END
+    )
+    assert has_status(person, Person.MEMBER)
+    person.refresh_from_db(fields=["guest_team"])
+    assert not person.is_guest_member
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_PAIRED,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.GUEST_MEMBERSHIP_BEGIN,
+        PersonEvent.GUEST_MEMBERSHIP_END,
+    ]
+
+
+def test_guest_member__end_with_membership(
+    date_gen, person, person_event_factory, team
+):
+    create_member(person, person_event_factory, date_gen)
+
+    person.guest_team = team
+    person.save()
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert has_status(person, Person.MEMBER)
+    person.refresh_from_db(fields=["guest_team"])
+    assert person.is_guest_member
+
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
+    assert PersonEvent.objects.filter(
+        is_auto=True,
+        event=PersonEvent.GUEST_MEMBERSHIP_END,
+        date=event.date,
+        person=person,
+        note=NOTE_GUEST_MEMBERSHIP_END,
+    ).exists()
+    assert has_status(person, Person.PERSON)
+    person.refresh_from_db(fields=["guest_team"])
+    assert not person.is_guest_member
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_PAIRED,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.GUEST_MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_END,
+        PersonEvent.GUEST_MEMBERSHIP_END,
     ]
