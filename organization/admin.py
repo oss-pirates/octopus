@@ -294,12 +294,14 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "team_link",
         "team_search_icon",
         "management",
+        "sync_to_forum",
     )
 
     list_select_related = ("team",)
 
     list_filter = (
         "management",
+        ("sync_to_forum", RadioBooleanListFilter),
         TeamAutocompleteFilter,
         TeamRegionListFilter,
         TeamDistrictListFilter,
@@ -307,7 +309,23 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
 
     search_fields = ("name", "team__name")
 
-    fields = ("name", "shortcut", "management", "team", "members_count", "forum_id")
+    fields = (
+        "name",
+        "shortcut",
+        "management",
+        "team",
+        "members_count",
+        "forum_id",
+        "sync_to_forum",
+    )
+
+    readonly_fields = (
+        "name",
+        "shortcut",
+        "management",
+        "team",
+        "members_count",
+    )
 
     inlines = (GroupMembershipReadInline,)
 

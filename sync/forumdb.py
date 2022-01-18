@@ -9,6 +9,8 @@ DEFAULT_GROUPS = [
     97,  # Noví členové fóra
 ]
 
+DEFAULT_GROUP = 2
+
 
 def get_default_user_data():
     return {
@@ -234,6 +236,12 @@ class ForumDB(ExecuteMixin):
         )
         return [row[0] for row in self.fetchall(statement)]
 
+    def select_group(self, group_id):
+        statement = select(self.phpbb_groups).where(
+            self.phpbb_groups.c.group_id == group_id
+        )
+        return self.to_namespace(self.fetchone(statement))
+
     def is_username_available(self, username):
         return self.select_user_by_username(username.lower()) is None
 
@@ -256,6 +264,15 @@ class ForumDB(ExecuteMixin):
             update(self.phpbb_users)
             .where(self.phpbb_users.c.user_id == user_id)
             .values(user_email=email)
+        )
+        self.execute(statement)
+
+    @skip_on_dry_run
+    def update_user(self, user_id, **values):
+        statement = (
+            update(self.phpbb_users)
+            .where(self.phpbb_users.c.user_id == user_id)
+            .values(**values)
         )
         self.execute(statement)
 

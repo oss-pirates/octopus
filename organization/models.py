@@ -106,9 +106,6 @@ class Team(TreeNode):
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
     )
-    forum_id = models.IntegerField(
-        "ID v databázi fóra", unique=True, null=True, blank=True
-    )
     is_terminated = models.BooleanField("zrušený", default=False)
     lide_db_id = models.IntegerField(
         "ID v databázi Lidé", unique=True, null=True, blank=True
@@ -487,6 +484,7 @@ class Group(models.Model):
     forum_id = models.IntegerField(
         "ID v databázi fóra", unique=True, null=True, blank=True
     )
+    sync_to_forum = models.BooleanField("sync s fórem", default=False)
 
     history = HistoricalRecords()
 

@@ -229,6 +229,7 @@ teams_persmissions = [
 ]
 
 groups_persmissions = [
+    "change_group",
     "delete_groupmembership",
 ]
 

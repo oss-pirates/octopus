@@ -12,6 +12,7 @@ from organization.models import Team
 from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
+from .forumdb import DEFAULT_GROUP
 from .zulipapi import ZulipAPI
 
 logger = logging.getLogger()
@@ -351,3 +352,55 @@ def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
                 pass
 
             printer(f"   + changed username to {new_username}")
+
+
+def add_missing_members_to_forum_group(forum, group, *, dry_run=False, printer=print):
+    """
+    Přidá chybějící členy skupiny do fóra.
+    """
+    forum_group = forum.select_group(group.forum_id)
+    printer(f" add: {group} > {forum_group.group_name}")
+
+    forum_members = set(forum.select_group_members(forum_group.group_id))
+    members = set(group.groupmembership_set.values_list("person__forum_id", flat=True))
+
+    # missing members
+    for user_id in members - forum_members:
+        forum_user = forum.select_user_by_id(user_id)
+        printer(f"   + {user_id} {forum_user.username}")
+        if not dry_run:
+            forum.insert_user_group(user_id, forum_group.group_id)
+            if forum_user.group_id == DEFAULT_GROUP:
+                forum.update_user(
+                    user_id,
+                    user_rank=forum_group.group_rank,
+                    group_id=forum_group.group_id,
+                    user_colour=forum_group.group_colour,
+                )
+
+
+def remove_orphaned_members_from_forum_group(
+    forum, group, *, dry_run=False, printer=print
+):
+    """
+    Vyháže ze skupin na fóru členy navíc.
+    """
+    forum_group = forum.select_group(group.forum_id)
+    default_group = forum.select_group(DEFAULT_GROUP)
+    printer(f" rem: {group} > {forum_group.group_name}")
+
+    forum_members = set(forum.select_group_members(forum_group.group_id))
+    members = set(group.groupmembership_set.values_list("person__forum_id", flat=True))
+
+    for user_id in forum_members - members:
+        forum_user = forum.select_user_by_id(user_id)
+        printer(f"   - {user_id} {forum_user.username}")
+        if not dry_run:
+            forum.delete_user_group(user_id, forum_group.group_id)
+            if forum_user.group_id == forum_group.group_id:
+                forum.update_user(
+                    user_id,
+                    user_rank=default_group.group_rank,
+                    group_id=default_group.group_id,
+                    user_colour=default_group.group_colour,
+                )
