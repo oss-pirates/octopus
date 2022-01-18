@@ -481,9 +481,7 @@ class Group(models.Model):
     team = models.ForeignKey(
         Team, verbose_name="pro tým", on_delete=models.PROTECT, null=True, blank=True
     )
-    forum_id = models.IntegerField(
-        "ID v databázi fóra", unique=True, null=True, blank=True
-    )
+    forum_id = models.IntegerField("ID ve fóru", unique=True, null=True, blank=True)
     sync_to_forum = models.BooleanField("sync s fórem", default=False)
 
     history = HistoricalRecords()
@@ -595,6 +593,17 @@ class Group(models.Model):
         return config.AUTO_GROUP_CONFIGS[self.config_key]
 
     # pomocné funkce pro admin
+
+    @admin.display(description="ID ve fóru", ordering="forum_id")
+    def forum_link(self):
+        if self.forum_id:
+            return format_html(
+                '<a href="{}{}" target="_blank">{}</a>',
+                settings.FORUM_GROUP_URL,
+                self.forum_id,
+                self.forum_id,
+            )
+        return "-"
 
     @admin.display(description="název")
     def change_link(self):

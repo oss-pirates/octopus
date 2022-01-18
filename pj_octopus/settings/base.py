@@ -250,6 +250,7 @@ APPLICATIONS_EMAIL_POS_WEEKDAYS = [7]
 EMAIL_DOMAIN = "pirati.cz"
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
+FORUM_GROUP_URL = "https://forum.pirati.cz/memberlist.php?mode=group&g="
 KEYCLOAK_PROFILE_URL = (
     "https://10.42.0.6/auth/admin/master/console/#/realms/pirati/users/"
 )

@@ -2,6 +2,8 @@ from datetime import date
 
 from django.contrib import admin, messages
 from django.db.models import Count, Q
+from django.urls import reverse
+from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import (
@@ -283,6 +285,8 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
 
 @admin.register(Group)
 class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
+    MAX_INLINE_MEMBERS = 200
+
     change_form_template = "admin/group_change_form.html"
     actions = None
     preserve_filters = True
@@ -294,6 +298,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "team_link",
         "team_search_icon",
         "management",
+        "forum_link",
         "sync_to_forum",
     )
 
@@ -316,6 +321,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "team",
         "members_count",
         "forum_id",
+        "forum_link",
         "sync_to_forum",
     )
 
@@ -325,6 +331,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "management",
         "team",
         "members_count",
+        "forum_link",
     )
 
     inlines = (GroupMembershipReadInline,)
@@ -335,9 +342,19 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         qs = super().get_queryset(request)
         return qs.annotate(members_count=Count("groupmembership", distinct=True))
 
-    @admin.display(description="osob ve skupině", ordering="members_count")
+    def get_inlines(self, request, obj=None):
+        inlines = []
+        if obj:
+            if obj.members_count <= self.MAX_INLINE_MEMBERS:
+                inlines.append(GroupMembershipReadInline)
+        return inlines
+
+    @admin.display(description="členů skupiny", ordering="members_count")
     def members_count(self, obj):
-        return obj.members_count
+        url = reverse("admin:organization_groupmembership_changelist")
+        return format_html(
+            '<a href="{}?group__id__exact={}">{}</a>', url, obj.id, obj.members_count
+        )
 
     @admin.display(description="pro tým")
     def team_link(self, obj):
