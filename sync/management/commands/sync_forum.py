@@ -3,10 +3,7 @@ from django.core.management.base import BaseCommand
 from organization.models import Group
 
 from ...forumdb import ForumDB
-from ...process import (
-    add_missing_members_to_forum_group,
-    remove_orphaned_members_from_forum_group,
-)
+from ...process import sync_group_to_forum
 from ...utils import Timer
 
 MAIN_SUPPORTERS_GROUP = 74
@@ -29,15 +26,8 @@ class Command(BaseCommand):
         forum = ForumDB()
 
         self.stdout.write("Sync skupin do fóra...")
-        # Nejdřív musíme všechny vyházet, aby se nastavil uživatel na default
-        # skupinu, až pak nastavíme nové skupiny. Protože nová hlavní supina
-        # uživatele (a rank a barva) přepisuje jen nastavení z default skupiny.
         for group in Group.objects.filter(sync_to_forum=True).exclude(forum_id=None):
-            remove_orphaned_members_from_forum_group(
-                forum, group, dry_run=options["dry"], printer=self.stdout.write
-            )
-        for group in Group.objects.filter(sync_to_forum=True).exclude(forum_id=None):
-            add_missing_members_to_forum_group(
+            sync_group_to_forum(
                 forum, group, dry_run=options["dry"], printer=self.stdout.write
             )
 

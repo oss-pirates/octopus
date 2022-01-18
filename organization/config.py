@@ -529,6 +529,7 @@ class AutoGroupConfig:
     bound_roles: set  # {MembershipCondition(), ...}
     name_format: str = "{team_name}"  # Group.name format string
     create_when_roles: set = None  # vytvořit až když jsou osoby v roli
+    forum_priority: int = 9999  # priorita skupiny ve fóru jako výchozí uživatele
 
 
 _auto_group_configs = (
@@ -543,6 +544,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=CF, role=MEMBER, is_suspended=False),
         },
+        forum_priority=1000,
     ),
     AutoGroupConfig(
         key="regp_regp",
@@ -552,6 +554,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=REGP, role=MEMBER, is_suspended=False),
         },
+        forum_priority=2000,
     ),
     AutoGroupConfig(
         key="cen_clenove-regp",
@@ -643,6 +646,7 @@ _auto_group_configs = (
             MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
             MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
         },
+        forum_priority=600,
     ),
     AutoGroupConfig(
         key="kf_hostujici",
@@ -656,6 +660,7 @@ _auto_group_configs = (
         create_when_roles={
             MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
         },
+        forum_priority=700,
     ),
     AutoGroupConfig(
         key="kf_bez-hostujicich",
@@ -669,6 +674,7 @@ _auto_group_configs = (
         create_when_roles={
             MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
         },
+        forum_priority=700,
     ),
     AutoGroupConfig(
         key="ks_regp_regp",
@@ -678,6 +684,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
         },
+        forum_priority=1600,
     ),
     AutoGroupConfig(
         key="ks_clenove-regp",
@@ -761,6 +768,7 @@ _auto_group_configs = (
             MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
             MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
         },
+        forum_priority=300,
     ),
     AutoGroupConfig(
         key="mf_hostujici",
@@ -774,6 +782,7 @@ _auto_group_configs = (
         create_when_roles={
             MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
         },
+        forum_priority=400,
     ),
     AutoGroupConfig(
         key="mf_bez-hostujicich",
@@ -787,6 +796,7 @@ _auto_group_configs = (
         create_when_roles={
             MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
         },
+        forum_priority=400,
     ),
     AutoGroupConfig(
         key="ms_regp_regp",
@@ -796,6 +806,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
         },
+        forum_priority=1300,
     ),
     AutoGroupConfig(
         key="ms_clenove-regp",

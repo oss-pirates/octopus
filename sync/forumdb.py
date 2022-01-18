@@ -9,8 +9,6 @@ DEFAULT_GROUPS = [
     97,  # Noví členové fóra
 ]
 
-DEFAULT_GROUP = 2
-
 
 def get_default_user_data():
     return {
