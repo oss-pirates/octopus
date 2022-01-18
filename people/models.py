@@ -396,6 +396,8 @@ class Person(models.Model):
         if self.guest_team:
             if self.guest_team == self.home_team or self.guest_team == self.region:
                 raise ValueError("Wrong guest team.")
+            if self.guest_team.type not in [self.guest_team.KS, self.guest_team.MS]:
+                raise ValueError("Wrong type of guest team.")
 
         if self.contact_address_is_same:
             self.contact_address_name = self.permanent_address_name

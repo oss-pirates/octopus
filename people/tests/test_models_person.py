@@ -622,15 +622,25 @@ def test_set_name_of_user__unknown(user):
 def test_guest_team__same_as_home_team(person_factory, teams_set, home_team):
     person = person_factory(home_team=teams_set[home_team])
     person.guest_team = teams_set[home_team]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError) as excinfo:
         person.save()
+    assert str(excinfo.value) == "Wrong guest team."
 
 
 def test_guest_team__same_as_region(person_factory, teams_set):
     person = person_factory(home_team=teams_set["ms_a"])
     person.guest_team = teams_set["ks_a"]
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError) as excinfo:
         person.save()
+    assert str(excinfo.value) == "Wrong guest team."
+
+
+def test_guest_team__wrong_type(person_factory, teams_set):
+    person = person_factory(home_team=teams_set["ms_a"])
+    person.guest_team = teams_set["kf_b"]
+    with pytest.raises(ValueError) as excinfo:
+        person.save()
+    assert str(excinfo.value) == "Wrong type of guest team."
 
 
 @pytest.mark.parametrize("home_team", ["ks_a", "ms_a"])
