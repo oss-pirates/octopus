@@ -551,7 +551,9 @@ class Group(models.Model):
                 ancestor = ancestor.parent
             parts.append(team.shortcut_part)
 
-        parts.append(config.shortcut_part)
+        if config.shortcut_part:
+            parts.append(config.shortcut_part)
+
         return "_".join(parts).lower()
 
     def update_auto_memberships(self):
@@ -587,6 +589,10 @@ class Group(models.Model):
                 is_auto=True,
                 defaults={"team_membership_id": tm.id},
             )
+
+    @property
+    def config(self):
+        return config.AUTO_GROUP_CONFIGS[self.config_key]
 
     # pomocné funkce pro admin
 

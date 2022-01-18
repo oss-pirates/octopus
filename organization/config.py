@@ -522,6 +522,7 @@ class AutoGroupConfig:
     Konfigurace automaticky vytvářených Group.
     """
 
+    key: str  # unikátní identifikátor konfigurace skupiny
     team_type: str  # typ týmu pro který se skupina generuje
     shortcut_part: str  # Group.shortcut part
     management: str  # Group.management
@@ -529,16 +530,13 @@ class AutoGroupConfig:
     name_format: str = "{team_name}"  # Group.name format string
     create_when_roles: set = None  # vytvořit až když jsou osoby v roli
 
-    @property
-    def key(self):
-        return f"{self.team_type}_{self.shortcut_part}"
-
 
 _auto_group_configs = (
     ####################################
     # celostátní úroveň
     ####################################
     AutoGroupConfig(
+        key="cf_clenove",
         team_type=CF,
         shortcut_part="clenove",
         management=AUTO,
@@ -547,14 +545,16 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="regp_regp",
         team_type=REGP,
-        shortcut_part="regp",
+        shortcut_part="",
         management=AUTO,
         bound_roles={
             MembershipCondition(type=REGP, role=MEMBER, is_suspended=False),
         },
     ),
     AutoGroupConfig(
+        key="cen_clenove-regp",
         team_type=CEN,
         name_format="Členové strany a registrovaní příznivci",
         shortcut_part="clenove-regp",
@@ -565,6 +565,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="party_predsedove-ks",
         team_type=PARTY,
         name_format="Předsedové KS",
         shortcut_part="predsedove-ks",
@@ -574,6 +575,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="party_predsedove-ms",
         team_type=PARTY,
         name_format="Předsedové MS",
         shortcut_part="predsedove-ms",
@@ -583,6 +585,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="party_clenove-pks",
         team_type=PARTY,
         name_format="Členové PKS",
         shortcut_part="clenove-pks",
@@ -596,6 +599,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="party_clenove-pms",
         team_type=PARTY,
         name_format="Členové PMS",
         shortcut_part="clenove-pms",
@@ -609,6 +613,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="party_clenove-pos",
         team_type=PARTY,
         name_format="Členové POS",
         shortcut_part="clenove-pos",
@@ -630,6 +635,7 @@ _auto_group_configs = (
     # krajská úroveň
     ####################################
     AutoGroupConfig(
+        key="kf_clenove",
         team_type=KF,
         shortcut_part="clenove",
         management=AUTO,
@@ -639,6 +645,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="kf_hostujici",
         team_type=KF,
         name_format="{team_name} hostující",
         shortcut_part="hostujici",
@@ -651,6 +658,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="kf_bez-hostujicich",
         team_type=KF,
         name_format="{team_name} bez hostujících",
         shortcut_part="bez-hostujicich",
@@ -663,14 +671,16 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="ks_regp_regp",
         team_type=KS_REGP,
-        shortcut_part="regp",
+        shortcut_part="",
         management=AUTO,
         bound_roles={
             MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
         },
     ),
     AutoGroupConfig(
+        key="ks_clenove-regp",
         team_type=KS,
         name_format="{team_name} členové a RegP",
         shortcut_part="clenove-regp",
@@ -682,6 +692,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="ks_clenove-bez-hostujicich-regp",
         team_type=KS,
         name_format="{team_name} členové bez hostujících a RegP",
         shortcut_part="clenove-bez-hostujicich-regp",
@@ -695,6 +706,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="pks_clenove",
         team_type=PKS,
         shortcut_part="clenove",
         management=AUTO,
@@ -707,6 +719,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="pks_asistenti",
         team_type=PKS,
         name_format="{team_name} asistenti",
         shortcut_part="asistenti",
@@ -719,6 +732,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="pks_clenove-asistenti",
         team_type=PKS,
         name_format="{team_name} členové a asistenti",
         shortcut_part="clenove-asistenti",
@@ -739,6 +753,7 @@ _auto_group_configs = (
     # místní úroveň
     ####################################
     AutoGroupConfig(
+        key="mf_clenove",
         team_type=MF,
         shortcut_part="clenove",
         management=AUTO,
@@ -748,6 +763,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="mf_hostujici",
         team_type=MF,
         name_format="{team_name} hostující",
         shortcut_part="hostujici",
@@ -760,6 +776,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="mf_bez-hostujicich",
         team_type=MF,
         name_format="{team_name} bez hostujících",
         shortcut_part="bez-hostujicich",
@@ -772,14 +789,16 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="ms_regp_regp",
         team_type=MS_REGP,
-        shortcut_part="regp",
+        shortcut_part="",
         management=AUTO,
         bound_roles={
             MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
         },
     ),
     AutoGroupConfig(
+        key="ms_clenove-regp",
         team_type=MS,
         name_format="{team_name} členové a RegP",
         shortcut_part="clenove-regp",
@@ -791,6 +810,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="ms_clenove-bez-hostujicich-regp",
         team_type=MS,
         name_format="{team_name} členové bez hostujících a RegP",
         shortcut_part="clenove-bez-hostujicich-regp",
@@ -804,6 +824,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="pms_clenove",
         team_type=PMS,
         shortcut_part="clenove",
         management=AUTO,
@@ -816,6 +837,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="pms_asistenti",
         team_type=PMS,
         name_format="{team_name} asistenti",
         shortcut_part="asistenti",
@@ -828,6 +850,7 @@ _auto_group_configs = (
         },
     ),
     AutoGroupConfig(
+        key="pms_clenove-asistenti",
         team_type=PMS,
         name_format="{team_name} členové a asistenti",
         shortcut_part="clenove-asistenti",

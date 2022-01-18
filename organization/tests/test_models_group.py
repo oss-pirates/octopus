@@ -15,6 +15,7 @@ fake = Faker()
 
 def make_config(team_type, shortcut_part="test", name_format=None):
     return AutoGroupConfig(
+        key=f"{team_type}_{shortcut_part}",
         team_type=team_type,
         name_format=name_format,
         shortcut_part=shortcut_part,
@@ -57,6 +58,12 @@ def test_make_shortcut__district(teams_set):
     config = make_config(Team.MS, shortcut_part="birds")
     shortcut = Group.make_shortcut(config, teams_set["ms_b"])
     assert shortcut == "ksb-msb_birds"
+
+
+def test_make_shortcut__no_shortcut(teams_set):
+    config = make_config(Team.REGP, shortcut_part="")
+    shortcut = Group.make_shortcut(config, teams_set["regp"])
+    assert shortcut == "cen_regp"
 
 
 def test_get_or_create__wrong_team_type(teams_set):
@@ -199,3 +206,10 @@ def test_update_auto_memberships__clean_memberships(teams_set, team_membership_f
     ).exists()
     assert not GroupMembership.objects.filter(person=tm2.person, group=group).exists()
     assert not GroupMembership.objects.filter(person=tm3.person, group=group).exists()
+
+
+def test_config(mocker, teams_set):
+    config = make_config(Team.PARTY, name_format="Test")
+    mocker.patch.dict(AUTO_GROUP_CONFIGS, {"party_test": config})
+    group, created = Group.get_or_create(config, teams_set["party"])
+    assert group.config == config
