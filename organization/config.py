@@ -547,6 +547,17 @@ _auto_group_configs = (
         forum_priority=1000,
     ),
     AutoGroupConfig(
+        key="cf_pozastaveni",
+        team_type=CF,
+        name_format="Pozastavené členství",
+        shortcut_part="pozastaveni",
+        management=AUTO,
+        bound_roles={
+            MembershipCondition(type=CF, role=MEMBER, is_suspended=True),
+        },
+        forum_priority=1000,
+    ),
+    AutoGroupConfig(
         key="regp_regp",
         team_type=REGP,
         shortcut_part="",
