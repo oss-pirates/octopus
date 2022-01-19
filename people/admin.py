@@ -15,6 +15,7 @@ from sync.keycloakapi import KeycloakAPI
 from .filters import (
     DistrictListFilter,
     HasZulipListFilter,
+    IsGuestMemberListFilter,
     MemberProblemTagListFilter,
     MemberStatusListFilter,
     PersonDistrictListFilter,
@@ -76,6 +77,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         ("can_be_contacted", RadioBooleanListFilter),
         ProblemTagListFilter,
         HasZulipListFilter,
+        IsGuestMemberListFilter,
     )
 
     fieldsets = (
@@ -84,7 +86,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
             {
                 "fields": (
                     "colored_status",
-                    "team_info",
+                    "home_team_info",
+                    "guest_team_info",
                     "username",
                     "registration_email",
                     "registration_email_link",
@@ -227,7 +230,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        qs = qs.select_related("region", "district")
+        qs = qs.select_related("region", "district", "guest_team")
         gconfig = request.user.get_active_group_config()
         if gconfig.limit_view_by_region(self.model):
             qs = qs.filter(region__in=request.user.get_active_regions())
@@ -238,7 +241,10 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         gconfig = request.user.get_active_group_config()
-        return gconfig.filter_fieldsets(self.model, fieldsets)
+        restricted_fields = None
+        if obj and not obj.is_guest_member:
+            restricted_fields = ["guest_team_info"]
+        return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):
         gconfig = request.user.get_active_group_config()
@@ -280,14 +286,20 @@ class PeopleAdmin(SimpleHistoryAdmin):
             instance.save()
         formset.save_m2m()
 
-    @admin.display(description="sdružení")
-    def team_info(self, obj):
+    @admin.display(description="domácí sdružení")
+    def home_team_info(self, obj):
         items = []
         if obj.region:
             items.append(obj.region.change_link())
         if obj.district:
             items.append(obj.district.change_link())
         return format_html(" — ".join(items))
+
+    @admin.display(description="hostuje ve sdružení")
+    def guest_team_info(self, obj):
+        if obj.is_guest_member:
+            return obj.guest_team.change_link()
+        return "-"
 
     @admin.display(description="Registrační email")
     def registration_email_link(self, obj):
@@ -343,6 +355,8 @@ class MembersAdmin(PeopleAdmin):
         ("has_nda", RadioBooleanListFilter),
         ("sms_notifications", RadioBooleanListFilter),
         MemberProblemTagListFilter,
+        HasZulipListFilter,
+        IsGuestMemberListFilter,
     )
 
     def get_queryset(self, request):
@@ -382,6 +396,7 @@ class SupportersAdmin(PeopleAdmin):
         DistrictListFilter,
         ("has_nda", RadioBooleanListFilter),
         SupporterProblemTagListFilter,
+        HasZulipListFilter,
     )
 
     def get_queryset(self, request):

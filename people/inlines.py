@@ -16,6 +16,7 @@ MANUAL_EVENTS = [
     PersonEvent.MEMBERSHIP_BAN_END,
     PersonEvent.SUSPENSION_BEGIN,
     PersonEvent.SUSPENSION_END,
+    PersonEvent.GUEST_MEMBERSHIP_END,
     PersonEvent.DEATH,
 ]
 
@@ -38,6 +39,10 @@ class PersonEventInline(admin.TabularInline):
         if obj and obj.status == Person.DEAD:
             return False
         return super().has_add_permission(request, obj)
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related("set_by")
 
     def get_fields(self, request, obj=None):
         fields = super().get_fields(request, obj)

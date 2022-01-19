@@ -312,6 +312,18 @@ def test_can_event_happen__ban(
     assert person.can_event_happen(event) == expected
 
 
+def test_can_event_happen__guest_membership_end__not_guest_member(person_factory):
+    person = person_factory(status=Person.MEMBER)
+    assert person.can_event_happen(PersonEvent.GUEST_MEMBERSHIP_END) is False
+
+
+def test_can_event_happen__guest_membership_end__is_guest_member(
+    person_factory, guest_team
+):
+    person = person_factory(status=Person.MEMBER, guest_team=guest_team)
+    assert person.can_event_happen(PersonEvent.GUEST_MEMBERSHIP_END) is True
+
+
 def test_username_clean(person):
     person.username = "Henry.Morgan"
     person.save()

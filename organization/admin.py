@@ -7,6 +7,7 @@ from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import (
+    Color,
     DropdownListFilter,
     GroupExtrasMixin,
     PersonExtrasMixin,
@@ -74,7 +75,6 @@ class TeamAdmin(SimpleHistoryAdmin):
         "shortcut",
         "shortcut_part",
         "level",
-        "forum_id",
         "is_managed_manually_alt",
         "is_terminated_alt",
     )
@@ -420,12 +420,17 @@ class GroupMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMixin
 
 @admin.register(GroupMembershipLog)
 class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMixin):
+    EVENT_COLORS = {
+        GroupMembershipLog.ADD: Color.GREEN,
+        GroupMembershipLog.REMOVE: Color.ORANGE,
+    }
+
     actions = None
     preserve_filters = True
 
     list_display = (
         "created_at",
-        "event",
+        "colored_event",
         "group_link",
         "group_search_icon",
         "person_link",
@@ -444,7 +449,7 @@ class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMi
 
     search_fields = ("group__name",)
 
-    fields = ("event", "person_link", "group", "is_auto", "created_at")
+    fields = ("colored_event", "person_link", "group", "is_auto", "created_at")
 
     def get_search_results(self, request, queryset, search_term):
         qs, may_have_duplicates = super().get_search_results(
@@ -457,3 +462,11 @@ class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMi
         # save request for building filtering urls
         self.request = request
         return super().get_queryset(request)
+
+    @admin.display(description="událost", ordering="event")
+    def colored_event(self, obj):
+        return format_html(
+            '<span style="color: #{};">{}</span>',
+            self.EVENT_COLORS[obj.event],
+            obj.get_event_display(),
+        )

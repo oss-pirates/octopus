@@ -492,6 +492,8 @@ class Person(models.Model):
             return False
         if not self.is_supporter_banned and event == PersonEvent.SUPPORTER_BAN_END:
             return False
+        if not self.is_guest_member and event == PersonEvent.GUEST_MEMBERSHIP_END:
+            return False
         return self.status in EVENT_RESTRICTIONS[event]
 
     @property
@@ -746,7 +748,10 @@ class PersonEvent(models.Model):
         verbose_name = "událost"
         verbose_name_plural = "události"
         ordering = ("-date", "-created_at")
-        permissions = [("transfer_person", "Může přesunout osobu do jiného sdružení")]
+        permissions = [
+            ("transfer_person", "Může přesunout osobu do jiného sdružení"),
+            ("manage_guest_membership", "Může nastavit a rušit hostující členy"),
+        ]
 
     def __str__(self):
         return f"PersonEvent {self.id}"

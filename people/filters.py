@@ -198,6 +198,24 @@ class HasZulipListFilter(RadioListFilter):
         return queryset
 
 
+class IsGuestMemberListFilter(RadioListFilter):
+    title = "hostující člen"
+    parameter_name = "is_guest_member"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Ano"),
+            ("no", "Ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.exclude(guest_team_id=None)
+        if self.value() == "no":
+            return queryset.filter(guest_team_id=None)
+        return queryset
+
+
 class PersonAutocompleteFilter(AutocompleteFilter):
     title = "osoba"
     field_name = "person"

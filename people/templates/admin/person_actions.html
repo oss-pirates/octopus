@@ -1,9 +1,20 @@
 {% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+{% endblock %}
 
 {% block extrahead %}
+  <script src="{% static "admin/js/core.js" %}"></script>
+  <script src="/jsi18n/"></script>
   {{ block.super }}
   {% if transfer_form %}
     {{ transfer_form.media }}
+  {% endif %}
+  {% if guest_membership_form %}
+    {{ guest_membership_form.media }}
   {% endif %}
 {% endblock %}
 
@@ -14,6 +25,7 @@
 {% block content %}
 
 <h1>osoba: akce</h1>
+<div id="content-main">
 
 <h2>Žádost ověření totožnosti</h2>
 <form method="post">
@@ -33,11 +45,28 @@
   <h2>Změna domácího sdružení</h2>
   <form method="post">
     {% csrf_token %}
-    <p>Současné domácí sdružení: {{ person.home_team_full_name }}</p>
-    <p>
-      {{ transfer_form.home_team }}
-      <input type="submit" value="změnit sdružení" name="_transfer">
-    </p>
+    <div>
+      <fieldset class="module aligned">
+        <div class="form-row field-name">
+          <div>
+            <label>Současné domácí sdružení</label>
+            <div class="readonly">{{ person.home_team_full_name }}</div>
+          </div>
+        </div>
+        <div class="form-row field-name">
+          <div>
+            <label>Nové domácí sdružení</label>
+            {{ transfer_form.home_team }}
+          </div>
+        </div>
+        <div class="form-row field-name">
+          <div>
+            <label></label>
+            <input type="submit" value="změnit sdružení" name="_transfer">
+          </div>
+        </div>
+      </fieldset>
+    </div>
     <p>Nezpracované žádosti (ověření, RegP, členství) budou také přesunuty.</p>
   </form>
   <br>
@@ -47,6 +76,52 @@
         $('#id_home_team').select2();
     });
   </script>
+{% endif %}
+
+{% if guest_membership_form %}
+  <h2>Zahájení hostování</h2>
+  {% if person.is_guest_member %}
+    <p>Osoba již hostuje v {{ person.guest_team }}</p>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      <div>
+        <fieldset class="module aligned">
+          <div class="form-row field-name">
+            <div>
+              <label for="">Hostující tým</label>
+              {{ guest_membership_form.guest_team }}
+            </div>
+          </div>
+          <div class="form-row field-name">
+            <div>
+              <label for="">Začátek hostování</label>
+              {{ guest_membership_form.started_at }}
+            </div>
+          </div>
+          <div class="form-row field-name">
+            <div>
+              <label for="">Poznámka</label>
+              {{ guest_membership_form.note }}
+            </div>
+          </div>
+          <div class="form-row field-name">
+            <div>
+              <label for=""></label>
+              <input type="submit" value="zahájit hostování" name="_begin_guest_membership">
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+    <br>
+
+    <script type="text/javascript">
+      $(document).ready(function() {
+          $('#id_guest_team').select2();
+      });
+    </script>
+  {% endif %}
 {% endif %}
 
 {% if running_in_test_env %}
@@ -84,4 +159,5 @@
   </form>
 {% endif %}
 
+</div>
 {% endblock %}

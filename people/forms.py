@@ -1,5 +1,6 @@
 from dal import autocomplete
 from django import forms
+from django.contrib.admin.widgets import AdminDateWidget
 
 from octopus.forms import HistoryForm
 from organization.models import Team
@@ -64,9 +65,31 @@ class PersonTransferForm(forms.Form):
         label="domácí sdružení",
         queryset=Team.objects.live()
         .filter(type__in=[Team.KS, Team.MS])
+        .select_related("region")
         .order_by("parent__name", "name"),
         empty_label="--- vyberte oblastní sdružení ---",
     )
+
+    class Media:
+        css = {"all": ("/static/admin/css/vendor/select2/select2.css",)}
+        js = ("/static/admin/js/vendor/select2/select2.full.js",)
+
+
+class GuestMembershipForm(forms.Form):
+    guest_team = TeamModelChoiceField(
+        label="hostující sdružení",
+        queryset=Team.objects.live()
+        .filter(type__in=[Team.KS, Team.MS])
+        .select_related("region")
+        .order_by("parent__name", "name"),
+        empty_label="--- vyberte oblastní sdružení ---",
+    )
+    note = forms.CharField(
+        label="poznámka",
+        required=False,
+        widget=forms.TextInput(attrs={"class": "wide-input"}),
+    )
+    started_at = forms.DateField(label="datum", required=True, widget=AdminDateWidget())
 
     class Media:
         css = {"all": ("/static/admin/css/vendor/select2/select2.css",)}

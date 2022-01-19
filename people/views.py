@@ -11,11 +11,10 @@ from applications.models import (
     VerificationApplication,
 )
 from octopus.utils import running_in_test_env
-from organization.models import Team
 from organization.utils import transfer_person
 
-from .forms import PersonTransferForm
-from .models import Person, ProblemTag, SystemTag
+from .forms import GuestMembershipForm, PersonTransferForm
+from .models import Person, PersonEvent, ProblemTag, SystemTag
 
 
 class PersonActionsView(SingleObjectMixin, TemplateView):
@@ -31,17 +30,28 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         context.update(self.kwargs["admin_site"].each_context(self.request))
         context["running_in_test_env"] = running_in_test_env()
 
-        context["person"] = self.object
+        person = self.object
+
+        context["person"] = person
         context[
             "has_verification_application"
         ] = VerificationApplication.objects.filter(
-            person=self.object, status=VerificationApplication.NEW
+            person=person, status=VerificationApplication.NEW
         ).exists()
 
         if self.request.user.has_perm("people.transfer_person"):
             context["transfer_form"] = PersonTransferForm()
         else:
             context["transfer_form"] = None
+
+        if (
+            person.is_member_like
+            and not person.is_guest_member
+            and self.request.user.has_perm("people.manage_guest_membership")
+        ):
+            context["guest_membership_form"] = GuestMembershipForm()
+        else:
+            context["guest_membership_form"] = None
 
         return context
 
@@ -101,6 +111,44 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     return redirect("admin:people_person_change", object_id=person.id)
             messages.error(request, "Neplatná akce!")
             return redirect("admin:person_actions", pk=person.id)
+
+        if "_begin_guest_membership" in request.POST:
+            if (
+                person.is_member_like
+                and not person.is_guest_member
+                and request.user.has_perm("people.manage_guest_membership")
+            ):
+                form = GuestMembershipForm(request.POST)
+                if form.is_valid():
+                    guest_team = form.cleaned_data["guest_team"]
+
+                    if guest_team == person.home_team:
+                        messages.error(
+                            request, "Nelze hostovat ve vlastním domácím sdružení."
+                        )
+                        return redirect("admin:person_actions", pk=person.id)
+
+                    if guest_team == person.region:
+                        messages.error(
+                            request, "Nelze hostovat ve vlastním krajském sdružení."
+                        )
+                        return redirect("admin:person_actions", pk=person.id)
+
+                    person.guest_team = guest_team
+                    person.save()
+                    PersonEvent.objects.create(
+                        event=PersonEvent.GUEST_MEMBERSHIP_BEGIN,
+                        person=person,
+                        date=form.cleaned_data["started_at"],
+                        note=form.cleaned_data["note"],
+                        is_auto=False,
+                        set_by=request.user,
+                    )
+                    messages.success(
+                        request,
+                        f"Hostování osoby {person} ve sdružení {guest_team} bylo zahájeno.",
+                    )
+                    return redirect("admin:people_person_change", object_id=person.id)
 
         raise NotImplementedError()
 
