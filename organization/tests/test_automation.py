@@ -1,4 +1,5 @@
 from datetime import date
+from functools import partial
 
 import pytest
 from dateutil.relativedelta import relativedelta
@@ -12,28 +13,41 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
-def assert_member(person, teams, team_names, started_at=None, ended_at=None):
-    for name in team_names:
-        assert TeamMembership.objects.filter(
+def assert_member(
+    person,
+    teams,
+    team_names,
+    started_at=None,
+    ended_at=None,
+    *,
+    role=TeamMembership.MEMBER,
+    is_suspended=False
+):
+    if team_names:
+        for name in team_names:
+            assert TeamMembership.objects.filter(
+                person=person,
+                team=teams[name],
+                role=role,
+                is_suspended=is_suspended,
+                started_at=started_at,
+                ended_at=ended_at,
+            ).exists()
+    else:
+        assert not TeamMembership.objects.filter(
             person=person,
-            team=teams[name],
-            role=TeamMembership.MEMBER,
-            is_suspended=False,
+            role=role,
+            is_suspended=is_suspended,
             started_at=started_at,
             ended_at=ended_at,
         ).exists()
 
 
-def assert_suspended(person, teams, team_names, started_at=None, ended_at=None):
-    for name in team_names:
-        assert TeamMembership.objects.filter(
-            person=person,
-            team=teams[name],
-            role=TeamMembership.MEMBER,
-            is_suspended=True,
-            started_at=started_at,
-            ended_at=ended_at,
-        ).exists()
+assert_suspended = partial(assert_member, is_suspended=True)
+assert_guest = partial(assert_member, role=TeamMembership.GUEST_MEMBER)
+assert_suspended_guest = partial(
+    assert_member, role=TeamMembership.GUEST_MEMBER, is_suspended=True
+)
 
 
 def setup_unrelated_memberships(person, teams_set, team_membership_factory):
@@ -45,6 +59,8 @@ def setup_unrelated_memberships(person, teams_set, team_membership_factory):
     member_ended_at = date(1999, 4, 1)
     team_started_at = date(1999, 5, 1)
     team_ended_at = date(1999, 6, 1)
+    guest_started_at = date(1999, 3, 10)
+    guest_ended_at = date(1999, 3, 20)
     team_membership_factory(
         person=person,
         team=teams_set["regp_ms_a"],
@@ -87,7 +103,18 @@ def setup_unrelated_memberships(person, teams_set, team_membership_factory):
         started_at=team_started_at,
         ended_at=team_ended_at,
     )
-    team_membership_factory(person=person, team=teams_set["some_team"])
+    team_membership_factory(
+        person=person,
+        team=teams_set["some_team"],
+        started_at=team_started_at,
+    )
+    team_membership_factory(
+        person=person,
+        team=teams_set["kf_b"],
+        started_at=guest_started_at,
+        ended_at=guest_ended_at,
+        role=TeamMembership.GUEST_MEMBER,
+    )
 
 
 def assert_unrelated_memberships(person, teams_set, some_team_ended_at=None):
@@ -112,14 +139,30 @@ def assert_unrelated_memberships(person, teams_set, some_team_ended_at=None):
         started_at=date(1999, 5, 1),
         ended_at=date(1999, 6, 1),
     )
-    assert_member(person, teams_set, ["some_team"], ended_at=some_team_ended_at)
+    assert_member(
+        person,
+        teams_set,
+        ["some_team"],
+        started_at=date(1999, 5, 1),
+        ended_at=some_team_ended_at,
+    )
+    assert_guest(
+        person,
+        teams_set,
+        ["kf_b"],
+        started_at=date(1999, 3, 10),
+        ended_at=date(1999, 3, 20),
+    )
 
 
-def assert_person_teams(person, teams_set, home_team, region, district):
-    person.refresh_from_db(fields=["home_team", "region", "district"])
+def assert_person_teams(
+    person, teams_set, home_team, region, district, guest_team=None
+):
+    person.refresh_from_db(fields=["home_team", "region", "district", "guest_team"])
     assert person.home_team == (teams_set[home_team] if home_team else None)
     assert person.region == (teams_set[region] if region else None)
     assert person.district == (teams_set[district] if district else None)
+    assert person.guest_team == (teams_set[guest_team] if guest_team else None)
 
 
 def test_process_team_membership__supporter_begin__home_region(
@@ -131,6 +174,8 @@ def test_process_team_membership__supporter_begin__home_region(
     event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
     assert_member(person, teams_set, ["regp_ks_a", "regp"], started_at=event.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -145,6 +190,8 @@ def test_process_team_membership__supporter_begin__home_district(
         person, teams_set, ["regp_ms_a", "regp_ks_a", "regp"], started_at=event.date
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -157,6 +204,8 @@ def test_process_team_membership__supporter_begin__home_void(
     event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
     assert_member(person, teams_set, ["regp"], started_at=event.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -176,6 +225,8 @@ def test_process_team_membership__supporter_end(
         started_at=event1.date,
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     event2 = person_event_factory(
@@ -208,6 +259,8 @@ def test_process_team_membership__supporter_end_unverified(
         started_at=event1.date,
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     event2 = person_event_factory(
@@ -221,6 +274,8 @@ def test_process_team_membership__supporter_end_unverified(
         ended_at=event2.date - relativedelta(days=1),
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -237,6 +292,8 @@ def test_process_team_membership__supporter_suspension_begin(
         person, teams_set, ["regp_ms_a", "regp_ks_a", "regp"], started_at=event1.date
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
@@ -259,12 +316,16 @@ def test_process_team_membership__supporter_suspension_end__home_region(
     )
     assert_member(person, teams_set, ["regp_ks_a", "regp"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUPPORTER_SUSPENSION_BEGIN
     )
     assert_suspended(person, teams_set, ["regp_ks_a", "regp"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
@@ -272,6 +333,8 @@ def test_process_team_membership__supporter_suspension_end__home_region(
     )
     assert_member(person, teams_set, ["regp_ks_a", "regp"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -288,6 +351,8 @@ def test_process_team_membership__supporter_suspension_end__home_district(
         person, teams_set, ["regp_ms_a", "regp_ks_a", "regp"], started_at=event1.date
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
@@ -296,6 +361,8 @@ def test_process_team_membership__supporter_suspension_end__home_district(
     assert_suspended(
         person, teams_set, ["regp_ms_a", "regp_ks_a", "regp"], started_at=event1.date
     )
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
@@ -305,6 +372,8 @@ def test_process_team_membership__supporter_suspension_end__home_district(
         person, teams_set, ["regp_ms_a", "regp_ks_a", "regp"], started_at=event1.date
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -317,6 +386,8 @@ def test_process_team_membership__membership_begin__home_region(
     event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
     assert_member(person, teams_set, ["kf_a", "cf"], started_at=event.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -329,6 +400,8 @@ def test_process_team_membership__membership_begin__home_district(
     event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -341,6 +414,8 @@ def test_process_team_membership__membership_begin__home_void(
     event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
     assert_member(person, teams_set, ["cf"], started_at=event.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -355,6 +430,8 @@ def test_process_team_membership__membership_end__former_citizen(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     event2 = person_event_factory(
@@ -384,6 +461,8 @@ def test_process_team_membership__membership_end__former_supporter(
         person, teams_set, ["regp_ms_a", "regp_ks_a", "regp"], started_at=event1.date
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     event2 = person_event_factory(
@@ -398,6 +477,8 @@ def test_process_team_membership__membership_end__former_supporter(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event2.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     event3 = person_event_factory(
@@ -418,6 +499,8 @@ def test_process_team_membership__membership_end__former_supporter(
         ended_at=event3.date - relativedelta(days=1),
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -432,12 +515,28 @@ def test_process_team_membership__suspension_begin(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+    person.guest_team = teams_set["ks_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -452,12 +551,28 @@ def test_process_team_membership__suspension_payment(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+    person.guest_team = teams_set["ks_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -472,12 +587,28 @@ def test_process_team_membership__suspension_end(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+    person.guest_team = teams_set["ks_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
@@ -485,6 +616,8 @@ def test_process_team_membership__suspension_end(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -499,12 +632,28 @@ def test_process_team_membership__suspension_payment_end(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+    person.guest_team = teams_set["ks_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
@@ -512,6 +661,8 @@ def test_process_team_membership__suspension_payment_end(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -526,24 +677,46 @@ def test_process_team_membership__suspension_end__with_payment_suspension(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+    person.guest_team = teams_set["ks_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_END
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -558,24 +731,46 @@ def test_process_team_membership__suspension_payment_end__with_other_suspension(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+    person.guest_team = teams_set["ks_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT_END
     )
+    assert_member(person, teams_set, [])
     assert_suspended(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, ["kf_b"], started_at=event2.date)
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -590,6 +785,8 @@ def test_process_team_membership__membership_expulsed(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     event2 = person_event_factory(
@@ -603,6 +800,8 @@ def test_process_team_membership__membership_expulsed(
         ended_at=event2.date - relativedelta(days=1),
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
 
@@ -619,6 +818,8 @@ def test_process_team_membership__death__supporter(
         person, teams_set, ["regp_ms_a", "regp_ks_a", "regp"], started_at=event1.date
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     event2 = person_event_factory(
@@ -632,6 +833,8 @@ def test_process_team_membership__death__supporter(
         ended_at=event2.date - relativedelta(days=1),
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set, event2.date - relativedelta(days=1))
 
 
@@ -646,6 +849,8 @@ def test_process_team_membership__death__member(
     )
     assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set)
 
     event2 = person_event_factory(
@@ -659,4 +864,234 @@ def test_process_team_membership__death__member(
         ended_at=event2.date - relativedelta(days=1),
     )
     assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
     assert_unrelated_memberships(person, teams_set, event2.date - relativedelta(days=1))
+
+
+def test_process_team_membership__guest_membership_begin__region(
+    person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ks_a"])
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event1 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ks_a", "ks_a", None, None)
+
+    person.guest_team = teams_set["ks_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["kf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ks_a", "ks_a", None, "ks_b")
+
+
+def test_process_team_membership__guest_membership_begin__district(
+    person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event1 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", None)
+
+    person.guest_team = teams_set["ms_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["mf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", "ms_b")
+
+
+def test_process_team_membership__guest_membership_end(
+    person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event1 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person.guest_team = teams_set["ms_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["mf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", "ms_b")
+
+    event3 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_END
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(
+        person,
+        teams_set,
+        ["mf_b"],
+        started_at=event2.date,
+        ended_at=event3.date - relativedelta(days=1),
+    )
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", None)
+
+
+def test_process_team_membership__death__guest_member(
+    person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event1 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person.guest_team = teams_set["ms_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["mf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", "ms_b")
+
+    event3 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.DEATH
+    )
+    assert_member(
+        person,
+        teams_set,
+        ["mf_a", "kf_a", "cf"],
+        started_at=event1.date,
+        ended_at=event3.date - relativedelta(days=1),
+    )
+    assert_suspended(person, teams_set, [])
+    assert_guest(
+        person,
+        teams_set,
+        ["mf_b"],
+        started_at=event2.date,
+        ended_at=event3.date - relativedelta(days=1),
+    )
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set, event3.date - relativedelta(days=1))
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", None)
+
+
+def test_process_team_membership__guest_member__membership_end(
+    person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event1 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person.guest_team = teams_set["ms_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["mf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", "ms_b")
+
+    event3 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
+    )
+    assert_member(
+        person,
+        teams_set,
+        ["mf_a", "kf_a", "cf"],
+        started_at=event1.date,
+        ended_at=event3.date - relativedelta(days=1),
+    )
+    assert_suspended(person, teams_set, [])
+    assert_guest(
+        person,
+        teams_set,
+        ["mf_b"],
+        started_at=event2.date,
+        ended_at=event3.date - relativedelta(days=1),
+    )
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", None)
+
+
+def test_process_team_membership__guest_member__membership_expulsed(
+    person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event1 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person.guest_team = teams_set["ms_b"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["mf_b"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", "ms_b")
+
+    event3 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_EXPULSED
+    )
+    assert_member(
+        person,
+        teams_set,
+        ["mf_a", "kf_a", "cf"],
+        started_at=event1.date,
+        ended_at=event3.date - relativedelta(days=1),
+    )
+    assert_suspended(person, teams_set, [])
+    assert_guest(
+        person,
+        teams_set,
+        ["mf_b"],
+        started_at=event2.date,
+        ended_at=event3.date - relativedelta(days=1),
+    )
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+    assert_person_teams(person, teams_set, "ms_a", "ks_a", "ms_a", None)

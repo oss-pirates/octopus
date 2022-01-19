@@ -6,9 +6,11 @@ from people.models import Person, PersonEvent
 
 from ..automation import transfer_membership
 from .test_automation import (
+    assert_guest,
     assert_member,
     assert_person_teams,
     assert_suspended,
+    assert_suspended_guest,
     assert_unrelated_memberships,
     setup_unrelated_memberships,
 )
@@ -37,12 +39,74 @@ def test_transfer_membership__does_not_affect_other_memberships(
     assert_unrelated_memberships(person, teams_set)
 
 
-# jen namátkovej test pro jistotu, ošetřuje to Person.save()
+def test_transfer_membership__does_not_affect_guest_membership(
+    person_factory, teams_set, team_membership_factory, person_event_factory, date_gen
+):
+    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    setup_unrelated_memberships(person, teams_set, team_membership_factory)
+
+    event1 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, [])
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+    person.guest_team = teams_set["ms_a2"]
+    person.save()
+    event2 = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert_member(person, teams_set, ["mf_a", "kf_a", "cf"], started_at=event1.date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["mf_a2"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+    transfer_date = event2.date + relativedelta(days=7)
+    transfer_membership(person, teams_set["ms_b"], transfer_date)
+
+    assert_member(person, teams_set, ["cf"], started_at=event1.date)
+    assert_member(
+        person,
+        teams_set,
+        ["mf_a", "kf_a"],
+        started_at=event1.date,
+        ended_at=transfer_date - relativedelta(days=1),
+    )
+    assert_member(person, teams_set, ["mf_b", "kf_b"], started_at=transfer_date)
+    assert_suspended(person, teams_set, [])
+    assert_guest(person, teams_set, ["mf_a2"], started_at=event2.date)
+    assert_suspended_guest(person, teams_set, [])
+    assert_unrelated_memberships(person, teams_set)
+
+
 @pytest.mark.parametrize("team_id", ["mf_b", "kf_b", "some_team", "pks_a"])
 def test_transfer_membership__wrong_team_type(person_factory, teams_set, team_id):
     person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
     with pytest.raises(ValueError):
         transfer_membership(person, teams_set[team_id], fake.date_this_decade())
+
+
+@pytest.mark.parametrize("team_id", ["ms_b", "ks_b"])
+def test_transfer_membership__same_as_guest_team(person_factory, teams_set, team_id):
+    person = person_factory(
+        status=Person.MEMBER, home_team=teams_set["ms_a"], guest_team=teams_set[team_id]
+    )
+    with pytest.raises(ValueError):
+        transfer_membership(person, teams_set[team_id], fake.date_this_decade())
+
+
+def test_transfer_membership__collision_with_guest_team_as_region(
+    person_factory, teams_set
+):
+    person = person_factory(
+        status=Person.MEMBER, home_team=teams_set["ms_a"], guest_team=teams_set["ks_b"]
+    )
+    with pytest.raises(ValueError):
+        transfer_membership(person, teams_set["ms_b"], fake.date_this_decade())
 
 
 def test_transfer_membership__person(person_factory, teams_set):

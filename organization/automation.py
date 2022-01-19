@@ -42,7 +42,10 @@ def end_supporter_memberships(person, ended_at, types=None):
         types = [Team.REGP, Team.KS_REGP, Team.MS_REGP]
 
     for tm in TeamMembership.objects.filter(
-        person=person, team__type__in=types, ended_at=None
+        person=person,
+        team__type__in=types,
+        ended_at=None,
+        role=TeamMembership.MEMBER,
     ):
         tm.ended_at = ended_at
         tm.save()
@@ -54,6 +57,7 @@ def suspend_supporter_memberships(person):
         team__type__in=[Team.REGP, Team.KS_REGP, Team.MS_REGP],
         ended_at=None,
         is_suspended=False,
+        role=TeamMembership.MEMBER,
     ):
         tm.is_suspended = True
         tm.save()
@@ -65,6 +69,7 @@ def resume_supporter_memberships(person):
         team__type__in=[Team.REGP, Team.KS_REGP, Team.MS_REGP],
         ended_at=None,
         is_suspended=True,
+        role=TeamMembership.MEMBER,
     ):
         tm.is_suspended = False
         tm.save()
@@ -103,7 +108,7 @@ def end_member_memberships(person, ended_at, types=None):
         types = [Team.CF, Team.KF, Team.MF]
 
     for tm in TeamMembership.objects.filter(
-        person=person, team__type__in=types, ended_at=None
+        person=person, team__type__in=types, ended_at=None, role=TeamMembership.MEMBER
     ):
         tm.ended_at = ended_at
         tm.save()
@@ -115,6 +120,7 @@ def suspend_member_memberships(person):
         team__type__in=[Team.CF, Team.KF, Team.MF],
         ended_at=None,
         is_suspended=False,
+        role=TeamMembership.MEMBER,
     ):
         tm.is_suspended = True
         tm.save()
@@ -126,6 +132,7 @@ def resume_member_memberships(person):
         team__type__in=[Team.CF, Team.KF, Team.MF],
         ended_at=None,
         is_suspended=True,
+        role=TeamMembership.MEMBER,
     ):
         tm.is_suspended = False
         tm.save()
@@ -134,6 +141,52 @@ def resume_member_memberships(person):
 def end_all_memberships(person, ended_at):
     for tm in TeamMembership.objects.filter(person=person, ended_at=None):
         tm.ended_at = ended_at
+        tm.save()
+
+
+def begin_guest_membership(person, started_at):
+    if person.guest_team.type == Team.KS:
+        team = person.guest_team.children.get(type=Team.KF)
+    else:
+        team = person.guest_team.children.get(type=Team.MF)
+
+    TeamMembership.objects.create(
+        person=person,
+        team=team,
+        role=TeamMembership.GUEST_MEMBER,
+        started_at=started_at,
+    )
+
+
+def end_guest_memberships(person, ended_at):
+    for tm in TeamMembership.objects.filter(
+        person=person, role=TeamMembership.GUEST_MEMBER, ended_at=None
+    ):
+        tm.ended_at = ended_at
+        tm.save()
+
+
+def suspend_guest_memberships(person):
+    for tm in TeamMembership.objects.filter(
+        person=person,
+        team__type__in=[Team.KF, Team.MF],
+        ended_at=None,
+        is_suspended=False,
+        role=TeamMembership.GUEST_MEMBER,
+    ):
+        tm.is_suspended = True
+        tm.save()
+
+
+def resume_guest_memberships(person):
+    for tm in TeamMembership.objects.filter(
+        person=person,
+        team__type__in=[Team.KF, Team.MF],
+        ended_at=None,
+        is_suspended=True,
+        role=TeamMembership.GUEST_MEMBER,
+    ):
+        tm.is_suspended = False
         tm.save()
 
 
@@ -159,13 +212,22 @@ def process_team_membership(event):
 
     elif event.event in [event.MEMBERSHIP_END, event.MEMBERSHIP_EXPULSED]:
         end_member_memberships(event.person, event.date - relativedelta(days=1))
+        end_guest_memberships(event.person, event.date - relativedelta(days=1))
 
     elif event.event in [event.SUSPENSION_BEGIN, event.SUSPENSION_PAYMENT]:
         suspend_member_memberships(event.person)
+        suspend_guest_memberships(event.person)
 
     elif event.event in [event.SUSPENSION_END, event.SUSPENSION_PAYMENT_END]:
         if event.person.status == event.person.MEMBER:
             resume_member_memberships(event.person)
+            resume_guest_memberships(event.person)
+
+    elif event.event == event.GUEST_MEMBERSHIP_BEGIN:
+        begin_guest_membership(event.person, event.date)
+
+    elif event.event == event.GUEST_MEMBERSHIP_END:
+        end_guest_memberships(event.person, event.date - relativedelta(days=1))
 
     elif event.event == event.DEATH:
         end_all_memberships(event.person, event.date - relativedelta(days=1))
