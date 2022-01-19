@@ -4,6 +4,7 @@ from functools import cached_property
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.postgres.lookups import Unaccent
 from django.core.mail import EmailMessage
 from django.db import models
 from django.db.models.functions import Coalesce
@@ -359,8 +360,8 @@ class Person(models.Model):
         verbose_name = "osoba"
         verbose_name_plural = "lidé"
         ordering = (
-            Coalesce("display_last_name", "official_last_name"),
-            Coalesce("display_first_name", "official_first_name"),
+            Unaccent(Coalesce("display_last_name", "official_last_name")),
+            Unaccent(Coalesce("display_first_name", "official_first_name")),
             "id",
         )
         permissions = [("approve_display_name", "Může schválit zobrazované jméno")]

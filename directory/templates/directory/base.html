@@ -41,6 +41,9 @@
     .table-area td {
       padding: 0.5rem 0.9rem;
     }
+    .table--condensed td, .table--condensed th {
+      padding: 0.5rem;
+    }
   </style>
 
   {% if settings.OCTOPUS_ENV == "prod" and settings.DIRECTORY_MATOMO_ID %}

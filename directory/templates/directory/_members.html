@@ -1,6 +1,8 @@
 <p>
   {% for person in members %}
-    {% if not forloop.first %}&middot;{% endif %}
-    <a href="{% url "directory:person_detail" person.id %}" class="whitespace-nowrap">{{ person.display_name }}</a>
+    <span class="whitespace-nowrap">
+      <a href="{% url "directory:person_detail" person.id %}">{{ person.display_name }}</a>
+      {% if not forloop.last %}&middot;{% endif %}
+    </span>
   {% endfor %}
 </p>

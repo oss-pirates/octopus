@@ -38,6 +38,14 @@
           </td>
         </tr>
       {% endif %}
+      {% if object.is_guest_member %}
+        <tr>
+          <td>Hostující člen/ka</td>
+          <td>
+            <a href="{% url "directory:area_detail" object.guest_team.id %}">{{ object.guest_team.name }}</a>
+          </td>
+        </tr>
+      {% endif %}
       {% if object.contact_email and object.contact_email_visibility == object.SHOW_TO_ANYONE %}
         <tr>
           <td>Email</td>

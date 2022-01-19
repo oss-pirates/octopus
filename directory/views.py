@@ -1,4 +1,5 @@
 from django.core.paginator import Paginator
+from django.db.models import Subquery
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import DetailView, RedirectView, TemplateView
@@ -50,64 +51,64 @@ class AreaDetailView(DetailView):
             TeamMembership.objects.active()
             .filter(team__type=Team.PKS, team__region=self.object)
             .exclude(role=TeamMembership.ASSISTANT)
-            .select_related("person")
+            .select_related("person", "team")
         )
 
-        tms = (
-            TeamMembership.objects.active()
-            .filter(
-                team__type=Team.KF,
-                team__region=self.object,
-                person__status=Person.MEMBER,
+        context["members"] = Person.objects.filter(
+            id__in=Subquery(
+                TeamMembership.objects.active()
+                .filter(
+                    team__type=Team.KF,
+                    team__region=self.object,
+                    person__status=Person.MEMBER,
+                )
+                .values("person_id")
             )
-            .only("person")
-            .select_related("person")
         )
-        context["members"] = [tm.person for tm in tms]
 
-        tms = (
-            TeamMembership.objects.active()
-            .filter(
-                team__type=Team.KS_REGP,
-                team__region=self.object,
-                person__status=Person.SUPPORTER,
+        context["supporters"] = Person.objects.filter(
+            id__in=Subquery(
+                TeamMembership.objects.active()
+                .filter(
+                    team__type=Team.KS_REGP,
+                    team__region=self.object,
+                    person__status=Person.SUPPORTER,
+                )
+                .values("person_id")
             )
-            .only("person")
-            .select_related("person")
         )
-        context["supporters"] = [tm.person for tm in tms]
 
     def set_district_context(self, context):
         context["leaders"] = (
             TeamMembership.objects.active()
             .filter(team__type=Team.PMS, team__district=self.object)
             .exclude(role=TeamMembership.ASSISTANT)
-            .select_related("person")
+            .select_related("person", "team")
         )
 
-        tms = (
-            TeamMembership.objects.active()
-            .filter(
-                team__type=Team.MF,
-                team__district=self.object,
-                person__status=Person.MEMBER,
+        context["members"] = Person.objects.filter(
+            id__in=Subquery(
+                TeamMembership.objects.active()
+                .filter(
+                    team__type=Team.MF,
+                    team__district=self.object,
+                    person__status=Person.MEMBER,
+                )
+                .values("person_id")
             )
-            .only("person")
-            .select_related("person")
         )
-        context["members"] = [tm.person for tm in tms]
 
-        tms = (
-            TeamMembership.objects.active()
-            .filter(
-                team__type=Team.MS_REGP,
-                team__district=self.object,
-                person__status=Person.SUPPORTER,
+        context["supporters"] = Person.objects.filter(
+            id__in=Subquery(
+                TeamMembership.objects.active()
+                .filter(
+                    team__type=Team.MS_REGP,
+                    team__district=self.object,
+                    person__status=Person.SUPPORTER,
+                )
+                .values("person_id")
             )
-            .only("person")
-            .select_related("person")
         )
-        context["supporters"] = [tm.person for tm in tms]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
