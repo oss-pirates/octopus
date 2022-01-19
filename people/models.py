@@ -27,7 +27,6 @@ NOTE_SUPPORTER_END_UNVERIFIED = (
 NOTE_MEMBERSHIP_BEGIN = "Splněny podmínky členství (přijetí, přihláška a platba)."
 NOTE_MEMBERSHIP_EXPULSED = "Na základě vyloučení člena."
 NOTE_SUSPENSION_PAYMENT_END = "Obnova členství po zaplacení příspěvku."
-NOTE_GUEST_MEMBERSHIP_END = "Na základě ukončení členství."
 
 
 class SystemTag(TagBase):
@@ -905,16 +904,6 @@ class PersonEvent(models.Model):
                 note=NOTE_MEMBERSHIP_EXPULSED,
             )
 
-        elif self.event == PersonEvent.MEMBERSHIP_END:
-            if self.person.is_guest_member:
-                PersonEvent.objects.create(
-                    person=self.person,
-                    date=self.date,
-                    event=PersonEvent.GUEST_MEMBERSHIP_END,
-                    is_auto=True,
-                    note=NOTE_GUEST_MEMBERSHIP_END,
-                )
-
     def save(self, *args, **kwargs):
         adding = self._state.adding
         if adding and not self.person.can_event_happen(self.event):
@@ -991,12 +980,14 @@ class PersonEvent(models.Model):
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False
+                state["is_guest_member"] = False
 
             elif event == PersonEvent.MEMBERSHIP_EXPULSED:
                 state["status"] = Person.PERSON
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False
+                state["is_guest_member"] = False
 
             elif event == PersonEvent.MEMBERSHIP_BAN:
                 state["is_membership_banned"] = True
@@ -1131,7 +1122,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.SUSPENSION_PAYMENT_END: {Person.SUSPENDED_MEMBER},
     PersonEvent.GUEST_MEMBERSHIP_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.GUEST_MEMBERSHIP_END: _any_but_dead_statuses,
+    PersonEvent.GUEST_MEMBERSHIP_END: {Person.MEMBER, Person.SUSPENDED_MEMBER},
     PersonEvent.PAYMENT_RECEIVED: _any_status,
     PersonEvent.PAYMENT_PAIRED: _any_but_dead_statuses,
     PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},

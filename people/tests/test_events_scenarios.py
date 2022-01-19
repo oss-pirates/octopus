@@ -1,7 +1,6 @@
 import pytest
 
 from ..models import (
-    NOTE_GUEST_MEMBERSHIP_END,
     NOTE_MEMBERSHIP_BEGIN,
     NOTE_MEMBERSHIP_EXPULSED,
     NOTE_SUPPORTER_BEGIN,
@@ -1310,10 +1309,10 @@ def test_member__end_by_late_payment(date_gen, person, person_event_factory):
     ]
 
 
-def test_guest_member__begin(date_gen, person, person_event_factory, team):
+def test_guest_member__begin(date_gen, person, person_event_factory, guest_team):
     create_member(person, person_event_factory, date_gen)
 
-    person.guest_team = team
+    person.guest_team = guest_team
     person.save()
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
@@ -1335,10 +1334,10 @@ def test_guest_member__begin(date_gen, person, person_event_factory, team):
     ]
 
 
-def test_guest_member__end(date_gen, person, person_event_factory, team):
+def test_guest_member__end(date_gen, person, person_event_factory, guest_team):
     create_member(person, person_event_factory, date_gen)
 
-    person.guest_team = team
+    person.guest_team = guest_team
     person.save()
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
@@ -1352,6 +1351,7 @@ def test_guest_member__end(date_gen, person, person_event_factory, team):
     )
     assert has_status(person, Person.MEMBER)
     person.refresh_from_db(fields=["guest_team"])
+    assert person.guest_team is None
     assert not person.is_guest_member
 
     assert PersonEvent.get_events_list(person) == [
@@ -1368,12 +1368,12 @@ def test_guest_member__end(date_gen, person, person_event_factory, team):
     ]
 
 
-def test_guest_member__end_with_membership(
-    date_gen, person, person_event_factory, team
+def test_guest_member__membership_end(
+    date_gen, person, person_event_factory, guest_team
 ):
     create_member(person, person_event_factory, date_gen)
 
-    person.guest_team = team
+    person.guest_team = guest_team
     person.save()
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
@@ -1382,18 +1382,12 @@ def test_guest_member__end_with_membership(
     person.refresh_from_db(fields=["guest_team"])
     assert person.is_guest_member
 
-    event = person_event_factory(
+    person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_END
     )
-    assert PersonEvent.objects.filter(
-        is_auto=True,
-        event=PersonEvent.GUEST_MEMBERSHIP_END,
-        date=event.date,
-        person=person,
-        note=NOTE_GUEST_MEMBERSHIP_END,
-    ).exists()
     assert has_status(person, Person.PERSON)
     person.refresh_from_db(fields=["guest_team"])
+    assert person.guest_team is None
     assert not person.is_guest_member
 
     assert PersonEvent.get_events_list(person) == [
@@ -1407,5 +1401,40 @@ def test_guest_member__end_with_membership(
         PersonEvent.MEMBERSHIP_BEGIN,
         PersonEvent.GUEST_MEMBERSHIP_BEGIN,
         PersonEvent.MEMBERSHIP_END,
-        PersonEvent.GUEST_MEMBERSHIP_END,
+    ]
+
+
+def test_guest_member__expulsed(date_gen, person, person_event_factory, guest_team):
+    create_member(person, person_event_factory, date_gen)
+
+    person.guest_team = guest_team
+    person.save()
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
+    )
+    assert has_status(person, Person.MEMBER)
+    person.refresh_from_db(fields=["guest_team"])
+    assert person.is_guest_member
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_EXPULSED
+    )
+    assert has_status(person, Person.PERSON)
+    person.refresh_from_db(fields=["guest_team"])
+    assert person.guest_team is None
+    assert not person.is_guest_member
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.REGISTRATION,
+        PersonEvent.MEMBERSHIP_APPLIED,
+        PersonEvent.VERIFICATION_APPLIED,
+        PersonEvent.VERIFICATION_DONE,
+        PersonEvent.MEMBERSHIP_ACCEPTED,
+        PersonEvent.MEMBERSHIP_APPLICATION,
+        PersonEvent.PAYMENT_PAIRED,
+        PersonEvent.MEMBERSHIP_BEGIN,
+        PersonEvent.GUEST_MEMBERSHIP_BEGIN,
+        PersonEvent.MEMBERSHIP_EXPULSED,
+        PersonEvent.SUPPORTER_BAN,
+        PersonEvent.MEMBERSHIP_BAN,
     ]

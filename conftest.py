@@ -139,3 +139,8 @@ def person_wht(person_factory, team_factory):
     ks = team_factory(type=Team.KS, name="KS T")
     ms = team_factory(type=Team.MS, parent=ks, name="MS T")
     return person_factory(home_team=ms)
+
+
+@pytest.fixture
+def guest_team(team_factory):
+    return team_factory(type=Team.KS)

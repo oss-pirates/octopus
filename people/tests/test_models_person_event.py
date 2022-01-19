@@ -441,19 +441,7 @@ def test_determine_state__supporter_suspension(events, effect, state):
     [
         (
             [PersonEvent.DEATH],
-            {
-                "status": Person.DEAD,
-                "can_be_contacted": False,
-                "is_guest_member": False,
-            },
-        ),
-        (
-            [PersonEvent.GUEST_MEMBERSHIP_BEGIN, PersonEvent.DEATH],
-            {
-                "status": Person.DEAD,
-                "can_be_contacted": False,
-                "is_guest_member": False,
-            },
+            {"status": Person.DEAD, "can_be_contacted": False},
         ),
     ],
 )
@@ -657,10 +645,25 @@ def test_determine_state__valid_payment(events, effect, state):
 @pytest.mark.parametrize(
     "events, effect",
     [
-        ([PersonEvent.GUEST_MEMBERSHIP_BEGIN], {"is_guest_member": True}),
+        (
+            [PersonEvent.GUEST_MEMBERSHIP_BEGIN],
+            {"is_guest_member": True},
+        ),
         (
             [PersonEvent.GUEST_MEMBERSHIP_BEGIN, PersonEvent.GUEST_MEMBERSHIP_END],
             {"is_guest_member": False},
+        ),
+        (
+            [PersonEvent.GUEST_MEMBERSHIP_BEGIN, PersonEvent.MEMBERSHIP_END],
+            {"is_guest_member": False},
+        ),
+        (
+            [PersonEvent.GUEST_MEMBERSHIP_BEGIN, PersonEvent.DEATH],
+            {
+                "is_guest_member": False,
+                "status": Person.DEAD,
+                "can_be_contacted": False,
+            },
         ),
     ],
 )
@@ -912,41 +915,40 @@ def test_person_changes__membership_expulsed__reset_payment_date(
 
 
 def test_person_changes__guest_membership_begin(
-    person_factory, person_event_factory, team
+    person_factory, person_event_factory, guest_team
 ):
-    person = person_factory(status=Person.MEMBER, guest_team=team)
+    person = person_factory(status=Person.MEMBER, guest_team=guest_team)
     person_event_factory(person=person, event=PersonEvent.GUEST_MEMBERSHIP_BEGIN)
     person.refresh_from_db(fields=["guest_team"])
     assert person.is_guest_member
+    assert person.guest_team == guest_team
 
 
-def test_person_changes__guest_membership_end(
-    person_factory, person_event_factory, team, date_gen
+@pytest.mark.parametrize(
+    "event",
+    [
+        PersonEvent.GUEST_MEMBERSHIP_END,
+        PersonEvent.MEMBERSHIP_END,
+        PersonEvent.MEMBERSHIP_EXPULSED,
+        PersonEvent.DEATH,
+    ],
+)
+def test_person_changes__guest_membership__ending_events(
+    person_factory, person_event_factory, guest_team, date_gen, event
 ):
-    person = person_factory(status=Person.MEMBER, guest_team=team)
+    person = person_factory(status=Person.PERSON)
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.MEMBERSHIP_BEGIN
+    )
+    person.guest_team = guest_team
+    person.save()
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
     )
     person.refresh_from_db(fields=["guest_team"])
     assert person.is_guest_member
-    person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_END
-    )
-    person.refresh_from_db(fields=["guest_team"])
-    assert not person.is_guest_member
-    assert person.guest_team is None
-
-
-def test_person_changes__guest_membership__death(
-    person_factory, person_event_factory, team, date_gen
-):
-    person = person_factory(status=Person.MEMBER, guest_team=team)
-    person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.GUEST_MEMBERSHIP_BEGIN
-    )
-    person.refresh_from_db(fields=["guest_team"])
-    assert person.is_guest_member
-    person_event_factory(person=person, date=next(date_gen), event=PersonEvent.DEATH)
+    assert person.guest_team == guest_team
+    person_event_factory(person=person, date=next(date_gen), event=event)
     person.refresh_from_db(fields=["guest_team"])
     assert not person.is_guest_member
     assert person.guest_team is None
