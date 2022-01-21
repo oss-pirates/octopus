@@ -223,18 +223,6 @@ def import_person(keydb, keyapi, forum, ldapdb, keycloak_id):
             # keyapi.update_forum_id(keycloak_id, forum_user.user_id)
             ldapdb.modify_user_forum_id(ldap_user, forum_user.user_id)
 
-    # získání home team dle skupin na fóru
-
-    forum_group_ids = forum.select_user_groups(forum_user.user_id)
-    team = Team.objects.filter(
-        forum_id__in=forum_group_ids, type__in=[Team.MF, Team.MS_REGP]
-    ).first()
-    if not team:
-        team = Team.objects.filter(
-            forum_id__in=forum_group_ids, type__in=[Team.KF, Team.KS_REGP]
-        ).first()
-    home_team = team.parent if team else None
-
     # vytvoření Person
 
     person = Person()
@@ -242,7 +230,6 @@ def import_person(keydb, keyapi, forum, ldapdb, keycloak_id):
     person.forum_id = forum_user.user_id
     person.registration_email = key_user.email
     person.username = forum_user.username
-    person.home_team = home_team
     person.official_first_name = key_user.first_name
     person.official_last_name = key_user.last_name
     person.save()
