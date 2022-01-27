@@ -37,3 +37,12 @@ def test_person__members(people):
 
 def test_person__supporters(people):
     assert set(Person.objects.supporters()) == {people["supporter"]}
+
+
+def test_person__visible_in_directory(people):
+    assert set(Person.objects.visible_in_directory()) == {
+        people["member"],
+        people["suspended_member"],
+        people["supporter"],
+        people["suspended_supporter"],
+    }

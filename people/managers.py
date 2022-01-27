@@ -34,3 +34,14 @@ class PersonQuerySet(QuerySet):
                 self.model.Status.SUSPENDED_SUPPORTER,
             ]
         )
+
+    def visible_in_directory(self):
+        """Filters people publicly visible in directory"""
+        return self.filter(
+            status__in=[
+                self.model.Status.MEMBER,
+                self.model.Status.SUSPENDED_MEMBER,
+                self.model.Status.SUPPORTER,
+                self.model.Status.SUSPENDED_SUPPORTER,
+            ]
+        )
