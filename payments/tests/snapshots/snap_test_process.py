@@ -26,16 +26,6 @@ snapshots['test_process_payment_reminder 1'] = '''
     deadline: 01.09.2020
     '''
 
-snapshots['test_process_suspension 1'] = '''
-    Milý/á Piráte/tko
-    next: 01.07.2020
-    acccount: 2600643105/2010
-    variable: 13
-    specific: 88
-    note: "členský příspěvek, Miyamoto Musashi, KS B"
-    deadline: 01.08.2020
-    '''
-
 snapshots['test_process_suspension_end 1'] = '''
     Milý/á Piráte/tko
     next: 01.07.2020

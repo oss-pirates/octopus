@@ -6,7 +6,7 @@ from django.conf import settings
 
 from notifications.models import EmailTemplate, Notification
 from people.models import Person, PersonEvent
-from people.tests.utils import create_member, create_suspended_member_by_payment
+from people.tests.utils import create_member
 
 from ..process import (
     people_to_be_notified,
@@ -16,7 +16,6 @@ from ..process import (
     process_payment_notification,
     process_payment_reminder,
     process_suspension,
-    process_suspension_end,
 )
 
 pytestmark = pytest.mark.django_db
@@ -285,123 +284,15 @@ def test_people_to_be_suspended__filtered_members(person_factory):
 
 
 @pytest.mark.freeze_time("2020-08-20")
-def test_process_suspension(
-    teams_set,
-    person_factory,
-    person_event_factory,
-    date_gen,
-    email_template_factory,
-    mailoutbox,
-    snapshot,
-):
-    # prepare person
-    teams_set["ks_b"].people_db_id = 88
-    teams_set["ks_b"].save()
-    person = person_factory(
-        home_team=teams_set["ks_b"],
-        forum_id=13,
-        display_first_name="Miyamoto",
-        display_last_name="Musashi",
-    )
+def test_process_suspension(teams_set, person_factory, person_event_factory, date_gen):
+    person = person_factory(home_team=teams_set["ks_a"])
     create_member(person, person_event_factory, date_gen)
-    person.next_payment = date(2020, 7, 1)
-    person.save()
-    # prepare email template
-    body = """
-    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
-    next: {{ next_payment|date:"d.m.Y" }}
-    acccount: {{ account_number }}
-    variable: {{ variable_symbol }}
-    specific: {{ specific_symbol }}
-    note: "{{ note }}"
-    deadline: {{ deadline|date:"d.m.Y" }}
-    """
-    template = email_template_factory(
-        type=EmailTemplate.MEMBERSHIP_SUSPENSION, body=body
-    )
 
     process_suspension(person)
 
-    # check notification
-    notification = Notification.objects.get(
-        type=Notification.EMAIL,
-        recipient=person.registration_email,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
-        subject=template.subject,
-        person=person,
-    )
-    assert notification.sent_at == datetime(2020, 8, 20, tzinfo=pytz.UTC)
-    # check person event
     assert PersonEvent.objects.filter(
         person=person,
         event=PersonEvent.SUSPENSION_PAYMENT,
         date=date(2020, 8, 20),
         is_auto=True,
     ).exists()
-    # check sent email
-    assert len(mailoutbox) == 1
-    msg = mailoutbox[0]
-    assert msg.subject == notification.subject
-    assert msg.body == notification.body
-    assert msg.from_email == settings.DEFAULT_FROM_EMAIL
-    assert list(msg.to) == [notification.recipient]
-    assert list(msg.cc) == []
-    assert list(msg.bcc) == [settings.DEFAULT_FROM_EMAIL]
-    snapshot.assert_match(msg.body)
-    # check suspension
-    person.refresh_from_db(fields=["status"])
-    assert person.status == Person.SUSPENDED_MEMBER
-
-
-@pytest.mark.freeze_time("2020-10-15")
-def test_process_suspension_end(
-    teams_set,
-    person_factory,
-    person_event_factory,
-    date_gen,
-    email_template_factory,
-    mailoutbox,
-    snapshot,
-):
-    # prepare person
-    teams_set["ks_b"].people_db_id = 88
-    teams_set["ks_b"].save()
-    person = person_factory(
-        home_team=teams_set["ks_b"],
-        forum_id=13,
-        display_first_name="Miyamoto",
-        display_last_name="Musashi",
-    )
-    create_suspended_member_by_payment(person, person_event_factory, date_gen)
-    person.next_payment = date(2020, 7, 1)
-    person.save()
-    # prepare email template
-    body = """
-    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
-    next: {{ next_payment|date:"d.m.Y" }}
-    """
-    template = email_template_factory(
-        type=EmailTemplate.MEMBERSHIP_SUSPENSION_END, body=body
-    )
-
-    process_suspension_end(person)
-
-    # check notification
-    notification = Notification.objects.get(
-        type=Notification.EMAIL,
-        recipient=person.registration_email,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
-        subject=template.subject,
-        person=person,
-    )
-    assert notification.sent_at == datetime(2020, 10, 15, tzinfo=pytz.UTC)
-    # check sent email
-    assert len(mailoutbox) == 1
-    msg = mailoutbox[0]
-    assert msg.subject == notification.subject
-    assert msg.body == notification.body
-    assert msg.from_email == settings.DEFAULT_FROM_EMAIL
-    assert list(msg.to) == [notification.recipient]
-    assert list(msg.cc) == []
-    assert list(msg.bcc) == [settings.DEFAULT_FROM_EMAIL]
-    snapshot.assert_match(msg.body)

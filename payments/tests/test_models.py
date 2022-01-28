@@ -2,7 +2,6 @@ from datetime import date
 
 import pytest
 
-from notifications.models import EmailTemplate, Notification
 from people.models import Person, PersonEvent
 from people.tests.utils import create_suspended_member_by_payment
 
@@ -263,9 +262,6 @@ def test_payment__try_auto_pair__fail(person_factory, payment_factory):
 def test_payment__pair_with_person__payment_suspension_end(
     person, person_event_factory, date_gen, payment_factory, email_template_factory
 ):
-    template = email_template_factory(
-        type=EmailTemplate.MEMBERSHIP_SUSPENSION_END, body="Hi!"
-    )
     create_suspended_member_by_payment(person, person_event_factory, date_gen)
     person.refresh_from_db()
     person.last_payment = date(2019, 2, 3)
@@ -300,12 +296,6 @@ def test_payment__pair_with_person__payment_suspension_end(
         event=PersonEvent.SUSPENSION_PAYMENT_END,
         person=person,
         date=date(2020, 8, 10),
-    ).exists()
-    assert Notification.objects.filter(
-        type=Notification.EMAIL,
-        recipient=person.registration_email,
-        subject=template.subject,
-        person=person,
     ).exists()
     person.refresh_from_db()
     assert person.last_payment == date(2020, 8, 9)

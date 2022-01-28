@@ -11,8 +11,6 @@ from octopus.utils import Color, ColoredStatusMixin
 from organization.models import Team
 from people.models import Person, PersonEvent
 
-from .process import process_suspension_end
-
 logger = logging.getLogger()
 
 
@@ -175,12 +173,6 @@ class Payment(models.Model, ColoredStatusMixin):
             is_auto=auto,
             note=f"ID transakce: {self.transaction_id}",
         )
-
-        # došlo právě k ukončení pozastavení členství kvůli platbě?
-        if PersonEvent.objects.filter(
-            event=PersonEvent.SUSPENSION_PAYMENT_END, person=person, date=today
-        ).exists():
-            process_suspension_end(person)
 
     def _finish_as_historical(self, person, user, auto):
         self.person = person

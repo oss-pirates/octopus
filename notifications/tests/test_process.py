@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
 import pytz
 from django.conf import settings
 
 from people.models import PersonEvent
+from people.tests.utils import create_member, create_suspended_member_by_payment
 
 from ..models import EmailTemplate, Notification
 from ..process import (
@@ -12,6 +13,8 @@ from ..process import (
     send_membership_begin_email,
     send_person_event_notifications,
     send_supporter_begin_email,
+    send_suspension_payment_email,
+    send_suspension_payment_end_email,
 )
 
 pytestmark = pytest.mark.django_db
@@ -37,6 +40,31 @@ def supporter_begin_email_template(email_template_factory):
     {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
     """
     return email_template_factory(type=EmailTemplate.SUPPORTER_BEGIN, body=body)
+
+
+@pytest.fixture
+def suspension_payment_email_template(email_template_factory):
+    body = """
+    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
+    next: {{ next_payment|date:"d.m.Y" }}
+    acccount: {{ account_number }}
+    variable: {{ variable_symbol }}
+    specific: {{ specific_symbol }}
+    note: "{{ note }}"
+    deadline: {{ deadline|date:"d.m.Y" }}
+    """
+    return email_template_factory(type=EmailTemplate.MEMBERSHIP_SUSPENSION, body=body)
+
+
+@pytest.fixture
+def suspension_payment_end_email_template(email_template_factory):
+    body = """
+    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
+    next: {{ next_payment|date:"d.m.Y" }}
+    """
+    return email_template_factory(
+        type=EmailTemplate.MEMBERSHIP_SUSPENSION_END, body=body
+    )
 
 
 def assert_email(person, template, mailoutbox, snapshot):
@@ -85,6 +113,51 @@ def test_send_membership_begin_email(
     assert_email(person, membership_begin_email_template, mailoutbox, snapshot)
 
 
+def test_send_suspension_payment_email(
+    person_factory,
+    person_event_factory,
+    date_gen,
+    teams_set,
+    suspension_payment_email_template,
+    mailoutbox,
+    snapshot,
+):
+    teams_set["ks_b"].people_db_id = 88
+    teams_set["ks_b"].save()
+    person = person_factory(
+        home_team=teams_set["ks_b"],
+        forum_id=13,
+        display_first_name="Miyamoto",
+        display_last_name="Musashi",
+    )
+    create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 7, 1)
+    person.save()
+
+    send_suspension_payment_email(person)
+
+    assert_email(person, suspension_payment_email_template, mailoutbox, snapshot)
+
+
+def test_send_suspension_payment_end_email(
+    person_factory,
+    person_event_factory,
+    date_gen,
+    teams_set,
+    suspension_payment_end_email_template,
+    mailoutbox,
+    snapshot,
+):
+    person = person_factory(home_team=teams_set["ks_a"])
+    create_suspended_member_by_payment(person, person_event_factory, date_gen)
+    person.next_payment = date(2021, 9, 2)
+    person.save()
+
+    send_suspension_payment_end_email(person)
+
+    assert_email(person, suspension_payment_end_email_template, mailoutbox, snapshot)
+
+
 def test_send_person_event_notifications__membership_begin(
     person_factory,
     teams_set,
@@ -111,3 +184,54 @@ def test_send_person_event_notifications__supporter_begin(
     event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
     send_person_event_notifications(event)
     assert_email(person, supporter_begin_email_template, mailoutbox, snapshot)
+
+
+def test_send_person_event_notifications__suspension_payment(
+    person_factory,
+    teams_set,
+    date_gen,
+    person_event_factory,
+    suspension_payment_email_template,
+    mailoutbox,
+    snapshot,
+):
+    teams_set["ks_b"].people_db_id = 112
+    teams_set["ks_b"].save()
+    person = person_factory(
+        home_team=teams_set["ks_b"],
+        forum_id=33,
+        display_first_name="Stanislaw",
+        display_last_name="Lem",
+    )
+    create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2021, 5, 9)
+    person.save()
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
+    )
+
+    send_person_event_notifications(event)
+
+    assert_email(person, suspension_payment_email_template, mailoutbox, snapshot)
+
+
+def test_send_person_event_notifications__suspension_payment_end(
+    person_factory,
+    teams_set,
+    date_gen,
+    person_event_factory,
+    suspension_payment_end_email_template,
+    mailoutbox,
+    snapshot,
+):
+    person = person_factory(home_team=teams_set["ks_a"])
+    create_suspended_member_by_payment(person, person_event_factory, date_gen)
+    person.next_payment = date(2021, 4, 20)
+    person.save()
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT_END
+    )
+
+    send_person_event_notifications(event)
+
+    assert_email(person, suspension_payment_end_email_template, mailoutbox, snapshot)
