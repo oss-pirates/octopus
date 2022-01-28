@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "dal_select2",
     "dal_admin_filters",
     "import_export",
+    "graphene_django",
     "pirates",
     "pj_octopus.apps.OctopusAdminConfig",
     "shared",
@@ -75,6 +76,7 @@ INSTALLED_APPS = [
     "directory",
     "elections",
     "comments",
+    "api",
     # must be after onboarding so we can override widget template
     "markdownx",
 ]
@@ -217,6 +219,10 @@ SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
 SIMPLE_HISTORY_REVERT_DISABLED = True
 
 MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown", "nl2br"]
+
+GRAPHENE = {
+    "SCHEMA": "api.schema.schema",
+}
 
 # CUSTOM SETTINGS
 # ------------------------------------------------------------------------------

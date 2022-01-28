@@ -13,6 +13,7 @@ django-autocomplete-light
 django-weasyprint
 django-import-export
 django-tree-queries
+django-filter
 psycopg2-binary
 pirates<=0.7
 whitenoise
@@ -31,3 +32,4 @@ python-keycloak
 unidecode
 zulip
 dal_admin_filters
+graphene-django
