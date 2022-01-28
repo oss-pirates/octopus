@@ -75,16 +75,19 @@ def test_no_side_effects_on_update(mocker, person_wht, person_event_factory):
     m1 = mocker.patch.object(PersonEvent, "_process_person_changes")
     m2 = mocker.patch.object(PersonEvent, "_process_auto_events")
     m3 = mocker.patch("people.models.process_team_membership")
+    m4 = mocker.patch("people.models.send_person_event_notifications")
     event = person_event_factory(person=person_wht, event=PersonEvent.MEMBERSHIP_BEGIN)
     # calls on add
     m1.assert_called_once()
     m2.assert_called_once()
     m3.assert_called_once()
+    m4.assert_called_once()
     event.save()
     # no more calls on update
     m1.assert_called_once()
     m2.assert_called_once()
     m3.assert_called_once()
+    m4.assert_called_once()
 
 
 def test_guest_membership_begin_missing_guest_team(

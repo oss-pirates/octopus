@@ -20,6 +20,8 @@ class EmailTemplate(models.Model):
     EMAIL_CHANGE_REQUEST = "email_change_request"
     APPLICATIONS_SUMMARY_TO_KOKS = "applications_summary_to_koks"
     APPLICATIONS_SUMMARY_TO_POS = "applications_summary_to_pos"
+    MEMBERSHIP_BEGIN = "membership_begin"
+    SUPPORTER_BEGIN = "supporter_begin"
 
     TYPE_CHOICES = (
         (PAYMENT_NOTIFICATION, "notifikace blížící se splatnosti příspěvku pro člena"),
@@ -41,6 +43,8 @@ class EmailTemplate(models.Model):
         (EMAIL_CHANGE_REQUEST, "požadavek na změnu emailové adresy"),
         (APPLICATIONS_SUMMARY_TO_KOKS, "přehled žádostí pro KoKs"),
         (APPLICATIONS_SUMMARY_TO_POS, "přehled žádostí pro POS"),
+        (MEMBERSHIP_BEGIN, "uvítací email pro nové členy"),
+        (SUPPORTER_BEGIN, "uvítací email pro nové RegP"),
     )
 
     HTML = "html"
