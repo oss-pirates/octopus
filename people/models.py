@@ -15,6 +15,7 @@ from taggit.managers import TaggableManager
 from taggit.models import ItemBase, TagBase
 
 from notifications.models import EmailTemplate
+from notifications.process import send_person_event_notifications
 from octopus.utils import Color, bool_icon_alt
 from organization.automation import process_team_membership
 
@@ -932,6 +933,7 @@ class PersonEvent(models.Model):
             self._process_person_changes()
             self._process_auto_events()
             process_team_membership(self)
+            send_person_event_notifications(self)
 
     @classmethod
     def get_events_list(cls, person):

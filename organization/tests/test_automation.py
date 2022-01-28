@@ -13,6 +13,11 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
+@pytest.fixture(autouse=True)
+def person_events_side_effects_mock(mocker):
+    mocker.patch("people.models.send_person_event_notifications")
+
+
 def assert_member(
     person,
     teams,
