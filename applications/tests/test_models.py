@@ -13,6 +13,12 @@ from ..models import (
 )
 
 
+@pytest.fixture(autouse=True)
+def person_events_side_effects_mock(mocker):
+    mocker.patch("people.models.process_team_membership")
+    mocker.patch("people.models.send_person_event_notifications")
+
+
 @pytest.fixture
 def approver(user_factory):
     return user_factory()
