@@ -5,7 +5,6 @@ from django.conf import settings
 from django.db.models import F
 from django.utils.timezone import now
 
-from notifications.models import EmailTemplate, Notification
 from people.models import Person, PersonEvent
 
 logger = logging.getLogger()
@@ -42,21 +41,6 @@ def people_to_be_reminded():
 
 
 def process_payment_notification(person):
-    template = EmailTemplate.objects.get(type=EmailTemplate.PAYMENT_NOTIFICATION)
-    context = person.payment_instructions()
-    context["gender"] = person.gender
-    body = template.render(context)
-
-    email = Notification.objects.create(
-        type=Notification.EMAIL,
-        is_html=template.format == EmailTemplate.HTML,
-        subject=template.subject,
-        body=body,
-        recipient=person.registration_email,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
-        person=person,
-    )
-
     PersonEvent.objects.create(
         person=person,
         event=PersonEvent.PAYMENT_NOTIFICATION,
@@ -64,42 +48,14 @@ def process_payment_notification(person):
         is_auto=True,
     )
 
-    try:
-        email.send()
-    except Exception:
-        logger.error("Payment notification email send failed.", exc_info=True)
-
 
 def process_payment_reminder(person):
-    template = EmailTemplate.objects.get(type=EmailTemplate.PAYMENT_REMINDER)
-    context = person.payment_instructions()
-    context["gender"] = person.gender
-    context["deadline"] = person.next_payment + timedelta(
-        days=settings.PAYMENT_SUSPENSION_DAYS
-    )
-    body = template.render(context)
-
-    email = Notification.objects.create(
-        type=Notification.EMAIL,
-        is_html=template.format == EmailTemplate.HTML,
-        subject=template.subject,
-        body=body,
-        recipient=person.registration_email,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
-        person=person,
-    )
-
     PersonEvent.objects.create(
         person=person,
         event=PersonEvent.PAYMENT_REMINDER,
         date=date.today(),
         is_auto=True,
     )
-
-    try:
-        email.send()
-    except Exception:
-        logger.error("Payment reminder email send failed.", exc_info=True)
 
 
 def people_with_overdue_payment():

@@ -1,10 +1,7 @@
-from datetime import date, datetime
+from datetime import date
 
 import pytest
-import pytz
-from django.conf import settings
 
-from notifications.models import EmailTemplate, Notification
 from people.models import Person, PersonEvent
 from people.tests.utils import create_member
 
@@ -90,131 +87,36 @@ def test_people_to_be_reminded__already_notified(
 
 @pytest.mark.freeze_time("2020-8-1")
 def test_process_payment_notification(
-    teams_set,
-    person_factory,
-    person_event_factory,
-    date_gen,
-    email_template_factory,
-    mailoutbox,
-    snapshot,
+    teams_set, person_factory, person_event_factory, date_gen
 ):
-    # prepare person
-    teams_set["ks_a"].people_db_id = 42
-    teams_set["ks_a"].save()
-    person = person_factory(
-        home_team=teams_set["ks_a"],
-        forum_id=666,
-        display_first_name="Freddy",
-        display_last_name="Kruger",
-    )
+    person = person_factory(home_team=teams_set["ks_a"])
     create_member(person, person_event_factory, date_gen)
-    person.next_payment = date(2020, 8, 10)
-    person.save()
-    # prepare email template
-    body = """
-    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
-    next: {{ next_payment|date:"d.m.Y" }}
-    acccount: {{ account_number }}
-    variable: {{ variable_symbol }}
-    specific: {{ specific_symbol }}
-    note: "{{ note }}"
-    """
-    template = email_template_factory(
-        type=EmailTemplate.PAYMENT_NOTIFICATION, body=body
-    )
 
     process_payment_notification(person)
 
-    # check notification
-    notification = Notification.objects.get(
-        type=Notification.EMAIL,
-        recipient=person.registration_email,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
-        subject=template.subject,
-        person=person,
-    )
-    assert notification.sent_at == datetime(2020, 8, 1, tzinfo=pytz.UTC)
-    # check person event
     assert PersonEvent.objects.filter(
         person=person,
         event=PersonEvent.PAYMENT_NOTIFICATION,
         date=date(2020, 8, 1),
         is_auto=True,
     ).exists()
-    # check sent email
-    assert len(mailoutbox) == 1
-    msg = mailoutbox[0]
-    assert msg.subject == notification.subject
-    assert msg.body == notification.body
-    assert msg.from_email == settings.DEFAULT_FROM_EMAIL
-    assert list(msg.to) == [notification.recipient]
-    assert list(msg.cc) == []
-    assert list(msg.bcc) == [settings.DEFAULT_FROM_EMAIL]
-    snapshot.assert_match(msg.body)
 
 
 @pytest.mark.freeze_time("2020-8-7")
 def test_process_payment_reminder(
-    teams_set,
-    person_factory,
-    person_event_factory,
-    date_gen,
-    email_template_factory,
-    mailoutbox,
-    snapshot,
+    teams_set, person_factory, person_event_factory, date_gen
 ):
-    # prepare person
-    teams_set["ks_a"].people_db_id = 13
-    teams_set["ks_a"].save()
-    person = person_factory(
-        home_team=teams_set["ks_a"],
-        forum_id=1234,
-        display_first_name="Molotov",
-        display_last_name="Girl",
-    )
+    person = person_factory(home_team=teams_set["ks_a"])
     create_member(person, person_event_factory, date_gen)
-    person.next_payment = date(2020, 8, 1)
-    person.save()
-    # prepare email template
-    body = """
-    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
-    next: {{ next_payment|date:"d.m.Y" }}
-    acccount: {{ account_number }}
-    variable: {{ variable_symbol }}
-    specific: {{ specific_symbol }}
-    note: "{{ note }}"
-    deadline: {{ deadline|date:"d.m.Y" }}
-    """
-    template = email_template_factory(type=EmailTemplate.PAYMENT_REMINDER, body=body)
 
     process_payment_reminder(person)
 
-    # check notification
-    notification = Notification.objects.get(
-        type=Notification.EMAIL,
-        recipient=person.registration_email,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
-        subject=template.subject,
-        person=person,
-    )
-    assert notification.sent_at == datetime(2020, 8, 7, tzinfo=pytz.UTC)
-    # check person event
     assert PersonEvent.objects.filter(
         person=person,
         event=PersonEvent.PAYMENT_REMINDER,
         date=date(2020, 8, 7),
         is_auto=True,
     ).exists()
-    # check sent email
-    assert len(mailoutbox) == 1
-    msg = mailoutbox[0]
-    assert msg.subject == notification.subject
-    assert msg.body == notification.body
-    assert msg.from_email == settings.DEFAULT_FROM_EMAIL
-    assert list(msg.to) == [notification.recipient]
-    assert list(msg.cc) == []
-    assert list(msg.bcc) == [settings.DEFAULT_FROM_EMAIL]
-    snapshot.assert_match(msg.body)
 
 
 @pytest.mark.freeze_time("2020-01-20")

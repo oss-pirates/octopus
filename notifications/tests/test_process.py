@@ -11,6 +11,8 @@ from ..models import EmailTemplate, Notification
 from ..process import (
     resend_notifications,
     send_membership_begin_email,
+    send_payment_notification_email,
+    send_payment_reminder_email,
     send_person_event_notifications,
     send_supporter_begin_email,
     send_suspension_payment_email,
@@ -65,6 +67,33 @@ def suspension_payment_end_email_template(email_template_factory):
     return email_template_factory(
         type=EmailTemplate.MEMBERSHIP_SUSPENSION_END, body=body
     )
+
+
+@pytest.fixture
+def payment_notification_email_template(email_template_factory):
+    body = """
+    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
+    next: {{ next_payment|date:"d.m.Y" }}
+    acccount: {{ account_number }}
+    variable: {{ variable_symbol }}
+    specific: {{ specific_symbol }}
+    note: "{{ note }}"
+    """
+    return email_template_factory(type=EmailTemplate.PAYMENT_NOTIFICATION, body=body)
+
+
+@pytest.fixture
+def payment_reminder_email_template(email_template_factory):
+    body = """
+    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
+    next: {{ next_payment|date:"d.m.Y" }}
+    acccount: {{ account_number }}
+    variable: {{ variable_symbol }}
+    specific: {{ specific_symbol }}
+    note: "{{ note }}"
+    deadline: {{ deadline|date:"d.m.Y" }}
+    """
+    return email_template_factory(type=EmailTemplate.PAYMENT_REMINDER, body=body)
 
 
 def assert_email(person, template, mailoutbox, snapshot):
@@ -158,6 +187,58 @@ def test_send_suspension_payment_end_email(
     assert_email(person, suspension_payment_end_email_template, mailoutbox, snapshot)
 
 
+def test_send_payment_notification_email(
+    person_factory,
+    person_event_factory,
+    date_gen,
+    teams_set,
+    payment_notification_email_template,
+    mailoutbox,
+    snapshot,
+):
+    teams_set["ks_a"].people_db_id = 42
+    teams_set["ks_a"].save()
+    person = person_factory(
+        home_team=teams_set["ks_a"],
+        forum_id=666,
+        display_first_name="Freddy",
+        display_last_name="Kruger",
+    )
+    create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 8, 10)
+    person.save()
+
+    send_payment_notification_email(person)
+
+    assert_email(person, payment_notification_email_template, mailoutbox, snapshot)
+
+
+def test_send_payment_reminder_email(
+    person_factory,
+    person_event_factory,
+    date_gen,
+    teams_set,
+    payment_reminder_email_template,
+    mailoutbox,
+    snapshot,
+):
+    teams_set["ks_a"].people_db_id = 13
+    teams_set["ks_a"].save()
+    person = person_factory(
+        home_team=teams_set["ks_a"],
+        forum_id=1234,
+        display_first_name="Molotov",
+        display_last_name="Girl",
+    )
+    create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 8, 1)
+    person.save()
+
+    send_payment_reminder_email(person)
+
+    assert_email(person, payment_reminder_email_template, mailoutbox, snapshot)
+
+
 def test_send_person_event_notifications__membership_begin(
     person_factory,
     teams_set,
@@ -235,3 +316,61 @@ def test_send_person_event_notifications__suspension_payment_end(
     send_person_event_notifications(event)
 
     assert_email(person, suspension_payment_end_email_template, mailoutbox, snapshot)
+
+
+def test_send_person_event_notifications__payment_notification(
+    person_factory,
+    person_event_factory,
+    date_gen,
+    teams_set,
+    payment_notification_email_template,
+    mailoutbox,
+    snapshot,
+):
+    teams_set["ks_a"].people_db_id = 123
+    teams_set["ks_a"].save()
+    person = person_factory(
+        home_team=teams_set["ks_a"],
+        forum_id=99,
+        display_first_name="Ray",
+        display_last_name="Bradbury",
+    )
+    create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2021, 12, 7)
+    person.save()
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_NOTIFICATION
+    )
+
+    send_person_event_notifications(event)
+
+    assert_email(person, payment_notification_email_template, mailoutbox, snapshot)
+
+
+def test_send_person_event_notifications__payment_reminder(
+    person_factory,
+    person_event_factory,
+    date_gen,
+    teams_set,
+    payment_reminder_email_template,
+    mailoutbox,
+    snapshot,
+):
+    teams_set["ks_a"].people_db_id = 13
+    teams_set["ks_a"].save()
+    person = person_factory(
+        home_team=teams_set["ks_a"],
+        forum_id=1234,
+        display_first_name="Molotov",
+        display_last_name="Girl",
+    )
+    create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 8, 1)
+    person.save()
+    event = person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_REMINDER
+    )
+
+    send_person_event_notifications(event)
+
+    assert_email(person, payment_reminder_email_template, mailoutbox, snapshot)

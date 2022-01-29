@@ -7,15 +7,6 @@ from snapshottest import Snapshot
 
 snapshots = Snapshot()
 
-snapshots['test_process_payment_notification 1'] = '''
-    Milý/á Piráte/tko
-    next: 10.08.2020
-    acccount: 2600643105/2010
-    variable: 666
-    specific: 42
-    note: "členský příspěvek, Freddy Kruger, KS A"
-    '''
-
 snapshots['test_process_payment_reminder 1'] = '''
     Milý/á Piráte/tko
     next: 01.08.2020
@@ -24,9 +15,4 @@ snapshots['test_process_payment_reminder 1'] = '''
     specific: 13
     note: "členský příspěvek, Molotov Girl, KS A"
     deadline: 01.09.2020
-    '''
-
-snapshots['test_process_suspension_end 1'] = '''
-    Milý/á Piráte/tko
-    next: 01.07.2020
     '''
