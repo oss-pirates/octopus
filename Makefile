@@ -61,10 +61,10 @@ migrate: venv
 	${VENV}/bin/python manage.py migrate
 
 test:
-	${VENV}/bin/pytest
+	${VENV}/bin/pytest -n auto
 
 coverage:
-	${VENV}/bin/pytest --cov --cov-report term-missing
+	${VENV}/bin/pytest -n auto --cov --cov-report term-missing
 
 upgrade:
 	(cd requirements && pip-compile -U base.in)
