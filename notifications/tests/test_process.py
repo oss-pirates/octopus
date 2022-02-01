@@ -239,6 +239,18 @@ def test_send_payment_reminder_email(
     assert_email(person, payment_reminder_email_template, mailoutbox, snapshot)
 
 
+def test_send_person_event_notifications__missing_template(
+    person_factory, teams_set, person_event_factory, mailoutbox, caplog
+):
+    person = person_factory(home_team=teams_set["ks_a"])
+    event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    send_person_event_notifications(event)
+    assert not Notification.objects.exists()
+    assert len(mailoutbox) == 0
+    if not caplog.records:
+        pytest.fail("Missing expected logging message.")
+
+
 def test_send_person_event_notifications__membership_begin(
     person_factory,
     teams_set,
