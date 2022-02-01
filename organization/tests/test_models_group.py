@@ -189,11 +189,17 @@ def test_update_auto_memberships__clean_memberships(teams_set, team_membership_f
     tm3 = team_membership_factory(
         team=team, role=TeamMembership.MEMBER, ended_at=fake.past_date()
     )
+    tm4 = team_membership_factory(
+        team=team, role=TeamMembership.MEMBER, is_suspended=True
+    )
     GroupMembership.objects.create(
         group=group, person=tm2.person, is_auto=True, team_membership=tm2
     )
     GroupMembership.objects.create(
         group=group, person=tm3.person, is_auto=True, team_membership=tm3
+    )
+    GroupMembership.objects.create(
+        group=group, person=tm4.person, is_auto=True, team_membership=tm4
     )
 
     group.update_auto_memberships()
@@ -206,6 +212,7 @@ def test_update_auto_memberships__clean_memberships(teams_set, team_membership_f
     ).exists()
     assert not GroupMembership.objects.filter(person=tm2.person, group=group).exists()
     assert not GroupMembership.objects.filter(person=tm3.person, group=group).exists()
+    assert not GroupMembership.objects.filter(person=tm4.person, group=group).exists()
 
 
 def test_config(mocker, teams_set):

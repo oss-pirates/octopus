@@ -363,3 +363,44 @@ def test_save__update_auto_group_memberships__colliding_conditions(
         is_auto=True,
         team_membership=tm2,
     ).exists()
+
+
+def test_save__update_auto_group_memberships__suspension(
+    person, teams_set, team_membership_factory
+):
+    tm = team_membership_factory(
+        person=person, team=teams_set["kf_a"], role=TeamMembership.MEMBER
+    )
+    assert GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["kf_a"],
+        group__shortcut="ksa_kf_clenove",
+        is_auto=True,
+        team_membership=tm,
+    ).exists()
+    assert GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["ks_a"],
+        group__shortcut="ksa_clenove-regp",
+        is_auto=True,
+        team_membership=tm,
+    ).exists()
+    assert GroupMembership.objects.count() == 2
+
+    tm.is_suspended = True
+    tm.save()
+
+    assert not GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["kf_a"],
+        group__shortcut="ksa_kf_clenove",
+        is_auto=True,
+        team_membership=tm,
+    ).exists()
+    assert not GroupMembership.objects.filter(
+        person=person,
+        group__team=teams_set["ks_a"],
+        group__shortcut="ksa_clenove-regp",
+        is_auto=True,
+        team_membership=tm,
+    ).exists()

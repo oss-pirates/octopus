@@ -420,8 +420,17 @@ class TeamMembership(models.Model):
     def update_auto_group_memberships(self):
         if self.is_active():
             condition = self.membership_condition()
-            team_ancestors = self.team.ancestors(include_self=True).only("id", "type")
 
+            # delete group memberships which doesn't match condition anymore
+            for gm in self.groupmembership_set.all().select_related("group"):
+                for group_role in gm.group.config.bound_roles:
+                    if condition == group_role:
+                        break
+                else:
+                    gm.delete()
+
+            # create new group memberships
+            team_ancestors = self.team.ancestors(include_self=True).only("id", "type")
             for group_config in config.AUTO_GROUP_CONFIGS.values():
                 for group_role in group_config.bound_roles:
                     if condition == group_role:
@@ -441,6 +450,7 @@ class TeamMembership(models.Model):
                             is_auto=True,
                             defaults={"team_membership_id": self.id},
                         )
+
         else:
             for gm in self.groupmembership_set.all():
                 gm.delete()
