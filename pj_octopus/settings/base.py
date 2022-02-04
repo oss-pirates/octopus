@@ -267,6 +267,7 @@ OCTOPUS_APPS_ORDER = [
     "applications",
     "payments",
     "notifications",
+    "elections",
     "octopus",
 ]
 OCTOPUS_APP_MODELS_ORDER = {
@@ -284,6 +285,7 @@ OCTOPUS_APP_MODELS_ORDER = {
         "GroupMembership",
         "GroupMembershipLog",
     ],
+    "elections": ["Election", "CandidatesList", "Candidate"],
 }
 
 LDAP_URL = env.str("LDAP_URL", default="")

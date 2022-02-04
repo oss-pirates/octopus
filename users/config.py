@@ -10,6 +10,7 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
+from elections.models import Candidate, CandidatesList
 from notifications.models import Notification
 from organization.config import MembershipCondition
 from organization.models import Group, GroupMembership, Team, TeamMembership
@@ -220,6 +221,9 @@ default_permissions = [
     "view_group",
     "view_groupmembership",
     "view_groupmembershiplog",
+    "view_election",
+    "view_candidate",
+    "view_candidateslist",
 ]
 
 teams_persmissions = [
@@ -245,6 +249,14 @@ news_permisions = [
     "delete_news",
 ]
 
+elections_permissions = [
+    "add_election",
+    "add_candidate",
+    "add_candidateslist",
+    "change_election",
+    "change_candidate",
+    "change_candidateslist",
+]
 
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
@@ -258,6 +270,8 @@ DA = "district_all"
 
 MODEL_VIEW_RESTRICTIONS = {
     # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    CandidatesList:                 (A,  A,  A,  A,  A,  A,  A,  A ),
+    Candidate:                      (A,  A,  A,  A,  A,  A,  A,  A ),
     Group:                          (A,  A,  A,  A,  A,  A,  A,  A ),
     GroupMembership:                (A,  A,  A,  A,  A,  A,  A,  A ),
     MembershipApplication:          (A,  A,  A,  A,  A,  A,  RA, RA),
@@ -440,6 +454,7 @@ AUTH_GROUPS = {
                 + groups_persmissions
                 + email_template_permissions
                 + news_permisions
+                + elections_permissions
                 + [
                     "add_personevent",
                     "process_verification",
