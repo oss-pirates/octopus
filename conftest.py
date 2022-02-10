@@ -9,6 +9,11 @@ from applications.tests.factories import (
     SupporterApplicationFactory,
     VerificationApplicationFactory,
 )
+from elections.tests.factories import (
+    CandidateFactory,
+    CandidatesListFactory,
+    ElectionFactory,
+)
 from notifications.tests.factories import EmailTemplateFactory, NotificationFactory
 from organization.models import Team
 from organization.tests.factories import (
@@ -25,6 +30,9 @@ from people.tests.factories import (
 )
 from users.tests.factories import UserFactory
 
+register(CandidateFactory)
+register(CandidatesListFactory)
+register(ElectionFactory)
 register(EmailChangeRequestFactory)
 register(EmailTemplateFactory)
 register(GroupFactory)

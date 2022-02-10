@@ -1,8 +1,12 @@
+from django.contrib import admin
 from django.db import models
+from django.urls import reverse
+from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
 from organization.models import Team
 from people.models import Person
+from people.utils import make_name
 
 
 class Election(models.Model):
@@ -40,6 +44,11 @@ class Election(models.Model):
     def __str__(self):
         return f"{self.get_type_display()} {self.year}"
 
+    @admin.display(description="volby")
+    def change_link(self):
+        url = reverse("admin:elections_election_change", args=(self.id,))
+        return format_html('<a href="{}">{}</a>', url, self)
+
 
 class CandidatesList(models.Model):
     """
@@ -68,8 +77,12 @@ class CandidatesList(models.Model):
     elected_num = models.IntegerField("volených míst")
     substitutes_num = models.IntegerField("náhradníků")
     team = models.ForeignKey(
-        Team, verbose_name="oblastní sdružení", on_delete=models.PROTECT
+        Team,
+        verbose_name="oblastní sdružení",
+        on_delete=models.PROTECT,
+        help_text="sdružení (fórum) sestavující kandidátní listinu",
     )
+    is_frozen = models.BooleanField("dokončená", default=False)
 
     history = HistoricalRecords()
 
@@ -80,6 +93,11 @@ class CandidatesList(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.election})"
+
+    @admin.display(description="název")
+    def change_link(self):
+        url = reverse("admin:elections_candidateslist_change", args=(self.id,))
+        return format_html('<a href="{}">{}</a>', url, self.title)
 
 
 class Candidate(models.Model):
@@ -98,7 +116,7 @@ class Candidate(models.Model):
     candidates_list = models.ForeignKey(
         CandidatesList, on_delete=models.PROTECT, verbose_name="kandidátní listina"
     )
-    number = models.IntegerField("pořadové číslo")
+    number = models.IntegerField("poř. číslo")
 
     person = models.ForeignKey(
         Person, on_delete=models.PROTECT, verbose_name="osoba", null=True, blank=True
@@ -136,6 +154,43 @@ class Candidate(models.Model):
         verbose_name = "kandidát"
         verbose_name_plural = "kandidáti"
         unique_together = (("candidates_list", "number"),)
+        ordering = ("candidates_list", "number")
 
     def __str__(self):
         return f"{self.number}. {self.first_name} {self.last_name}"
+
+    def save(self, *args, **kwargs):
+        if self.person:
+            self.update_from_person()
+        super().save(*args, **kwargs)
+
+    @property
+    def is_frozen(self):
+        return self.candidates_list.is_frozen
+
+    def update_from_person(self):
+        if not self.is_frozen:
+            self.first_name = self.person.official_first_name
+            self.last_name = self.person.official_last_name
+            self.degree_before_name = self.person.degree_before_name
+            self.degree_after_name = self.person.degree_after_name
+            self.birth_date = self.person.birth_date
+            self.official_sex = self.person.official_sex
+
+    @admin.display(description="kontaktní email")
+    def person_email(self):
+        return self.person.first_available_email
+
+    @admin.display(description="telefon")
+    def person_phone(self):
+        return self.person.phone
+
+    @admin.display(description="jméno")
+    def full_name(self):
+        parts = [
+            self.degree_before_name,
+            self.first_name,
+            self.last_name,
+            self.degree_after_name,
+        ]
+        return make_name(parts) or f"bezejmenný {self.id}"
