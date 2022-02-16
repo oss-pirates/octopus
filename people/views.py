@@ -216,6 +216,19 @@ class PersonWithTeamAutocomplete(autocomplete.Select2QuerySetView):
         )
 
 
+class MembersSupportersAutocomplete(PersonWithTeamAutocomplete):
+    def get_queryset(self):
+        qs = super().get_queryset()
+        return qs.filter(
+            status__in=[
+                Person.MEMBER,
+                Person.SUSPENDED_MEMBER,
+                Person.SUPPORTER,
+                Person.SUSPENDED_SUPPORTER,
+            ]
+        )
+
+
 class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Person.objects.all().select_related("home_team__region")

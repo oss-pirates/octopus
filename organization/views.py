@@ -35,6 +35,12 @@ class TeamHasEditableMembersAutocomplete(TeamWithParentAutocomplete):
         return qs
 
 
+class RegionsAndDistrictsAutocomplete(TeamWithParentAutocomplete):
+    def get_queryset(self):
+        qs = super().get_queryset()
+        return qs.live().filter(type__in=[Team.KS, Team.MS])
+
+
 class TeamMembershipRoleAutocomplete(autocomplete.Select2ListView):
     def get_list(self):
         team_id = self.forwarded.get("team", None)

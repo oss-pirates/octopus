@@ -11,8 +11,10 @@ from applications.views import (
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
 )
+from elections.views import CandidatesListAutocomplete
 from organization.views import (
     GroupAutocomplete,
+    RegionsAndDistrictsAutocomplete,
     TeamHasEditableMembersAutocomplete,
     TeamMembershipRoleAutocomplete,
     TeamSubtypesAutocomplete,
@@ -21,6 +23,7 @@ from organization.views import (
 from payments.views import PaymentIgnoreView, PaymentPairingView, PaymentReturnView
 from people.models import Person
 from people.views import (
+    MembersSupportersAutocomplete,
     PersonActionsView,
     PersonApplicationsView,
     PersonExtendedAutocomplete,
@@ -151,6 +154,11 @@ class OctopusAdminSite(AdminSite):
                 "person_extended_autocomplete",
             ),
             self.make_url(
+                "_autocomplete/members_supporters/",
+                MembersSupportersAutocomplete,
+                "members_supporters_autocomplete",
+            ),
+            self.make_url(
                 "_autocomplete/team_with_parent/",
                 TeamWithParentAutocomplete,
                 "team_with_parent_autocomplete",
@@ -159,6 +167,11 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/team_has_editable_members/",
                 TeamHasEditableMembersAutocomplete,
                 "team_has_editable_members_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/regions_and_districts/",
+                RegionsAndDistrictsAutocomplete,
+                "regions_and_districts_autocomplete",
             ),
             self.make_url(
                 "_autocomplete/team_subtypes/",
@@ -171,9 +184,12 @@ class OctopusAdminSite(AdminSite):
                 "team_membership_role_autocomplete",
             ),
             self.make_url(
-                "_autocomplete/group/",
-                GroupAutocomplete,
-                "group_autocomplete",
+                "_autocomplete/group/", GroupAutocomplete, "group_autocomplete"
+            ),
+            self.make_url(
+                "_autocomplete/candidates_list/",
+                CandidatesListAutocomplete,
+                "candidates_list_autocomplete",
             ),
         ]
         return urls + super().get_urls()
