@@ -184,6 +184,31 @@ payment_row_permissions = {
     "variable_symbol":              (R,  R,  R,  R,  R,  R,  R,  R),
 }
 
+candidate_row_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "birth_date":                   (R,  R,  W,  R,  R,  R,  R,  R),
+    "candidates_list":              (R,  R,  W,  R,  R,  R,  R,  R),
+    "degree_after_name":            (R,  R,  W,  R,  R,  R,  R,  R),
+    "degree_before_name":           (R,  R,  W,  R,  R,  R,  R,  R),
+    "email":                        (R,  R,  W,  R,  R,  R,  R,  R),
+    "first_name":                   (R,  R,  W,  R,  R,  R,  R,  R),
+    "has_cv":                       (R,  R,  W,  R,  R,  R,  R,  R),
+    "has_photo":                    (R,  R,  W,  R,  R,  R,  R,  R),
+    "has_signed_declaration":       (R,  R,  W,  R,  R,  R,  R,  R),
+    "last_name":                    (R,  R,  W,  R,  R,  R,  R,  R),
+    "note":                         (R,  R,  W,  R,  R,  R,  R,  R),
+    "number":                       (R,  R,  W,  R,  R,  R,  R,  R),
+    "occupation":                   (R,  R,  W,  R,  R,  R,  R,  R),
+    "official_sex":                 (R,  R,  W,  R,  R,  R,  R,  R),
+    "person":                       (R,  R,  W,  R,  R,  R,  R,  R),
+    "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R),
+    "person_email":                 (R,  R,  R,  R,  R,  R,  R,  R),
+    "person_phone":                 (R,  R,  R,  R,  R,  R,  R,  R),
+    "phone":                        (R,  R,  W,  R,  R,  R,  R,  R),
+    "residence":                    (R,  R,  W,  R,  R,  R,  R,  R),
+    "full_name":                    (R,  R,  R,  R,  R,  R,  R,  R),
+}
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -194,6 +219,7 @@ MODEL_PERMISSIONS = {
     PersonEvent: person_event_row_persmissions,
     PaperApplication: paper_application_row_persmissions,
     Payment: payment_row_permissions,
+    Candidate: candidate_row_permissions,
 }
 
 ###############################################################################

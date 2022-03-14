@@ -1,0 +1,61 @@
+from dal_admin_filters import AutocompleteFilter
+from django.db.models import Q
+
+from organization.models import Team
+from people.filters import NONE, DistrictListFilter, RegionListFilter
+
+
+# TODO refactor this copy & paste from ApplicationRegionListFilter
+class CandidateListRegionListFilter(RegionListFilter):
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == NONE:
+                return queryset.filter(team_id__isnull=True)
+            return queryset.filter(
+                Q(team_id=self.value()) | Q(team__region_id=self.value())
+            )
+        return queryset
+
+
+# TODO refactor this copy & paste from ApplicationDistrictListFilter
+class CandidateListDistrictListFilter(DistrictListFilter):
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == NONE:
+                return queryset.filter(team__type=Team.KS)
+            # při přepínání region tu zůstane ID district z jiného kraje
+            available = [str(ch[0]) for ch in self.lookups(request, None)]
+            if self.value() in available:
+                return queryset.filter(team_id=self.value())
+        return queryset
+
+
+class CandidateRegionListFilter(RegionListFilter):
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == NONE:
+                return queryset.filter(candidates_list__team_id__isnull=True)
+            return queryset.filter(
+                Q(candidates_list__team_id=self.value())
+                | Q(candidates_list__team__region_id=self.value())
+            )
+        return queryset
+
+
+class CandidateDistrictListFilter(DistrictListFilter):
+    def queryset(self, request, queryset):
+        if self.value():
+            if self.value() == NONE:
+                return queryset.filter(candidates_list__team__type=Team.KS)
+            # při přepínání region tu zůstane ID district z jiného kraje
+            available = [str(ch[0]) for ch in self.lookups(request, None)]
+            if self.value() in available:
+                return queryset.filter(candidates_list__team_id=self.value())
+        return queryset
+
+
+class CandidatesListAutocompleteFilter(AutocompleteFilter):
+    title = "kandidátní listina"
+    field_name = "candidates_list"
+    autocomplete_url = "admin:candidates_list_autocomplete"
+    widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
