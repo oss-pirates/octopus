@@ -1,7 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
-import pytz
 from django.utils.safestring import mark_safe
 
 pytestmark = pytest.mark.django_db
@@ -39,7 +38,7 @@ def test_notification__send__email(mailoutbox, notification, settings):
     status = notification.send()
     assert status == 1
     notification.refresh_from_db(fields=["sent_at"])
-    assert notification.sent_at == datetime(2020, 4, 1, tzinfo=pytz.UTC)
+    assert notification.sent_at == datetime(2020, 4, 1, tzinfo=timezone.utc)
     assert len(mailoutbox) == 1
     msg = mailoutbox[0]
     assert msg.subject == notification.subject
@@ -61,7 +60,7 @@ def test_notification__send__email_advanced(mailoutbox, notification_factory):
     status = notification.send()
     assert status == 1
     notification.refresh_from_db(fields=["sent_at"])
-    assert notification.sent_at == datetime(2021, 3, 5, tzinfo=pytz.UTC)
+    assert notification.sent_at == datetime(2021, 3, 5, tzinfo=timezone.utc)
     assert len(mailoutbox) == 1
     msg = mailoutbox[0]
     assert msg.subject == "Subj"

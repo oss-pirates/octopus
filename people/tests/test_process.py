@@ -1,7 +1,6 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
-import pytz
 
 from notifications.models import EmailTemplate
 
@@ -22,20 +21,24 @@ def test_resend_email_change_requests(
         type=EmailTemplate.EMAIL_CHANGE_REQUEST,
         body="Změna emailu: {{ confirmation_url }}",
     )
-    past = datetime(2020, 1, 1, tzinfo=pytz.UTC)
+    past = datetime(2020, 1, 1, tzinfo=timezone.utc)
     ch1 = email_change_request_factory(sent_at=past)
     ch2 = email_change_request_factory(sent_at=None)
     resend_email_change_requests()
     ch1.refresh_from_db()
     ch2.refresh_from_db()
     assert ch1.sent_at == past
-    assert ch2.sent_at == datetime(2020, 2, 3, tzinfo=pytz.UTC)
+    assert ch2.sent_at == datetime(2020, 2, 3, tzinfo=timezone.utc)
 
 
 @pytest.mark.freeze_time("2020-05-04")
 def test_cleanup_expired_email_change_requests(email_change_request_factory):
-    ch1 = email_change_request_factory(expires_at=datetime(2020, 5, 1, tzinfo=pytz.UTC))
-    ch2 = email_change_request_factory(expires_at=datetime(2020, 5, 9, tzinfo=pytz.UTC))
+    ch1 = email_change_request_factory(
+        expires_at=datetime(2020, 5, 1, tzinfo=timezone.utc)
+    )
+    ch2 = email_change_request_factory(
+        expires_at=datetime(2020, 5, 9, tzinfo=timezone.utc)
+    )
     cleanup_expired_email_change_requests()
     ch1.refresh_from_db()
     ch2.refresh_from_db()
@@ -53,7 +56,7 @@ def test_cleanup_expired_email_change_requests__ignored_statuses(
     status,
 ):
     change = email_change_request_factory(
-        status=status, expires_at=datetime(2020, 2, 4, tzinfo=pytz.UTC)
+        status=status, expires_at=datetime(2020, 2, 4, tzinfo=timezone.utc)
     )
     cleanup_expired_email_change_requests()
     change.refresh_from_db()

@@ -1,10 +1,10 @@
 """
 Tests of model people.EmailChangeRequest
 """
-from datetime import datetime
+
+from datetime import datetime, timezone
 
 import pytest
-import pytz
 from faker import Faker
 
 from notifications.models import EmailTemplate
@@ -86,8 +86,8 @@ def test_send(
     status = change.send()
     assert status is True
     change.refresh_from_db()
-    assert change.sent_at == datetime(2020, 6, 10, tzinfo=pytz.UTC)
-    assert change.expires_at == datetime(2020, 6, 13, tzinfo=pytz.UTC)
+    assert change.sent_at == datetime(2020, 6, 10, tzinfo=timezone.utc)
+    assert change.expires_at == datetime(2020, 6, 13, tzinfo=timezone.utc)
     assert len(mailoutbox) == 1
     msg = mailoutbox[0]
     assert msg.from_email == settings.NOREPLY_FROM_EMAIL
