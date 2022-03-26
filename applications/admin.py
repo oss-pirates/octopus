@@ -412,14 +412,10 @@ class MembershipApplicationAdmin(
 
         restricted_fields = []
         if obj:
-            if (
-                obj.status
-                in [
-                    MembershipApplication.NEW,
-                    MembershipApplication.APPROVED,
-                ]
-                and obj.can_process(self.request.user)
-            ):
+            if obj.status in [
+                MembershipApplication.NEW,
+                MembershipApplication.APPROVED,
+            ] and obj.can_process(self.request.user):
                 restricted_fields.append("acceptation_link")
             else:
                 restricted_fields.append("acceptation_url")
