@@ -1,7 +1,7 @@
 from dal import autocomplete
 from django import forms
 
-from .models import Candidate, CandidatesList
+from .models import Candidate, CandidatesList, Election
 
 
 class CandidatesListForm(forms.ModelForm):
@@ -14,6 +14,17 @@ class CandidatesListForm(forms.ModelForm):
                 attrs={"data-html": True, "class": "wide-input"},
             ),
         }
+
+    def clean(self):
+        cleaned_data = super().clean()
+        type = cleaned_data.get("type")
+        election = cleaned_data.get("election")
+        if (
+            type == CandidatesList.PARTIES_AND_INDEPENDENT
+            and election.type != Election.MUNICIPAL
+        ):
+            msg = "Sdružení stran a nezávislých kandidátů je možné pouze v komunálních volbách."
+            self.add_error("type", msg)
 
 
 class CandidateForm(forms.ModelForm):

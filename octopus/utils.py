@@ -123,6 +123,10 @@ class DropdownRelatedListFilter(admin.RelatedFieldListFilter):
     template = "admin_interface/dropdown_filter.html"
 
 
+class DropdownValuesListFilter(admin.AllValuesFieldListFilter):
+    template = "admin_interface/dropdown_filter.html"
+
+
 class RadioListFilter(admin.SimpleListFilter):
     template = "admin/radio_filter.html"
 

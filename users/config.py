@@ -186,6 +186,7 @@ payment_row_permissions = {
 
 candidate_row_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "age":                          (R,  R,  R,  R,  R,  R,  R,  R),
     "birth_date":                   (R,  R,  W,  R,  R,  R,  R,  R),
     "candidates_list":              (R,  R,  W,  R,  R,  R,  R,  R),
     "degree_after_name":            (R,  R,  W,  R,  R,  R,  R,  R),

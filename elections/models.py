@@ -1,3 +1,4 @@
+from dateutil.relativedelta import relativedelta
 from django.contrib import admin
 from django.db import models
 from django.urls import reverse
@@ -32,6 +33,8 @@ class Election(models.Model):
         "druh voleb", max_length=10, choices=TYPE_CHOICES, db_index=True
     )
     year = models.IntegerField("rok")
+    start_date = models.DateField("začátek voleb", null=True, blank=True)
+    end_date = models.DateField("konec voleb", null=True, blank=True)
 
     history = HistoricalRecords()
 
@@ -65,6 +68,12 @@ class CandidatesList(models.Model):
         (PARTIES_AND_INDEPENDENT, "sdružení stran a nezávislých kandidátů"),
     )
 
+    TYPE_DISPLAY_SHORT = {
+        SOLO: "samostatná",
+        COALITION: "koaliční",
+        PARTIES_AND_INDEPENDENT: "sdružení",
+    }
+
     election = models.ForeignKey(
         Election, on_delete=models.PROTECT, verbose_name="volby"
     )
@@ -94,10 +103,24 @@ class CandidatesList(models.Model):
     def __str__(self):
         return f"{self.title} ({self.election})"
 
+    def save(self, *args, **kwargs):
+        if (
+            self.type == CandidatesList.PARTIES_AND_INDEPENDENT
+            and self.election.type != Election.MUNICIPAL
+        ):
+            raise ValueError(
+                "Sdružení stran a nezávislých kandidátů je možné pouze v komunálních volbách."
+            )
+        super().save(*args, **kwargs)
+
     @admin.display(description="název")
     def change_link(self):
         url = reverse("admin:elections_candidateslist_change", args=(self.id,))
         return format_html('<a href="{}">{}</a>', url, self.title)
+
+    @admin.display(description="typ")
+    def type_short(self):
+        return CandidatesList.TYPE_DISPLAY_SHORT[self.type]
 
 
 class Candidate(models.Model):
@@ -194,3 +217,12 @@ class Candidate(models.Model):
             self.degree_after_name,
         ]
         return make_name(parts) or f"bezejmenný {self.id}"
+
+    @admin.display(description="věk")
+    def age(self):
+        if self.candidates_list.election.end_date and self.birth_date:
+            delta = relativedelta(
+                self.candidates_list.election.end_date, self.birth_date
+            )
+            return delta.years
+        return "?"

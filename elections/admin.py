@@ -1,9 +1,17 @@
 from django.contrib import admin
+from django.db.models import Count
 from django.templatetags.static import static
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import DropdownRelatedListFilter, PersonExtrasMixin
+from octopus.utils import (
+    Color,
+    DropdownListFilter,
+    DropdownRelatedListFilter,
+    DropdownValuesListFilter,
+    PersonExtrasMixin,
+    RadioBooleanListFilter,
+)
 from people.search import person_search
 
 from .filters import (
@@ -22,7 +30,7 @@ class ElectionAdmin(SimpleHistoryAdmin):
     actions = None
     preserve_filters = True
 
-    list_display = ("type", "year")
+    list_display = ("type", "year", "start_date", "end_date")
     list_filter = ("type", "year")
 
 
@@ -39,24 +47,57 @@ class CandidatesListAdmin(SimpleHistoryAdmin):
         "election",
         "elected_num",
         "substitutes_num",
+        "candidates_count",
         "team_name",
+        "is_frozen",
+        "type_short",
     )
 
     list_select_related = ("election", "team__region")
 
     list_filter = (
         ("election", DropdownRelatedListFilter),
-        "election__type",
-        "election__year",
+        ("election__type", DropdownListFilter),
+        ("election__year", DropdownValuesListFilter),
+        "type",
+        ("is_frozen", RadioBooleanListFilter),
         CandidateListRegionListFilter,
         CandidateListDistrictListFilter,
     )
 
+    fields = (
+        "title",
+        "election",
+        "type",
+        "team",
+        "elected_num",
+        "substitutes_num",
+        "is_frozen",
+    )
+
+    readonly_fields = ["candidates_count"]
+
     search_fields = ["title"]
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(candidates_count=Count("candidate"))
 
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):
         return obj.team.full_name()
+
+    @admin.display(description="kandidátů")
+    def candidates_count(self, obj):
+        expected = obj.elected_num + obj.substitutes_num
+        value = f"{obj.candidates_count}/{expected}"
+        if obj.candidates_count < obj.elected_num:
+            return format_html('<span style="color: #{};">{}</span>', Color.RED, value)
+        if obj.candidates_count < expected:
+            return format_html(
+                '<span style="color: #{};">{}</span>', Color.ORANGE, value
+            )
+        return value
 
 
 @admin.register(Candidate)
@@ -73,6 +114,7 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         "full_name",
         "occupation",
         "residence",
+        "age",
     )
 
     list_display_links = ("number", "full_name")
@@ -82,8 +124,8 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
     list_filter = (
         CandidatesListAutocompleteFilter,
         ("candidates_list__election", DropdownRelatedListFilter),
-        "candidates_list__election__type",
-        "candidates_list__election__year",
+        ("candidates_list__election__type", DropdownListFilter),
+        ("candidates_list__election__year", DropdownValuesListFilter),
         CandidateRegionListFilter,
         CandidateDistrictListFilter,
     )
@@ -120,6 +162,7 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
                                 "degree_before_name",
                                 "degree_after_name",
                                 "birth_date",
+                                "age",
                                 "official_sex",
                             ),
                         },
@@ -140,6 +183,7 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
                                 "degree_before_name",
                                 "degree_after_name",
                                 "birth_date",
+                                "age",
                                 "official_sex",
                             ),
                         },
