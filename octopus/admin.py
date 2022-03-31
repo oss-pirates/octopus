@@ -11,7 +11,11 @@ from applications.views import (
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
 )
-from elections.views import CandidatesListAutocomplete
+from elections.views import (
+    AffiliationAutocomplete,
+    CandidatesListAutocomplete,
+    NominatedByAutocomplete,
+)
 from organization.views import (
     GroupAutocomplete,
     RegionsAndDistrictsAutocomplete,
@@ -190,6 +194,16 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/candidates_list/",
                 CandidatesListAutocomplete,
                 "candidates_list_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/nominated_by/",
+                NominatedByAutocomplete,
+                "nominated_by_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/affiliation/",
+                AffiliationAutocomplete,
+                "affiliation_autocomplete",
             ),
         ]
         return urls + super().get_urls()

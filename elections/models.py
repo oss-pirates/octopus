@@ -1,5 +1,6 @@
 from dateutil.relativedelta import relativedelta
 from django.contrib import admin
+from django.contrib.postgres.lookups import Unaccent
 from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
@@ -53,6 +54,26 @@ class Election(models.Model):
         return format_html('<a href="{}">{}</a>', url, self)
 
 
+class ElectionParty(models.Model):
+    """
+    Model reprezentující politické strany a hnutí.
+    """
+
+    name = models.CharField("název", max_length=255, unique=True)
+    shortcut = models.CharField("zkratka", max_length=255, unique=True)
+    can_nominate = models.BooleanField("je navrhující strana či hnutí", default=True)
+    can_affiliate = models.BooleanField("je politická příslušnost", default=True)
+    order = models.IntegerField("pořadí", default=100)
+
+    class Meta:
+        verbose_name = "strany a hnutí"
+        verbose_name_plural = "strany a hnutí"
+        ordering = ("order", Unaccent("shortcut"))
+
+    def __str__(self):
+        return f"{self.shortcut} - {self.name}"
+
+
 class CandidatesList(models.Model):
     """
     Model reprezentující kandidátní listinu.
@@ -92,6 +113,9 @@ class CandidatesList(models.Model):
         help_text="sdružení (fórum) sestavující kandidátní listinu",
     )
     is_frozen = models.BooleanField("dokončená", default=False)
+    parties = models.ManyToManyField(
+        ElectionParty, verbose_name="navrhující strany a hnutí"
+    )
 
     history = HistoricalRecords()
 
@@ -140,6 +164,18 @@ class Candidate(models.Model):
         CandidatesList, on_delete=models.PROTECT, verbose_name="kandidátní listina"
     )
     number = models.IntegerField("poř. číslo")
+    nominated_by = models.ForeignKey(
+        ElectionParty,
+        on_delete=models.PROTECT,
+        verbose_name="navrhující strana",
+        related_name="+",
+    )
+    affiliation = models.ForeignKey(
+        ElectionParty,
+        on_delete=models.PROTECT,
+        verbose_name="politická příslušnost",
+        related_name="+",
+    )
 
     person = models.ForeignKey(
         Person, on_delete=models.PROTECT, verbose_name="osoba", null=True, blank=True

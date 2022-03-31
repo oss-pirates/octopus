@@ -22,7 +22,7 @@ from .filters import (
     CandidatesListAutocompleteFilter,
 )
 from .forms import CandidateForm, CandidatesListForm
-from .models import Candidate, CandidatesList, Election
+from .models import Candidate, CandidatesList, Election, ElectionParty
 
 
 @admin.register(Election)
@@ -73,6 +73,7 @@ class CandidatesListAdmin(SimpleHistoryAdmin):
         "elected_num",
         "substitutes_num",
         "is_frozen",
+        "parties",
     )
 
     readonly_fields = ["candidates_count"]
@@ -112,14 +113,14 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         "candidates_list_search_icon",
         "number",
         "full_name",
+        "age",
+        "nominated_by_shortcut",
+        "affiliation_shortcut",
         "occupation",
         "residence",
-        "age",
     )
 
     list_display_links = ("number", "full_name")
-
-    list_select_related = ("candidates_list", "candidates_list__election")
 
     list_filter = (
         CandidatesListAutocompleteFilter,
@@ -143,11 +144,29 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         # save request for building filtering urls
         self.request = request
         qs = super().get_queryset(request)
-        qs = qs.select_related("person", "candidates_list", "candidates_list__election")
+        qs = qs.select_related(
+            "person",
+            "candidates_list",
+            "candidates_list__election",
+            "nominated_by",
+            "affiliation",
+        )
         return qs
 
     def get_fieldsets(self, request, obj=None):
-        fieldsets = [(None, {"fields": ("candidates_list", "number")})]
+        fieldsets = [
+            (
+                None,
+                {
+                    "fields": (
+                        "candidates_list",
+                        "number",
+                        "nominated_by",
+                        "affiliation",
+                    )
+                },
+            )
+        ]
 
         if obj:
             if obj.person:
@@ -233,7 +252,7 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         gconfig = request.user.get_active_group_config()
         fields = gconfig.get_readonly_fields(self.model)
         if obj:
-            fields.add("candidates_list")
+            fields |= {"candidates_list", "nominated_by", "affiliation"}
             if obj.person:
                 fields |= {
                     "person_link",
@@ -255,3 +274,23 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
             qs.urlencode(),
             static("admin/img/search.svg"),
         )
+
+    @admin.display(description="navrhucící strana")
+    def nominated_by_shortcut(self, obj):
+        return obj.nominated_by.shortcut
+
+    @admin.display(description="politická příslušnost")
+    def affiliation_shortcut(self, obj):
+        return obj.affiliation.shortcut
+
+
+@admin.register(ElectionParty)
+class ElectionPartyAdmin(admin.ModelAdmin):
+    actions = None
+    preserve_filters = True
+
+    list_display = ("shortcut", "name")
+
+    def get_readonly_fields(self, request, obj=None):
+        gconfig = request.user.get_active_group_config()
+        return gconfig.get_readonly_fields(self.model)

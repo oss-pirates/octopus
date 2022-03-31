@@ -10,7 +10,7 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
-from elections.models import Candidate, CandidatesList
+from elections.models import Candidate, CandidatesList, ElectionParty
 from notifications.models import Notification
 from organization.config import MembershipCondition
 from organization.models import Group, GroupMembership, Team, TeamMembership
@@ -186,6 +186,7 @@ payment_row_permissions = {
 
 candidate_row_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "affiliation":                  (R,  R,  W,  R,  R,  R,  R,  R),
     "age":                          (R,  R,  R,  R,  R,  R,  R,  R),
     "birth_date":                   (R,  R,  W,  R,  R,  R,  R,  R),
     "candidates_list":              (R,  R,  W,  R,  R,  R,  R,  R),
@@ -193,21 +194,31 @@ candidate_row_permissions = {
     "degree_before_name":           (R,  R,  W,  R,  R,  R,  R,  R),
     "email":                        (R,  R,  W,  R,  R,  R,  R,  R),
     "first_name":                   (R,  R,  W,  R,  R,  R,  R,  R),
+    "full_name":                    (R,  R,  R,  R,  R,  R,  R,  R),
     "has_cv":                       (R,  R,  W,  R,  R,  R,  R,  R),
     "has_photo":                    (R,  R,  W,  R,  R,  R,  R,  R),
     "has_signed_declaration":       (R,  R,  W,  R,  R,  R,  R,  R),
     "last_name":                    (R,  R,  W,  R,  R,  R,  R,  R),
+    "nominated_by":                 (R,  R,  W,  R,  R,  R,  R,  R),
     "note":                         (R,  R,  W,  R,  R,  R,  R,  R),
     "number":                       (R,  R,  W,  R,  R,  R,  R,  R),
     "occupation":                   (R,  R,  W,  R,  R,  R,  R,  R),
     "official_sex":                 (R,  R,  W,  R,  R,  R,  R,  R),
     "person":                       (R,  R,  W,  R,  R,  R,  R,  R),
-    "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R),
     "person_email":                 (R,  R,  R,  R,  R,  R,  R,  R),
+    "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R),
     "person_phone":                 (R,  R,  R,  R,  R,  R,  R,  R),
     "phone":                        (R,  R,  W,  R,  R,  R,  R,  R),
     "residence":                    (R,  R,  W,  R,  R,  R,  R,  R),
-    "full_name":                    (R,  R,  R,  R,  R,  R,  R,  R),
+}
+
+election_party_row_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS
+    "can_affiliate":                (R,  R,  W,  R,  R,  R,  R,  R),
+    "can_nominate":                 (R,  R,  W,  R,  R,  R,  R,  R),
+    "name":                         (R,  R,  W,  R,  R,  R,  R,  R),
+    "order":                        (R,  R,  W,  R,  R,  R,  R,  R),
+    "shortcut":                     (R,  R,  W,  R,  R,  R,  R,  R),
 }
 
 # fmt: on
@@ -221,6 +232,7 @@ MODEL_PERMISSIONS = {
     PaperApplication: paper_application_row_persmissions,
     Payment: payment_row_permissions,
     Candidate: candidate_row_permissions,
+    ElectionParty: election_party_row_permissions,
 }
 
 ###############################################################################
@@ -249,6 +261,7 @@ default_permissions = [
     "view_groupmembership",
     "view_groupmembershiplog",
     "view_election",
+    "view_electionparty",
     "view_candidate",
     "view_candidateslist",
 ]
@@ -278,9 +291,11 @@ news_permisions = [
 
 elections_permissions = [
     "add_election",
+    "add_electionparty",
     "add_candidate",
     "add_candidateslist",
     "change_election",
+    "change_electionparty",
     "change_candidate",
     "change_candidateslist",
 ]
