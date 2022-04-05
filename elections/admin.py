@@ -5,12 +5,14 @@ from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import (
-    Color,
     DropdownListFilter,
     DropdownRelatedListFilter,
     DropdownValuesListFilter,
     PersonExtrasMixin,
     RadioBooleanListFilter,
+    ReadonlyAltFieldsMixin,
+    format_orange,
+    format_red,
 )
 from people.search import person_search
 
@@ -32,6 +34,8 @@ class ElectionAdmin(SimpleHistoryAdmin):
 
     list_display = ("type", "year", "start_date", "end_date")
     list_filter = ("type", "year")
+
+    fields = ("type", "year", "start_date", "end_date")
 
 
 @admin.register(CandidatesList)
@@ -72,6 +76,7 @@ class CandidatesListAdmin(SimpleHistoryAdmin):
         "team",
         "elected_num",
         "substitutes_num",
+        "candidates_count",
         "is_frozen",
         "parties",
     )
@@ -93,16 +98,14 @@ class CandidatesListAdmin(SimpleHistoryAdmin):
         expected = obj.elected_num + obj.substitutes_num
         value = f"{obj.candidates_count}/{expected}"
         if obj.candidates_count < obj.elected_num:
-            return format_html('<span style="color: #{};">{}</span>', Color.RED, value)
+            return format_red(value)
         if obj.candidates_count < expected:
-            return format_html(
-                '<span style="color: #{};">{}</span>', Color.ORANGE, value
-            )
+            return format_orange(value)
         return value
 
 
 @admin.register(Candidate)
-class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
+class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ReadonlyAltFieldsMixin):
     form = CandidateForm
 
     actions = None
@@ -112,15 +115,17 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         "candidates_list",
         "candidates_list_search_icon",
         "number",
+        "position",
         "full_name",
+        "status",
         "age",
         "nominated_by_shortcut",
         "affiliation_shortcut",
-        "occupation",
-        "residence",
+        "occupation_alt",
+        "residence_alt",
     )
 
-    list_display_links = ("number", "full_name")
+    list_display_links = ("full_name",)
 
     list_filter = (
         CandidatesListAutocompleteFilter,
@@ -133,6 +138,15 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
 
     # to show search box
     search_fields = ["id"]
+
+    readonly_fields_alts = (
+        ("occupation", "occupation_alt"),
+        ("residence", "residence_alt"),
+        ("birth_date", "birth_date_alt"),
+        ("official_sex", "official_sex_alt"),
+        ("profile_url", "profile_url_link"),
+        ("decision_url", "decision_url_link"),
+    )
 
     def get_search_results(self, request, queryset, search_term):
         queryset = person_search(
@@ -154,21 +168,21 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         return qs
 
     def get_fieldsets(self, request, obj=None):
-        fieldsets = [
-            (
-                None,
-                {
-                    "fields": (
-                        "candidates_list",
-                        "number",
-                        "nominated_by",
-                        "affiliation",
-                    )
-                },
-            )
-        ]
-
         if obj:
+            fieldsets = [
+                (
+                    None,
+                    {
+                        "fields": (
+                            "candidates_list",
+                            "number",
+                            "position",
+                            "nominated_by",
+                            "affiliation",
+                        )
+                    },
+                )
+            ]
             if obj.person:
                 fieldsets += [
                     (
@@ -176,6 +190,7 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
                         {
                             "fields": (
                                 "person_link",
+                                "status",
                                 "first_name",
                                 "last_name",
                                 "degree_before_name",
@@ -197,6 +212,7 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
                         "údaje o osobě",
                         {
                             "fields": (
+                                "status",
                                 "first_name",
                                 "last_name",
                                 "degree_before_name",
@@ -213,7 +229,18 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
                     ),
                 ]
         else:
-            fieldsets += [
+            fieldsets = [
+                (
+                    None,
+                    {
+                        "fields": (
+                            "candidates_list",
+                            "number",
+                            "nominated_by",
+                            "affiliation",
+                        )
+                    },
+                ),
                 ("vyber existujícího člena či RegP", {"fields": ("person",)}),
                 (
                     "nebo zadej údaje o osobě ručně",
@@ -241,12 +268,17 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
                 {"fields": ("occupation", "residence")},
             ),
             (
-                "informace pro sestavení kandidátní listiny a volební dohled",
-                {"fields": ("has_cv", "has_photo", "has_signed_declaration", "note")},
+                "informace o sestavení kandidátní listiny",
+                {"fields": ("decision_url", "profile_url", "has_signed_declaration")},
             ),
+            (
+                "volební dohled RV",
+                {"fields": ("is_decision_ok", "has_cv", "has_photo")},
+            ),
+            ("poznámka", {"fields": ("note",)}),
         ]
 
-        return fieldsets
+        return self.replace_readonly_alts_in_fieldsets(request, fieldsets)
 
     def get_readonly_fields(self, request, obj=None):
         gconfig = request.user.get_active_group_config()
@@ -290,6 +322,13 @@ class ElectionPartyAdmin(admin.ModelAdmin):
     preserve_filters = True
 
     list_display = ("shortcut", "name")
+
+    fields = ("name", "shortcut", "can_nominate", "can_affiliate", "order")
+
+    def get_fields(self, request, obj=None):
+        fields = super().get_fields(request, obj)
+        gconfig = request.user.get_active_group_config()
+        return gconfig.filter_fields(self.model, fields)
 
     def get_readonly_fields(self, request, obj=None):
         gconfig = request.user.get_active_group_config()

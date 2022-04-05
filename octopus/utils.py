@@ -1,3 +1,5 @@
+from functools import partial
+
 from django.conf import settings
 from django.contrib import admin
 from django.db.models import Q
@@ -14,6 +16,15 @@ class Color:
     BLUE = "0000FF"
     PURPLE = "FF0088"
     RED = "AA0000"
+
+
+def format_color(color, value):
+    return format_html('<span style="color: #{};">{}</span>', color, value)
+
+
+format_red = partial(format_color, Color.RED)
+format_orange = partial(format_color, Color.ORANGE)
+format_green = partial(format_color, Color.GREEN)
 
 
 def running_in_test_env():
@@ -137,3 +148,44 @@ class RadioBooleanListFilter(admin.BooleanFieldListFilter):
 
 class RadioChoicesListFilter(admin.ChoicesFieldListFilter):
     template = "admin/radio_filter.html"
+
+
+class ReadonlyAltFieldsMixin:
+    """
+    Mixin for replacing readonly fields with alternate fields.
+
+    Expects that collection `readonly_fields_alts = ((old_field, new_field), ...)`
+    is set on ModelAdmin.
+    """
+
+    def _get_readonly_fields_alts(self, request):
+        readonly = self.get_readonly_fields(request)
+        return [item for item in self.readonly_fields_alts if item[0] in readonly]
+
+    def _non_mutable_fields_replace(self, fields, alts):
+        fields_copy = None
+        for old_field, new_field in alts:
+            if old_field in fields:
+                if not fields_copy:
+                    fields_copy = list(fields)
+                fields_copy[fields_copy.index(old_field)] = new_field
+        return fields_copy or fields
+
+    def replace_readonly_alts_in_fields(self, request, fields):
+        alts = self._get_readonly_fields_alts(request)
+        if not alts:
+            return fields
+        return self._non_mutable_fields_replace(fields, alts)
+
+    def replace_readonly_alts_in_fieldsets(self, request, fieldsets):
+        alts = self._get_readonly_fields_alts(request)
+        if not alts:
+            return fieldsets
+        out = []
+        for name, fset in fieldsets:
+            fields = self._non_mutable_fields_replace(fset["fields"], alts)
+            if "classes" in fset:
+                out.append((name, {"fields": fields, "classes": fset["classes"]}))
+            else:
+                out.append((name, {"fields": fields}))
+        return out

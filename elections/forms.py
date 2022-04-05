@@ -88,7 +88,14 @@ class CandidateForm(forms.ModelForm):
 
         candidates_list = cleaned_data.get("candidates_list")
         nominated_by = cleaned_data.get("nominated_by")
-
         if nominated_by and nominated_by not in candidates_list.parties.all():
             msg = "Navrhující strana či sdružení není součástí kandidátní listiny."
             self.add_error("nominated_by", msg)
+
+        person = cleaned_data.get("person")
+        first_name = cleaned_data.get("first_name")
+        last_name = cleaned_data.get("last_name")
+        if "first_name" in self.fields and not person and not first_name:
+            self.add_error("first_name", "Jméno je třeba vyplnit.")
+        if "last_name" in self.fields and not person and not last_name:
+            self.add_error("last_name", "Příjmení je třeba vyplnit.")

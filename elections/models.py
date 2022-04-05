@@ -1,3 +1,5 @@
+import math
+
 from dateutil.relativedelta import relativedelta
 from django.contrib import admin
 from django.contrib.postgres.lookups import Unaccent
@@ -6,6 +8,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
+from octopus.utils import format_red
 from organization.models import Team
 from people.models import Person
 from people.utils import make_name
@@ -197,7 +200,15 @@ class Candidate(models.Model):
     email = models.EmailField("kontaktní email", null=True, blank=True)
     phone = models.CharField("telefon", max_length=255, null=True, blank=True)
 
-    has_cv = models.BooleanField("životopis", default=False)
+    decision_url = models.URLField(
+        "odkaz na primárky/doplnění",
+        null=True,
+        blank=True,
+        help_text="na vyhlášení výsledku primárních voleb, případně usnesení o doplnění kandidáta",
+    )
+    profile_url = models.URLField("odkaz na veřejný profil", null=True, blank=True)
+    is_decision_ok = models.BooleanField("primárky/doplnění", default=False)
+    has_cv = models.BooleanField("veřejný profil", default=False)
     has_photo = models.BooleanField("fotografie", default=False)
     has_signed_declaration = models.BooleanField("podepsal prohlášení", default=False)
     note = models.TextField(
@@ -242,7 +253,7 @@ class Candidate(models.Model):
 
     @admin.display(description="telefon")
     def person_phone(self):
-        return self.person.phone
+        return self.person.phone or "-"
 
     @admin.display(description="jméno")
     def full_name(self):
@@ -261,4 +272,58 @@ class Candidate(models.Model):
                 self.candidates_list.election.end_date, self.birth_date
             )
             return delta.years
-        return "?"
+        return format_red("?")
+
+    @admin.display(description="status")
+    def status(self):
+        if self.person:
+            return self.person.colored_status()
+        return "-"
+
+    @admin.display(description="pozice")
+    def position(self):
+        if self.number == 1:
+            return "lídr"
+        if self.number > self.candidates_list.elected_num:
+            return "náhradník"
+        if self.number <= math.ceil(self.candidates_list.elected_num / 7) + 1:
+            return "čelo"
+        if self.number <= math.ceil(self.candidates_list.elected_num / 7 * 3):
+            return "3/7"
+        return "ostatní"
+
+    @admin.display(description="odkaz na primárky/doplnění")
+    def decision_url_link(self):
+        if self.decision_url:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                self.decision_url,
+                self.decision_url,
+            )
+        return format_red("?")
+
+    @admin.display(description="odkaz na veřejný profil")
+    def profile_url_link(self):
+        if self.profile_url:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                self.profile_url,
+                self.profile_url,
+            )
+        return format_red("?")
+
+    @admin.display(description="povolání")
+    def occupation_alt(self):
+        return self.occupation or format_red("?")
+
+    @admin.display(description="bydliště")
+    def residence_alt(self):
+        return self.residence or format_red("?")
+
+    @admin.display(description="datum narození")
+    def birth_date_alt(self):
+        return self.birth_date or format_red("?")
+
+    @admin.display(description="úřední pohlaví")
+    def official_sex_alt(self):
+        return self.get_official_sex_display() or format_red("?")
