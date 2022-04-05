@@ -3,7 +3,7 @@ from factory.django import DjangoModelFactory
 
 from organization.tests.factories import TeamFactory
 
-from ..models import Candidate, CandidatesList, Election
+from ..models import Candidate, CandidatesList, Election, ElectionParty
 
 
 class ElectionFactory(DjangoModelFactory):
@@ -12,6 +12,14 @@ class ElectionFactory(DjangoModelFactory):
 
     class Meta:
         model = Election
+
+
+class ElectionPartyFactory(DjangoModelFactory):
+    name = Faker("company")
+    shortcut = Faker("company")
+
+    class Meta:
+        model = ElectionParty
 
 
 class CandidatesListFactory(DjangoModelFactory):
@@ -28,6 +36,8 @@ class CandidatesListFactory(DjangoModelFactory):
 
 class CandidateFactory(DjangoModelFactory):
     candidates_list = SubFactory(CandidatesListFactory)
+    nominated_by = SubFactory(ElectionPartyFactory)
+    affiliation = SubFactory(ElectionPartyFactory)
     number = Sequence(int)
     first_name = Faker("first_name")
     last_name = Faker("first_name")

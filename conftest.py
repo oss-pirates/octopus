@@ -13,6 +13,7 @@ from elections.tests.factories import (
     CandidateFactory,
     CandidatesListFactory,
     ElectionFactory,
+    ElectionPartyFactory,
 )
 from notifications.tests.factories import EmailTemplateFactory, NotificationFactory
 from organization.models import Team
@@ -33,6 +34,7 @@ from users.tests.factories import UserFactory
 register(CandidateFactory)
 register(CandidatesListFactory)
 register(ElectionFactory)
+register(ElectionPartyFactory)
 register(EmailChangeRequestFactory)
 register(EmailTemplateFactory)
 register(GroupFactory)
