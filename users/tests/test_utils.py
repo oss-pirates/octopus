@@ -17,6 +17,11 @@ def team_to(team_factory):
 
 
 @pytest.fixture
+def team_rv(team_factory):
+    return team_factory(type=Team.RV, shortcut_part="RV")
+
+
+@pytest.fixture
 def user_nda(user_factory):
     return user_factory(person__has_nda=True)
 
@@ -63,16 +68,6 @@ def test_reset_user_auth_groups__sets_staff_flag(
     assert user_nda.is_staff
 
 
-def test_reset_user_auth_groups__does_not_have_nda__cleans_staff_flag(
-    user_factory, team_to, team_membership_factory
-):
-    user = user_factory(is_staff=True)
-    team_membership_factory(person=user.person, team=team_to, role=TeamMembership.HEAD)
-    reset_user_auth_groups(user)
-    user.refresh_from_db(fields=["is_staff"])
-    assert not user.is_staff
-
-
 def test_reset_user_auth_groups__has_bound_group(
     user_nda, team_to, team_membership_factory
 ):
@@ -88,35 +83,62 @@ def test_reset_user_auth_groups__has_bound_group(
     assert user_nda.groups.filter(name="Admin TO").exists()
 
 
+def test_reset_user_auth_groups__has_bound_group__missing_nda(
+    user, team_to, team_membership_factory
+):
+    team_membership_factory(person=user.person, team=team_to, role=TeamMembership.HEAD)
+    user.available_groups.clear()
+    user.groups.clear()
+    reset_user_auth_groups(user)
+    assert user.available_groups.count() == 0
+    assert user.groups.count() == 0
+
+
 def test_reset_user_auth_groups__has_multiple_bound_groups(
-    user_nda, team_to, teams_set, team_membership_factory
+    user_nda, team_to, team_rv, team_membership_factory
 ):
     team_membership_factory(
         person=user_nda.person, team=team_to, role=TeamMembership.HEAD
     )
     team_membership_factory(
-        person=user_nda.person, team=teams_set["pks_a"], role=TeamMembership.DEPUTY_3
+        person=user_nda.person, team=team_rv, role=TeamMembership.CF_REPRESENTATIVE
     )
     user_nda.available_groups.clear()
     user_nda.groups.clear()
     reset_user_auth_groups(user_nda)
     assert user_nda.available_groups.count() == 2
     assert user_nda.available_groups.filter(name="Admin TO").exists()
-    assert user_nda.available_groups.filter(name="Člen PKS").exists()
+    assert user_nda.available_groups.filter(name="Člen RV").exists()
     assert user_nda.groups.count() == 1
     assert user_nda.groups.filter(name="Admin TO").exists()
 
 
+def test_reset_user_auth_groups__has_multiple_bound_groups__missing_nda(
+    user, team_to, team_rv, team_membership_factory
+):
+    team_membership_factory(person=user.person, team=team_to, role=TeamMembership.HEAD)
+    team_membership_factory(
+        person=user.person, team=team_rv, role=TeamMembership.CF_REPRESENTATIVE
+    )
+    user.available_groups.clear()
+    user.groups.clear()
+    reset_user_auth_groups(user)
+    assert user.available_groups.count() == 1
+    assert user.available_groups.filter(name="Člen RV").exists()
+    assert user.groups.count() == 1
+    assert user.groups.filter(name="Člen RV").exists()
+
+
 def test_reset_user_auth_groups__ignore_past_membership(
-    user_nda, team_to, teams_set, team_membership_factory
+    user_nda, team_to, team_rv, team_membership_factory
 ):
     team_membership_factory(
         person=user_nda.person, team=team_to, role=TeamMembership.HEAD
     )
     team_membership_factory(
         person=user_nda.person,
-        team=teams_set["pks_a"],
-        role=TeamMembership.HEAD,
+        team=team_rv,
+        role=TeamMembership.CF_REPRESENTATIVE,
         ended_at=fake.past_date(),
     )
     user_nda.available_groups.clear()
@@ -144,22 +166,22 @@ def test_reset_user_auth_groups__sets_available_groups_and_active_group(
 
 
 def test_reset_user_auth_groups__keep_active_group_if_available(
-    user_nda, team_to, teams_set, team_membership_factory
+    user_nda, team_to, team_rv, team_membership_factory
 ):
     team_membership_factory(
         person=user_nda.person, team=team_to, role=TeamMembership.HEAD
     )
     team_membership_factory(
-        person=user_nda.person, team=teams_set["pks_a"], role=TeamMembership.DEPUTY_3
+        person=user_nda.person, team=team_rv, role=TeamMembership.CF_REPRESENTATIVE
     )
-    user_nda.available_groups.set(AuthGroup.objects.filter(name="Člen PKS"))
-    user_nda.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
+    user_nda.available_groups.set(AuthGroup.objects.filter(name="Člen RV"))
+    user_nda.set_active_group(AuthGroup.objects.get(name="Člen RV"))
     reset_user_auth_groups(user_nda)
     assert user_nda.available_groups.count() == 2
     assert user_nda.available_groups.filter(name="Admin TO").exists()
-    assert user_nda.available_groups.filter(name="Člen PKS").exists()
+    assert user_nda.available_groups.filter(name="Člen RV").exists()
     assert user_nda.groups.count() == 1
-    assert user_nda.groups.filter(name="Člen PKS").exists()
+    assert user_nda.groups.filter(name="Člen RV").exists()
 
 
 def test_reset_user_auth_groups__clean_if_no_avaliable_groups(user_nda):

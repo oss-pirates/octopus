@@ -40,13 +40,20 @@ def reset_user_auth_groups(user, request=None):
     }
 
     # zjistíme, které skupiny má mít uživatel přiřazeny
+    missing_nda = False
     available_groups_configs = []
     for group in AUTH_GROUPS.values():
         # kvůli speciální __eq__ metodě nelze použít průnik množin :-(
         for group_role in group.bound_roles:
             for role in roles:
                 if role == group_role:
-                    available_groups_configs.append(group)
+                    if group.requires_nda and not user.person.has_nda:
+                        missing_nda = True
+                        if request:
+                            msg = f"Vaše role „{group.name}“ vyžaduje NDA. Nemáme u vás evidováno, že máte NDA. Pokud si myslíte, že se jedná o omyl, kontaktujte AO."
+                            messages.warning(request, msg)
+                    else:
+                        available_groups_configs.append(group)
                     break
 
     # aktualizujeme dostupné skupiny uživatele (nebo je smažeme)
@@ -65,11 +72,9 @@ def reset_user_auth_groups(user, request=None):
     else:
         user.groups.clear()
 
-        if request:
-            messages.warning(
-                request,
-                "Nejste členem orgánu či týmu s přístupem do Chobotnice. Pokud si myslíte, že se jedná o omyl, kontaktujte AO.",
-            )
+        if not missing_nda and request:
+            msg = "Nejste členem orgánu či týmu s přístupem do Chobotnice. Pokud si myslíte, že se jedná o omyl, kontaktujte AO."
+            messages.warning(request, msg)
 
     # aktualizujeme flag is_staff
     if available_groups and not user.is_staff:
@@ -79,13 +84,3 @@ def reset_user_auth_groups(user, request=None):
     if not available_groups and user.is_staff:
         user.is_staff = False
         user.save()
-
-    if not user.person.has_nda and user.is_staff:
-        user.is_staff = False
-        user.save()
-
-        if request:
-            messages.warning(
-                request,
-                "Nemáme u vás evidováno, že máte NDA. Pokud si myslíte, že se jedná o omyl, kontaktujte AO.",
-            )

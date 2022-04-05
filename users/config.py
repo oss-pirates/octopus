@@ -289,7 +289,14 @@ news_permisions = [
     "delete_news",
 ]
 
-elections_permissions = [
+elections_view_permissions = [
+    "view_election",
+    "view_electionparty",
+    "view_candidate",
+    "view_candidateslist",
+]
+
+elections_edit_permissions = [
     "add_election",
     "add_electionparty",
     "add_candidate",
@@ -376,6 +383,7 @@ class AuthGroupConfig:
     table_column: int
     can_be_limited_by_region: bool = False
     can_be_limited_by_district: bool = False
+    requires_nda: bool = True
 
     def get_fields(self, model):
         return get_fields(MODEL_PERMISSIONS[model], self.table_column)
@@ -496,7 +504,7 @@ AUTH_GROUPS = {
                 + groups_persmissions
                 + email_template_permissions
                 + news_permisions
-                + elections_permissions
+                + elections_edit_permissions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -608,6 +616,20 @@ AUTH_GROUPS = {
             },
             permissions=default_permissions,
             table_column=COL_KK,
+        ),
+        AuthGroupConfig(
+            name="Člen RV",
+            bound_roles={
+                MembershipCondition(
+                    shortcut="RV", role=TeamMembership.CF_REPRESENTATIVE
+                ),
+                MembershipCondition(
+                    shortcut="RV", role=TeamMembership.KF_REPRESENTATIVE
+                ),
+            },
+            permissions=elections_view_permissions + ["change_candidate"],
+            table_column=COL_RV,
+            requires_nda=False,
         ),
     )
 }
