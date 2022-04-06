@@ -2,6 +2,8 @@
 Tests of model people.Person
 """
 
+import random
+
 import pytest
 from django.db.utils import IntegrityError
 from faker import Faker
@@ -675,3 +677,42 @@ def test_is_guest_member__yes(person_factory, teams_set):
 def test_is_guest_member__no(person_factory):
     person = person_factory(guest_team=None)
     assert person.is_guest_member is False
+
+
+def test_update_related_candidates(person, candidate_factory):
+    candidate = candidate_factory(person=person)
+    person.official_first_name = fake.first_name()
+    person.official_last_name = fake.last_name()
+    person.degree_before_name = fake.prefix()
+    person.degree_after_name = fake.suffix()
+    person.birth_date = fake.date_of_birth()
+    person.official_sex = random.choice((Person.MALE, Person.FEMALE))
+    person.save()
+    candidate.refresh_from_db()
+    assert candidate.first_name == person.official_first_name
+    assert candidate.last_name == person.official_last_name
+    assert candidate.degree_before_name == person.degree_before_name
+    assert candidate.degree_after_name == person.degree_after_name
+    assert candidate.birth_date == person.birth_date
+    assert candidate.official_sex == person.official_sex
+
+
+def test_update_related_candidates__is_frozen(
+    person, candidate_factory, candidates_list_factory
+):
+    candidates_list = candidates_list_factory(is_frozen=True)
+    candidate = candidate_factory(person=person, candidates_list=candidates_list)
+    person.official_first_name = fake.first_name()
+    person.official_last_name = fake.last_name()
+    person.degree_before_name = fake.prefix()
+    person.degree_after_name = fake.suffix()
+    person.birth_date = fake.date_of_birth()
+    person.official_sex = random.choice((Person.MALE, Person.FEMALE))
+    person.save()
+    candidate.refresh_from_db()
+    assert candidate.first_name != person.official_first_name
+    assert candidate.last_name != person.official_last_name
+    assert candidate.degree_before_name != person.degree_before_name
+    assert candidate.degree_after_name != person.degree_after_name
+    assert candidate.birth_date != person.birth_date
+    assert candidate.official_sex != person.official_sex
