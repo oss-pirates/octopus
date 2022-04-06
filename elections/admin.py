@@ -102,6 +102,9 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
         gconfig = request.user.get_active_group_config()
         return gconfig.filter_fields(self.model, fields)
 
+    def get_changeform_initial_data(self, request):
+        return {"parties": [ElectionParty.objects.first()]}
+
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):
         return obj.team.full_name()

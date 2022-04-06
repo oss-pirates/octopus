@@ -9,7 +9,6 @@ class CandidatesListForm(forms.ModelForm):
     parties = forms.ModelMultipleChoiceField(
         label="navrhující strany a hnutí",
         queryset=ElectionParty.objects.filter(can_nominate=True),
-        initial=[ElectionParty.objects.first()],
         widget=FilteredSelectMultiple(
             verbose_name="navrhující strany a hnutí", is_stacked=False
         ),
