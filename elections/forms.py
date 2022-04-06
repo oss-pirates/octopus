@@ -1,4 +1,4 @@
-from dal import autocomplete
+from dal import autocomplete, forward
 from django import forms
 from django.contrib.admin.widgets import FilteredSelectMultiple
 
@@ -22,6 +22,7 @@ class CandidatesListForm(forms.ModelForm):
             "team": autocomplete.ModelSelect2(
                 url="admin:regions_and_districts_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
+                forward=(forward.Const(True, "limit_candidates_list_add"),),
             ),
         }
 
@@ -64,6 +65,7 @@ class CandidateForm(forms.ModelForm):
             "candidates_list": autocomplete.ModelSelect2(
                 url="admin:candidates_list_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
+                forward=(forward.Const(True, "limit_candidate_add"),),
             ),
             "person": autocomplete.ModelSelect2(
                 url="admin:members_supporters_autocomplete",
@@ -72,7 +74,7 @@ class CandidateForm(forms.ModelForm):
             "nominated_by": autocomplete.ModelSelect2(
                 url="admin:nominated_by_autocomplete",
                 attrs={"data-minimum-results-for-search": 10, "class": "wide-input"},
-                forward=["candidates_list"],
+                forward=("candidates_list",),
             ),
             "affiliation": autocomplete.ModelSelect2(
                 url="admin:affiliation_autocomplete",
@@ -82,6 +84,14 @@ class CandidateForm(forms.ModelForm):
 
     class Media:
         js = ("admin/js/candidate_form_extra.js",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.id:
+            # Because of forwarding value to nominated_by autocomplete we need
+            # candidates_list in form. So it's disabled instead of readonly.
+            if "candidates_list" in self.fields:
+                self.fields["candidates_list"].disabled = True
 
     def clean(self):
         cleaned_data = super().clean()

@@ -1,5 +1,8 @@
 from dal import autocomplete
+from django.db.models import Q
 from django.utils.html import format_html
+
+from elections.models import CandidatesList
 
 from .models import Group, Team
 
@@ -38,7 +41,24 @@ class TeamHasEditableMembersAutocomplete(TeamWithParentAutocomplete):
 class RegionsAndDistrictsAutocomplete(TeamWithParentAutocomplete):
     def get_queryset(self):
         qs = super().get_queryset()
-        return qs.live().filter(type__in=[Team.KS, Team.MS])
+        qs = qs.live().filter(type__in=[Team.KS, Team.MS])
+
+        if self.forwarded.get("limit_candidates_list_add", False):
+            gconfig = self.request.user.get_active_group_config()
+
+            if gconfig.limit_change_by_region(CandidatesList):
+                ids = [t.id for t in self.request.user.get_active_regions()]
+                qs = qs.filter(Q(id__in=ids) | Q(region_id__in=ids))
+
+            elif gconfig.limit_change_by_region_only(CandidatesList):
+                ids = [t.id for t in self.request.user.get_active_regions()]
+                qs = qs.filter(id__in=ids)
+
+            elif gconfig.limit_change_by_district(CandidatesList):
+                ids = [t.id for t in self.request.user.get_active_districts()]
+                qs = qs.filter(id__in=ids)
+
+        return qs
 
 
 class TeamMembershipRoleAutocomplete(autocomplete.Select2ListView):

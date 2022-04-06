@@ -10,7 +10,7 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
-from elections.models import Candidate, CandidatesList, ElectionParty
+from elections.models import Candidate, CandidatesList, Election, ElectionParty
 from notifications.models import Notification
 from organization.config import MembershipCondition
 from organization.models import Group, GroupMembership, Team, TeamMembership
@@ -187,64 +187,89 @@ payment_row_permissions = {
 
 candidate_row_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
-    "affiliation":                  (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "affiliation":                  (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "age":                          (R,  R,  R,  R,  R,  R,  R,  R,  R),
-    "birth_date":                   (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "birth_date":                   (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "birth_date_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R),
-    "candidates_list":              (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "decision_url":                 (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "candidates_list":              (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "decision_url":                 (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "decision_url_link":            (R,  R,  R,  R,  R,  R,  R,  R,  R),
-    "degree_after_name":            (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "degree_before_name":           (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "email":                        (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "first_name":                   (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "degree_after_name":            (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "degree_before_name":           (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "email":                        (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "first_name":                   (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "full_name":                    (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "has_cv":                       (R,  R,  R,  R,  R,  R,  R,  R,  W),
     "has_photo":                    (R,  R,  R,  R,  R,  R,  R,  R,  W),
-    "has_signed_declaration":       (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "has_signed_declaration":       (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "is_decision_ok":               (R,  R,  R,  R,  R,  R,  R,  R,  W),
-    "last_name":                    (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "nominated_by":                 (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "note":                         (R,  R,  W,  R,  R,  R,  R,  R,  W),
-    "number":                       (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "occupation":                   (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "official_sex":                 (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "last_name":                    (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "nominated_by":                 (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "note":                         (R,  R,  W,  R,  R,  W,  W,  W,  W),
+    "number":                       (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "occupation":                   (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "occupation_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "official_sex":                 (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "official_sex_alt":             (R,  R,  R,  R,  R,  R,  R,  R,  R),
-    "person":                       (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "person":                       (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "person_email":                 (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "person_phone":                 (R,  R,  R,  R,  R,  R,  R,  R,  R),
-    "phone":                        (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "phone":                        (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "position":                     (R,  R,  R,  R,  R,  R,  R,  R,  R),
-    "profile_url":                  (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "profile_url":                  (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "profile_url_link":             (R,  R,  R,  R,  R,  R,  R,  R,  R),
-    "residence":                    (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "status":                       (R,  R,  R,  R,  R,  R,  R,  R,  R),
-    "occupation_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "residence":                    (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "residence_alt":                (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "status":                       (R,  R,  R,  R,  R,  R,  R,  R,  R),
+}
+
+candidates_list_row_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
+    "candidates_count":             (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "elected_num":                  (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "election":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "is_frozen":                    (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "parties":                      (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "substitutes_num":              (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "team":                         (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "team_name":                    (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "title":                        (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "type":                         (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "type_short":                   (R,  R,  R,  R,  R,  R,  R,  R,  R),
+}
+
+election_row_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
+    "end_date":                     (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "start_date":                   (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "type":                         (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "year":                         (R,  R,  W,  R,  R,  R,  R,  R,  R),
 }
 
 election_party_row_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "can_affiliate":                (R,  R,  W,  R,  R,  R,  R,  R,  R),
     "can_nominate":                 (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "name":                         (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "name":                         (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "order":                        (_,  R,  W,  _,  _,  _,  _,  _,  _),
-    "shortcut":                     (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "shortcut":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
 }
 
 # fmt: on
 
 MODEL_PERMISSIONS = {
-    Person: person_row_permissions,
+    Candidate: candidate_row_permissions,
+    CandidatesList: candidates_list_row_permissions,
+    Election: election_row_permissions,
+    ElectionParty: election_party_row_permissions,
     MemberProxy: person_row_permissions,
     MembershipApplication: membership_application_row_persmissions,
-    SupporterProxy: person_row_permissions,
-    PersonEvent: person_event_row_persmissions,
     PaperApplication: paper_application_row_persmissions,
     Payment: payment_row_permissions,
-    Candidate: candidate_row_permissions,
-    ElectionParty: election_party_row_permissions,
+    Person: person_row_permissions,
+    PersonEvent: person_event_row_persmissions,
+    SupporterProxy: person_row_permissions,
 }
 
 ###############################################################################
@@ -316,8 +341,8 @@ DA = "district_all"
 
 MODEL_VIEW_RESTRICTIONS = {
     # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
-    CandidatesList:                 (A,  A,  A,  A,  A,  A,  A,  A,  A),
     Candidate:                      (A,  A,  A,  A,  A,  A,  A,  A,  A),
+    CandidatesList:                 (A,  A,  A,  A,  A,  A,  A,  A,  A),
     Group:                          (A,  A,  A,  A,  A,  A,  A,  A,  _),
     GroupMembership:                (A,  A,  A,  A,  A,  A,  A,  A,  _),
     MembershipApplication:          (A,  A,  A,  A,  A,  A,  RA, RA, _),
@@ -338,6 +363,8 @@ MODEL_VIEW_RESTRICTIONS[PersonEventSyncProxy] = MODEL_VIEW_RESTRICTIONS[PersonEv
 
 MODEL_CHANGE_RESTRICTIONS = {
     # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
+    Candidate:                      (_,  _,  A,  _,  _,  RA, RA, DA, A),
+    CandidatesList:                 (_,  _,  A,  _,  _,  RA, RA, DA, A),
     MembershipApplication:          (_,  _,  A,  _,  _,  RA, RO, DA, _),
 }
 

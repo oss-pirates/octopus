@@ -15,6 +15,7 @@ from octopus.utils import (
     format_red,
 )
 from people.search import person_search
+from users.config import ModelPermissionsMixin
 
 from .filters import (
     CandidateDistrictListFilter,
@@ -28,7 +29,7 @@ from .models import Candidate, CandidatesList, Election, ElectionParty
 
 
 @admin.register(Election)
-class ElectionAdmin(SimpleHistoryAdmin):
+class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
     actions = None
     preserve_filters = True
 
@@ -39,7 +40,7 @@ class ElectionAdmin(SimpleHistoryAdmin):
 
 
 @admin.register(CandidatesList)
-class CandidatesListAdmin(SimpleHistoryAdmin):
+class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
     change_form_template = "admin/candidate_list_change_form.html"
     form = CandidatesListForm
 
@@ -69,25 +70,37 @@ class CandidatesListAdmin(SimpleHistoryAdmin):
         CandidateListDistrictListFilter,
     )
 
-    fields = (
-        "title",
-        "election",
-        "type",
-        "team",
-        "elected_num",
-        "substitutes_num",
-        "candidates_count",
-        "is_frozen",
-        "parties",
-    )
-
-    readonly_fields = ["candidates_count"]
-
     search_fields = ["title"]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.annotate(candidates_count=Count("candidate"))
+
+    def get_fields(self, request, obj=None):
+        if obj:
+            fields = (
+                "title",
+                "election",
+                "type",
+                "team",
+                "elected_num",
+                "substitutes_num",
+                "candidates_count",
+                "is_frozen",
+                "parties",
+            )
+        else:
+            fields = (
+                "title",
+                "election",
+                "type",
+                "team",
+                "elected_num",
+                "substitutes_num",
+                "parties",
+            )
+        gconfig = request.user.get_active_group_config()
+        return gconfig.filter_fields(self.model, fields)
 
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):
@@ -105,7 +118,9 @@ class CandidatesListAdmin(SimpleHistoryAdmin):
 
 
 @admin.register(Candidate)
-class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ReadonlyAltFieldsMixin):
+class CandidateAdmin(
+    ModelPermissionsMixin, SimpleHistoryAdmin, PersonExtrasMixin, ReadonlyAltFieldsMixin
+):
     form = CandidateForm
 
     actions = None
@@ -281,21 +296,21 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ReadonlyAltFieldsMix
         return self.replace_readonly_alts_in_fieldsets(request, fieldsets)
 
     def get_readonly_fields(self, request, obj=None):
-        gconfig = request.user.get_active_group_config()
-        fields = gconfig.get_readonly_fields(self.model)
-        if obj:
-            fields |= {"candidates_list", "nominated_by", "affiliation"}
-            if obj.person:
-                fields |= {
-                    "person_link",
-                    "first_name",
-                    "last_name",
-                    "degree_before_name",
-                    "degree_after_name",
-                    "birth_date",
-                    "official_sex",
-                }
+        fields = super().get_readonly_fields(request, obj)
+        if obj and obj.person:
+            fields |= {
+                "person_link",
+                "first_name",
+                "last_name",
+                "degree_before_name",
+                "degree_after_name",
+                "birth_date",
+                "official_sex",
+            }
         return fields
+
+    def get_team_for_restrictions(self, obj):
+        return obj.candidates_list.team
 
     @admin.display(description="")
     def candidates_list_search_icon(self, obj):
@@ -317,7 +332,7 @@ class CandidateAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ReadonlyAltFieldsMix
 
 
 @admin.register(ElectionParty)
-class ElectionPartyAdmin(admin.ModelAdmin):
+class ElectionPartyAdmin(ModelPermissionsMixin, admin.ModelAdmin):
     actions = None
     preserve_filters = True
 
@@ -329,7 +344,3 @@ class ElectionPartyAdmin(admin.ModelAdmin):
         fields = super().get_fields(request, obj)
         gconfig = request.user.get_active_group_config()
         return gconfig.filter_fields(self.model, fields)
-
-    def get_readonly_fields(self, request, obj=None):
-        gconfig = request.user.get_active_group_config()
-        return gconfig.get_readonly_fields(self.model)
