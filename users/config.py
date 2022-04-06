@@ -685,10 +685,14 @@ class ModelPermissionsMixin:
         return self.has_view_permission(request)
 
     def has_view_permission(self, request, obj=None):
+        if request.user.is_anonymous:
+            return False
         gconfig = request.user.get_active_group_config()
         return bool(gconfig.get_fields(self.model))
 
     def has_change_permission(self, request, obj=None):
+        if request.user.is_anonymous:
+            return False
         gconfig = request.user.get_active_group_config()
         can_change = bool(gconfig.get_editable_fields(self.model))
 
