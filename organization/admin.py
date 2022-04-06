@@ -278,6 +278,11 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
     def get_changeform_initial_data(self, request):
         return {"started_at": date.today()}
 
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.team.type_config.auto_members:
+            return False
+        return super().has_delete_permission(request, obj)
+
     @admin.display(description="detail")
     def detail_link(self, obj):
         return "detail"
@@ -412,6 +417,11 @@ class GroupMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMixin
         # save request for building filtering urls
         self.request = request
         return super().get_queryset(request)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.is_auto:
+            return False
+        return super().has_delete_permission(request, obj)
 
     @admin.display(description="detail")
     def detail_link(self, obj):
