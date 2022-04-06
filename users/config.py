@@ -272,10 +272,6 @@ default_permissions = [
     "view_group",
     "view_groupmembership",
     "view_groupmembershiplog",
-    "view_election",
-    "view_electionparty",
-    "view_candidate",
-    "view_candidateslist",
 ]
 
 teams_persmissions = [
@@ -301,23 +297,12 @@ news_permisions = [
     "delete_news",
 ]
 
-elections_view_permissions = [
-    "view_election",
-    "view_electionparty",
-    "view_candidate",
-    "view_candidateslist",
-]
-
-elections_edit_permissions = [
-    "add_election",
+elections_permissions = [
     "add_electionparty",
     "add_candidate",
     "add_candidateslist",
-    "change_election",
-    "change_electionparty",
-    "change_candidate",
-    "change_candidateslist",
 ]
+
 
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
@@ -374,6 +359,10 @@ def get_fields(table, column):
     return {k for k, v in table.items() if v[column] in (R, W)}
 
 
+def get_editable_fields(table, column):
+    return {k for k, v in table.items() if v[column] == W}
+
+
 def get_readonly_fields(table, column):
     return {k for k, v in table.items() if v[column] == R}
 
@@ -399,6 +388,9 @@ class AuthGroupConfig:
 
     def get_fields(self, model):
         return get_fields(MODEL_PERMISSIONS[model], self.table_column)
+
+    def get_editable_fields(self, model):
+        return get_editable_fields(MODEL_PERMISSIONS[model], self.table_column)
 
     def get_readonly_fields(self, model):
         return get_readonly_fields(MODEL_PERMISSIONS[model], self.table_column)
@@ -516,7 +508,7 @@ AUTH_GROUPS = {
                 + groups_persmissions
                 + email_template_permissions
                 + news_permisions
-                + elections_edit_permissions
+                + elections_permissions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -534,6 +526,7 @@ AUTH_GROUPS = {
                     "change_payment",
                     "can_pair_payments",
                     "approve_display_name",
+                    "add_election",
                 ]
             ),
             table_column=COL_AO,
@@ -566,11 +559,14 @@ AUTH_GROUPS = {
             bound_roles={
                 MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)
             },
-            permissions=default_permissions
-            + [
-                "add_paperapplication",
-                "change_membershipapplication",
-            ],
+            permissions=(
+                default_permissions
+                + elections_permissions
+                + [
+                    "add_paperapplication",
+                    "change_membershipapplication",
+                ]
+            ),
             table_column=COL_KOKS,
             can_be_limited_by_region=True,
         ),
@@ -585,6 +581,7 @@ AUTH_GROUPS = {
             },
             permissions=(
                 default_permissions
+                + elections_permissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -607,6 +604,7 @@ AUTH_GROUPS = {
             },
             permissions=(
                 default_permissions
+                + elections_permissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -639,9 +637,52 @@ AUTH_GROUPS = {
                     shortcut="RV", role=TeamMembership.KF_REPRESENTATIVE
                 ),
             },
-            permissions=elections_view_permissions + ["change_candidate"],
+            permissions=[],
             table_column=COL_RV,
             requires_nda=False,
         ),
     )
 }
+
+
+class ModelPermissionsMixin:
+    """
+    Mixin for permissions based on rows. Must be used as first parent class
+    before ModelAdmin.
+    """
+
+    def get_team_for_restrictions(self, obj):
+        return obj.team
+
+    def has_module_permission(self, request):
+        return self.has_view_permission(request)
+
+    def has_view_permission(self, request, obj=None):
+        gconfig = request.user.get_active_group_config()
+        return bool(gconfig.get_fields(self.model))
+
+    def has_change_permission(self, request, obj=None):
+        gconfig = request.user.get_active_group_config()
+        can_change = bool(gconfig.get_editable_fields(self.model))
+
+        if can_change and obj and self.model in MODEL_CHANGE_RESTRICTIONS:
+
+            team = self.get_team_for_restrictions(obj)
+
+            if gconfig.limit_change_by_region(self.model):
+                regions = request.user.get_active_regions()
+                return team in regions or team.region in regions
+
+            if gconfig.limit_change_by_region_only(self.model):
+                regions = request.user.get_active_regions()
+                return team in regions
+
+            if gconfig.limit_change_by_district(self.model):
+                districts = request.user.get_active_districts()
+                return team in districts
+
+        return can_change
+
+    def get_readonly_fields(self, request, obj=None):
+        gconfig = request.user.get_active_group_config()
+        return gconfig.get_readonly_fields(self.model)
