@@ -70,7 +70,7 @@
     <p>Můžete zde zažádat o ověření totožnosti nebo podat žádost stát se registrovaným příznivcem či členem Pirátů.</p>
     <p>Dále zde můžete spravovat své osobní informace, kontaktní údaje, veřejné profily, a další...</p>
 
-    <p class="py-8"><a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}"><span class="btn__body">Přihlásit se Pirátskou identitou</span></a></p>
+    <p class="py-8"><a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}"><span class="btn__body">Přihlásit se Pirátskou identitou</span></a></p>
 
     <p>Pokud nemáte Pirátskou identitu, můžete si ji registrovat na <a href="https://auth.pirati.cz">auth.pirati.cz</a> Umožní vám přihlášení do různých Pirátských systémů.</p>
   {% endif %}

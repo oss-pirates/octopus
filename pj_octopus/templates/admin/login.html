@@ -41,7 +41,7 @@
 {% endif %}
 
 <p style="text-align: center; padding-top: 10px;">
-  <a class="button" style="padding: 10px 15px;" href="{% url 'oidc_authentication_init' %}">
+<a class="button" style="padding: 10px 15px;" href="{% url 'oidc_authentication_init' %}?next={{ request.GET.next }}">
     Přihlásit se Pirátskou identitou
   </a>
 </p>
