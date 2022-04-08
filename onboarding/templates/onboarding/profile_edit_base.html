@@ -39,7 +39,6 @@
   <div class="my-4">
     {% include "onboarding/_form_field_markdown.html" with field=form.text_short %}
     {% include "onboarding/_form_field_markdown.html" with field=form.text_long %}
-    {% include "onboarding/_form_field_markdown.html" with field=form.text_why %}
   </div>
 
   <h2 class="head-alt-sm mt-10 mb-4">fotografie</h2>
@@ -61,17 +60,6 @@
       {% include "onboarding/_form_field.html" with field=form.facebook_url %}
       {% include "onboarding/_form_field.html" with field=form.twitter_url %}
       {% include "onboarding/_form_field.html" with field=form.instagram_url %}
-    </div>
-  </div>
-
-  <h2 class="head-alt-sm mt-10 mb-4">adresa kanceláře</h2>
-  <div class="flex flex-col">
-    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
-      {% include "onboarding/_form_field.html" with field=form.office_name %}
-      {% include "onboarding/_form_field.html" with field=form.office_street %}
-      {% include "onboarding/_form_field_half.html" with field=form.office_zip %}
-      {% include "onboarding/_form_field_half.html" with field=form.office_city %}
-      {% include "onboarding/_form_field_half.html" with field=form.office_country %}
     </div>
   </div>
 

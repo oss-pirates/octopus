@@ -61,21 +61,8 @@
             <td><a href="{{ object.instagram_url }}">{{ object.instagram_url }}</a></td>
           </tr>
         {% endif %}
-        {% if object.office %}
-          <tr>
-            <td>Kancelář</td>
-            <td>{{ object.office|linebreaks }}</td>
-          </tr>
-        {% endif %}
       </tbody>
     </table>
-  </div>
-{% endif %}
-
-{% if object.text_why %}
-  <h2 class="head-alt-sm mt-12 mb-4">kam kandiduji a proč</h2>
-  <div class="content-block">
-    <p class="mb-12">{{ object.text_why|markdown }}</p>
   </div>
 {% endif %}
 

@@ -168,7 +168,6 @@ class ProfileForm(forms.ModelForm):
         fields = [
             "kind",
             "text_short",
-            "text_why",
             "text_long",
             "email",
             "phone",
@@ -176,15 +175,9 @@ class ProfileForm(forms.ModelForm):
             "twitter_url",
             "instagram_url",
             "photo",
-            "office_name",
-            "office_street",
-            "office_city",
-            "office_zip",
-            "office_country",
         ]
         widgets = {
             "text_short": MarkdownxFormField(),
-            "text_why": MarkdownxFormField(),
             "text_long": MarkdownxFormField(),
             "photo": PhotoInput(),
         }
