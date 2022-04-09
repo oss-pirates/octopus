@@ -3,6 +3,7 @@ from urllib.parse import urljoin
 from django.conf import settings
 from django.db import models
 from markdownx.models import MarkdownxField
+from simple_history.models import HistoricalRecords
 
 from people.models import Person
 
@@ -53,6 +54,8 @@ class Profile(models.Model):
     )
 
     objects = ProfileQuerySet.as_manager()
+
+    history = HistoricalRecords()
 
     class Meta:
         constraints = [
