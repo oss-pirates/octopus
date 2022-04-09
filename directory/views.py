@@ -131,7 +131,7 @@ class PersonDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["profiles"] = self.object.profile_set.all()
+        context["profiles"] = self.object.profile_set.live()
         return context
 
     def get(self, request, *args, **kwargs):
@@ -153,10 +153,17 @@ class ProfileDetailView(DetailView):
             or self.object.facebook_url
             or self.object.twitter_url
             or self.object.instagram_url
-            or self.object.office
             or self.object.person.has_pseudonym
         )
         return context
+
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        if self.object.is_deleted:
+            return redirect(
+                reverse("directory:person_detail", kwargs={"pk": self.object.person.pk})
+            )
+        return response
 
 
 class SearchView(TemplateView):

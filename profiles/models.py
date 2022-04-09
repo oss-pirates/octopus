@@ -6,6 +6,7 @@ from markdownx.models import MarkdownxField
 
 from people.models import Person
 
+from .managers import ProfileQuerySet
 from .utils import profile_photo_path
 
 
@@ -30,6 +31,7 @@ class Profile(models.Model):
     kind = models.CharField(
         "druh profilu", max_length=16, choices=KIND_CHOICES, default=PERSONAL
     )
+    is_deleted = models.BooleanField("smazaný", default=False)
 
     lide_db_id = models.IntegerField(
         "ID v databázi Lidé", unique=True, null=True, blank=True
@@ -50,8 +52,28 @@ class Profile(models.Model):
         help_text="maximální velikost 2MB",
     )
 
+    objects = ProfileQuerySet.as_manager()
+
     class Meta:
-        unique_together = (("person", "kind"),)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["person", "kind"],
+                condition=models.Q(is_deleted=False),
+                name="unique_live_profiles",
+            )
+        ]
 
     def directory_url(self):
         return urljoin(settings.DIRECTORY_URL, f"profil/{self.pk}/")
+
+    def soft_delete(self):
+        self.is_deleted = True
+        self.email = None
+        self.phone = None
+        self.facebook_url = None
+        self.twitter_url = None
+        self.instagram_url = None
+        self.text_short = None
+        self.text_long = None
+        self.photo.delete()
+        self.save()

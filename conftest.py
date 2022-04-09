@@ -29,6 +29,7 @@ from people.tests.factories import (
     PersonEventFactory,
     PersonFactory,
 )
+from profiles.tests.factories import ProfileFactory
 from users.tests.factories import UserFactory
 
 register(CandidateFactory)
@@ -44,6 +45,7 @@ register(NotificationFactory)
 register(PaymentFactory)
 register(PersonEventFactory)
 register(PersonFactory)
+register(ProfileFactory)
 register(SupporterApplicationFactory)
 register(TeamFactory)
 register(TeamMembershipFactory)

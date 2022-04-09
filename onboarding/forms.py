@@ -189,6 +189,12 @@ class ProfileForm(forms.ModelForm):
             self.fields["kind"].choices = kind_choices
 
 
+class ProfileDeleteForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["id"]
+
+
 class MembershipForm(forms.ModelForm):
     class Meta:
         model = Person

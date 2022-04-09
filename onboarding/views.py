@@ -10,8 +10,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import TemplateView
-from django.views.generic.edit import CreateView, DeleteView, UpdateView
+from django.views.generic import FormView, TemplateView
+from django.views.generic.detail import SingleObjectMixin
+from django.views.generic.edit import CreateView, UpdateView
 from django_weasyprint import WeasyTemplateResponseMixin
 
 from applications.models import (
@@ -32,6 +33,7 @@ from .forms import (
     MembershipApplicationForm,
     MembershipForm,
     PersonalDetailsForm,
+    ProfileDeleteForm,
     ProfileForm,
 )
 
@@ -387,7 +389,7 @@ class ProfilesView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        profiles = self.request.user.person.profile_set.all()
+        profiles = self.request.user.person.profile_set.live()
         context["profiles"] = profiles
         context["can_add_profile"] = profiles.count() < 4
         return context
@@ -399,7 +401,7 @@ class ProfileCreateView(LoginRequiredMixin, CreateView):
     form_class = ProfileForm
 
     def get(self, request, *args, **kwargs):
-        if self.request.user.person.profile_set.count() >= 4:
+        if self.request.user.person.profile_set.live().count() >= 4:
             return redirect("onboarding:profiles")
         return super().get(request, *args, **kwargs)
 
@@ -408,7 +410,9 @@ class ProfileCreateView(LoginRequiredMixin, CreateView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        used_kinds = self.request.user.person.profile_set.values_list("kind", flat=True)
+        used_kinds = self.request.user.person.profile_set.live().values_list(
+            "kind", flat=True
+        )
         kwargs["kind_choices"] = [
             ch for ch in Profile.KIND_CHOICES if ch[0] not in used_kinds
         ]
@@ -440,9 +444,11 @@ class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        used_kinds = self.request.user.person.profile_set.exclude(
-            id=self.object.id
-        ).values_list("kind", flat=True)
+        used_kinds = (
+            self.request.user.person.profile_set.live()
+            .exclude(id=self.object.id)
+            .values_list("kind", flat=True)
+        )
         kwargs["kind_choices"] = [
             ch for ch in Profile.KIND_CHOICES if ch[0] not in used_kinds
         ]
@@ -460,16 +466,19 @@ class ProfileUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
         return result
 
 
-class ProfileDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+class ProfileDeleteView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     template_name = "onboarding/profile_delete.html"
     model = Profile
+    form_class = ProfileDeleteForm
     success_url = reverse_lazy("onboarding:profiles")
 
     def test_func(self):
         return self.request.user.person == self.get_object().person
 
-    def delete(self, *args, **kwargs):
-        result = super().delete(*args, **kwargs)
+    def form_valid(self, form):
+        result = super().form_valid(form)
+        profile = self.get_object()
+        profile.soft_delete()
         messages.success(self.request, "Profil byl smazán.")
         return result
 
