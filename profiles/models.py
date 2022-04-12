@@ -35,7 +35,7 @@ class Profile(models.Model):
         (PARLIMENTARY, "poslanecký"),
     )
 
-    person = models.ForeignKey(Person, on_delete=models.CASCADE)
+    person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.CASCADE)
     kind = models.CharField(
         "druh profilu",
         max_length=16,

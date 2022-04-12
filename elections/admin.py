@@ -296,7 +296,7 @@ class CandidateAdmin(
             ("poznámka", {"fields": ("note",)}),
         ]
 
-        return self.replace_readonly_alts_in_fieldsets(request, fieldsets)
+        return self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
 
     def get_readonly_fields(self, request, obj=None):
         fields = super().get_readonly_fields(request, obj)

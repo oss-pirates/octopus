@@ -203,8 +203,19 @@ class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
 class PersonWithTeamAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Person.objects.all().select_related("home_team__region")
+
+        if self.forwarded.get("limit_people", False):
+            gconfig = self.request.user.get_active_group_config()
+
+            if gconfig.limit_view_by_region(Person):
+                qs = qs.filter(region__in=self.request.user.get_active_regions())
+
+            if gconfig.limit_view_by_district(Person):
+                qs = qs.filter(district__in=self.request.user.get_active_districts())
+
         if self.q:
             qs = qs.search(self.q)
+
         return qs
 
     def get_result_label(self, item):

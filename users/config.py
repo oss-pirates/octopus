@@ -263,8 +263,8 @@ profile_row_permissions = {
     "email":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "facebook_url":                 (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "instagram_url":                (R,  R,  W,  _,  R,  W,  W,  W,  _),
-    "kind":                         (R,  R,  R,  _,  R,  R,  R,  R,  _),
-    "person":                       (R,  R,  R,  _,  R,  R,  R,  R,  _),
+    "kind":                         (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "person":                       (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "person_link":                  (R,  R,  R,  _,  R,  R,  R,  R,  _),
     "phone":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "photo":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
@@ -346,6 +346,11 @@ elections_permissions = [
     "add_candidateslist",
 ]
 
+profiles_permisions = [
+    "add_profile",
+    "delete_profile",
+]
+
 
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
@@ -369,7 +374,7 @@ MODEL_VIEW_RESTRICTIONS = {
     Payment:                        (A,  A,  A,  A,  A,  A,  A,  A,  _),
     Person:                         (A,  A,  A,  A,  A,  A,  RA, DA, _),
     PersonEvent:                    (A,  A,  A,  A,  A,  A,  RA, DA, _),
-    Profile:                        (A,  A,  A,  _,  A,  RA, RA, DA, _),
+    Profile:                        (A,  A,  A,  _,  A,  A,  RA, DA, _),
     SupporterApplication:           (A,  A,  A,  A,  A,  A,  RA, RA, _),
     Team:                           (A,  A,  A,  A,  A,  A,  A,  A,  _),
     TeamMembership:                 (A,  A,  A,  A,  A,  A,  A,  A,  _),
@@ -555,6 +560,7 @@ AUTH_GROUPS = {
                 + email_template_permissions
                 + news_permisions
                 + elections_permissions
+                + profiles_permisions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -573,7 +579,6 @@ AUTH_GROUPS = {
                     "can_pair_payments",
                     "approve_display_name",
                     "add_election",
-                    "delete_profile",
                 ]
             ),
             table_column=COL_AO,
@@ -609,6 +614,7 @@ AUTH_GROUPS = {
             permissions=(
                 default_permissions
                 + elections_permissions
+                + profiles_permisions
                 + [
                     "add_paperapplication",
                     "change_membershipapplication",
@@ -629,6 +635,7 @@ AUTH_GROUPS = {
             permissions=(
                 default_permissions
                 + elections_permissions
+                + profiles_permisions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -652,6 +659,7 @@ AUTH_GROUPS = {
             permissions=(
                 default_permissions
                 + elections_permissions
+                + profiles_permisions
                 + [
                     "process_verification",
                     "process_supporter",

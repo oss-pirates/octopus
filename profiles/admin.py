@@ -70,11 +70,18 @@ class ProfileAdmin(
             qs = qs.filter(person__district__in=request.user.get_active_districts())
         return qs
 
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if obj:
+            fields |= {"kind", "person"}
+        return fields
+
     def get_fields(self, request, obj=None):
         fields = super().get_fields(request, obj)
         gconfig = request.user.get_active_group_config()
-        fields = gconfig.filter_fields(self.model, fields)
-        return self.replace_readonly_alts_in_fields(request, fields)
+        restricted_fields = ["directory_url_link"] if not obj else None
+        fields = gconfig.filter_fields(self.model, fields, restricted_fields)
+        return self.replace_readonly_alts_in_fields(request, fields, obj)
 
     def delete_model(self, request, obj):
         obj.soft_delete()

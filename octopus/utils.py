@@ -159,8 +159,8 @@ class ReadonlyAltFieldsMixin:
     is set on ModelAdmin.
     """
 
-    def _get_readonly_fields_alts(self, request):
-        readonly = self.get_readonly_fields(request)
+    def _get_readonly_fields_alts(self, request, obj):
+        readonly = self.get_readonly_fields(request, obj)
         return [item for item in self.readonly_fields_alts if item[0] in readonly]
 
     def _non_mutable_fields_replace(self, fields, alts):
@@ -172,14 +172,14 @@ class ReadonlyAltFieldsMixin:
                 fields_copy[fields_copy.index(old_field)] = new_field
         return fields_copy or fields
 
-    def replace_readonly_alts_in_fields(self, request, fields):
-        alts = self._get_readonly_fields_alts(request)
+    def replace_readonly_alts_in_fields(self, request, fields, obj):
+        alts = self._get_readonly_fields_alts(request, obj)
         if not alts:
             return fields
         return self._non_mutable_fields_replace(fields, alts)
 
-    def replace_readonly_alts_in_fieldsets(self, request, fieldsets):
-        alts = self._get_readonly_fields_alts(request)
+    def replace_readonly_alts_in_fieldsets(self, request, fieldsets, obj):
+        alts = self._get_readonly_fields_alts(request, obj)
         if not alts:
             return fieldsets
         out = []
