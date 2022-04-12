@@ -84,14 +84,17 @@
   </table>
 </div>
 
-{% if profiles %}
-  <div class="content-block">
-    <h2 class="head-alt-sm mt-8">medailonky</h2>
-    <ul>
-      {% for profile in profiles %}
-        <li><a href="{% url "directory:profile_detail" pk=profile.pk %}">{{ profile.get_kind_display }}</a></li>
-      {% endfor %}
-    </ul>
+{% if political_profile %}
+  <h2 class="head-alt-sm my-10 mb-4">Politický medailonek</h2>
+  <div class="mb-16">
+    {% include "directory/profile_card.html" with profile=political_profile %}
+  </div>
+{% endif %}
+
+{% if pirate_profile %}
+  <h2 class="head-alt-sm mt-10 mb-4">Pirátský medailonek</h2>
+  <div class="mb-16">
+    {% include "directory/profile_card.html" with profile=pirate_profile %}
   </div>
 {% endif %}
 

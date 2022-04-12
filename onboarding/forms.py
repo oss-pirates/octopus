@@ -187,7 +187,9 @@ class ProfileForm(forms.ModelForm):
     def __init__(self, *args, initial_kind=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["photo"].validators += [photo_size_validator]
-        self.fields["text_short"].validators += [MaxLengthValidator(400)]
+        self.fields["text_short"].validators += [
+            MaxLengthValidator(Profile.TEXT_SHORT_MAX_LENGTH)
+        ]
         if initial_kind:
             self.initial["kind"] = initial_kind
 

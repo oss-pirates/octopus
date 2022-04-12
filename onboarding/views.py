@@ -500,6 +500,23 @@ class ProfileDeleteView(LoginRequiredMixin, UpdateView):
         return result
 
 
+class ProfileTransferView(LoginRequiredMixin, View):
+    def get(self, request, kind, new_kind, *args, **kwargs):
+        if kind not in [Profile.PARLIMENTARY, Profile.PERSONAL, Profile.REPRESENTATIVE]:
+            return redirect("onboarding:profiles")
+        if new_kind not in [Profile.POLITICAL, Profile.PIRATE]:
+            return redirect("onboarding:profiles")
+        if self.request.user.person.profile_set.live().filter(kind=new_kind).exists():
+            return redirect("onboarding:profiles")
+
+        profile = self.request.user.person.profile_set.live().filter(kind=kind).first()
+        if profile:
+            profile.kind = new_kind
+            profile.save()
+
+        return redirect("onboarding:profiles")
+
+
 class MembershipView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     template_name = "onboarding/membership.html"
     model = Person

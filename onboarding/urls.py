@@ -32,6 +32,11 @@ urlpatterns = [
         views.ProfileDeleteView.as_view(),
         name="profile_delete",
     ),
+    path(
+        "profily/<str:kind>/to/<str:new_kind>/",
+        views.ProfileTransferView.as_view(),
+        name="profile_transfer",
+    ),
     path("zadosti/", views.ApplicationsView.as_view(), name="applications"),
     path(
         "zadosti/prihlaska/",

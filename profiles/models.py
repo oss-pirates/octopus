@@ -16,6 +16,8 @@ class Profile(models.Model):
     Model reprezentující veřejný medailonek osoby.
     """
 
+    TEXT_SHORT_MAX_LENGTH = 400
+
     POLITICAL = "political"
     PIRATE = "pirate"
     PERSONAL = "personal"

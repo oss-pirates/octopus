@@ -72,14 +72,19 @@
     <p>
       <ul>
         {% for profile in old_profiles %}
-          <li><b>{{ profile.get_kind_display }}</b> - <a href="{% url "onboarding:profile_delete" kind=profile.kind %}">smazat</a> - <a href="{{ profile.directory_url }}">veřejná adresa</a></li>
+          <li><b>{{ profile.get_kind_display }}</b>
+            {% if not political_profile %}
+              - <a href="{% url "onboarding:profile_transfer" kind=profile.kind new_kind="political" %}">převést na politický</a>
+            {% endif %}
+            {% if not pirate_profile %}
+              - <a href="{% url "onboarding:profile_transfer" kind=profile.kind new_kind="pirate" %}">převést na pirátský</a>
+            {% endif %}
+            - <a href="{% url "onboarding:profile_delete" kind=profile.kind %}">smazat</a>
+            - <a href="{{ profile.directory_url }}">veřejná adresa</a>
+          </li>
         {% endfor %}
       </ul>
     </p>
-  {% endif %}
-
-  {% if can_add_profile %}
-    <p><a href="{% url "onboarding:profile_create" %}">vytvořit nový profil</a></p>
   {% endif %}
 
 </div>

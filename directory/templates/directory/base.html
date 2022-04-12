@@ -19,7 +19,7 @@
     .head-alt-md, .head-alt-lg {
       line-height: 1.25;
     }
-    .content-block a, .table a {
+    .content-block a, .table a, .fake-link {
       color: #004958;
       text-decoration: underline;
     }
@@ -43,6 +43,13 @@
     }
     .table--condensed td, .table--condensed th {
       padding: 0.5rem;
+    }
+    .card a.card__body {
+      text-decoration: none !important;
+      color: inherit;
+    }
+    .card a.card__body:hover {
+      background-color: #fff7bf !important;
     }
   </style>
 
