@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.humanize",
     "django.contrib.postgres",
+    "django.forms",
     "django_extensions",
     "simple_history",
     "admin_interface",
@@ -147,6 +148,8 @@ TEMPLATES = [
         },
     },
 ]
+
+FORM_RENDERER = "django.forms.renderers.TemplatesSetting"
 
 # SECURITY
 # ------------------------------------------------------------------------------
@@ -267,6 +270,7 @@ OCTOPUS_APPS_ORDER = [
     "applications",
     "payments",
     "notifications",
+    "profiles",
     "elections",
     "octopus",
 ]

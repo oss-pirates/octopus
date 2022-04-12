@@ -1,18 +1,11 @@
 from django import forms
-from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator
 from markdownx.fields import MarkdownxWidget
 
 from organization.models import Team
 from people.models import Person
+from profiles.forms import photo_size_validator
 from profiles.models import Profile
-
-PHOTO_UPLOAD_LIMIT = 2 * 1024 * 1024
-
-
-def photo_size_validator(value):
-    if value.size > PHOTO_UPLOAD_LIMIT:
-        raise ValidationError("Fotografie je větší než limit 2MB.")
 
 
 class InlineRadioSelect(forms.RadioSelect):

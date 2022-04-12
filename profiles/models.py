@@ -1,8 +1,11 @@
 from urllib.parse import urljoin
 
 from django.conf import settings
+from django.contrib import admin
 from django.db import models
+from django.utils.safestring import mark_safe
 from markdownx.models import MarkdownxField
+from markdownx.utils import markdownify
 from simple_history.models import HistoricalRecords
 
 from people.models import Person
@@ -34,9 +37,13 @@ class Profile(models.Model):
 
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
     kind = models.CharField(
-        "druh profilu", max_length=16, choices=KIND_CHOICES, default=PERSONAL
+        "druh profilu",
+        max_length=16,
+        choices=KIND_CHOICES,
+        default=PERSONAL,
+        db_index=True,
     )
-    is_deleted = models.BooleanField("smazaný", default=False)
+    is_deleted = models.BooleanField("smazaný", default=False, db_index=True)
 
     lide_db_id = models.IntegerField(
         "ID v databázi Lidé", unique=True, null=True, blank=True
@@ -62,6 +69,8 @@ class Profile(models.Model):
     history = HistoricalRecords()
 
     class Meta:
+        verbose_name = "medailonek"
+        verbose_name_plural = "medailonky"
         constraints = [
             models.UniqueConstraint(
                 fields=["person", "kind"],
@@ -69,6 +78,13 @@ class Profile(models.Model):
                 name="unique_live_profiles",
             )
         ]
+
+    def __str__(self):
+        return f"{self.get_kind_display()} medailonek pro {self.person}"
+
+    @admin.display(description="text medailonku")
+    def text_long_html(self):
+        return mark_safe(markdownify(self.text_long))
 
     @property
     def is_old(self):
@@ -78,6 +94,7 @@ class Profile(models.Model):
             Profile.PERSONAL,
         ]
 
+    @property
     def directory_url(self):
         return urljoin(settings.DIRECTORY_URL, f"profil/{self.pk}/")
 

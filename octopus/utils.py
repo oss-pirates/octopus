@@ -6,6 +6,7 @@ from django.db.models import Q
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from markdownx.widgets import AdminMarkdownxWidget
 
 
 class Color:
@@ -189,3 +190,7 @@ class ReadonlyAltFieldsMixin:
             else:
                 out.append((name, {"fields": fields}))
         return out
+
+
+class OctopusAdminMarkdownxWidget(AdminMarkdownxWidget):
+    template_name = "markdownx/admin_widget.html"

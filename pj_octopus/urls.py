@@ -7,6 +7,7 @@ from shared.views import protected_media_view
 
 urlpatterns = [
     path("", admin.site.urls),
+    path("markdownx/", include("markdownx.urls")),
 ] + pirates_urlpatterns
 
 

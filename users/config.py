@@ -22,6 +22,7 @@ from people.models import (
     PersonEventSyncProxy,
     SupporterProxy,
 )
+from profiles.models import Profile
 
 ###############################################################################
 # Svaté tabulky oprávnění pro fieldy v modelech
@@ -256,6 +257,22 @@ election_party_row_permissions = {
     "shortcut":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
 }
 
+profile_row_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
+    "directory_url_link":           (R,  R,  R,  _,  R,  R,  R,  R,  _),
+    "email":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "facebook_url":                 (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "instagram_url":                (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "kind":                         (R,  R,  R,  _,  R,  R,  R,  R,  _),
+    "person":                       (R,  R,  R,  _,  R,  R,  R,  R,  _),
+    "person_link":                  (R,  R,  R,  _,  R,  R,  R,  R,  _),
+    "phone":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "photo":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "text_long":                    (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "text_short":                   (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "twitter_url":                  (R,  R,  W,  _,  R,  W,  W,  W,  _),
+}
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -269,6 +286,7 @@ MODEL_PERMISSIONS = {
     Payment: payment_row_permissions,
     Person: person_row_permissions,
     PersonEvent: person_event_row_persmissions,
+    Profile: profile_row_permissions,
     SupporterProxy: person_row_permissions,
 }
 
@@ -351,6 +369,7 @@ MODEL_VIEW_RESTRICTIONS = {
     Payment:                        (A,  A,  A,  A,  A,  A,  A,  A,  _),
     Person:                         (A,  A,  A,  A,  A,  A,  RA, DA, _),
     PersonEvent:                    (A,  A,  A,  A,  A,  A,  RA, DA, _),
+    Profile:                        (A,  A,  A,  _,  A,  RA, RA, DA, _),
     SupporterApplication:           (A,  A,  A,  A,  A,  A,  RA, RA, _),
     Team:                           (A,  A,  A,  A,  A,  A,  A,  A,  _),
     TeamMembership:                 (A,  A,  A,  A,  A,  A,  A,  A,  _),
@@ -554,6 +573,7 @@ AUTH_GROUPS = {
                     "can_pair_payments",
                     "approve_display_name",
                     "add_election",
+                    "delete_profile",
                 ]
             ),
             table_column=COL_AO,
@@ -687,12 +707,14 @@ class ModelPermissionsMixin:
     def has_view_permission(self, request, obj=None):
         if not request.user.is_staff:
             return False
+
         gconfig = request.user.get_active_group_config()
         return bool(gconfig.get_fields(self.model))
 
     def has_change_permission(self, request, obj=None):
         if not request.user.is_staff:
             return False
+
         gconfig = request.user.get_active_group_config()
         can_change = bool(gconfig.get_editable_fields(self.model))
 
