@@ -52,7 +52,7 @@
     <div class="content-block my-4 md:pl-16 md:w-2/5">
       {% if form.photo.value %}
         <div class="avatar avatar--xl badge__avatar ml-4 mt-4">
-          {% thumbnail form.photo.value "144" as im %}
+          {% thumbnail form.photo.value "144x144" crop="80% top" as im %}
             <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
           {% endthumbnail %}
         </div>

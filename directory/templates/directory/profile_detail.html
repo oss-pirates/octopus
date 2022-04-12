@@ -11,7 +11,7 @@
 <div class="content-block">
   {% if object.photo %}
     <div class="avatar md:float-right ml-auto mr-auto md:ml-8 mb-8">
-      {% thumbnail object.photo "300" as im %}
+      {% thumbnail object.photo "300x300" crop="80% top" as im %}
         <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
       {% endthumbnail %}
     </div>

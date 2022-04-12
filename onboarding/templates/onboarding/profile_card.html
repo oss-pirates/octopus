@@ -3,7 +3,7 @@
   <div class="badge card__body">
     <div class="avatar avatar--md badge__avatar">
       {% if profile.photo %}
-        {% thumbnail profile.photo "96" as im %}
+        {% thumbnail profile.photo "96x96" crop="80% top" as im %}
           <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
         {% endthumbnail %}
       {% else %}
