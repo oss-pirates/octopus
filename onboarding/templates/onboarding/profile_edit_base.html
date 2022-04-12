@@ -1,4 +1,5 @@
 {% extends "onboarding/base.html" %}
+{% load thumbnail %}
 
 {% block content %}
 <form method="post" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %}>
@@ -9,11 +10,12 @@
     {{ hidden_field }}
   {% endfor %}
 
-  <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
-    {% include "onboarding/_form_field_half.html" with field=form.kind %}
+  <h2 class="head-alt-sm mt-10 mb-4">Krátské shrnutí medailonku</h2>
+  <div class="my-4">
+    {% include "onboarding/_form_field_markdown.html" with field=form.text_short %}
   </div>
 
-  <h2 class="head-alt-sm mt-10 mb-4">textový obsah</h2>
+  <h2 class="head-alt-sm mt-10 mb-4">Hlavní text medailonku</h2>
   <div class="content-block my-4">
     <p>
       K formátování textů můžete použít některé prvky Markdown.
@@ -37,12 +39,20 @@
   </table>
 
   <div class="my-4">
-    {% include "onboarding/_form_field_markdown.html" with field=form.text_short %}
     {% include "onboarding/_form_field_markdown.html" with field=form.text_long %}
   </div>
 
   <h2 class="head-alt-sm mt-10 mb-4">fotografie</h2>
-  <div class="flex flex-col">
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      {% if form.photo.value %}
+        <div class="avatar avatar--xl badge__avatar ml-4 mt-4">
+          {% thumbnail form.photo.value "144" as im %}
+            <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
+          {% endthumbnail %}
+        </div>
+      {% endif %}
+    </div>
     <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
       {% include "onboarding/_form_field.html" with field=form.photo %}
     </div>

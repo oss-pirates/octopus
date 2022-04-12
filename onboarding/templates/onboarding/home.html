@@ -14,7 +14,7 @@
           Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a> a <a href="{% url "onboarding:contacts" %}">kontakty</a>.
         </li>
         <li>
-          Vytvářet a měnit <a href="{% url "onboarding:profiles" %}">profily</a> pro veřejnost (kandidátské, osobní, apod.).
+          Vytvářet a měnit osobní <a href="{% url "onboarding:profiles" %}">medailonky</a> pro veřejnost.
         </li>
         <li>
           Spravovat nastavení související s <a href="{% url "onboarding:membership" %}">členstvím</a>.
@@ -36,7 +36,7 @@
           Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a> a <a href="{% url "onboarding:contacts" %}">kontakty</a>.
         </li>
         <li>
-          Vytvářet a měnit <a href="{% url "onboarding:profiles" %}">profily</a> pro veřejnost (kandidátské, osobní, apod.).
+          Vytvářet a měnit osobní <a href="{% url "onboarding:profiles" %}">medailonky</a> pro veřejnost.
         </li>
         <li>
           Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
@@ -55,7 +55,7 @@
           Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a> a <a href="{% url "onboarding:contacts" %}">kontakty</a>.
         </li>
         <li>
-          Vytvářet a měnit <a href="{% url "onboarding:profiles" %}">profily</a> pro veřejnost (kandidátské, osobní, apod.).
+          Vytvářet a měnit osobní <a href="{% url "onboarding:profiles" %}">medailonky</a> pro veřejnost.
         </li>
         <li>
           Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.
@@ -68,7 +68,7 @@
 
   {% else %}
     <p>Můžete zde zažádat o ověření totožnosti nebo podat žádost stát se registrovaným příznivcem či členem Pirátů.</p>
-    <p>Dále zde můžete spravovat své osobní informace, kontaktní údaje, veřejné profily, a další...</p>
+    <p>Dále zde můžete spravovat své osobní informace, kontaktní údaje, veřejné medailonky, a další...</p>
 
     <p class="py-8"><a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}"><span class="btn__body">Přihlásit se Pirátskou identitou</span></a></p>
 

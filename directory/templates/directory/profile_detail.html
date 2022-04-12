@@ -1,17 +1,20 @@
 {% extends "directory/base.html" %}
 {% load thumbnail shared_extras %}
 
-{% block title %}{{ object.person.display_name }} - {{ object.get_kind_display }} profil | {{ block.super }}{% endblock %}
+{% block title %}{{ object.person.display_name }} - {{ object.get_kind_display }} medailonek | {{ block.super }}{% endblock %}
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4"><span class="head-alt-md">{{ object.get_kind_display }} profil:</span> {{ object.person.display_name }}</h1>
+<h1 class="head-alt-md md:head-alt-lg">{{ object.person.display_name }}</h1>
+<div class="head-xs mb-8">{{ object.get_kind_display }} medailonek</div>
 
 <div class="content-block">
   {% if object.photo %}
-    {% thumbnail object.photo "300" as im %}
-      <img class="md:float-right ml-auto mr-auto md:ml-8 mb-8" src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
-    {% endthumbnail %}
+    <div class="avatar md:float-right ml-auto mr-auto md:ml-8 mb-8">
+      {% thumbnail object.photo "300" as im %}
+        <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
+      {% endthumbnail %}
+    </div>
   {% endif %}
 
   {% if object.text_short %}
@@ -23,7 +26,7 @@
   <h2 class="head-alt-sm mt-12 mb-4">kontakty</h2>
 
   <div class="overflow-x-auto">
-    <table class="table table--bordered table--condensed mt-4 mb-12 content-block">
+    <table class="table table--bordered table--condensed my-4 content-block">
       <tbody>
         {% if object.person.has_pseudonym %}
           <tr>

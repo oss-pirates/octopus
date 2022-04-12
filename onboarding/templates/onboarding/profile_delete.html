@@ -1,13 +1,13 @@
 {% extends "onboarding/base.html" %}
 
-{% block title %}Smazání profilu | {{ block.super }}{% endblock %}
+{% block title %}Smazání medailonku | {{ block.super }}{% endblock %}
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4">Smazání profilu</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4">Smazání {% if object.kind == "pirate" %}pirátského{% elif object.kind == "political" %}politického{% endif %} medailonku</h1>
 
 <div class="content-block">
-  <p>Opravdu chcete smazat <b>{{ object.get_kind_display }}</b> profil?</p>
+  <p>Opravdu chcete smazat <b>{{ object.get_kind_display }}</b> medailonek?</p>
 </div>
 
 <form method="post">
@@ -15,11 +15,11 @@
   <div class="flex items-center gap-8 mt-6 mb-4 md:w-3/5">
     <div>
       <button class="btn btn--violet-400 btn--hoveractive btn--to-black">
-        <div class="btn__body">smazat profil</div>
+        <div class="btn__body">smazat {{ object.get_kind_display }} medailonek</div>
       </button>
     </div>
     <div>
-      <a href="{% url "onboarding:profile_update" pk=object.pk %}" class="btn btn--blue-300 btn--hoveractive btn--to-black">
+      <a href="{% if object.is_old %}{% url "onboarding:profiles" %}{% else %}{% url "onboarding:profile_update" kind=object.kind %}{% endif %}" class="btn btn--blue-300 btn--hoveractive btn--to-black">
         <div class="btn__body">ne, vrátit se zpět</div>
       </a>
     </div>

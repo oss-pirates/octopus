@@ -180,13 +180,14 @@ class ProfileForm(forms.ModelForm):
             "text_short": MarkdownxFormField(),
             "text_long": MarkdownxFormField(),
             "photo": PhotoInput(),
+            "kind": forms.HiddenInput(),
         }
 
-    def __init__(self, *args, kind_choices=None, **kwargs):
+    def __init__(self, *args, initial_kind=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["photo"].validators += [photo_size_validator]
-        if kind_choices:
-            self.fields["kind"].choices = kind_choices
+        if initial_kind:
+            self.initial["kind"] = initial_kind
 
 
 class ProfileDeleteForm(forms.ModelForm):

@@ -1,34 +1,86 @@
 {% extends "onboarding/base.html" %}
 
-{% block title %}Veřejné profily | {{ block.super }}{% endblock %}
+{% block title %}Veřejné medailonky | {{ block.super }}{% endblock %}
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4">Veřejné profily</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4">Veřejné medailonky</h1>
 <div class="content-block">
 
-  <p>Profily slouží jako veřejné prezentace na <a href="http://lide.pirati.cz">lide.pirati.cz</a> pro členy strany, kandidáty do veřejných funkcí, registrované příznivce, spolupracovníky, kandidáty do vnitrostranických funkcí, apod.</p>
+  <p>Medailonky slouží jako veřejné prezentace na <a href="http://lide.pirati.cz">lide.pirati.cz</a> a další weby pro členy strany, kandidáty do veřejných funkcí, registrované příznivce, spolupracovníky, kandidáty do vnitrostranických funkcí, apod.</p>
 
-  <h2 class="head-alt-sm mt-10 mb-4">Vaše profily</h2>
-  <p>
-    {% if profiles %}
+  <hr>
+  <h2 class="head-alt-sm mt-10 mb-4">Politický medailonek</h2>
+  <p>Slouží především <b>pro širokou veřejnost</b>. Měl by obsahovat informace o vaší politické práci ve volených zastupitelských funkcích a souvisejících orgánech. Případně také o vaší funkci v předsednictvech a obdobných orgánech strany. Používá se typicky na weby oblastních sdružení, hlavním webu, apod.</p>
+
+  {% if political_profile %}
+    <div class="grid grid-cols-4 gap-6 my-8">
+      <div class="col-span-3">
+        {% include "onboarding/profile_card.html" with profile=political_profile %}
+      </div>
+      <div>
+        <div class="mb-4">
+          <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "onboarding:profile_update" kind=political_profile.kind %}">
+            <div class="btn__body">upravit medailonek</div>
+          </a>
+        </div>
+        <p>
+          <a href="{{ political_profile.directory_url }}">veřejná adresa pro sdílení</a>
+        </p>
+      </div>
+    </div>
+  {% else %}
+    <div class="my-8">
+      <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "onboarding:profile_create" kind="political" %}">
+        <div class="btn__body">vytvořit politický medailonek</div>
+      </a>
+    </div>
+  {% endif %}
+
+  <hr>
+  <h2 class="head-alt-sm mt-10 mb-4">Pirátský medailonek</h2>
+  <p>Slouží především <b>pro členy a příznivce</b>. Měl by obsahovat informace o vašich vnitrostranických funkcích, zapojení v orgánech a týmech, na placených pozicích, apod. Používá se obvykle ve vnitrostranických volbách a na weby vnitrostranických orgánů a týmů.</p>
+
+  {% if pirate_profile %}
+    <div class="grid grid-cols-4 gap-6 my-8">
+      <div class="col-span-3">
+        {% include "onboarding/profile_card.html" with profile=pirate_profile %}
+      </div>
+      <div>
+        <div class="mb-4">
+          <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "onboarding:profile_update" kind=pirate_profile.kind %}">
+            <div class="btn__body">upravit medailonek</div>
+          </a>
+        </div>
+        <p>
+          <a href="{{ pirate_profile.directory_url }}">veřejná adresa pro sdílení</a>
+        </p>
+      </div>
+    </div>
+  {% else %}
+    <div class="my-8">
+      <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "onboarding:profile_create" kind="pirate" %}">
+        <div class="btn__body">vytvořit pirátský medailonek</div>
+      </a>
+    </div>
+  {% endif %}
+
+  {% if old_profiles %}
+    <hr>
+    <h2 class="head-alt-sm mt-10 mb-4">Staré medailonky</h2>
+    <p>Máte medailonek či medailonky ze starého systému (dříve též profily). Již se nepoužívají a nahradil je systém pouze dvou medailonků - „politický“ a „pirátský“. Staré medailonky si můžete převést na nové, nebo smazat.</p>
+    <p>
       <ul>
-        {% for profile in profiles %}
-          <li><b>{{ profile.get_kind_display }}</b> - <a href="{% url "onboarding:profile_update" pk=profile.pk %}">upravit</a> - <a href="{{ profile.directory_url }}">veřejná adresa</a></li>
+        {% for profile in old_profiles %}
+          <li><b>{{ profile.get_kind_display }}</b> - <a href="{% url "onboarding:profile_delete" kind=profile.kind %}">smazat</a> - <a href="{{ profile.directory_url }}">veřejná adresa</a></li>
         {% endfor %}
       </ul>
-    {% else %}
-      <em>Nemáte vytvořen žádný veřejný profil.</em>
-    {% endif %}
-  </p>
+    </p>
+  {% endif %}
 
   {% if can_add_profile %}
     <p><a href="{% url "onboarding:profile_create" %}">vytvořit nový profil</a></p>
   {% endif %}
-
-  <p class="alert alert--grey-125 alert--faded mt-16">
-    Tento systém profilů je zastaralý. Chystáme vylepšení pro lepší integraci s weby apod.
-  </p>
 
 </div>
 {% endblock %}

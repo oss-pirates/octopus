@@ -86,7 +86,7 @@
 
 {% if profiles %}
   <div class="content-block">
-    <h2 class="head-alt-sm mt-8">profily</h2>
+    <h2 class="head-alt-sm mt-8">medailonky</h2>
     <ul>
       {% for profile in profiles %}
         <li><a href="{% url "directory:profile_detail" pk=profile.pk %}">{{ profile.get_kind_display }}</a></li>

@@ -19,10 +19,16 @@ urlpatterns = [
         name="email_change_request_resend",
     ),
     path("profily/", views.ProfilesView.as_view(), name="profiles"),
-    path("profily/novy/", views.ProfileCreateView.as_view(), name="profile_create"),
-    path("profily/<int:pk>/", views.ProfileUpdateView.as_view(), name="profile_update"),
     path(
-        "profily/<int:pk>/smazat/",
+        "profily/<str:kind>/novy/",
+        views.ProfileCreateView.as_view(),
+        name="profile_create",
+    ),
+    path(
+        "profily/<str:kind>/", views.ProfileUpdateView.as_view(), name="profile_update"
+    ),
+    path(
+        "profily/<str:kind>/smazat/",
         views.ProfileDeleteView.as_view(),
         name="profile_delete",
     ),

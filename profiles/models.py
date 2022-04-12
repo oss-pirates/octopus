@@ -13,17 +13,19 @@ from .utils import profile_photo_path
 
 class Profile(models.Model):
     """
-    Model reprezentující veřejný profil osoby.
+    Model reprezentující veřejný medailonek osoby.
     """
 
-    PERSONAL = "personal"
+    POLITICAL = "political"
     PIRATE = "pirate"
+    PERSONAL = "personal"
     REPRESENTATIVE = "representative"
     PARLIMENTARY = "parlimentary"
 
     KIND_CHOICES = (
-        (PERSONAL, "osobní"),
+        (POLITICAL, "politický"),
         (PIRATE, "pirátský"),
+        (PERSONAL, "osobní"),
         (REPRESENTATIVE, "zastupitelský"),
         (PARLIMENTARY, "poslanecký"),
     )
@@ -44,7 +46,7 @@ class Profile(models.Model):
     twitter_url = models.URLField("Twitter URL", blank=True, null=True)
     instagram_url = models.URLField("Instagram URL", blank=True, null=True)
     text_short = MarkdownxField("krátké shrnutí", blank=True, null=True, default=None)
-    text_long = MarkdownxField("více informací", blank=True, null=True, default=None)
+    text_long = MarkdownxField("text medailonku", blank=True, null=True, default=None)
     photo = models.ImageField(
         "fotografie",
         upload_to=profile_photo_path,
@@ -64,6 +66,14 @@ class Profile(models.Model):
                 condition=models.Q(is_deleted=False),
                 name="unique_live_profiles",
             )
+        ]
+
+    @property
+    def is_old(self):
+        return self.kind in [
+            Profile.REPRESENTATIVE,
+            Profile.PARLIMENTARY,
+            Profile.PERSONAL,
         ]
 
     def directory_url(self):

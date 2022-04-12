@@ -1,0 +1,14 @@
+{% load thumbnail %}
+<div class="card elevation-5">
+  <div class="badge card__body">
+    <div class="avatar avatar--md badge__avatar">
+      {% thumbnail profile.photo "100" as im %}
+        <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
+      {% endthumbnail %}
+    </div>
+    <div class="badge__body">
+      <span class="head-heavy-xs">{{ profile.person.display_name }}</span>
+      <p>{{ profile.text_short }}</p>
+    </div>
+  </div>
+</div>
