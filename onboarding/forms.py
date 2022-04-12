@@ -1,6 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
-from markdownx.fields import MarkdownxFormField
+from django.core.validators import MaxLengthValidator
+from markdownx.fields import MarkdownxWidget
 
 from organization.models import Team
 from people.models import Person
@@ -177,8 +178,8 @@ class ProfileForm(forms.ModelForm):
             "photo",
         ]
         widgets = {
-            "text_short": MarkdownxFormField(),
-            "text_long": MarkdownxFormField(),
+            "text_short": forms.Textarea(attrs={"rows": 5, "cols": 40}),
+            "text_long": MarkdownxWidget(attrs={"rows": 20, "cols": 40}),
             "photo": PhotoInput(),
             "kind": forms.HiddenInput(),
         }
@@ -186,6 +187,7 @@ class ProfileForm(forms.ModelForm):
     def __init__(self, *args, initial_kind=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["photo"].validators += [photo_size_validator]
+        self.fields["text_short"].validators += [MaxLengthValidator(400)]
         if initial_kind:
             self.initial["kind"] = initial_kind
 

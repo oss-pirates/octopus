@@ -45,7 +45,7 @@ class Profile(models.Model):
     facebook_url = models.URLField("Facebook URL", blank=True, null=True)
     twitter_url = models.URLField("Twitter URL", blank=True, null=True)
     instagram_url = models.URLField("Instagram URL", blank=True, null=True)
-    text_short = MarkdownxField("krátké shrnutí", blank=True, null=True, default=None)
+    text_short = models.TextField("krátké shrnutí", blank=True, null=True, default=None)
     text_long = MarkdownxField("text medailonku", blank=True, null=True, default=None)
     photo = models.ImageField(
         "fotografie",

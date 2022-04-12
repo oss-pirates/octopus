@@ -11,14 +11,19 @@
   {% endfor %}
 
   <h2 class="head-alt-sm mt-10 mb-4">Krátské shrnutí medailonku</h2>
-  <div class="my-4">
-    {% include "onboarding/_form_field_markdown.html" with field=form.text_short %}
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      <p>Doporučená délka je do 360 znaků, cca 4-5 řádků.</p>
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field.html" with field=form.text_short %}
+    </div>
   </div>
 
   <h2 class="head-alt-sm mt-10 mb-4">Hlavní text medailonku</h2>
   <div class="content-block my-4">
     <p>
-      K formátování textů můžete použít některé prvky Markdown.
+      K formátování textu můžete použít některé prvky Markdown.
       <a id="show-md-help" href="#">Zobrazit nápovědu</a>
       <a id="hide-md-help" href="#" class="hidden">Skrýt nápovědu</a>
     </p>
