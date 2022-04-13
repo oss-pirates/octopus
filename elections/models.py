@@ -110,18 +110,18 @@ class CandidatesList(models.Model):
 
     SOLO = "solo"
     COALITION = "coalition"
-    PARTIES_AND_INDEPENDENT = "parties_and_independent"
+    INDEPENDENT = "independent"
 
     TYPE_CHOICES = (
         (SOLO, "samostatná kandidátní listina"),
         (COALITION, "koaliční kandidátní listina"),
-        (PARTIES_AND_INDEPENDENT, "sdružení stran a nezávislých kandidátů"),
+        (INDEPENDENT, "nezávislý kandidát"),
     )
 
     TYPE_DISPLAY_SHORT = {
         SOLO: "samostatná",
         COALITION: "koaliční",
-        PARTIES_AND_INDEPENDENT: "sdružení",
+        INDEPENDENT: "nezávislý",
     }
 
     election = models.ForeignKey(
@@ -130,8 +130,11 @@ class CandidatesList(models.Model):
     type = models.CharField(
         "typ listiny", max_length=25, choices=TYPE_CHOICES, db_index=True
     )
+    location = models.CharField(
+        "místo", max_length=255, help_text="název kraje, obce, senátního obvodu, apod."
+    )
     title = models.CharField(
-        "název", max_length=255, help_text="název kraje, obce, senátního obvodu, apod."
+        "název volební strany", max_length=255, blank=True, null=True
     )
     elected_num = models.IntegerField("volených míst")
     substitutes_num = models.IntegerField("náhradníků")
@@ -151,25 +154,15 @@ class CandidatesList(models.Model):
     class Meta:
         verbose_name = "kandidátní listina"
         verbose_name_plural = "kandidátní listiny"
-        unique_together = (("title", "election"),)
+        unique_together = (("location", "election"),)
 
     def __str__(self):
-        return f"{self.title} ({self.election})"
-
-    def save(self, *args, **kwargs):
-        if (
-            self.type == CandidatesList.PARTIES_AND_INDEPENDENT
-            and self.election.type != Election.MUNICIPAL
-        ):
-            raise ValueError(
-                "Sdružení stran a nezávislých kandidátů je možné pouze v komunálních volbách."
-            )
-        super().save(*args, **kwargs)
+        return f"{self.location} ({self.election})"
 
     @admin.display(description="název")
     def change_link(self):
         url = reverse("admin:elections_candidateslist_change", args=(self.id,))
-        return format_html('<a href="{}">{}</a>', url, self.title)
+        return format_html('<a href="{}">{}</a>', url, self.location)
 
     @admin.display(description="typ")
     def type_short(self):

@@ -11,6 +11,7 @@ from octopus.utils import (
     PersonExtrasMixin,
     RadioBooleanListFilter,
     ReadonlyAltFieldsMixin,
+    format_green,
     format_orange,
     format_red,
 )
@@ -26,6 +27,8 @@ from .filters import (
 )
 from .forms import CandidateForm, CandidatesListForm, ElectionPartyForm
 from .models import Candidate, CandidatesList, Election, ElectionParty
+
+CANDIDATE_LIST_TYPE_DESCRIPTION = "Pro vytvoření „Sdružení politických stran nebo politických hnutí a nezávislých kandidátů“ v komunálních volbách vyberte „koaliční kandidátní listinu“ a jako jednu ze stran koalice „NK - Nezávislý kandidát“."
 
 
 @admin.register(Election)
@@ -48,15 +51,16 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
     preserve_filters = True
 
     list_display = (
-        "title",
         "election",
-        "elected_num",
-        "substitutes_num",
+        "location",
+        "places",
         "candidates_count",
         "team_name",
         "is_frozen",
         "type_short",
     )
+
+    list_display_links = ("location",)
 
     list_select_related = ("election", "team__region")
 
@@ -70,37 +74,52 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
         CandidateListDistrictListFilter,
     )
 
-    search_fields = ["title"]
+    search_fields = ["location"]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.annotate(candidates_count=Count("candidate"))
 
-    def get_fields(self, request, obj=None):
+    def get_fieldsets(self, request, obj=None):
         if obj:
-            fields = (
-                "title",
-                "election",
-                "type",
-                "team",
-                "elected_num",
-                "substitutes_num",
-                "candidates_count",
-                "is_frozen",
-                "parties",
-            )
+            fieldsets = [
+                (
+                    None,
+                    {"fields": ("election", "location", "team")},
+                ),
+                (
+                    "typ listiny a volební strany",
+                    {
+                        "fields": ("type", "parties"),
+                        "description": CANDIDATE_LIST_TYPE_DESCRIPTION,
+                        "classes": ("collapse",),
+                    },
+                ),
+                (
+                    "kandidáti",
+                    {"fields": ("elected_num", "substitutes_num", "candidates_count")},
+                ),
+            ]
         else:
-            fields = (
-                "title",
-                "election",
-                "type",
-                "team",
-                "elected_num",
-                "substitutes_num",
-                "parties",
-            )
+            fieldsets = [
+                (
+                    None,
+                    {"fields": ("election", "location", "team")},
+                ),
+                (
+                    "typ listiny a volební strany",
+                    {
+                        "fields": ("type", "parties"),
+                        "description": CANDIDATE_LIST_TYPE_DESCRIPTION,
+                    },
+                ),
+                (
+                    "kandidáti",
+                    {"fields": ("elected_num", "substitutes_num")},
+                ),
+            ]
         gconfig = request.user.get_active_group_config()
-        return gconfig.filter_fields(self.model, fields)
+        return gconfig.filter_fieldsets(self.model, fieldsets)
 
     def get_changeform_initial_data(self, request):
         return {"parties": [ElectionParty.objects.first()]}
@@ -109,15 +128,19 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
     def team_name(self, obj):
         return obj.team.full_name()
 
+    @admin.display(description="míst")
+    def places(self, obj):
+        return f"{obj.elected_num} + {obj.substitutes_num}"
+
     @admin.display(description="kandidátů")
     def candidates_count(self, obj):
         expected = obj.elected_num + obj.substitutes_num
         value = f"{obj.candidates_count}/{expected}"
-        if obj.candidates_count < obj.elected_num:
+        if obj.candidates_count == 0:
             return format_red(value)
-        if obj.candidates_count < expected:
-            return format_orange(value)
-        return value
+        if obj.candidates_count >= expected:
+            return format_green(value)
+        return format_orange(value)
 
 
 @admin.register(Candidate)

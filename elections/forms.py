@@ -2,6 +2,7 @@ from dal import autocomplete, forward
 from django import forms
 from django.contrib.admin.widgets import FilteredSelectMultiple
 
+from .config import INDEPENDENT_PARTY_SHORTCUT
 from .models import Candidate, CandidatesList, Election, ElectionParty
 
 
@@ -32,12 +33,11 @@ class CandidatesListForm(forms.ModelForm):
         election = cleaned_data.get("election")
         parties = cleaned_data.get("parties")
 
-        if (
-            type == CandidatesList.PARTIES_AND_INDEPENDENT
-            and election.type != Election.MUNICIPAL
-        ):
-            msg = "Sdružení stran a nezávislých kandidátů je možné pouze v komunálních volbách."
-            self.add_error("type", msg)
+        if election.type != Election.MUNICIPAL:
+            for party in parties:
+                if party.shortcut == INDEPENDENT_PARTY_SHORTCUT:
+                    msg = f"„{party}“ lze zvolit pouze v komunálních volbách."
+                    self.add_error("parties", msg)
 
         if type == CandidatesList.SOLO and parties and len(parties) > 1:
             msg = "Na samostatné kandidátní listině nemůže být více než jedna navrhující strana či hnutí."
@@ -45,14 +45,6 @@ class CandidatesListForm(forms.ModelForm):
 
         if type == CandidatesList.COALITION and parties and len(parties) < 2:
             msg = "Na koaliční kandidátní listinu vyberte alespoň dvě navrhující strany či hnutí."
-            self.add_error("parties", msg)
-
-        if (
-            type == CandidatesList.PARTIES_AND_INDEPENDENT
-            and parties
-            and len(parties) < 2
-        ):
-            msg = "Na sdružení stran a nezávislých kandidátů vyberte alespoň dvě navrhující strany či hnutí."
             self.add_error("parties", msg)
 
 
