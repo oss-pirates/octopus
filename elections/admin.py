@@ -24,7 +24,7 @@ from .filters import (
     CandidateRegionListFilter,
     CandidatesListAutocompleteFilter,
 )
-from .forms import CandidateForm, CandidatesListForm
+from .forms import CandidateForm, CandidatesListForm, ElectionPartyForm
 from .models import Candidate, CandidatesList, Election, ElectionParty
 
 
@@ -335,15 +335,35 @@ class CandidateAdmin(
 
 
 @admin.register(ElectionParty)
-class ElectionPartyAdmin(ModelPermissionsMixin, admin.ModelAdmin):
+class ElectionPartyAdmin(
+    ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltFieldsMixin
+):
     actions = None
     preserve_filters = True
+    form = ElectionPartyForm
 
-    list_display = ("shortcut", "name")
+    list_display = ("shortcut", "name", "is_terminated_alt", "is_blocked_alt")
+    list_filter = ("is_terminated", "is_blocked")
 
-    fields = ("name", "shortcut", "can_nominate", "can_affiliate", "order")
+    fields = (
+        "shortcut",
+        "name",
+        "can_nominate",
+        "can_affiliate",
+        "is_terminated",
+        "is_blocked",
+        "order",
+    )
+
+    search_fields = ("name", "shortcut")
+
+    readonly_fields_alts = (
+        ("is_terminated", "is_terminated_alt"),
+        ("is_blocked", "is_blocked_alt"),
+    )
 
     def get_fields(self, request, obj=None):
         fields = super().get_fields(request, obj)
         gconfig = request.user.get_active_group_config()
-        return gconfig.filter_fields(self.model, fields)
+        fields = gconfig.filter_fields(self.model, fields)
+        return self.replace_readonly_alts_in_fields(request, fields, obj)

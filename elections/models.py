@@ -8,10 +8,12 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
-from octopus.utils import format_red
+from octopus.utils import bool_icon_alt, format_red
 from organization.models import Team
 from people.models import Person
 from people.utils import make_name
+
+from .managers import ElectionPartyQuerySet
 
 
 class Election(models.Model):
@@ -62,19 +64,43 @@ class ElectionParty(models.Model):
     Model reprezentující politické strany a hnutí.
     """
 
-    name = models.CharField("název", max_length=255, unique=True)
-    shortcut = models.CharField("zkratka", max_length=255, unique=True)
+    name = models.CharField("název", max_length=255)
+    shortcut = models.CharField("zkratka", max_length=255)
     can_nominate = models.BooleanField("je navrhující strana či hnutí", default=True)
     can_affiliate = models.BooleanField("je politická příslušnost", default=True)
     order = models.IntegerField("pořadí", default=100)
+    is_terminated = models.BooleanField("zrušená či přejmenovaná", default=False)
+    is_blocked = models.BooleanField("zakázaná spolupráce", default=False)
+
+    objects = ElectionPartyQuerySet.as_manager()
 
     class Meta:
         verbose_name = "strany a hnutí"
         verbose_name_plural = "strany a hnutí"
         ordering = ("order", Unaccent("shortcut"))
+        constraints = [
+            models.UniqueConstraint(
+                fields=["name"],
+                condition=models.Q(is_terminated=False),
+                name="unique_live_name",
+            ),
+            models.UniqueConstraint(
+                fields=["shortcut"],
+                condition=models.Q(is_terminated=False),
+                name="unique_live_shortcut",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.shortcut} - {self.name}"
+
+    @admin.display(description="zrušená či přejmenovaná", ordering="is_terminated")
+    def is_terminated_alt(self):
+        return bool_icon_alt(self.is_terminated)
+
+    @admin.display(description="zakázaná spolupráce", ordering="is_blocked")
+    def is_blocked_alt(self):
+        return bool_icon_alt(self.is_blocked)
 
 
 class CandidatesList(models.Model):

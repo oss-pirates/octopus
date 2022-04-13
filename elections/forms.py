@@ -8,7 +8,7 @@ from .models import Candidate, CandidatesList, Election, ElectionParty
 class CandidatesListForm(forms.ModelForm):
     parties = forms.ModelMultipleChoiceField(
         label="navrhující strany a hnutí",
-        queryset=ElectionParty.objects.filter(can_nominate=True),
+        queryset=ElectionParty.objects.available().filter(can_nominate=True),
         widget=FilteredSelectMultiple(
             verbose_name="navrhující strany a hnutí", is_stacked=False
         ),
@@ -108,3 +108,27 @@ class CandidateForm(forms.ModelForm):
             self.add_error("first_name", "Jméno je třeba vyplnit.")
         if "last_name" in self.fields and not person and not last_name:
             self.add_error("last_name", "Příjmení je třeba vyplnit.")
+
+
+class ElectionPartyForm(forms.ModelForm):
+    class Meta:
+        model = ElectionParty
+        fields = "__all__"
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        name = cleaned_data.get("name")
+        shortcut = cleaned_data.get("shortcut")
+
+        name_collision = ElectionParty.objects.available().filter(name=name)
+        shortcut_collision = ElectionParty.objects.available().filter(shortcut=shortcut)
+        if self.instance.id:
+            name_collision = name_collision.exclude(id=self.instance.id)
+            shortcut_collision = shortcut_collision.exclude(id=self.instance.id)
+
+        if name_collision.exists():
+            self.add_error("name", "Název již používá jiná aktivní strana.")
+
+        if shortcut_collision.exists():
+            self.add_error("shortcut", "Zkratku již používá jiná aktivní strana.")

@@ -252,6 +252,10 @@ election_party_row_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "can_affiliate":                (R,  R,  W,  R,  R,  R,  R,  R,  R),
     "can_nominate":                 (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "is_blocked":                   (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "is_blocked_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "is_terminated":                (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "is_terminated_alt":            (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "name":                         (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "order":                        (_,  R,  W,  _,  _,  _,  _,  _,  _),
     "shortcut":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
