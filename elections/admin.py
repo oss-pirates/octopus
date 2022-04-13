@@ -371,11 +371,8 @@ class ElectionPartyAdmin(
     fields = (
         "shortcut",
         "name",
-        "can_nominate",
-        "can_affiliate",
         "is_terminated",
         "is_blocked",
-        "order",
     )
 
     search_fields = ("name", "shortcut")
