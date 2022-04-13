@@ -46,6 +46,12 @@
             <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
           </tr>
         {% endif %}
+        {% if object.web_url %}
+          <tr>
+            <td>Osobní web</td>
+            <td><a href="{{ object.web_url }}">{{ object.web_url }}</a></td>
+          </tr>
+        {% endif %}
         {% if object.facebook_url %}
           <tr>
             <td>Facebook</td>
@@ -58,10 +64,34 @@
             <td><a href="{{ object.twitter_url }}">{{ object.twitter_url }}</a></td>
           </tr>
         {% endif %}
+        {% if object.mastodon_url %}
+          <tr>
+            <td>Mastodon</td>
+            <td><a href="{{ object.mastodon_url }}">{{ object.mastodon_url }}</a></td>
+          </tr>
+        {% endif %}
         {% if object.instagram_url %}
           <tr>
             <td>Instagram</td>
             <td><a href="{{ object.instagram_url }}">{{ object.instagram_url }}</a></td>
+          </tr>
+        {% endif %}
+        {% if object.youtube_url %}
+          <tr>
+            <td>YouTube</td>
+            <td><a href="{{ object.youtube_url }}">{{ object.youtube_url }}</a></td>
+          </tr>
+        {% endif %}
+        {% if object.flickr_url %}
+          <tr>
+            <td>Flickr</td>
+            <td><a href="{{ object.flickr_url }}">{{ object.flickr_url }}</a></td>
+          </tr>
+        {% endif %}
+        {% if object.tiktok_url %}
+          <tr>
+            <td>TikTok</td>
+            <td><a href="{{ object.tiktok_url }}">{{ object.tiktok_url }}</a></td>
           </tr>
         {% endif %}
       </tbody>

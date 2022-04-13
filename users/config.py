@@ -262,15 +262,20 @@ profile_row_permissions = {
     "directory_url_link":           (R,  R,  R,  _,  R,  R,  R,  R,  _),
     "email":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "facebook_url":                 (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "flickr_url":                   (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "instagram_url":                (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "kind":                         (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "mastodon_url":                 (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "person":                       (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "person_link":                  (R,  R,  R,  _,  R,  R,  R,  R,  _),
     "phone":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "photo":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "text_long":                    (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "text_short":                   (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "tiktok_url":                   (R,  R,  W,  _,  R,  W,  W,  W,  _),
     "twitter_url":                  (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "web_url":                      (R,  R,  W,  _,  R,  W,  W,  W,  _),
+    "youtube_url":                  (R,  R,  W,  _,  R,  W,  W,  W,  _),
 }
 
 # fmt: on

@@ -168,6 +168,11 @@ class ProfileForm(forms.ModelForm):
             "facebook_url",
             "twitter_url",
             "instagram_url",
+            "web_url",
+            "youtube_url",
+            "flickr_url",
+            "tiktok_url",
+            "mastodon_url",
             "photo",
         ]
         widgets = {

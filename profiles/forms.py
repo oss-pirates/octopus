@@ -48,11 +48,10 @@ class ProfileForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-
-        kind = cleaned_data.get("kind")
-        person = cleaned_data.get("person")
-
-        profile = person.profile_set.live().filter(kind=kind).first()
-        if profile:
-            msg = f"osoba již má {profile.get_kind_display()} medailonek"
-            self.add_error("kind", msg)
+        if not self.instance.id:
+            kind = cleaned_data.get("kind")
+            person = cleaned_data.get("person")
+            profile = person.profile_set.live().filter(kind=kind).first()
+            if profile:
+                msg = f"osoba již má {profile.get_kind_display()} medailonek"
+                self.add_error("kind", msg)

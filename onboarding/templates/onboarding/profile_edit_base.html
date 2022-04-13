@@ -72,9 +72,14 @@
     <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
       {% include "onboarding/_form_field_half.html" with field=form.email %}
       {% include "onboarding/_form_field_half.html" with field=form.phone %}
+      {% include "onboarding/_form_field.html" with field=form.web_url %}
       {% include "onboarding/_form_field.html" with field=form.facebook_url %}
       {% include "onboarding/_form_field.html" with field=form.twitter_url %}
       {% include "onboarding/_form_field.html" with field=form.instagram_url %}
+      {% include "onboarding/_form_field.html" with field=form.youtube_url %}
+      {% include "onboarding/_form_field.html" with field=form.flickr_url %}
+      {% include "onboarding/_form_field.html" with field=form.mastodon_url %}
+      {% include "onboarding/_form_field.html" with field=form.tiktok_url %}
     </div>
   </div>
 

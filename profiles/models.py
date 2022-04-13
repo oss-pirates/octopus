@@ -51,11 +51,16 @@ class Profile(models.Model):
 
     email = models.EmailField("email", max_length=100, blank=True, null=True)
     phone = models.CharField("telefon", max_length=100, blank=True, null=True)
+    web_url = models.URLField("osobní web", blank=True, null=True)
     facebook_url = models.URLField("Facebook URL", blank=True, null=True)
     twitter_url = models.URLField("Twitter URL", blank=True, null=True)
     instagram_url = models.URLField("Instagram URL", blank=True, null=True)
-    text_short = models.TextField("krátké shrnutí", blank=True, null=True, default=None)
-    text_long = MarkdownxField("text medailonku", blank=True, null=True, default=None)
+    youtube_url = models.URLField("YouTube URL", blank=True, null=True)
+    flickr_url = models.URLField("Flickr URL", blank=True, null=True)
+    tiktok_url = models.URLField("TikTok URL", blank=True, null=True)
+    mastodon_url = models.URLField("Mastodon URL", blank=True, null=True)
+    text_short = models.TextField("krátké shrnutí", null=True, default=None)
+    text_long = MarkdownxField("text medailonku", null=True, default=None)
     photo = models.ImageField(
         "fotografie",
         upload_to=profile_photo_path,

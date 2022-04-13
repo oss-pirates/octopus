@@ -43,9 +43,14 @@ class ProfileAdmin(
         "photo",
         "email",
         "phone",
+        "web_url",
         "facebook_url",
         "twitter_url",
+        "mastodon_url",
         "instagram_url",
+        "youtube_url",
+        "flickr_url",
+        "tiktok_url",
     )
 
     readonly_fields_alts = (
