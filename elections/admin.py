@@ -1,5 +1,6 @@
 from django.contrib import admin
-from django.db.models import Count
+from django.db.models import Count, Max
+from django.shortcuts import redirect
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.html import format_html
@@ -436,6 +437,34 @@ class CandidateAdmin(
 
     def get_team_for_restrictions(self, obj):
         return obj.candidates_list.team
+
+    def response_add(self, request, obj, post_url_continue=None):
+        if "_addanother" in request.POST:
+            max_number = (
+                obj.candidates_list.candidate_set.all()
+                .aggregate(Max("number"))
+                .get("number__max")
+            )
+            number = max_number + 1
+            url = reverse("admin:elections_candidate_add")
+            return redirect(
+                f"{url}?candidates_list={obj.candidates_list_id}&number={number}"
+            )
+        return super().response_add(request, obj, post_url_continue)
+
+    def response_change(self, request, obj):
+        if "_addanother" in request.POST:
+            max_number = (
+                obj.candidates_list.candidate_set.all()
+                .aggregate(Max("number"))
+                .get("number__max")
+            )
+            number = max_number + 1
+            url = reverse("admin:elections_candidate_add")
+            return redirect(
+                f"{url}?candidates_list={obj.candidates_list_id}&number={number}"
+            )
+        return super().response_change(request, obj)
 
     @admin.display(description="")
     def candidates_list_search_icon(self, obj):
