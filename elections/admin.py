@@ -38,10 +38,67 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
     actions = None
     preserve_filters = True
 
-    list_display = ("type", "year", "start_date", "end_date")
+    list_display = (
+        "type",
+        "year",
+        "first_round_start",
+        "our_candidates_deadline",
+        "candidates_deadline",
+        "our_ovk_deadline",
+    )
     list_filter = ("type", "year")
 
-    fields = ("type", "year", "start_date", "end_date")
+    fieldsets = [
+        (None, {"fields": ("type", "year")}),
+        (
+            "hlasování",
+            {
+                "fields": (
+                    "first_round_start",
+                    "first_round_end",
+                    "second_round_start",
+                    "second_round_end",
+                )
+            },
+        ),
+        (
+            "naše termíny",
+            {
+                "fields": (
+                    "coalition_intention_deadline",
+                    "coalition_signing_deadline",
+                    "primary_elections_deadline",
+                    "our_candidates_deadline",
+                    "our_ovk_deadline",
+                )
+            },
+        ),
+        (
+            "zákonné termíny",
+            {
+                "fields": (
+                    "announced_date",
+                    "candidates_deadline",
+                    "ovk_deadline",
+                    "candidate_cancel_deadline",
+                )
+            },
+        ),
+    ]
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        restricted_fields = None
+        if obj:
+            if obj.type in [
+                Election.PARLIMENT,
+                Election.EUROPEAN,
+                Election.REGIONAL,
+                Election.MUNICIPAL,
+            ]:
+                restricted_fields = ["second_round_start", "second_round_end"]
+        gconfig = request.user.get_active_group_config()
+        return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
 
 @admin.register(CandidatesList)

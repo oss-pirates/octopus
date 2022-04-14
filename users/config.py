@@ -245,8 +245,19 @@ candidates_list_row_permissions = {
 
 election_row_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
-    "end_date":                     (R,  R,  W,  R,  R,  R,  R,  R,  R),
-    "start_date":                   (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "announced_date":               (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "candidate_cancel_deadline":    (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "candidates_deadline":          (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "coalition_intention_deadline": (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "coalition_signing_deadline":   (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "first_round_end":              (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "first_round_start":            (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "our_candidates_deadline":      (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "our_ovk_deadline":             (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "ovk_deadline":                 (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "primary_elections_deadline":   (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "second_round_end":             (R,  R,  W,  R,  R,  R,  R,  R,  R),
+    "second_round_start":           (R,  R,  W,  R,  R,  R,  R,  R,  R),
     "type":                         (R,  R,  W,  R,  R,  R,  R,  R,  R),
     "year":                         (R,  R,  W,  R,  R,  R,  R,  R,  R),
 }

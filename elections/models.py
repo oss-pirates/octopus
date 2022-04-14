@@ -41,8 +41,71 @@ class Election(models.Model):
         "druh voleb", max_length=10, choices=TYPE_CHOICES, db_index=True
     )
     year = models.IntegerField("rok")
-    start_date = models.DateField("začátek voleb", null=True, blank=True)
-    end_date = models.DateField("konec voleb", null=True, blank=True)
+
+    announced_date = models.DateField(
+        "vyhlášení voleb",
+        null=True,
+        blank=True,
+        help_text="Z rozhodnutí prezidenta. Začátek kampaně.",
+    )
+    candidates_deadline = models.DateField(
+        "podání kandidátky",
+        null=True,
+        blank=True,
+        help_text="Nejzašší termín dle zákona.",
+    )
+    candidate_cancel_deadline = models.DateTimeField(
+        "odvolání kandidáta",
+        null=True,
+        blank=True,
+        help_text="Nejzašší temín dle zákona. 48h před začátkem hlasování.",
+    )
+    ovk_deadline = models.DateField(
+        "nominace do OVK",
+        null=True,
+        blank=True,
+        help_text="Nejzašší termín dle zákona.",
+    )
+
+    our_ovk_deadline = models.DateField(
+        "naše nominace do OVK",
+        null=True,
+        blank=True,
+        help_text="Nejzašší termín dle našich rozhodnutí.",
+    )
+    our_candidates_deadline = models.DateField(
+        "předložení kandidátky a programu",
+        null=True,
+        blank=True,
+        help_text="Nejzašší termín pro předložení kandidátní listiny a programu k volebnímu dohledu RV.",
+    )
+    primary_elections_deadline = models.DateField(
+        "dokončení primárních voleb",
+        null=True,
+        blank=True,
+        help_text="Nejzašší termín dle VŘ.",
+    )
+    coalition_intention_deadline = models.DateField(
+        "oznámení záměru jednat o volební spolupráci",
+        null=True,
+        blank=True,
+        help_text="Nejzašší termín dle VŘ.",
+    )
+    coalition_signing_deadline = models.DateField(
+        "uzavření smlouvy o volební spolupráci",
+        null=True,
+        blank=True,
+        help_text="Nejzašší termín dle VŘ.",
+    )
+
+    first_round_start = models.DateTimeField("začátek hlasování", null=True, blank=True)
+    first_round_end = models.DateTimeField("konec hlasování", null=True, blank=True)
+    second_round_start = models.DateTimeField(
+        "začátek hlasování 2. kola", null=True, blank=True
+    )
+    second_round_end = models.DateTimeField(
+        "konec hlasování 2. kola", null=True, blank=True
+    )
 
     history = HistoricalRecords()
 
@@ -54,6 +117,28 @@ class Election(models.Model):
 
     def __str__(self):
         return f"{self.get_type_display()} {self.year}"
+
+    def save(self, *args, **kwargs):
+        if self.first_round_start:
+            self.candidates_deadline = self.first_round_start - relativedelta(days=66)
+            self.candidate_cancel_deadline = self.first_round_start - relativedelta(
+                hours=48
+            )
+            self.ovk_deadline = self.first_round_start - relativedelta(days=30)
+        if self.candidates_deadline:
+            self.coalition_intention_deadline = (
+                self.candidates_deadline - relativedelta(months=2)
+            )
+            self.coalition_signing_deadline = self.candidates_deadline - relativedelta(
+                weeks=6
+            )
+            self.primary_elections_deadline = self.candidates_deadline - relativedelta(
+                months=1
+            )
+            self.our_candidates_deadline = self.candidates_deadline - relativedelta(
+                weeks=3
+            )
+        super().save(*args, **kwargs)
 
     @admin.display(description="volby")
     def change_link(self):
@@ -307,9 +392,9 @@ class Candidate(models.Model):
 
     @admin.display(description="věk")
     def age(self):
-        if self.candidates_list.election.end_date and self.birth_date:
+        if self.candidates_list.election.first_round_end and self.birth_date:
             delta = relativedelta(
-                self.candidates_list.election.end_date, self.birth_date
+                self.candidates_list.election.first_round_end.date(), self.birth_date
             )
             return delta.years
         return format_red("?")
