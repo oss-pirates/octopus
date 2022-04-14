@@ -10,6 +10,7 @@ class CandidatesListForm(forms.ModelForm):
     parties = forms.ModelMultipleChoiceField(
         label="navrhující strany a hnutí",
         queryset=ElectionParty.objects.available().filter(can_nominate=True),
+        required=False,
         widget=FilteredSelectMultiple(
             verbose_name="navrhující strany a hnutí", is_stacked=False
         ),
@@ -19,12 +20,22 @@ class CandidatesListForm(forms.ModelForm):
         model = CandidatesList
         fields = "__all__"
         widgets = {
+            "election": autocomplete.ModelSelect2(
+                url="admin:election_autocomplete",
+                attrs={"data-minimum-results-for-search": 10},
+            ),
             "team": autocomplete.ModelSelect2(
                 url="admin:regions_and_districts_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
                 forward=(forward.Const(True, "limit_candidates_list_add"),),
             ),
+            "type": autocomplete.ListSelect2(
+                attrs={"data-minimum-results-for-search": 10},
+            ),
         }
+
+    class Media:
+        js = ("admin/js/candidates_list_form_extra.js",)
 
     def clean(self):
         cleaned_data = super().clean()
@@ -33,19 +44,32 @@ class CandidatesListForm(forms.ModelForm):
         election = cleaned_data.get("election")
         parties = cleaned_data.get("parties")
 
-        if election.type != Election.MUNICIPAL:
+        if election.type != Election.MUNICIPAL and parties:
             for party in parties:
                 if party.shortcut == INDEPENDENT_PARTY_SHORTCUT:
                     msg = f"„{party}“ lze zvolit pouze v komunálních volbách."
                     self.add_error("parties", msg)
 
-        if type == CandidatesList.SOLO and parties and len(parties) > 1:
-            msg = "Na samostatné kandidátní listině nemůže být více než jedna navrhující strana či hnutí."
+        if type == CandidatesList.INDEPENDENT and election.type not in [
+            Election.SENATE,
+            Election.PRESIDENT,
+        ]:
+            msg = "Kandidátní listina typu nezávislý kandidát může být pouze v senátních a prezidentských volbách."
+            self.add_error("type", msg)
+
+        if type == CandidatesList.INDEPENDENT and parties:
+            msg = "Na kandidátní listině nezávislého kandidáta se nevybírá navrhující strana či hnutí."
             self.add_error("parties", msg)
 
-        if type == CandidatesList.COALITION and parties and len(parties) < 2:
-            msg = "Na koaliční kandidátní listinu vyberte alespoň dvě navrhující strany či hnutí."
-            self.add_error("parties", msg)
+        if type == CandidatesList.SOLO:
+            if not parties or parties and len(parties) != 1:
+                msg = "Na samostatné kandidátní listině musí být právě jedna navrhující strana či hnutí."
+                self.add_error("parties", msg)
+
+        if type == CandidatesList.COALITION:
+            if not parties or parties and len(parties) < 2:
+                msg = "Na koaliční kandidátní listinu vyberte alespoň dvě navrhující strany či hnutí."
+                self.add_error("parties", msg)
 
 
 class CandidateForm(forms.ModelForm):

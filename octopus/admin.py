@@ -14,6 +14,7 @@ from applications.views import (
 from elections.views import (
     AffiliationAutocomplete,
     CandidatesListAutocomplete,
+    ElectionAutocomplete,
     NominatedByAutocomplete,
 )
 from organization.views import (
@@ -189,6 +190,9 @@ class OctopusAdminSite(AdminSite):
             ),
             self.make_url(
                 "_autocomplete/group/", GroupAutocomplete, "group_autocomplete"
+            ),
+            self.make_url(
+                "_autocomplete/election/", ElectionAutocomplete, "election_autocomplete"
             ),
             self.make_url(
                 "_autocomplete/candidates_list/",

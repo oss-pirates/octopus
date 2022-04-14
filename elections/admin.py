@@ -62,8 +62,6 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
 
     list_display_links = ("location",)
 
-    list_select_related = ("election", "team__region")
-
     list_filter = (
         ("election", DropdownRelatedListFilter),
         ("election__type", DropdownListFilter),
@@ -78,7 +76,8 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        return qs.annotate(candidates_count=Count("candidate"))
+        qs = qs.annotate(candidates_count=Count("candidate"))
+        return qs.select_related("election", "team", "team__region")
 
     def get_fieldsets(self, request, obj=None):
         if obj:
@@ -91,8 +90,6 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
                     "typ listiny a volební strany",
                     {
                         "fields": ("type", "parties"),
-                        "description": CANDIDATE_LIST_TYPE_DESCRIPTION,
-                        "classes": ("collapse",),
                     },
                 ),
                 (
@@ -121,8 +118,21 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
         gconfig = request.user.get_active_group_config()
         return gconfig.filter_fieldsets(self.model, fieldsets)
 
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if obj:
+            fields |= {"election", "team", "type", "parties"}
+            if obj.election.type in [Election.SENATE, Election.PRESIDENT]:
+                fields |= {"elected_num", "substitutes_num"}
+        return fields
+
     def get_changeform_initial_data(self, request):
         return {"parties": [ElectionParty.objects.first()]}
+
+    def has_delete_permission(self, request, obj=None):
+        if obj and obj.candidates_count > 0:
+            return False
+        return self.has_change_permission(request, obj)
 
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):

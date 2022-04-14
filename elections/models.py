@@ -26,6 +26,7 @@ class Election(models.Model):
     EUROPEAN = "european"
     REGIONAL = "regional"
     MUNICIPAL = "municipal"
+    PRESIDENT = "president"
 
     TYPE_CHOICES = (
         (SENATE, "Senát"),
@@ -33,6 +34,7 @@ class Election(models.Model):
         (EUROPEAN, "Evropský parlament"),
         (REGIONAL, "Zastupitelstva krajů"),
         (MUNICIPAL, "Zastupitelstva obcí"),
+        (PRESIDENT, "Prezident republiky"),
     )
 
     type = models.CharField(
@@ -146,7 +148,7 @@ class CandidatesList(models.Model):
     )
     is_frozen = models.BooleanField("dokončená", default=False)
     parties = models.ManyToManyField(
-        ElectionParty, verbose_name="navrhující strany a hnutí"
+        ElectionParty, verbose_name="navrhující strany a hnutí", blank=True
     )
 
     history = HistoricalRecords()
