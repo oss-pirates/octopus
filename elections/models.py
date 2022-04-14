@@ -140,6 +140,12 @@ class CandidatesList(models.Model):
     )
     elected_num = models.IntegerField("volených míst")
     substitutes_num = models.IntegerField("náhradníků")
+    extended_head_num = models.IntegerField(
+        "zvýšený počet čela",
+        blank=True,
+        null=True,
+        help_text="Zadejte pouze pokud fórum rozhodlo o zvýšení počtu čelních kandidátů.",
+    )
     team = models.ForeignKey(
         Team,
         verbose_name="oblastní sdružení",
@@ -160,6 +166,19 @@ class CandidatesList(models.Model):
 
     def __str__(self):
         return f"{self.location} ({self.election})"
+
+    def save(self, *args, **kwargs):
+        if self.extended_head_num:
+            expected_head = math.ceil(self.elected_num / 7)
+            if self.extended_head_num <= expected_head:
+                raise ValueError(
+                    "Zvýšený počet čelních kandidátů musí být větší než 1/7."
+                )
+        super().save(*args, **kwargs)
+
+    @property
+    def head_num(self):
+        return self.extended_head_num or math.ceil(self.elected_num / 7)
 
     @admin.display(description="název")
     def change_link(self):
@@ -307,7 +326,7 @@ class Candidate(models.Model):
             return "lídr"
         if self.number > self.candidates_list.elected_num:
             return "náhradník"
-        if self.number <= math.ceil(self.candidates_list.elected_num / 7) + 1:
+        if self.number <= self.candidates_list.head_num + 1:
             return "čelo"
         if self.number <= math.ceil(self.candidates_list.elected_num / 7 * 3):
             return "3/7"

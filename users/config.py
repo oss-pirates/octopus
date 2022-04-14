@@ -230,6 +230,7 @@ candidates_list_row_permissions = {
     "candidates_count":             (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "elected_num":                  (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "election":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "extended_head_num":            (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "is_frozen":                    (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "location":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "parties":                      (R,  R,  W,  R,  R,  W,  W,  W,  R),

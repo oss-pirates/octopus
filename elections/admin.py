@@ -94,7 +94,14 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
                 ),
                 (
                     "kandidáti",
-                    {"fields": ("elected_num", "substitutes_num", "candidates_count")},
+                    {
+                        "fields": (
+                            "candidates_count",
+                            "elected_num",
+                            "substitutes_num",
+                            "extended_head_num",
+                        )
+                    },
                 ),
             ]
         else:
@@ -112,11 +119,26 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
                 ),
                 (
                     "kandidáti",
-                    {"fields": ("elected_num", "substitutes_num")},
+                    {
+                        "fields": (
+                            "elected_num",
+                            "substitutes_num",
+                            "extended_head_num",
+                        ),
+                        "classes": ("manual-candidates-nums",),
+                    },
                 ),
             ]
+
+        restricted_fields = []
+        if obj:
+            if obj.election.type in [Election.SENATE, Election.PRESIDENT]:
+                restricted_fields += ["substitutes_num", "extended_head_num"]
+            if obj.type == CandidatesList.INDEPENDENT:
+                restricted_fields += ["parties"]
+
         gconfig = request.user.get_active_group_config()
-        return gconfig.filter_fieldsets(self.model, fieldsets)
+        return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):
         fields = super().get_readonly_fields(request, obj)
