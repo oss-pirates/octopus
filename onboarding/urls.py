@@ -1,4 +1,5 @@
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.generic.base import RedirectView
 
 from . import views
 
@@ -18,22 +19,25 @@ urlpatterns = [
         views.EmailChangeRequestResendView.as_view(),
         name="email_change_request_resend",
     ),
-    path("profily/", views.ProfilesView.as_view(), name="profiles"),
+    re_path(r"profily/.*", RedirectView.as_view(pattern_name="onboarding:profiles")),
+    path("medailonky/", views.ProfilesView.as_view(), name="profiles"),
     path(
-        "profily/<str:kind>/novy/",
+        "medailonky/<str:kind>/novy/",
         views.ProfileCreateView.as_view(),
         name="profile_create",
     ),
     path(
-        "profily/<str:kind>/", views.ProfileUpdateView.as_view(), name="profile_update"
+        "medailonky/<str:kind>/",
+        views.ProfileUpdateView.as_view(),
+        name="profile_update",
     ),
     path(
-        "profily/<str:kind>/smazat/",
+        "medailonky/<str:kind>/smazat/",
         views.ProfileDeleteView.as_view(),
         name="profile_delete",
     ),
     path(
-        "profily/<str:kind>/to/<str:new_kind>/",
+        "medailonky/<str:kind>/to/<str:new_kind>/",
         views.ProfileTransferView.as_view(),
         name="profile_transfer",
     ),
