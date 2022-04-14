@@ -1,7 +1,9 @@
 from django.contrib import admin
 from django.db.models import Count
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import (
@@ -56,7 +58,6 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
         "places",
         "candidates_count",
         "team_name",
-        "is_frozen",
         "type_short",
     )
 
@@ -169,10 +170,19 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
         expected = obj.elected_num + obj.substitutes_num
         value = f"{obj.candidates_count}/{expected}"
         if obj.candidates_count == 0:
-            return format_red(value)
+            value = format_red(value)
         if obj.candidates_count >= expected:
-            return format_green(value)
-        return format_orange(value)
+            value = format_green(value)
+        else:
+            value = format_orange(value)
+
+        link = format_html(
+            '<a href="{}?candidates_list__id__exact={}">→</a>',
+            reverse("admin:elections_candidate_changelist"),
+            obj.id,
+        )
+
+        return mark_safe(f"{value} &nbsp; {link}")
 
 
 @admin.register(Candidate)
