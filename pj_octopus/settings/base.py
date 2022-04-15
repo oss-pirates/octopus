@@ -268,10 +268,10 @@ OCTOPUS_APPS_ORDER = [
     "people",
     "organization",
     "applications",
+    "elections",
     "payments",
     "notifications",
     "profiles",
-    "elections",
     "octopus",
 ]
 OCTOPUS_APP_MODELS_ORDER = {
