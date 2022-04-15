@@ -436,6 +436,9 @@ class CandidateAdmin(
     def get_team_for_restrictions(self, obj):
         return obj.candidates_list.team
 
+    def has_delete_permission(self, request, obj=None):
+        return self.has_change_permission(request, obj)
+
     def response_add(self, request, obj, post_url_continue=None):
         if "_addanother" in request.POST:
             max_number = (
