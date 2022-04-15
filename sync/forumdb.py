@@ -4,12 +4,10 @@ from sqlalchemy.sql import delete, insert, select, update
 
 from .utils import ExecuteMixin, skip_on_dry_run
 
-DEFAULT_GROUPS = [
-    2,  # Registrovaní uživatelé
-    97,  # Noví členové fóra
-]
+DEFAULT_GROUP = 2  # Registrovaní uživatelé
+NEW_MEMBERS_GROUP = 97  # Noví členové fóra
 
-DEFAULT_GROUP = 2
+DEFAULT_GROUPS = [DEFAULT_GROUP, NEW_MEMBERS_GROUP]
 
 
 def get_default_user_data():

@@ -12,7 +12,7 @@ from organization.models import Group, Team
 from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
-from .forumdb import DEFAULT_GROUP
+from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP
 from .zulipapi import ZulipAPI
 
 logger = logging.getLogger()
@@ -404,3 +404,26 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
                 )
                 forum_user = forum.select_user_by_id(forum_user.user_id)
             refresh_user_chosen_group(forum, forum_user, default_group)
+
+
+def clean_new_memebrs_group(forum, *, dry_run=False, printer=print):
+    """
+    Zruší skupinu „Noví uživatelé fóra“ pro členy a RegP."
+    """
+    forum_members = set(forum.select_group_members(NEW_MEMBERS_GROUP))
+    members_and_supporters = set(
+        Person.objects.filter(
+            status__in=[
+                Person.MEMBER,
+                Person.SUSPENDED_MEMBER,
+                Person.SUPPORTER,
+                Person.SUSPENDED_SUPPORTER,
+            ]
+        ).values_list("forum_id", flat=True)
+    )
+
+    printer(" Noví členové fóra")
+    for user_id in forum_members & members_and_supporters:
+        printer(f"   - {user_id}")
+        if not dry_run:
+            forum.delete_user_group(user_id, NEW_MEMBERS_GROUP)

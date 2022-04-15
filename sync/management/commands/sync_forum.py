@@ -3,7 +3,7 @@ from django.core.management.base import BaseCommand
 from organization.models import Group
 
 from ...forumdb import ForumDB
-from ...process import sync_group_to_forum
+from ...process import clean_new_memebrs_group, sync_group_to_forum
 from ...utils import Timer
 
 
@@ -24,5 +24,9 @@ class Command(BaseCommand):
             sync_group_to_forum(
                 forum, group, dry_run=options["dry"], printer=self.stdout.write
             )
+
+        clean_new_memebrs_group(
+            forum, dry_run=options["dry"], printer=self.stdout.write
+        )
 
         tim.print_elapsed()
