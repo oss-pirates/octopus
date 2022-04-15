@@ -149,8 +149,12 @@ class ElectionPartyForm(forms.ModelForm):
         name = cleaned_data.get("name")
         shortcut = cleaned_data.get("shortcut")
 
-        name_collision = ElectionParty.objects.available().filter(name=name)
-        shortcut_collision = ElectionParty.objects.available().filter(shortcut=shortcut)
+        name_collision = ElectionParty.objects.exclude(is_terminated=True).filter(
+            name=name
+        )
+        shortcut_collision = ElectionParty.objects.exclude(is_terminated=True).filter(
+            shortcut=shortcut
+        )
         if self.instance.id:
             name_collision = name_collision.exclude(id=self.instance.id)
             shortcut_collision = shortcut_collision.exclude(id=self.instance.id)
