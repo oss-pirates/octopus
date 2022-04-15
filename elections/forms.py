@@ -51,37 +51,50 @@ class CandidatesListForm(forms.ModelForm):
                 msg = f"Zvýšený počet čelních kandidátů musí být větší než 1/7 volených míst (více než {expected_head})."
                 self.add_error("extended_head_num", msg)
 
-        if not self.instance.id:
-            type = cleaned_data.get("type")
+        if self.instance.id:
+            election = self.instance.election
+        else:
             election = cleaned_data.get("election")
-            parties = cleaned_data.get("parties")
 
-            if election.type != Election.MUNICIPAL and parties:
-                for party in parties:
-                    if party.shortcut == INDEPENDENT_PARTY_SHORTCUT:
-                        msg = f"„{party}“ lze zvolit pouze v komunálních volbách."
-                        self.add_error("parties", msg)
+        type = cleaned_data.get("type")
+        parties = cleaned_data.get("parties")
 
-            if type == CandidatesList.INDEPENDENT and election.type not in [
-                Election.SENATE,
-                Election.PRESIDENT,
-            ]:
-                msg = "Kandidátní listina typu nezávislý kandidát může být pouze v senátních a prezidentských volbách."
-                self.add_error("type", msg)
+        if election.type != Election.MUNICIPAL and parties:
+            for party in parties:
+                if party.shortcut == INDEPENDENT_PARTY_SHORTCUT:
+                    msg = f"„{party}“ lze zvolit pouze v komunálních volbách."
+                    self.add_error("parties", msg)
 
-            if type == CandidatesList.INDEPENDENT and parties:
-                msg = "Na kandidátní listině nezávislého kandidáta se nevybírá navrhující strana či hnutí."
+        if type == CandidatesList.INDEPENDENT and election.type not in [
+            Election.SENATE,
+            Election.PRESIDENT,
+        ]:
+            msg = "Kandidátní listina typu nezávislý kandidát může být pouze v senátních a prezidentských volbách."
+            self.add_error("type", msg)
+
+        if type == CandidatesList.INDEPENDENT and parties:
+            msg = "Na kandidátní listině nezávislého kandidáta se nevybírá navrhující strana či hnutí."
+            self.add_error("parties", msg)
+
+        if type == CandidatesList.SOLO:
+            if not parties or parties and len(parties) != 1:
+                msg = "Na samostatné kandidátní listině musí být právě jedna navrhující strana či hnutí."
                 self.add_error("parties", msg)
 
-            if type == CandidatesList.SOLO:
-                if not parties or parties and len(parties) != 1:
-                    msg = "Na samostatné kandidátní listině musí být právě jedna navrhující strana či hnutí."
-                    self.add_error("parties", msg)
+        if type == CandidatesList.COALITION:
+            if not parties or parties and len(parties) < 2:
+                msg = "Na koaliční kandidátní listinu vyberte alespoň dvě navrhující strany či hnutí."
+                self.add_error("parties", msg)
 
-            if type == CandidatesList.COALITION:
-                if not parties or parties and len(parties) < 2:
-                    msg = "Na koaliční kandidátní listinu vyberte alespoň dvě navrhující strany či hnutí."
-                    self.add_error("parties", msg)
+        if self.instance.id:
+            used_parties = ElectionParty.objects.filter(
+                id__in=self.instance.candidate_set.values_list(
+                    "nominated_by_id", flat=True
+                )
+            )
+            for party in set(used_parties) - set(parties):
+                msg = f"Stranu či hnutí „{party}“ nelze odebrat, protože již navrhuje kandidáty na listině."
+                self.add_error("parties", msg)
 
 
 class CandidateForm(forms.ModelForm):
