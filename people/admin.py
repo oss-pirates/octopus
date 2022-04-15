@@ -466,19 +466,8 @@ class PersonEventAdmin(admin.ModelAdmin, PersonExtrasMixin):
 @admin.register(PersonEventSyncProxy)
 class PersonEventSyncProxyAdmin(PersonEventAdmin):
     FILTER_EVENTS = (
-        PersonEvent.SUPPORTER_BEGIN,
-        PersonEvent.SUPPORTER_END,
-        PersonEvent.SUPPORTER_END_UNVERIFIED,
-        PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
-        PersonEvent.SUPPORTER_SUSPENSION_END,
-        PersonEvent.MEMBERSHIP_BEGIN,
-        PersonEvent.MEMBERSHIP_END,
-        PersonEvent.MEMBERSHIP_EXPULSED,
-        PersonEvent.SUSPENSION_BEGIN,
-        PersonEvent.SUSPENSION_END,
         PersonEvent.SUSPENSION_PAYMENT,
         PersonEvent.SUSPENSION_PAYMENT_END,
-        PersonEvent.TRANSFER,
     )
 
     list_display = (
