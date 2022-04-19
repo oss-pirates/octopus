@@ -1,6 +1,7 @@
 from dal_admin_filters import AutocompleteFilter
 from django.db.models import Q
 
+from octopus.utils import RadioListFilter
 from organization.models import Team
 from people.filters import NONE, DistrictListFilter, RegionListFilter
 
@@ -59,3 +60,21 @@ class CandidatesListAutocompleteFilter(AutocompleteFilter):
     field_name = "candidates_list"
     autocomplete_url = "admin:candidates_list_autocomplete"
     widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
+
+
+class ChecksOkListFilter(RadioListFilter):
+    title = "volební dohled v pořádku"
+    parameter_name = "checks_ok"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Ano"),
+            ("no", "Ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(checks_ok=True)
+        if self.value() == "no":
+            return queryset.filter(checks_ok=False)
+        return queryset

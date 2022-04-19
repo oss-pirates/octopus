@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.db.models import Count, Max
+from django.db.models import Case, Count, Max, Q, When
 from django.shortcuts import redirect
 from django.templatetags.static import static
 from django.urls import reverse
@@ -27,6 +27,7 @@ from .filters import (
     CandidateListRegionListFilter,
     CandidateRegionListFilter,
     CandidatesListAutocompleteFilter,
+    ChecksOkListFilter,
 )
 from .forms import CandidateForm, CandidatesListForm, ElectionPartyForm
 from .models import Candidate, CandidatesList, Election, ElectionParty
@@ -262,6 +263,7 @@ class CandidateAdmin(
         "affiliation_shortcut",
         "occupation_alt",
         "residence_alt",
+        "checks_ok",
     )
 
     list_display_links = ("full_name",)
@@ -271,6 +273,7 @@ class CandidateAdmin(
         ("candidates_list__election", DropdownRelatedListFilter),
         ("candidates_list__election__type", DropdownListFilter),
         ("candidates_list__election__year", DropdownValuesListFilter),
+        ChecksOkListFilter,
         CandidateRegionListFilter,
         CandidateDistrictListFilter,
     )
@@ -297,6 +300,15 @@ class CandidateAdmin(
         # save request for building filtering urls
         self.request = request
         qs = super().get_queryset(request)
+        qs = qs.annotate(
+            checks_ok=Case(
+                When(
+                    Q(has_cv=True, has_photo=True, is_decision_ok=True),
+                    then=True,
+                ),
+                default=False,
+            )
+        )
         qs = qs.select_related(
             "person",
             "candidates_list",
@@ -367,6 +379,29 @@ class CandidateAdmin(
                         {"fields": ("email", "phone")},
                     ),
                 ]
+
+            fieldsets += [
+                (
+                    "doplňující údaje na kandidátní listinu",
+                    {"fields": ("occupation", "residence")},
+                ),
+                (
+                    "informace o sestavení kandidátní listiny",
+                    {
+                        "fields": (
+                            "decision_url",
+                            "profile_url",
+                            "has_signed_declaration",
+                        )
+                    },
+                ),
+                (
+                    "volební dohled RV",
+                    {"fields": ("is_decision_ok", "has_cv", "has_photo")},
+                ),
+                ("poznámka", {"fields": ("note",)}),
+            ]
+
         else:
             fieldsets = [
                 (
@@ -399,23 +434,22 @@ class CandidateAdmin(
                     "kontakty",
                     {"classes": ("manual-person-data",), "fields": ("email", "phone")},
                 ),
+                (
+                    "doplňující údaje na kandidátní listinu",
+                    {"fields": ("occupation", "residence")},
+                ),
+                (
+                    "informace o sestavení kandidátní listiny",
+                    {
+                        "fields": (
+                            "decision_url",
+                            "profile_url",
+                            "has_signed_declaration",
+                        )
+                    },
+                ),
+                ("poznámka", {"fields": ("note",)}),
             ]
-
-        fieldsets += [
-            (
-                "doplňující údaje na kandidátní listinu",
-                {"fields": ("occupation", "residence")},
-            ),
-            (
-                "informace o sestavení kandidátní listiny",
-                {"fields": ("decision_url", "profile_url", "has_signed_declaration")},
-            ),
-            (
-                "volební dohled RV",
-                {"fields": ("is_decision_ok", "has_cv", "has_photo")},
-            ),
-            ("poznámka", {"fields": ("note",)}),
-        ]
 
         return self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
 
@@ -484,6 +518,10 @@ class CandidateAdmin(
     @admin.display(description="politická příslušnost")
     def affiliation_shortcut(self, obj):
         return obj.affiliation.shortcut
+
+    @admin.display(description="dohled", boolean=True)
+    def checks_ok(self, obj):
+        return obj.checks_ok
 
 
 @admin.register(ElectionParty)
