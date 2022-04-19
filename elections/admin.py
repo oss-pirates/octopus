@@ -471,7 +471,13 @@ class CandidateAdmin(
         return obj.candidates_list.team
 
     def has_delete_permission(self, request, obj=None):
-        return self.has_change_permission(request, obj)
+        can_delete = self.has_change_permission(request, obj)
+        if can_delete:
+            gconfig = request.user.get_active_group_config()
+            # TODO hardcoded hack, refactor!
+            if gconfig.name == "Člen RV":
+                return False
+        return can_delete
 
     def response_add(self, request, obj, post_url_continue=None):
         if "_addanother" in request.POST:
