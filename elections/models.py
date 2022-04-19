@@ -48,7 +48,7 @@ class Election(models.Model):
         blank=True,
         help_text="Z rozhodnutí prezidenta. Začátek kampaně.",
     )
-    candidates_deadline = models.DateField(
+    candidates_deadline = models.DateTimeField(
         "podání kandidátky",
         null=True,
         blank=True,
@@ -60,7 +60,7 @@ class Election(models.Model):
         blank=True,
         help_text="Nejzašší temín dle zákona. 48h před začátkem hlasování.",
     )
-    ovk_deadline = models.DateField(
+    ovk_deadline = models.DateTimeField(
         "nominace do OVK",
         null=True,
         blank=True,
@@ -120,11 +120,13 @@ class Election(models.Model):
 
     def save(self, *args, **kwargs):
         if self.first_round_start:
-            self.candidates_deadline = self.first_round_start - relativedelta(days=66)
+            self.candidates_deadline = self.first_round_start - relativedelta(
+                days=66, hour=16
+            )
             self.candidate_cancel_deadline = self.first_round_start - relativedelta(
                 hours=48
             )
-            self.ovk_deadline = self.first_round_start - relativedelta(days=30)
+            self.ovk_deadline = self.first_round_start - relativedelta(days=30, hour=16)
         if self.candidates_deadline:
             self.coalition_intention_deadline = (
                 self.candidates_deadline - relativedelta(months=2)
