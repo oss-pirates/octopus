@@ -288,6 +288,13 @@ def test_save__create_auto_groups__bound(teams_set, team_membership_factory):
     assert Group.objects.filter(shortcut="ksa_clenove-regp").exists()
 
 
+def test_save__create_auto_groups__sibling_conditional_match(
+    teams_set, team_membership_factory
+):
+    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.MEMBER)
+    assert Group.objects.filter(shortcut="ksa_regp").exists()
+
+
 def test_save__update_auto_group_memberships__create(
     person, teams_set, team_membership_factory
 ):

@@ -696,6 +696,7 @@ _auto_group_configs = (
             MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
         },
         create_when_roles={
+            MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
             MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
             MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
         },
@@ -822,6 +823,7 @@ _auto_group_configs = (
             MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
         },
         create_when_roles={
+            MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
             MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
             MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
         },

@@ -410,9 +410,14 @@ class TeamMembership(models.Model):
 
             for group_role in group_roles:
                 if condition == group_role:
-                    team = self.team.ancestors(include_self=True).get(
-                        type=group_config.team_type
-                    )
+                    try:
+                        team = self.team.ancestors(include_self=True).get(
+                            type=group_config.team_type
+                        )
+                    except Team.DoesNotExist:
+                        team = Team.objects.get(
+                            parent=self.team.parent, type=group_config.team_type
+                        )
                     group, created = Group.get_or_create(group_config, team)
                     result.append((group, created))
         return result
