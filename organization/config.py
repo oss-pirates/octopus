@@ -695,6 +695,10 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
         },
+        create_when_roles={
+            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+        },
         forum_priority=1600,
     ),
     AutoGroupConfig(
@@ -816,6 +820,10 @@ _auto_group_configs = (
         management=AUTO,
         bound_roles={
             MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
+        },
+        create_when_roles={
+            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=1300,
     ),
