@@ -1,0 +1,28 @@
+function checkForwarded(initiator, target, checkText=false) {
+  // checks if value of autocomplete field with forward is still available
+  document.addEventListener("dal-init-function", function () {
+    django.jQuery(initiator).on("change", function() {
+      var $element = django.jQuery(target);
+
+      var data = {forward: yl.getForwards($element), check_value: $element.val()}
+      if (checkText) {
+        data["check_text"] = $element.find("option:selected").text();
+      }
+
+      django.jQuery.ajax({
+        url: $element.attr("data-autocomplete-light-url"),
+        dataType: "json",
+        data: data,
+        beforeSend: function (xhr, settings) {
+          xhr.setRequestHeader("X-CSRFToken", document.csrftoken);
+        },
+        success: function (data, textStatus, jqXHR) {
+          if (!data.available) {
+            $element.find("option").remove();
+            $element.val(null).trigger("change");
+          }
+        }
+      });
+    });
+  });
+}

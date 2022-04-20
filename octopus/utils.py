@@ -3,6 +3,7 @@ from functools import partial
 from django.conf import settings
 from django.contrib import admin
 from django.db.models import Q
+from django.http import JsonResponse
 from django.templatetags.static import static
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -194,3 +195,25 @@ class ReadonlyAltFieldsMixin:
 
 class OctopusAdminMarkdownxWidget(AdminMarkdownxWidget):
     template_name = "markdownx/admin_widget.html"
+
+
+class AutocompleteCheckMixin:
+    def get(self, request, *args, **kwargs):
+        if "check_value" in request.GET:
+            value = request.GET.get("check_value")
+            if value:
+                if hasattr(self, "get_queryset"):
+                    if self.get_queryset().filter(id=value).exists():
+                        return JsonResponse({"available": True})
+
+                if hasattr(self, "get_list"):
+                    if "check_text" in request.GET:
+                        text = request.GET.get("check_text")
+                        if (value, text) in self.get_list():
+                            return JsonResponse({"available": True})
+                    else:
+                        if value in (k for k, v in self.get_list()):
+                            return JsonResponse({"available": True})
+
+            return JsonResponse({"available": False})
+        return super().get(request, *args, **kwargs)

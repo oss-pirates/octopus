@@ -18,6 +18,7 @@ class HistoryTeamForm(HistoryForm):
             ),
             "type": autocomplete.ListSelect2(
                 url="admin:team_subtypes_autocomplete",
+                attrs={"data-minimum-results-for-search": 10},
                 forward=["parent"],
             ),
         }
@@ -65,6 +66,7 @@ class TeamMembershipForm(forms.ModelForm):
             ),
             "role": autocomplete.ListSelect2(
                 url="admin:team_membership_role_autocomplete",
+                attrs={"data-minimum-results-for-search": 10},
                 forward=["team"],
             ),
         }

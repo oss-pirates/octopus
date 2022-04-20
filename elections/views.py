@@ -3,7 +3,8 @@ from datetime import date
 from dal import autocomplete
 from django.db.models import Q
 
-from .config import INDEPENDENT_PARTY_SHORTCUT
+from octopus.utils import AutocompleteCheckMixin
+
 from .models import Candidate, CandidatesList, Election, ElectionParty
 
 
@@ -37,7 +38,7 @@ class CandidatesListAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
-class NominatedByAutocomplete(autocomplete.Select2QuerySetView):
+class NominatedByAutocomplete(AutocompleteCheckMixin, autocomplete.Select2QuerySetView):
     def get_queryset(self):
         candidates_list_id = self.forwarded.get("candidates_list", None)
         if candidates_list_id:

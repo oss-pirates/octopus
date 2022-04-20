@@ -3,6 +3,7 @@ from django.db.models import Q
 from django.utils.html import format_html
 
 from elections.models import CandidatesList
+from octopus.utils import AutocompleteCheckMixin
 
 from .models import Group, Team
 
@@ -61,7 +62,9 @@ class RegionsAndDistrictsAutocomplete(TeamWithParentAutocomplete):
         return qs
 
 
-class TeamMembershipRoleAutocomplete(autocomplete.Select2ListView):
+class TeamMembershipRoleAutocomplete(
+    AutocompleteCheckMixin, autocomplete.Select2ListView
+):
     def get_list(self):
         team_id = self.forwarded.get("team", None)
         if team_id:
@@ -70,7 +73,7 @@ class TeamMembershipRoleAutocomplete(autocomplete.Select2ListView):
         return []
 
 
-class TeamSubtypesAutocomplete(autocomplete.Select2ListView):
+class TeamSubtypesAutocomplete(AutocompleteCheckMixin, autocomplete.Select2ListView):
     def get_list(self):
         team_id = self.forwarded.get("parent", None)
         if team_id:
