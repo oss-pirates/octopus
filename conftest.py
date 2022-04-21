@@ -9,6 +9,7 @@ from applications.tests.factories import (
     SupporterApplicationFactory,
     VerificationApplicationFactory,
 )
+from comments.tests.factories import CommentFactory
 from elections.tests.factories import (
     CandidateFactory,
     CandidatesListFactory,
@@ -34,6 +35,7 @@ from users.tests.factories import UserFactory
 
 register(CandidateFactory)
 register(CandidatesListFactory)
+register(CommentFactory)
 register(ElectionFactory)
 register(ElectionPartyFactory)
 register(EmailChangeRequestFactory)

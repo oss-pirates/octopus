@@ -10,8 +10,11 @@ Aplikace na správu lidí a organizační struktury Pirátské strany.
 ### Struktura projektu
 
     .
+    ├── api             = app na GraphQL API
     ├── applications    = app na žádosti o ověření, členství, atd.
+    ├── comments        = app na komentáře v administraci
     ├── directory       = app na web adresáře
+    ├── elections       = app na volby a kandidátní listiny
     ├── notifications   = app na emailové a jiné notifikace
     ├── octopus         = app na admin rozhraní chobotnice
     ├── onboarding      = app na web nalodění
