@@ -7,6 +7,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from simple_history.admin import SimpleHistoryAdmin
 
+from comments.utils import CommentsAdminMixin
 from octopus.utils import (
     DropdownListFilter,
     DropdownRelatedListFilter,
@@ -104,7 +105,9 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
 
 
 @admin.register(CandidatesList)
-class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
+class CandidatesListAdmin(
+    ModelPermissionsMixin, CommentsAdminMixin, SimpleHistoryAdmin
+):
     change_form_template = "admin/candidate_list_change_form.html"
     form = CandidatesListForm
 
@@ -244,7 +247,11 @@ class CandidatesListAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
 
 @admin.register(Candidate)
 class CandidateAdmin(
-    ModelPermissionsMixin, SimpleHistoryAdmin, PersonExtrasMixin, ReadonlyAltFieldsMixin
+    ModelPermissionsMixin,
+    CommentsAdminMixin,
+    SimpleHistoryAdmin,
+    PersonExtrasMixin,
+    ReadonlyAltFieldsMixin,
 ):
     form = CandidateForm
 
@@ -399,7 +406,6 @@ class CandidateAdmin(
                     "volební dohled RV",
                     {"fields": ("is_decision_ok", "has_cv", "has_photo")},
                 ),
-                ("poznámka", {"fields": ("note",)}),
             ]
 
         else:
@@ -448,7 +454,6 @@ class CandidateAdmin(
                         )
                     },
                 ),
-                ("poznámka", {"fields": ("note",)}),
             ]
 
         return self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)

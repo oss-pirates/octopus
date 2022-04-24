@@ -2,12 +2,14 @@ import math
 
 from dateutil.relativedelta import relativedelta
 from django.contrib import admin
+from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.lookups import Unaccent
 from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
+from comments.models import Comment
 from octopus.utils import bool_icon_alt, format_red
 from organization.models import Team
 from people.models import Person
@@ -243,6 +245,7 @@ class CandidatesList(models.Model):
     parties = models.ManyToManyField(
         ElectionParty, verbose_name="navrhující strany a hnutí", blank=True
     )
+    comments = GenericRelation(Comment)
 
     history = HistoricalRecords()
 
@@ -338,12 +341,7 @@ class Candidate(models.Model):
     has_cv = models.BooleanField("veřejný profil", default=False)
     has_photo = models.BooleanField("fotografie", default=False)
     has_signed_declaration = models.BooleanField("podepsal prohlášení", default=False)
-    note = models.TextField(
-        "poznámka",
-        null=True,
-        blank=True,
-        help_text="Poznámka je společná a vidí ji všichni kdo mají přístup do administrace.",
-    )
+    comments = GenericRelation(Comment)
 
     history = HistoricalRecords()
 

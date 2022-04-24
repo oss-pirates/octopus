@@ -193,6 +193,7 @@ candidate_row_permissions = {
     "birth_date":                   (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "birth_date_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "candidates_list":              (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "comments":                     (R,  R,  W,  R,  R,  W,  W,  W,  W),
     "decision_url":                 (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "decision_url_link":            (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "degree_after_name":            (R,  R,  W,  R,  R,  W,  W,  W,  R),
@@ -206,7 +207,6 @@ candidate_row_permissions = {
     "is_decision_ok":               (R,  R,  R,  R,  R,  R,  R,  R,  W),
     "last_name":                    (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "nominated_by":                 (R,  R,  W,  R,  R,  W,  W,  W,  R),
-    "note":                         (R,  R,  W,  R,  R,  W,  W,  W,  W),
     "number":                       (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "occupation":                   (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "occupation_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R),
@@ -228,6 +228,7 @@ candidate_row_permissions = {
 candidates_list_row_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "candidates_count":             (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "comments":                     (R,  R,  W,  R,  R,  W,  W,  W,  W),
     "elected_num":                  (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "election":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "extended_head_num":            (R,  R,  W,  R,  R,  W,  W,  W,  R),
