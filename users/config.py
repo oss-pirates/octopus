@@ -335,6 +335,7 @@ default_permissions = [
     "view_group",
     "view_groupmembership",
     "view_groupmembershiplog",
+    "view_comment",
 ]
 
 teams_persmissions = [
@@ -711,7 +712,7 @@ AUTH_GROUPS = {
                     shortcut="RV", role=TeamMembership.KF_REPRESENTATIVE
                 ),
             },
-            permissions=[],
+            permissions=["view_comment"],
             table_column=COL_RV,
             requires_nda=False,
         ),

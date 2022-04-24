@@ -1,8 +1,17 @@
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
+from django.contrib import admin
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
+from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
+from django.utils.timezone import now
 from markdownx.models import MarkdownxField
+from markdownx.utils import markdownify
+
+from octopus.utils import Color
 
 
 class Comment(models.Model):
@@ -18,16 +27,56 @@ class Comment(models.Model):
         settings.AUTH_USER_MODEL, verbose_name="autor", on_delete=models.PROTECT
     )
     as_role = models.CharField("v roli", max_length=255)
-    text = MarkdownxField("komentář")
+    text = MarkdownxField(
+        "komentář",
+        help_text="Podporuje Markdown. Komentář lze změnit do 1h od odeslání.",
+    )
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     changed_at = models.DateTimeField("změněno", auto_now=True)
 
+    class Meta:
+        verbose_name = "komentář"
+        verbose_name_plural = "komentáře"
+        ordering = ("-created_at",)
+
     def __str__(self):
-        content = self.content.replace("\r", "").replace("\n", "")
-        if len(content) > 30:
-            return f"{self.author}: {content[:30]}..."
-        return f"{self.author}: {content}"
+        return f"{self.author}: {self.text_preview()}"
 
     def save(self, *args, **kwargs):
         self.as_role = self.author.get_active_group().name
         super().save(*args, **kwargs)
+
+    def can_change(self, user):
+        if self.author == user:
+            past = now() - relativedelta(seconds=settings.COMMENT_EDIT_TIME)
+            if self.created_at >= past:
+                return True
+        return False
+
+    @admin.display(description="komentář")
+    def text_html(self):
+        return mark_safe(markdownify(self.text))
+
+    @admin.display(description="náhled komentáře")
+    def text_preview(self):
+        text = self.text.replace("\r", " ").replace("\n", " ")
+        return text[:30] if len(text) > 30 else text
+
+    @admin.display(description="autor")
+    def author_info(self):
+        return format_html(
+            '{} <span style="color: #{};">({})</span>',
+            self.author,
+            Color.GREY,
+            self.as_role,
+        )
+
+    @admin.display(description="komentovaný objekt")
+    def content_object_change_link(self):
+        url = reverse(
+            f"admin:{self.content_type.app_label}_{self.content_type.model}_change",
+            args=(self.object_id,),
+        )
+        return format_html(
+            '<a href="{}">{}: {}</a>', url, self.content_type.name, self.content_object
+        )

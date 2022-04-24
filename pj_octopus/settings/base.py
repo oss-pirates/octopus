@@ -274,6 +274,7 @@ OCTOPUS_APPS_ORDER = [
     "notifications",
     "profiles",
     "octopus",
+    "comments",
 ]
 OCTOPUS_APP_MODELS_ORDER = {
     "people": ["Person", "MemberProxy", "SupporterProxy", "PersonEvent"],
@@ -329,6 +330,11 @@ ZULIP_NOT_VERIFIED_MARK = "⁉"
 ALLOW_CHANGES_IN_REMOTE_SYSTEMS = env.bool("ALLOW_CHANGES_IN_REMOTE_SYSTEMS", False)
 
 SEND_PG_NOTIFICATIONS = env.bool("SEND_PG_NOTIFICATIONS", False)
+
+COMMENT_EDIT_TIME = 3600
+
+# SETTINGS EXPORT INTO TEMPLATES
+# ------------------------------------------------------------------------------
 
 SETTINGS_EXPORT = [
     "OCTOPUS_ENV",
