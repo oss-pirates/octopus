@@ -184,3 +184,22 @@ fieldset.module {
     grid-template-columns: 1fr 1fr;
     grid-gap: 20px;
 }
+
+.markdownx .markdownx-preview ol li, .markdownx .markdownx-preview ul li {
+    margin-bottom: 0 !important;
+}
+
+.markdownx .markdownx-preview ul li {
+    list-style-type: square !important;
+}
+
+/****************************************************************************/
+/* Comments                                                                 */
+
+.dynamic-comments-comment-content_type-object_id .field-author_info,
+.dynamic-comments-comment-content_type-object_id .field-change_link,
+.dynamic-comments-comment-content_type-object_id .field-created_at {
+    width: 1px;
+    white-space: nowrap;
+    vertical-align: top !important;
+}
