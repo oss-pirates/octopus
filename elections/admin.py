@@ -479,33 +479,29 @@ class CandidateAdmin(
                 return False
         return can_delete
 
+    def _another_redirect(self, obj):
+        max_number = (
+            obj.candidates_list.candidate_set.all()
+            .aggregate(Max("number"))
+            .get("number__max")
+        )
+        number = max_number + 1
+        url = reverse("admin:elections_candidate_add")
+        return redirect(
+            f"{url}?candidates_list={obj.candidates_list_id}&number={number}"
+        )
+
     def response_add(self, request, obj, post_url_continue=None):
+        response = super().response_add(request, obj, post_url_continue)
         if "_addanother" in request.POST:
-            max_number = (
-                obj.candidates_list.candidate_set.all()
-                .aggregate(Max("number"))
-                .get("number__max")
-            )
-            number = max_number + 1
-            url = reverse("admin:elections_candidate_add")
-            return redirect(
-                f"{url}?candidates_list={obj.candidates_list_id}&number={number}"
-            )
-        return super().response_add(request, obj, post_url_continue)
+            return self._another_redirect(obj)
+        return response
 
     def response_change(self, request, obj):
+        response = super().response_change(request, obj)
         if "_addanother" in request.POST:
-            max_number = (
-                obj.candidates_list.candidate_set.all()
-                .aggregate(Max("number"))
-                .get("number__max")
-            )
-            number = max_number + 1
-            url = reverse("admin:elections_candidate_add")
-            return redirect(
-                f"{url}?candidates_list={obj.candidates_list_id}&number={number}"
-            )
-        return super().response_change(request, obj)
+            return self._another_redirect(obj)
+        return response
 
     @admin.display(description="")
     def candidates_list_search_icon(self, obj):
