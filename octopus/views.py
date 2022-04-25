@@ -6,6 +6,7 @@ from django.shortcuts import redirect
 from django.views import View
 from django.views.generic import TemplateView
 
+from people.models import Person
 from sync.ldapdb import LdapDB
 
 
@@ -30,6 +31,7 @@ class HelpView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["status_marks_info"] = Person.status_marks_info()
         return context
 
 

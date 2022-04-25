@@ -61,17 +61,17 @@ class Person(models.Model):
     """
 
     PERSON = "person"
-    SUPPORTER = "supporter"
     MEMBER = "member"
     SUSPENDED_MEMBER = "suspended_member"
+    SUPPORTER = "supporter"
     SUSPENDED_SUPPORTER = "suspended_supporter"
     DEAD = "dead"
 
     STATUS_CHOICES = (
         (PERSON, "osoba"),
-        (SUPPORTER, "RegP"),
         (MEMBER, "člen"),
         (SUSPENDED_MEMBER, "PozČ"),
+        (SUPPORTER, "RegP"),
         (SUSPENDED_SUPPORTER, "PozRegP"),
         (DEAD, "nežije"),
     )
@@ -602,6 +602,20 @@ class Person(models.Model):
             state = PersonEvent.determine_state(PersonEvent.get_events_list(self))
             return state["active_suspension_payment"]
         return False
+
+    @classmethod
+    def status_marks_info(cls):
+        info = []
+        for status, name in cls.STATUS_CHOICES:
+            info.append(
+                format_html(
+                    '<span style="color: #{};">{} {}</span>',
+                    cls.STATUS_COLORS[status],
+                    cls.STATUS_MARKS[status],
+                    name,
+                )
+            )
+        return "Status osoby: &nbsp;" + " &nbsp;&nbsp; ".join(info)
 
     # pomocné funkce pro admin
 
