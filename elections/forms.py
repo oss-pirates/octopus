@@ -34,6 +34,16 @@ class CandidatesListForm(forms.ModelForm):
             "type": autocomplete.ListSelect2(
                 attrs={"data-minimum-results-for-search": 10},
             ),
+            "agent": autocomplete.ModelSelect2(
+                url="admin:person_with_team_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+                forward=(forward.Const(True, "exclude_dead"),),
+            ),
+            "agent_substitute": autocomplete.ModelSelect2(
+                url="admin:person_with_team_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+                forward=(forward.Const(True, "exclude_dead"),),
+            ),
         }
 
     class Media:
@@ -95,6 +105,12 @@ class CandidatesListForm(forms.ModelForm):
             for party in set(used_parties) - set(parties):
                 msg = f"Stranu či hnutí „{party}“ nelze odebrat, protože již navrhuje kandidáty na listině."
                 self.add_error("parties", msg)
+
+        agent = cleaned_data.get("agent")
+        agent_substitute = cleaned_data.get("agent_substitute")
+        if agent and agent == agent_substitute:
+            msg = "Nemůže být stejná osoba jako zmocněnec."
+            self.add_error("agent_substitute", msg)
 
 
 class CandidateForm(forms.ModelForm):

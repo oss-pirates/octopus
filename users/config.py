@@ -227,6 +227,10 @@ candidate_row_permissions = {
 
 candidates_list_row_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
+    "agent":                        (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "agent_info":                   (R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "agent_substitute":             (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "agent_substitute_info":        (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "candidates_count":             (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "comments":                     (R,  R,  W,  R,  R,  W,  W,  W,  W),
     "elected_num":                  (R,  R,  W,  R,  R,  W,  W,  W,  R),
@@ -234,6 +238,10 @@ candidates_list_row_permissions = {
     "extended_head_num":            (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "is_frozen":                    (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "location":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "municipality_address_city":    (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "municipality_address_name":    (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "municipality_address_street":  (R,  R,  W,  R,  R,  W,  W,  W,  R),
+    "municipality_address_zip":     (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "parties":                      (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "places":                       (R,  R,  R,  R,  R,  R,  R,  R,  R),
     "substitutes_num":              (R,  R,  W,  R,  R,  W,  W,  W,  R),

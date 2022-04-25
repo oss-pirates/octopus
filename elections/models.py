@@ -224,9 +224,6 @@ class CandidatesList(models.Model):
     location = models.CharField(
         "místo", max_length=255, help_text="název kraje, obce, senátního obvodu, apod."
     )
-    title = models.CharField(
-        "název volební strany", max_length=255, blank=True, null=True
-    )
     elected_num = models.IntegerField("volených míst")
     substitutes_num = models.IntegerField("náhradníků")
     extended_head_num = models.IntegerField(
@@ -245,6 +242,43 @@ class CandidatesList(models.Model):
     parties = models.ManyToManyField(
         ElectionParty, verbose_name="navrhující strany a hnutí", blank=True
     )
+
+    # info for printing
+    title = models.CharField(
+        "název volební strany", max_length=255, blank=True, null=True
+    )
+    agent = models.ForeignKey(
+        Person,
+        on_delete=models.PROTECT,
+        verbose_name="zmocněnec",
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    agent_substitute = models.ForeignKey(
+        Person,
+        on_delete=models.PROTECT,
+        verbose_name="náhradník zmocněnce",
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    municipality_address_name = models.CharField(
+        "název obecního úřadu", max_length=255, null=True, blank=True
+    )
+    municipality_address_street = models.CharField(
+        "ulice a číslo popisné/orientační",
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    municipality_address_city = models.CharField(
+        "obec", max_length=255, null=True, blank=True
+    )
+    municipality_address_zip = models.CharField(
+        "PSČ", max_length=6, null=True, blank=True
+    )
+
     comments = GenericRelation(Comment)
 
     history = HistoricalRecords()

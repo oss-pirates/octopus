@@ -35,6 +35,23 @@ from .forms import CandidateForm, CandidatesListForm, ElectionPartyForm
 from .models import Candidate, CandidatesList, Election, ElectionParty
 
 CANDIDATE_LIST_TYPE_DESCRIPTION = "Pro vytvoření „Sdružení politických stran nebo politických hnutí a nezávislých kandidátů“ v komunálních volbách vyberte „koaliční kandidátní listinu“ a jako jednu ze stran koalice „NK - Nezávislý kandidát“."
+SELF_MANAGED = "Údaje si osoba spravuje sama na profil.pirati.cz"
+
+
+def person_details(person):
+    lines = [
+        ("jméno", person.official_name),
+        ("datum narození", person.birth_date),
+        ("trvalé bydliště", person.permanent_address_in_line),
+        ("email", person.first_available_email),
+        ("mobil", person.phone),
+        ("datová schránka", person.databox_id),
+    ]
+    out = []
+    for name, value in lines:
+        value = value or format_red("?")
+        out.append(f"{name}: {value}")
+    return mark_safe("<p>" + "<br>".join(out) + "</p>")
 
 
 @admin.register(Election)
@@ -148,23 +165,48 @@ class CandidatesListAdmin(
             fieldsets = [
                 (
                     None,
-                    {"fields": ("election", "location", "team")},
+                    {"fields": ("election", "location", "team", "candidates_count")},
                 ),
                 (
                     "typ listiny a volební strany",
                     {
+                        "classes": ("collapse",),
                         "fields": ("type", "parties"),
+                        "description": CANDIDATE_LIST_TYPE_DESCRIPTION,
                     },
                 ),
                 (
-                    "kandidáti",
+                    "počty kandidátů",
                     {
+                        "classes": ("collapse",),
                         "fields": (
-                            "candidates_count",
                             "elected_num",
                             "substitutes_num",
                             "extended_head_num",
-                        )
+                        ),
+                    },
+                ),
+                (
+                    "obecní úřad",
+                    {
+                        "fields": (
+                            "municipality_address_name",
+                            "municipality_address_street",
+                            "municipality_address_city",
+                            "municipality_address_zip",
+                        ),
+                    },
+                ),
+                (
+                    "volební zmocněnec",
+                    {
+                        "fields": (
+                            "agent",
+                            "agent_info",
+                            "agent_substitute",
+                            "agent_substitute_info",
+                        ),
+                        "description": f"Zmocněnec i náhradník <strong>musí mít datovou schránku na fyzickou osobu</strong>. {SELF_MANAGED}",
                     },
                 ),
             ]
@@ -182,7 +224,7 @@ class CandidatesListAdmin(
                     },
                 ),
                 (
-                    "kandidáti",
+                    "počty kandidátů",
                     {
                         "fields": (
                             "elected_num",
@@ -244,6 +286,18 @@ class CandidatesListAdmin(
         )
 
         return mark_safe(f"{value} &nbsp; {link}")
+
+    @admin.display(description="údaje zmocněnce")
+    def agent_info(self, obj):
+        if obj.agent:
+            return person_details(obj.agent)
+        return format_red("?")
+
+    @admin.display(description="údaje náhradníka zmocněnce")
+    def agent_substitute_info(self, obj):
+        if obj.agent_substitute:
+            return person_details(obj.agent_substitute)
+        return format_red("?")
 
 
 @admin.register(Candidate)
