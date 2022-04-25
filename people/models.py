@@ -617,6 +617,16 @@ class Person(models.Model):
             )
         return "Status osoby: &nbsp;" + " &nbsp;&nbsp; ".join(info)
 
+    @property
+    def permanent_address_in_line(self):
+        parts = [
+            self.permanent_address_name,
+            self.permanent_address_street,
+            self.permanent_address_zip,
+            self.permanent_address_city,
+        ]
+        return ", ".join(p for p in parts if p)
+
     # pomocné funkce pro admin
 
     @admin.display(description="status", ordering="status")

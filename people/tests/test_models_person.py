@@ -268,6 +268,36 @@ def test_display_name__same_as_official(person_factory):
 
 
 @pytest.mark.parametrize(
+    "permanent_address_name, permanent_address_street, permanent_address_city, permanent_address_zip, expected",
+    [
+        (
+            "Půdní byt",
+            "Tovární 1",
+            "Praha",
+            "77900",
+            "Půdní byt, Tovární 1, 77900, Praha",
+        ),
+        (None, "U splavu 8/94", "Neplavov", "12789", "U splavu 8/94, 12789, Neplavov"),
+    ],
+)
+def test_permanent_address_in_line(
+    person_factory,
+    permanent_address_name,
+    permanent_address_street,
+    permanent_address_city,
+    permanent_address_zip,
+    expected,
+):
+    person = person_factory(
+        permanent_address_name=permanent_address_name,
+        permanent_address_street=permanent_address_street,
+        permanent_address_city=permanent_address_city,
+        permanent_address_zip=permanent_address_zip,
+    )
+    assert person.permanent_address_in_line == expected
+
+
+@pytest.mark.parametrize(
     "status, event, expected",
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
