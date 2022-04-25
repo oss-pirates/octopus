@@ -19,6 +19,7 @@ from octopus.utils import (
     format_orange,
     format_red,
 )
+from people.models import Person
 from people.search import person_search
 from users.config import ModelPermissionsMixin
 
@@ -344,7 +345,7 @@ class CandidateAdmin(
             if obj.person:
                 fieldsets += [
                     (
-                        "údaje vybraného člena či RegP",
+                        "údaje vybrané registrované osoby",
                         {
                             "fields": (
                                 "person_link",
@@ -421,7 +422,13 @@ class CandidateAdmin(
                         )
                     },
                 ),
-                ("vyber existujícího člena či RegP", {"fields": ("person",)}),
+                (
+                    "vyber registrovanou osobu",
+                    {
+                        "fields": ("person",),
+                        "description": Person.status_marks_info(),
+                    },
+                ),
                 (
                     "nebo zadej údaje o osobě ručně",
                     {

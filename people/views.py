@@ -204,6 +204,9 @@ class PersonWithTeamAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Person.objects.all().select_related("home_team__region")
 
+        if self.forwarded.get("exclude_dead", False):
+            qs = qs.exclude(status=Person.DEAD)
+
         if self.forwarded.get("limit_people", False):
             gconfig = self.request.user.get_active_group_config()
 
@@ -224,19 +227,6 @@ class PersonWithTeamAutocomplete(autocomplete.Select2QuerySetView):
             '{} <span class="text-quiet">&nbsp;|&nbsp; {}</span>',
             item.name_with_status_mark(),
             team_name,
-        )
-
-
-class MembersSupportersAutocomplete(PersonWithTeamAutocomplete):
-    def get_queryset(self):
-        qs = super().get_queryset()
-        return qs.filter(
-            status__in=[
-                Person.MEMBER,
-                Person.SUSPENDED_MEMBER,
-                Person.SUPPORTER,
-                Person.SUSPENDED_SUPPORTER,
-            ]
         )
 
 

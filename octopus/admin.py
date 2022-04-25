@@ -28,7 +28,6 @@ from organization.views import (
 from payments.views import PaymentIgnoreView, PaymentPairingView, PaymentReturnView
 from people.models import Person
 from people.views import (
-    MembersSupportersAutocomplete,
     PersonActionsView,
     PersonApplicationsView,
     PersonExtendedAutocomplete,
@@ -157,11 +156,6 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/person_extended/",
                 PersonExtendedAutocomplete,
                 "person_extended_autocomplete",
-            ),
-            self.make_url(
-                "_autocomplete/members_supporters/",
-                MembersSupportersAutocomplete,
-                "members_supporters_autocomplete",
             ),
             self.make_url(
                 "_autocomplete/team_with_parent/",

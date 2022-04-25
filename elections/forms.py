@@ -108,8 +108,9 @@ class CandidateForm(forms.ModelForm):
                 forward=(forward.Const(True, "limit_candidate_add"),),
             ),
             "person": autocomplete.ModelSelect2(
-                url="admin:members_supporters_autocomplete",
+                url="admin:person_with_team_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
+                forward=(forward.Const(True, "exclude_dead"),),
             ),
             "nominated_by": autocomplete.ModelSelect2(
                 url="admin:nominated_by_autocomplete",
