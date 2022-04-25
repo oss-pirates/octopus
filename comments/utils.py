@@ -9,7 +9,9 @@ class CommentsAdminMixin:
 
     def get_inlines(self, request, obj):
         inlines = super().get_inlines(request, obj) or []
-        return inlines + [CommentInline, CommentAddInline]
+        if obj:
+            return inlines + [CommentInline, CommentAddInline]
+        return inlines
 
     def save_formset(self, request, form, formset, change):
         if formset.model == Comment:
