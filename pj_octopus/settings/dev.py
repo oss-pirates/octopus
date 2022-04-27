@@ -23,3 +23,7 @@ DEBUG_TOOLBAR_CONFIG = {
 }
 INTERNAL_IPS = ["127.0.0.1"]
 SILENCED_SYSTEM_CHECKS = ["debug_toolbar.W006"]
+
+# GRAPHENE DEBUG
+# ------------------------------------------------------------------------------
+GRAPHENE["MIDDLEWARE"] += ["graphene_django.debug.DjangoDebugMiddleware"]

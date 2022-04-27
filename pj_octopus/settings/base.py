@@ -223,6 +223,7 @@ MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown", "nl2br"]
 
 GRAPHENE = {
     "SCHEMA": "api.schema.schema",
+    "MIDDLEWARE": ["api.middleware.AuthorizationMiddleware"],
 }
 
 # CUSTOM SETTINGS

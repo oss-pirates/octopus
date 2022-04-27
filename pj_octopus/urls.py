@@ -10,7 +10,7 @@ from shared.views import protected_media_view
 urlpatterns = [
     path("", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
-    path("graphql", csrf_exempt(GraphQLView.as_view(graphiql=True))),
+    path("graphql/", csrf_exempt(GraphQLView.as_view(graphiql=True))),
 ] + pirates_urlpatterns
 
 
