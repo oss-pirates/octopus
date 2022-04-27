@@ -4,6 +4,7 @@ import pytest
 from django.core.management import call_command
 from pytest_factoryboy import register
 
+from api.tests.factories import ApiTokenFactory
 from applications.tests.factories import (
     MembershipApplicationFactory,
     SupporterApplicationFactory,
@@ -33,6 +34,7 @@ from people.tests.factories import (
 from profiles.tests.factories import ProfileFactory
 from users.tests.factories import UserFactory
 
+register(ApiTokenFactory)
 register(CandidateFactory)
 register(CandidatesListFactory)
 register(CommentFactory)

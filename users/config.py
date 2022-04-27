@@ -574,6 +574,10 @@ AUTH_GROUPS = {
                     "add_team",
                     "delete_personevent",
                     "view_archived_paper_applications",
+                    "add_apitoken",
+                    "wiew_apitoken",
+                    "change_apitoken",
+                    "delete_apitoken",
                 ]
             ),
             table_column=COL_TO,

@@ -14,6 +14,7 @@ django-weasyprint
 django-import-export
 django-tree-queries
 django-filter
+django-jsonform
 psycopg2-binary
 pirates<=0.7
 whitenoise
@@ -31,6 +32,7 @@ python-dateutil
 python-keycloak
 unidecode
 zulip
+glom
 dal_admin_filters
 graphql-core==3.1.2
 graphene==3.0

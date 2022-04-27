@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "dal_admin_filters",
     "import_export",
     "graphene_django",
+    "django_jsonform",
     "pirates",
     "pj_octopus.apps.OctopusAdminConfig",
     "shared",

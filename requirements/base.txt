@@ -12,12 +12,18 @@ asgiref==3.5.0
     # via django
 asttokens==2.0.5
     # via stack-data
+attrs==21.4.0
+    # via glom
 backcall==0.2.0
     # via ipython
 beautifulsoup4==4.11.1
     # via markdownify
 bleach==5.0.0
     # via -r base.in
+boltons==21.0.0
+    # via
+    #   face
+    #   glom
 brotli==1.0.9
     # via fonttools
 certifi==2021.10.8
@@ -55,6 +61,7 @@ django==4.0.4
     #   django-extensions
     #   django-filter
     #   django-import-export
+    #   django-jsonform
     #   django-markdownx
     #   django-settings-export
     #   django-taggit
@@ -85,6 +92,8 @@ django-flat-theme==1.1.4
     # via django-admin-interface
 django-import-export==2.8.0
     # via -r base.in
+django-jsonform==2.9.0
+    # via -r base.in
 django-markdownx==4.0.0b1
     # via -r base.in
 django-settings-export==1.2.1
@@ -105,16 +114,23 @@ et-xmlfile==1.1.0
     # via openpyxl
 executing==0.8.3
     # via stack-data
+face==20.1.1
+    # via glom
 fiobank==3.0.0
     # via -r base.in
 fonttools[woff]==4.33.3
     # via weasyprint
+glom==22.1.0
+    # via -r base.in
 graphene==3.0
-    # via graphene-django
+    # via
+    #   -r base.in
+    #   graphene-django
 graphene-django==3.0.0b7
     # via -r base.in
 graphql-core==3.1.2
     # via
+    #   -r base.in
     #   graphene
     #   graphene-django
     #   graphql-relay
@@ -165,10 +181,7 @@ pillow==9.1.0
 pirates==0.6.0
     # via -r base.in
 promise==2.3
-    # via
-    #   graphene-django
-    #   graphql-core
-    #   graphql-relay
+    # via graphene-django
 prompt-toolkit==3.0.29
     # via ipython
 psycopg2-binary==2.9.3
@@ -214,12 +227,8 @@ requests[security]==2.27.1
     #   zulip
 rsa==4.8
     # via python-jose
-rx==1.6.1
-    # via graphql-core
 sentry-sdk==1.5.10
     # via -r base.in
-singledispatch==3.7.0
-    # via graphene-django
 six==1.16.0
     # via
     #   asttokens
@@ -227,15 +236,10 @@ six==1.16.0
     #   django-admin-interface
     #   django-autocomplete-light
     #   ecdsa
-    #   graphene
-    #   graphene-django
-    #   graphql-core
-    #   graphql-relay
     #   html5lib
     #   markdownify
     #   promise
     #   python-dateutil
-    #   singledispatch
 sorl-thumbnail==12.8.0
     # via -r base.in
 soupsieve==2.3.2.post1
