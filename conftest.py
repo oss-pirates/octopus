@@ -2,6 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 from django.core.management import call_command
+from graphene_django.utils.testing import graphql_query
 from pytest_factoryboy import register
 
 from api.tests.factories import ApiTokenFactory
@@ -61,6 +62,14 @@ register(VerificationApplicationFactory)
 def django_db_setup(django_db_setup, django_db_blocker):
     with django_db_blocker.unblock():
         call_command("load_auth_groups")
+
+
+@pytest.fixture
+def client_query(client):
+    def func(*args, **kwargs):
+        return graphql_query(*args, **kwargs, client=client)
+
+    return func
 
 
 @pytest.fixture
