@@ -26,4 +26,4 @@ SILENCED_SYSTEM_CHECKS = ["debug_toolbar.W006"]
 
 # GRAPHENE DEBUG
 # ------------------------------------------------------------------------------
-GRAPHENE["MIDDLEWARE"] += ["graphene_django.debug.DjangoDebugMiddleware"]
+GRAPHENE["MIDDLEWARE"] = ["graphene_django.debug.DjangoDebugMiddleware"]

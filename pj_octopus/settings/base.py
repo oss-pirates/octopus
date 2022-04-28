@@ -110,6 +110,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "simple_history.middleware.HistoryRequestMiddleware",
+    "api.middleware.token_authorization",
 ]
 
 # STATIC
@@ -221,10 +222,7 @@ SIMPLE_HISTORY_REVERT_DISABLED = True
 
 MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown", "nl2br"]
 
-GRAPHENE = {
-    "SCHEMA": "api.schema.schema",
-    "MIDDLEWARE": ["api.middleware.AuthorizationMiddleware"],
-}
+GRAPHENE = {"SCHEMA": "api.schema.schema"}
 
 # CUSTOM SETTINGS
 # ------------------------------------------------------------------------------
