@@ -968,3 +968,16 @@ assert len(_auto_group_configs) == len(set(c.key for c in _auto_group_configs))
 AUTO_GROUP_CONFIGS = {
     auto_config.key: auto_config for auto_config in _auto_group_configs
 }
+
+VOTERS_GROUPS_KEYS = (
+    "cf_clenove",
+    "cen_clenove-regp",
+    "kf_clenove",
+    "kf_bez-hostujicich",
+    "ks_clenove-regp",
+    "ks_clenove-bez-hostujicich-regp",
+    "mf_clenove",
+    "mf_bez-hostujicich",
+    "ms_clenove-regp",
+    "ms_clenove-bez-hostujicich-regp",
+)
