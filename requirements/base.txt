@@ -4,11 +4,9 @@
 #
 #    pip-compile base.in
 #
-aniso8601==9.0.1
-    # via graphene
 appnope==0.1.3
     # via ipython
-asgiref==3.5.0
+asgiref==3.5.1
     # via django
 asttokens==2.0.5
     # via stack-data
@@ -16,6 +14,8 @@ attrs==21.4.0
     # via glom
 backcall==0.2.0
     # via ipython
+backports-cached-property==1.0.1
+    # via strawberry-graphql
 beautifulsoup4==4.11.1
     # via markdownify
 bleach==5.0.0
@@ -36,9 +36,11 @@ cffi==1.15.0
     #   weasyprint
 charset-normalizer==2.0.12
     # via requests
-click==8.1.2
-    # via zulip
-cryptography==37.0.0
+click==8.1.3
+    # via
+    #   strawberry-graphql
+    #   zulip
+cryptography==37.0.2
     # via
     #   josepy
     #   mozilla-django-oidc
@@ -58,6 +60,7 @@ distro==1.7.0
 django==4.0.4
     # via
     #   -r base.in
+    #   django-debug-toolbar
     #   django-extensions
     #   django-filter
     #   django-import-export
@@ -66,8 +69,9 @@ django==4.0.4
     #   django-settings-export
     #   django-taggit
     #   django-weasyprint
-    #   graphene-django
     #   mozilla-django-oidc
+    #   strawberry-django-plus
+    #   strawberry-graphql-django
 django-admin-interface==0.19.0
     # via -r base.in
 django-admin-rangefilter==0.8.4
@@ -80,6 +84,8 @@ django-autocomplete-light==3.9.4
     #   dal-admin-filters
 django-colorfield==0.6.3
     # via django-admin-interface
+django-debug-toolbar==3.4.0
+    # via strawberry-django-plus
 django-environ==0.8.1
     # via -r base.in
 django-extensions==3.1.5
@@ -100,7 +106,7 @@ django-settings-export==1.2.1
     # via -r base.in
 django-simple-history==3.0.0
     # via -r base.in
-django-taggit==2.1.0
+django-taggit==3.0.0
     # via -r base.in
 django-tree-queries==0.9.0
     # via -r base.in
@@ -122,27 +128,15 @@ fonttools[woff]==4.33.3
     # via weasyprint
 glom==22.1.0
     # via -r base.in
-graphene==3.0
-    # via
-    #   -r base.in
-    #   graphene-django
-graphene-django==3.0.0b7
-    # via -r base.in
-graphql-core==3.1.2
-    # via
-    #   -r base.in
-    #   graphene
-    #   graphene-django
-    #   graphql-relay
-graphql-relay==3.1.5
-    # via graphene
+graphql-core==3.2.1
+    # via strawberry-graphql
 greenlet==1.1.2
     # via sqlalchemy
 html5lib==1.1
     # via weasyprint
 idna==3.3
     # via requests
-ipython==8.2.0
+ipython==8.3.0
     # via -r base.in
 jedi==0.18.1
     # via ipython
@@ -180,8 +174,6 @@ pillow==9.1.0
     #   weasyprint
 pirates==0.6.0
     # via -r base.in
-promise==2.3
-    # via graphene-django
 prompt-toolkit==3.0.29
     # via ipython
 psycopg2-binary==2.9.3
@@ -203,19 +195,25 @@ pycparser==2.21
 pydyf==0.1.2
     # via weasyprint
 pygments==2.12.0
-    # via ipython
+    # via
+    #   ipython
+    #   strawberry-graphql
 pyopenssl==22.0.0
     # via josepy
 pyphen==0.12.0
     # via weasyprint
 python-dateutil==2.8.2
-    # via -r base.in
+    # via
+    #   -r base.in
+    #   strawberry-graphql
 python-jose==3.3.0
     # via python-keycloak
 python-keycloak==0.27.0
     # via -r base.in
 python-ldap==3.4.0
     # via -r base.in
+python-multipart==0.0.5
+    # via strawberry-graphql
 pyyaml==6.0
     # via tablib
 requests[security]==2.27.1
@@ -227,7 +225,7 @@ requests[security]==2.27.1
     #   zulip
 rsa==4.8
     # via python-jose
-sentry-sdk==1.5.10
+sentry-sdk==1.5.11
     # via -r base.in
 six==1.16.0
     # via
@@ -238,8 +236,8 @@ six==1.16.0
     #   ecdsa
     #   html5lib
     #   markdownify
-    #   promise
     #   python-dateutil
+    #   python-multipart
 sorl-thumbnail==12.8.0
     # via -r base.in
 soupsieve==2.3.2.post1
@@ -247,13 +245,22 @@ soupsieve==2.3.2.post1
 sqlalchemy==1.4.36
     # via -r base.in
 sqlparse==0.4.2
-    # via django
+    # via
+    #   django
+    #   django-debug-toolbar
 stack-data==0.2.0
     # via ipython
+strawberry-django-plus==1.10.1
+    # via -r base.in
+strawberry-graphql==0.111.1
+    # via
+    #   -r base.in
+    #   strawberry-django-plus
+    #   strawberry-graphql-django
+strawberry-graphql-django==0.2.5
+    # via strawberry-django-plus
 tablib[html,ods,xls,xlsx,yaml]==3.2.1
     # via django-import-export
-text-unidecode==1.3
-    # via graphene-django
 tinycss2==1.1.1
     # via
     #   cssselect2
@@ -263,7 +270,10 @@ traitlets==5.1.1
     #   ipython
     #   matplotlib-inline
 typing-extensions==4.2.0
-    # via zulip
+    # via
+    #   strawberry-django-plus
+    #   strawberry-graphql
+    #   zulip
 unidecode==1.3.4
     # via -r base.in
 urllib3==1.26.9

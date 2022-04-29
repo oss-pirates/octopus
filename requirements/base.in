@@ -34,6 +34,5 @@ unidecode
 zulip
 glom
 dal_admin_filters
-graphql-core==3.1.2
-graphene==3.0
-graphene-django==3.0.0b7
+strawberry-graphql
+strawberry-django-plus

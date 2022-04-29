@@ -26,7 +26,8 @@ Aplikace na správu lidí a organizační struktury Pirátské strany.
     ├── users           = app s custom user modelem a SSO, apod.
     ├── pj_octopus      = Django projekt s konfigurací admin rozhraní chobotnice
     ├── pj_onboarding   = Django projekt s konfigurací webu nalodění
-    └── pj_directory    = Django projekt s konfigurací webu adresáře
+    ├── pj_directory    = Django projekt s konfigurací webu adresáře
+    └── pj_api          = Django projekt s konfigurací GraphQL API
 
 *Django weby se skládají z aplikací a projektů. Aplikace jsou funkční moduly,
 které plní roli od knihovny až po webové rozhraní. Ideálně jsou znovupoužitelné.

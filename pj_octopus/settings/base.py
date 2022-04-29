@@ -59,7 +59,6 @@ INSTALLED_APPS = [
     "dal_select2",
     "dal_admin_filters",
     "import_export",
-    "graphene_django",
     "django_jsonform",
     "pirates",
     "pj_octopus.apps.OctopusAdminConfig",
@@ -110,7 +109,6 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "simple_history.middleware.HistoryRequestMiddleware",
-    "api.middleware.token_authorization",
 ]
 
 # STATIC
@@ -221,8 +219,6 @@ SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
 SIMPLE_HISTORY_REVERT_DISABLED = True
 
 MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown", "nl2br"]
-
-GRAPHENE = {"SCHEMA": "api.schema.schema"}
 
 # CUSTOM SETTINGS
 # ------------------------------------------------------------------------------

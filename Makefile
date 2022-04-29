@@ -5,6 +5,7 @@ VENV   = .venv
 PORT_OCT = 8008
 PORT_ONB = 8009
 PORT_DIR = 8010
+PORT_API = 8011
 
 help:
 	@echo "Setup:"
@@ -18,6 +19,7 @@ help:
 	@echo "  run            Run the octopus web on port ${PORT_OCT}"
 	@echo "  onrun          Run the onboarding web on port ${PORT_ONB}"
 	@echo "  dirun          Run the directory web on port ${PORT_DIR}"
+	@echo "  apirun         Run GraphQl API on port ${PORT_API}"
 	@echo "  shell          Run Django shell"
 	@echo ""
 	@echo "Database:"
@@ -34,7 +36,7 @@ venv: .venv/bin/python
 	${PYTHON} -m venv ${VENV}
 
 install: venv
-	${VENV}/bin/pip install -r requirements/base.txt -r requirements/dev.txt
+	${VENV}/bin/pip install -r requirements/base.txt -r requirements/dev.txt -r requirements/dev.txt
 
 install-hooks:
 	pre-commit install --install-hooks
@@ -50,6 +52,9 @@ onrun: venv
 
 dirun: venv
 	DJANGO_SETTINGS_MODULE=pj_directory.settings.dev ${VENV}/bin/python manage.py runserver ${PORT_DIR}
+
+apirun: venv
+	DJANGO_SETTINGS_MODULE=pj_api.settings.dev ${VENV}/bin/uvicorn --port ${PORT_API} --reload pj_api.asgi:application
 
 shell: venv
 	${VENV}/bin/python manage.py shell_plus
@@ -71,7 +76,7 @@ upgrade:
 	(cd requirements && pip-compile -U prod.in)
 	(cd requirements && pip-compile -U dev.in)
 
-.PHONY: help venv install install-hooks hooks run shell upgrade
+.PHONY: help venv install install-hooks hooks run dirun onrun apirun shell upgrade
 .PHONY: migrations migrate test coverage
 
 # EOF
