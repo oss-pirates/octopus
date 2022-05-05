@@ -83,7 +83,7 @@ def test_send(
     email_change_request_factory, email_template_factory, mailoutbox, snapshot, settings
 ):
     template = email_template_factory(
-        type=EmailTemplate.EMAIL_CHANGE_REQUEST,
+        type=EmailTemplate.Type.EMAIL_CHANGE_REQUEST,
         body="Změna emailu: {{ confirmation_url }}",
     )
     change = email_change_request_factory(

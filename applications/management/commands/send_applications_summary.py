@@ -94,7 +94,7 @@ def render_table(team):
 
 def create_summary_email_to_koks(mark, target_team, teams):
     template = EmailTemplate.objects.get(
-        type=EmailTemplate.APPLICATIONS_SUMMARY_TO_KOKS
+        type=EmailTemplate.Type.APPLICATIONS_SUMMARY_TO_KOKS
     )
     tables = [(t.name, render_table(t)) for t in teams]
     context = {"tables": tables}
@@ -104,8 +104,8 @@ def create_summary_email_to_koks(mark, target_team, teams):
     recipients = list(koks_team.members_emails())
 
     return Notification.objects.create(
-        type=Notification.EMAIL,
-        is_html=template.format == EmailTemplate.HTML,
+        type=Notification.Type.EMAIL,
+        is_html=template.format == EmailTemplate.Format.HTML,
         subject=template.subject,
         body=body,
         hidden_recipient=",".join(recipients),
@@ -115,7 +115,9 @@ def create_summary_email_to_koks(mark, target_team, teams):
 
 
 def create_summary_email_to_pos(mark, target_team, teams):
-    template = EmailTemplate.objects.get(type=EmailTemplate.APPLICATIONS_SUMMARY_TO_POS)
+    template = EmailTemplate.objects.get(
+        type=EmailTemplate.Type.APPLICATIONS_SUMMARY_TO_POS
+    )
     tables = [(t.name, render_table(t)) for t in teams]
     context = {"tables": tables}
     body = template.render(context)
@@ -127,8 +129,8 @@ def create_summary_email_to_pos(mark, target_team, teams):
     recipients = list(pos_team.members_emails())
 
     return Notification.objects.create(
-        type=Notification.EMAIL,
-        is_html=template.format == EmailTemplate.HTML,
+        type=Notification.Type.EMAIL,
+        is_html=template.format == EmailTemplate.Format.HTML,
         subject=template.subject,
         body=body,
         hidden_recipient=",".join(recipients),

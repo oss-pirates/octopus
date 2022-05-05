@@ -32,7 +32,7 @@ def membership_begin_email_template(email_template_factory):
     body = """
     {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
     """
-    return email_template_factory(type=EmailTemplate.MEMBERSHIP_BEGIN, body=body)
+    return email_template_factory(type=EmailTemplate.Type.MEMBERSHIP_BEGIN, body=body)
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def supporter_begin_email_template(email_template_factory):
     body = """
     {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
     """
-    return email_template_factory(type=EmailTemplate.SUPPORTER_BEGIN, body=body)
+    return email_template_factory(type=EmailTemplate.Type.SUPPORTER_BEGIN, body=body)
 
 
 @pytest.fixture
@@ -54,7 +54,9 @@ def suspension_payment_email_template(email_template_factory):
     note: "{{ note }}"
     deadline: {{ deadline|date:"d.m.Y" }}
     """
-    return email_template_factory(type=EmailTemplate.MEMBERSHIP_SUSPENSION, body=body)
+    return email_template_factory(
+        type=EmailTemplate.Type.MEMBERSHIP_SUSPENSION, body=body
+    )
 
 
 @pytest.fixture
@@ -64,7 +66,7 @@ def suspension_payment_end_email_template(email_template_factory):
     next: {{ next_payment|date:"d.m.Y" }}
     """
     return email_template_factory(
-        type=EmailTemplate.MEMBERSHIP_SUSPENSION_END, body=body
+        type=EmailTemplate.Type.MEMBERSHIP_SUSPENSION_END, body=body
     )
 
 
@@ -78,7 +80,9 @@ def payment_notification_email_template(email_template_factory):
     specific: {{ specific_symbol }}
     note: "{{ note }}"
     """
-    return email_template_factory(type=EmailTemplate.PAYMENT_NOTIFICATION, body=body)
+    return email_template_factory(
+        type=EmailTemplate.Type.PAYMENT_NOTIFICATION, body=body
+    )
 
 
 @pytest.fixture
@@ -92,12 +96,12 @@ def payment_reminder_email_template(email_template_factory):
     note: "{{ note }}"
     deadline: {{ deadline|date:"d.m.Y" }}
     """
-    return email_template_factory(type=EmailTemplate.PAYMENT_REMINDER, body=body)
+    return email_template_factory(type=EmailTemplate.Type.PAYMENT_REMINDER, body=body)
 
 
 def assert_email(person, template, mailoutbox, snapshot):
     notification = Notification.objects.get(
-        type=Notification.EMAIL,
+        type=Notification.Type.EMAIL,
         recipient=person.registration_email,
         hidden_recipient=settings.DEFAULT_FROM_EMAIL,
         subject=template.subject,

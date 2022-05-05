@@ -10,54 +10,54 @@ class EmailTemplate(models.Model):
     Template pro notifikační emaily.
     """
 
-    PAYMENT_NOTIFICATION = "payment_notification"
-    PAYMENT_REMINDER = "payment_reminder"
-    OVERDUE_PAYMENTS_TO_AO = "overdue_payments_to_ao"
-    OVERDUE_PAYMENTS_TO_KOKS = "overdue_payments_to_koks"
-    OVERDUE_PAYMENTS_TO_POS = "overdue_payments_to_pos"
-    MEMBERSHIP_SUSPENSION = "membership_suspension"
-    MEMBERSHIP_SUSPENSION_END = "membership_suspension_end"
-    EMAIL_CHANGE_REQUEST = "email_change_request"
-    APPLICATIONS_SUMMARY_TO_KOKS = "applications_summary_to_koks"
-    APPLICATIONS_SUMMARY_TO_POS = "applications_summary_to_pos"
-    MEMBERSHIP_BEGIN = "membership_begin"
-    SUPPORTER_BEGIN = "supporter_begin"
-
-    TYPE_CHOICES = (
-        (PAYMENT_NOTIFICATION, "notifikace blížící se splatnosti příspěvku pro člena"),
-        (PAYMENT_REMINDER, "upomínka platby příspěvku pro člena"),
-        (
-            OVERDUE_PAYMENTS_TO_AO,
+    class Type(models.TextChoices):
+        PAYMENT_NOTIFICATION = (
+            "payment_notification",
+            "notifikace blížící se splatnosti příspěvku pro člena",
+        )
+        PAYMENT_REMINDER = "payment_reminder", "upomínka platby příspěvku pro člena"
+        OVERDUE_PAYMENTS_TO_AO = (
+            "overdue_payments_to_ao",
             "upozornění na členy s příspěvkem po splatnosti pro AO",
-        ),
-        (
-            OVERDUE_PAYMENTS_TO_KOKS,
+        )
+        OVERDUE_PAYMENTS_TO_KOKS = (
+            "overdue_payments_to_koks",
             "upozornění na členy s příspěvkem po splatnosti pro KoKs",
-        ),
-        (
-            OVERDUE_PAYMENTS_TO_POS,
+        )
+        OVERDUE_PAYMENTS_TO_POS = (
+            "overdue_payments_to_pos",
             "upozornění na členy s příspěvkem po splatnosti pro POS",
-        ),
-        (MEMBERSHIP_SUSPENSION, "oznámení o pozastavení členství (po nezaplacení)"),
-        (MEMBERSHIP_SUSPENSION_END, "oznámení o obnovení členství (po zaplacení)"),
-        (EMAIL_CHANGE_REQUEST, "požadavek na změnu emailové adresy"),
-        (APPLICATIONS_SUMMARY_TO_KOKS, "přehled žádostí pro KoKs"),
-        (APPLICATIONS_SUMMARY_TO_POS, "přehled žádostí pro POS"),
-        (MEMBERSHIP_BEGIN, "uvítací email pro nové členy"),
-        (SUPPORTER_BEGIN, "uvítací email pro nové RegP"),
-    )
+        )
+        MEMBERSHIP_SUSPENSION = (
+            "membership_suspension",
+            "oznámení o pozastavení členství (po nezaplacení)",
+        )
+        MEMBERSHIP_SUSPENSION_END = (
+            "membership_suspension_end",
+            "oznámení o obnovení členství (po zaplacení)",
+        )
+        EMAIL_CHANGE_REQUEST = (
+            "email_change_request",
+            "požadavek na změnu emailové adresy",
+        )
+        APPLICATIONS_SUMMARY_TO_KOKS = (
+            "applications_summary_to_koks",
+            "přehled žádostí pro KoKs",
+        )
+        APPLICATIONS_SUMMARY_TO_POS = (
+            "applications_summary_to_pos",
+            "přehled žádostí pro POS",
+        )
+        MEMBERSHIP_BEGIN = "membership_begin", "uvítací email pro nové členy"
+        SUPPORTER_BEGIN = "supporter_begin", "uvítací email pro nové RegP"
 
-    HTML = "html"
-    TEXT = "text"
+    class Format(models.TextChoices):
+        HTML = "html", "HTML"
+        TEXT = "text", "prostý text"
 
-    FORMAT_CHOICES = (
-        (HTML, "HTML"),
-        (TEXT, "prostý text"),
-    )
-
-    type = models.CharField("typ", max_length=30, choices=TYPE_CHOICES, unique=True)
+    type = models.CharField("typ", max_length=30, choices=Type.choices, unique=True)
     format = models.CharField(
-        "formát", max_length=10, choices=FORMAT_CHOICES, default=TEXT
+        "formát", max_length=10, choices=Format.choices, default=Format.TEXT
     )
     subject = models.CharField("předmět", max_length=255)
     body = models.TextField("obsah")
@@ -78,11 +78,11 @@ class EmailTemplate(models.Model):
 
 
 class Notification(models.Model):
-    EMAIL = "email"
-    TYPE_CHOICES = ((EMAIL, "email"),)
+    class Type(models.TextChoices):
+        EMAIL = "email", "email"
 
     type = models.CharField(
-        "typ", max_length=20, choices=TYPE_CHOICES, default=EMAIL, db_index=True
+        "typ", max_length=20, choices=Type.choices, default=Type.EMAIL, db_index=True
     )
     created_at = models.DateTimeField("vytvořena", auto_now_add=True)
     sent_at = models.DateTimeField("odeslána", null=True, blank=True)
@@ -125,7 +125,7 @@ class Notification(models.Model):
         """
         Returns True on success.
         """
-        if self.type == Notification.EMAIL:
+        if self.type == Notification.Type.EMAIL:
             success = self._send_email()
             if success:
                 self.sent_at = now()

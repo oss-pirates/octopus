@@ -5,7 +5,7 @@ from ..models import EmailTemplate, Notification
 
 
 class EmailTemplateFactory(DjangoModelFactory):
-    type = EmailTemplate.PAYMENT_NOTIFICATION
+    type = EmailTemplate.Type.PAYMENT_NOTIFICATION
     subject = "Test notification"
     body = "Test content."
 

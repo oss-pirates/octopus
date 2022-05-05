@@ -18,7 +18,7 @@ def test_resend_email_change_requests(
     email_change_request_factory, email_template_factory
 ):
     email_template_factory(
-        type=EmailTemplate.EMAIL_CHANGE_REQUEST,
+        type=EmailTemplate.Type.EMAIL_CHANGE_REQUEST,
         body="Změna emailu: {{ confirmation_url }}",
     )
     past = datetime(2020, 1, 1, tzinfo=timezone.utc)

@@ -18,8 +18,8 @@ def resend_notifications():
 
 def _send_email(person, template, context):
     email = Notification.objects.create(
-        type=Notification.EMAIL,
-        is_html=template.format == EmailTemplate.HTML,
+        type=Notification.Type.EMAIL,
+        is_html=template.format == EmailTemplate.Format.HTML,
         subject=template.subject,
         body=template.render(context),
         recipient=person.registration_email,
@@ -34,19 +34,19 @@ def _send_email(person, template, context):
 
 
 def send_membership_begin_email(person):
-    template = EmailTemplate.objects.get(type=EmailTemplate.MEMBERSHIP_BEGIN)
+    template = EmailTemplate.objects.get(type=EmailTemplate.Type.MEMBERSHIP_BEGIN)
     context = {"gender": person.gender}
     _send_email(person, template, context)
 
 
 def send_supporter_begin_email(person):
-    template = EmailTemplate.objects.get(type=EmailTemplate.SUPPORTER_BEGIN)
+    template = EmailTemplate.objects.get(type=EmailTemplate.Type.SUPPORTER_BEGIN)
     context = {"gender": person.gender}
     _send_email(person, template, context)
 
 
 def send_suspension_payment_email(person):
-    template = EmailTemplate.objects.get(type=EmailTemplate.MEMBERSHIP_SUSPENSION)
+    template = EmailTemplate.objects.get(type=EmailTemplate.Type.MEMBERSHIP_SUSPENSION)
     context = person.payment_instructions()
     context["gender"] = person.gender
     context["deadline"] = person.next_payment + timedelta(
@@ -56,21 +56,23 @@ def send_suspension_payment_email(person):
 
 
 def send_suspension_payment_end_email(person):
-    template = EmailTemplate.objects.get(type=EmailTemplate.MEMBERSHIP_SUSPENSION_END)
+    template = EmailTemplate.objects.get(
+        type=EmailTemplate.Type.MEMBERSHIP_SUSPENSION_END
+    )
     context = person.payment_instructions()
     context["gender"] = person.gender
     _send_email(person, template, context)
 
 
 def send_payment_notification_email(person):
-    template = EmailTemplate.objects.get(type=EmailTemplate.PAYMENT_NOTIFICATION)
+    template = EmailTemplate.objects.get(type=EmailTemplate.Type.PAYMENT_NOTIFICATION)
     context = person.payment_instructions()
     context["gender"] = person.gender
     _send_email(person, template, context)
 
 
 def send_payment_reminder_email(person):
-    template = EmailTemplate.objects.get(type=EmailTemplate.PAYMENT_REMINDER)
+    template = EmailTemplate.objects.get(type=EmailTemplate.Type.PAYMENT_REMINDER)
     context = person.payment_instructions()
     context["gender"] = person.gender
     context["deadline"] = person.next_payment + timedelta(

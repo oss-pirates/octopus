@@ -31,7 +31,7 @@ def render_table(people):
 
 def create_summary_email_to_ao(mark):
     overdue, suspended = split_suspended(people_with_overdue_payment())
-    template = EmailTemplate.objects.get(type=EmailTemplate.OVERDUE_PAYMENTS_TO_AO)
+    template = EmailTemplate.objects.get(type=EmailTemplate.Type.OVERDUE_PAYMENTS_TO_AO)
     context = {
         "overdue_table": render_table(overdue),
         "suspended_table": render_table(suspended),
@@ -39,8 +39,8 @@ def create_summary_email_to_ao(mark):
     body = template.render(context)
 
     return Notification.objects.create(
-        type=Notification.EMAIL,
-        is_html=template.format == EmailTemplate.HTML,
+        type=Notification.Type.EMAIL,
+        is_html=template.format == EmailTemplate.Format.HTML,
         subject=template.subject,
         body=body,
         recipient=settings.DEFAULT_FROM_EMAIL,
@@ -51,7 +51,9 @@ def create_summary_email_to_ao(mark):
 
 def create_summary_email_to_koks(mark, people, team):
     overdue, suspended = split_suspended(people)
-    template = EmailTemplate.objects.get(type=EmailTemplate.OVERDUE_PAYMENTS_TO_KOKS)
+    template = EmailTemplate.objects.get(
+        type=EmailTemplate.Type.OVERDUE_PAYMENTS_TO_KOKS
+    )
     context = {
         "overdue_table": render_table(overdue),
         "suspended_table": render_table(suspended),
@@ -62,8 +64,8 @@ def create_summary_email_to_koks(mark, people, team):
     recipients = list(koks_team.members_emails()) + [settings.DEFAULT_FROM_EMAIL]
 
     return Notification.objects.create(
-        type=Notification.EMAIL,
-        is_html=template.format == EmailTemplate.HTML,
+        type=Notification.Type.EMAIL,
+        is_html=template.format == EmailTemplate.Format.HTML,
         subject=template.subject,
         body=body,
         hidden_recipient=",".join(recipients),
@@ -74,7 +76,9 @@ def create_summary_email_to_koks(mark, people, team):
 
 def create_summary_email_to_pos(mark, people, team):
     overdue, suspended = split_suspended(people)
-    template = EmailTemplate.objects.get(type=EmailTemplate.OVERDUE_PAYMENTS_TO_POS)
+    template = EmailTemplate.objects.get(
+        type=EmailTemplate.Type.OVERDUE_PAYMENTS_TO_POS
+    )
     context = {
         "overdue_table": render_table(overdue),
         "suspended_table": render_table(suspended),
@@ -88,8 +92,8 @@ def create_summary_email_to_pos(mark, people, team):
     recipients = list(pos_team.members_emails()) + [settings.DEFAULT_FROM_EMAIL]
 
     return Notification.objects.create(
-        type=Notification.EMAIL,
-        is_html=template.format == EmailTemplate.HTML,
+        type=Notification.Type.EMAIL,
+        is_html=template.format == EmailTemplate.Format.HTML,
         subject=template.subject,
         body=body,
         hidden_recipient=",".join(recipients),

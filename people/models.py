@@ -1234,7 +1234,9 @@ class EmailChangeRequest(models.Model):
         """
         Odešle email s tokenem pro změnu
         """
-        template = EmailTemplate.objects.get(type=EmailTemplate.EMAIL_CHANGE_REQUEST)
+        template = EmailTemplate.objects.get(
+            type=EmailTemplate.Type.EMAIL_CHANGE_REQUEST
+        )
         body = template.render(
             {"confirmation_url": self.confirmation_url.format(self.token)}
         )
@@ -1244,7 +1246,7 @@ class EmailChangeRequest(models.Model):
             from_email=settings.NOREPLY_FROM_EMAIL,
             to=[self.new_email],
         )
-        if template.format == EmailTemplate.HTML:
+        if template.format == EmailTemplate.Format.HTML:
             email.content_subtype = "html"
         status = email.send()
 
