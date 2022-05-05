@@ -132,10 +132,10 @@ class PersonDetailView(DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         political_profile = (
-            self.object.profile_set.live().filter(kind=Profile.POLITICAL).first()
+            self.object.profile_set.live().filter(kind=Profile.Kind.POLITICAL).first()
         )
         pirate_profile = (
-            self.object.profile_set.live().filter(kind=Profile.PIRATE).first()
+            self.object.profile_set.live().filter(kind=Profile.Kind.PIRATE).first()
         )
         context["political_profile"] = political_profile
         context["pirate_profile"] = pirate_profile

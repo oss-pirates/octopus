@@ -35,9 +35,8 @@ class ProfileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if "kind" in self.fields:
             self.fields["kind"].choices = [
-                ch
-                for ch in Profile.KIND_CHOICES
-                if ch[0] in [Profile.POLITICAL, Profile.PIRATE]
+                (Profile.Kind.POLITICAL.value, Profile.Kind.POLITICAL.label),
+                (Profile.Kind.PIRATE.value, Profile.Kind.PIRATE.label),
             ]
         if "photo" in self.fields:
             self.fields["photo"].validators += [photo_size_validator]

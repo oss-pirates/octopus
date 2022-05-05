@@ -393,16 +393,16 @@ class ProfilesView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         political_profile = (
             self.request.user.person.profile_set.live()
-            .filter(kind=Profile.POLITICAL)
+            .filter(kind=Profile.Kind.POLITICAL)
             .first()
         )
         pirate_profile = (
             self.request.user.person.profile_set.live()
-            .filter(kind=Profile.PIRATE)
+            .filter(kind=Profile.Kind.PIRATE)
             .first()
         )
         old_profiles = self.request.user.person.profile_set.live().exclude(
-            kind__in=[Profile.POLITICAL, Profile.PIRATE]
+            kind__in=[Profile.Kind.POLITICAL, Profile.Kind.PIRATE]
         )
         context["political_profile"] = political_profile
         context["pirate_profile"] = pirate_profile
@@ -417,7 +417,7 @@ class ProfileCreateView(LoginRequiredMixin, CreateView):
 
     def get(self, request, *args, **kwargs):
         kind = self.kwargs.get("kind")
-        if kind not in [Profile.POLITICAL, Profile.PIRATE]:
+        if kind not in [Profile.Kind.POLITICAL, Profile.Kind.PIRATE]:
             return redirect("onboarding:profiles")
         if self.request.user.person.profile_set.live().filter(kind=kind).exists():
             return redirect(reverse("onboarding:profile_update", args=(kind,)))
@@ -429,7 +429,7 @@ class ProfileCreateView(LoginRequiredMixin, CreateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["kind_display"] = next(
-            n for (k, n) in Profile.KIND_CHOICES if k == self.kwargs.get("kind")
+            k.label for k in Profile.Kind if k.value == self.kwargs.get("kind")
         )
         return context
 
@@ -458,7 +458,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
 
     def get(self, request, *args, **kwargs):
         kind = self.kwargs.get("kind")
-        if kind not in [Profile.POLITICAL, Profile.PIRATE]:
+        if kind not in [Profile.Kind.POLITICAL, Profile.Kind.PIRATE]:
             return redirect("onboarding:profiles")
         if not self.request.user.person.profile_set.live().filter(kind=kind).exists():
             return redirect(reverse("onboarding:profile_create", args=(kind,)))
@@ -505,9 +505,13 @@ class ProfileDeleteView(LoginRequiredMixin, UpdateView):
 
 class ProfileTransferView(LoginRequiredMixin, View):
     def get(self, request, kind, new_kind, *args, **kwargs):
-        if kind not in [Profile.PARLIMENTARY, Profile.PERSONAL, Profile.REPRESENTATIVE]:
+        if kind not in [
+            Profile.Kind.PARLIMENTARY,
+            Profile.Kind.PERSONAL,
+            Profile.Kind.REPRESENTATIVE,
+        ]:
             return redirect("onboarding:profiles")
-        if new_kind not in [Profile.POLITICAL, Profile.PIRATE]:
+        if new_kind not in [Profile.Kind.POLITICAL, Profile.Kind.PIRATE]:
             return redirect("onboarding:profiles")
         if self.request.user.person.profile_set.live().filter(kind=new_kind).exists():
             return redirect("onboarding:profiles")

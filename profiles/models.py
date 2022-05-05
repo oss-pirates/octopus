@@ -21,26 +21,19 @@ class Profile(models.Model):
 
     TEXT_SHORT_MAX_LENGTH = 400
 
-    POLITICAL = "political"
-    PIRATE = "pirate"
-    PERSONAL = "personal"
-    REPRESENTATIVE = "representative"
-    PARLIMENTARY = "parlimentary"
-
-    KIND_CHOICES = (
-        (POLITICAL, "politický"),
-        (PIRATE, "pirátský"),
-        (PERSONAL, "osobní"),
-        (REPRESENTATIVE, "zastupitelský"),
-        (PARLIMENTARY, "poslanecký"),
-    )
+    class Kind(models.TextChoices):
+        POLITICAL = "political", "politický"
+        PIRATE = "pirate", "pirátský"
+        PERSONAL = "personal", "osobní"
+        REPRESENTATIVE = "representative", "zastupitelský"
+        PARLIMENTARY = "parlimentary", "poslanecký"
 
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.CASCADE)
     kind = models.CharField(
         "druh profilu",
         max_length=16,
-        choices=KIND_CHOICES,
-        default=PERSONAL,
+        choices=Kind.choices,
+        default=Kind.PERSONAL,
         db_index=True,
     )
     is_deleted = models.BooleanField("smazaný", default=False, db_index=True)
@@ -94,9 +87,9 @@ class Profile(models.Model):
     @property
     def is_old(self):
         return self.kind in [
-            Profile.REPRESENTATIVE,
-            Profile.PARLIMENTARY,
-            Profile.PERSONAL,
+            Profile.Kind.REPRESENTATIVE,
+            Profile.Kind.PARLIMENTARY,
+            Profile.Kind.PERSONAL,
         ]
 
     @property
