@@ -42,14 +42,18 @@ def test_cleanup_expired_email_change_requests(email_change_request_factory):
     cleanup_expired_email_change_requests()
     ch1.refresh_from_db()
     ch2.refresh_from_db()
-    assert ch1.status == EmailChangeRequest.EXPIRED
-    assert ch2.status == EmailChangeRequest.NEW
+    assert ch1.status == EmailChangeRequest.Status.EXPIRED
+    assert ch2.status == EmailChangeRequest.Status.NEW
 
 
 @pytest.mark.freeze_time("2020-09-10")
 @pytest.mark.parametrize(
     "status",
-    [EmailChangeRequest.EXPIRED, EmailChangeRequest.DONE, EmailChangeRequest.CANCELLED],
+    [
+        EmailChangeRequest.Status.EXPIRED,
+        EmailChangeRequest.Status.DONE,
+        EmailChangeRequest.Status.CANCELLED,
+    ],
 )
 def test_cleanup_expired_email_change_requests__ignored_statuses(
     email_change_request_factory,

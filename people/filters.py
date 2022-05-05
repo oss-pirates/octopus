@@ -135,7 +135,7 @@ class PersonEventSyncEventsFilter(admin.SimpleListFilter):
     def lookups(self, request, model_admin):
         return [
             ch
-            for ch in model_admin.model.EVENT_CHOICES
+            for ch in model_admin.model.Event.choices
             if ch[0] in model_admin.FILTER_EVENTS
         ]
 

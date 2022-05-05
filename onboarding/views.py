@@ -296,7 +296,7 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
                 confirmation_url = confirmation_url.replace("=tkn=", "{}")
                 change = EmailChangeRequest.objects.create(
                     person=person,
-                    target=EmailChangeRequest.CONTACT_EMAIL,
+                    target=EmailChangeRequest.Target.CONTACT_EMAIL,
                     new_email=form.cleaned_data["new_contact_email"],
                     confirmation_url=confirmation_url,
                 )
@@ -304,10 +304,10 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
             else:
                 for change in EmailChangeRequest.objects.filter(
                     person=person,
-                    target=EmailChangeRequest.CONTACT_EMAIL,
-                    status=EmailChangeRequest.NEW,
+                    target=EmailChangeRequest.Target.CONTACT_EMAIL,
+                    status=EmailChangeRequest.Status.NEW,
                 ):
-                    change.status = EmailChangeRequest.CANCELLED
+                    change.status = EmailChangeRequest.Status.CANCELLED
                     change.save()
                 person.contact_email = None
                 person.save()
@@ -319,8 +319,8 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
         context["contact_email_change_request"] = (
             EmailChangeRequest.objects.filter(
                 person=self.request.user.person,
-                target=EmailChangeRequest.CONTACT_EMAIL,
-                status=EmailChangeRequest.NEW,
+                target=EmailChangeRequest.Target.CONTACT_EMAIL,
+                status=EmailChangeRequest.Status.NEW,
             )
             .order_by("-created_at")
             .first()
@@ -331,9 +331,9 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
 class EmailChangeRequestResendView(LoginRequiredMixin, View):
     @staticmethod
     def send(request, change):
-        if change.target == EmailChangeRequest.CONTACT_EMAIL:
+        if change.target == EmailChangeRequest.Target.CONTACT_EMAIL:
             name = "kontaktní"
-        elif change.target == EmailChangeRequest.REGISTRATION_EMAIL:
+        elif change.target == EmailChangeRequest.Target.REGISTRATION_EMAIL:
             name = "registrační"
 
         try:
@@ -350,7 +350,7 @@ class EmailChangeRequestResendView(LoginRequiredMixin, View):
             EmailChangeRequest.objects.filter(
                 id=kwargs["pk"],
                 person=request.user.person,
-                status=EmailChangeRequest.NEW,
+                status=EmailChangeRequest.Status.NEW,
             )
             .order_by("-created_at")
             .first()
@@ -367,17 +367,17 @@ class EmailChangeRequestConfirmView(View):
 
         success = False
         if change:
-            if change.status == EmailChangeRequest.NEW:
+            if change.status == EmailChangeRequest.Status.NEW:
                 change.process()
                 success = True
-            elif change.status == EmailChangeRequest.DONE:
+            elif change.status == EmailChangeRequest.Status.DONE:
                 success = True
 
         if success:
-            if change.target == EmailChangeRequest.CONTACT_EMAIL:
+            if change.target == EmailChangeRequest.Target.CONTACT_EMAIL:
                 msg = "Kontaktní emailová adresa byla potvrzena a změněna."
                 messages.success(request, msg)
-            elif change.target == EmailChangeRequest.REGISTRATION_EMAIL:
+            elif change.target == EmailChangeRequest.Target.REGISTRATION_EMAIL:
                 msg = "Registrační emailová adresa byla potvrzena a změněna."
                 messages.success(request, msg)
         else:

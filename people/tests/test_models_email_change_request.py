@@ -18,7 +18,11 @@ fake = Faker()
 
 @pytest.mark.parametrize(
     "status",
-    [EmailChangeRequest.DONE, EmailChangeRequest.EXPIRED, EmailChangeRequest.CANCELLED],
+    [
+        EmailChangeRequest.Status.DONE,
+        EmailChangeRequest.Status.EXPIRED,
+        EmailChangeRequest.Status.CANCELLED,
+    ],
 )
 def test_process__wrong_status(email_change_request_factory, status):
     change = email_change_request_factory(status=status)
@@ -34,11 +38,13 @@ def test_process__contact_email(email_change_request_factory, person_factory):
     )
     new_email = fake.ascii_email()
     change = email_change_request_factory(
-        target=EmailChangeRequest.CONTACT_EMAIL, person=person, new_email=new_email
+        target=EmailChangeRequest.Target.CONTACT_EMAIL,
+        person=person,
+        new_email=new_email,
     )
     change.process()
     change.refresh_from_db(fields=["status"])
-    assert change.status == EmailChangeRequest.DONE
+    assert change.status == EmailChangeRequest.Status.DONE
     person.refresh_from_db()
     assert person.registration_email == registration_email
     assert person.contact_email == new_email
@@ -50,26 +56,26 @@ def test_process__contact_email__cancells_other_requests(
     p1 = person_factory()
     p2 = person_factory()
     ch1 = email_change_request_factory(
-        target=EmailChangeRequest.CONTACT_EMAIL, person=p1
+        target=EmailChangeRequest.Target.CONTACT_EMAIL, person=p1
     )
     ch2 = email_change_request_factory(
-        target=EmailChangeRequest.CONTACT_EMAIL, person=p1
+        target=EmailChangeRequest.Target.CONTACT_EMAIL, person=p1
     )
     ch3 = email_change_request_factory(
-        target=EmailChangeRequest.REGISTRATION_EMAIL, person=p1
+        target=EmailChangeRequest.Target.REGISTRATION_EMAIL, person=p1
     )
     ch4 = email_change_request_factory(
-        target=EmailChangeRequest.CONTACT_EMAIL, person=p2
+        target=EmailChangeRequest.Target.CONTACT_EMAIL, person=p2
     )
     ch1.process()
     ch1.refresh_from_db(fields=["status"])
     ch2.refresh_from_db(fields=["status"])
     ch3.refresh_from_db(fields=["status"])
     ch4.refresh_from_db(fields=["status"])
-    assert ch1.status == EmailChangeRequest.DONE
-    assert ch2.status == EmailChangeRequest.CANCELLED
-    assert ch3.status == EmailChangeRequest.NEW
-    assert ch4.status == EmailChangeRequest.NEW
+    assert ch1.status == EmailChangeRequest.Status.DONE
+    assert ch2.status == EmailChangeRequest.Status.CANCELLED
+    assert ch3.status == EmailChangeRequest.Status.NEW
+    assert ch4.status == EmailChangeRequest.Status.NEW
 
 
 @pytest.mark.freeze_time("2020-06-10")

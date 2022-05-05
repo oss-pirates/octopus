@@ -32,7 +32,7 @@ class PersonEventFactory(DjangoModelFactory):
 
 class EmailChangeRequestFactory(DjangoModelFactory):
     person = SubFactory(PersonFactory)
-    target = EmailChangeRequest.CONTACT_EMAIL
+    target = EmailChangeRequest.Target.CONTACT_EMAIL
     new_email = Faker("ascii_email")
 
     class Meta:

@@ -1172,31 +1172,25 @@ class EmailChangeRequest(models.Model):
         http://pirati.cz/potvrdit/{}/
     """
 
-    NEW = "new"
-    DONE = "done"
-    EXPIRED = "expired"
-    CANCELLED = "cancelled"
+    class Status(models.TextChoices):
+        NEW = "new", "nový"
+        DONE = "done", "vyřízený"
+        EXPIRED = "expired", "expirovaný"
+        CANCELLED = "cancelled", "zrušený"
 
-    STATUS_CHOICES = (
-        (NEW, "nový"),
-        (DONE, "vyřízený"),
-        (EXPIRED, "expirovaný"),
-        (CANCELLED, "zrušený"),
-    )
-
-    REGISTRATION_EMAIL = "registration_email"
-    CONTACT_EMAIL = "contact_email"
-
-    TARGET_CHOICES = (
-        (REGISTRATION_EMAIL, "registrační email"),
-        (CONTACT_EMAIL, "kontaktní email"),
-    )
+    class Target(models.TextChoices):
+        REGISTRATION_EMAIL = "registration_email", "registrační email"
+        CONTACT_EMAIL = "contact_email", "kontaktní email"
 
     status = models.CharField(
-        "status", max_length=20, choices=STATUS_CHOICES, default=NEW, db_index=True
+        "status",
+        max_length=20,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
     )
     target = models.CharField(
-        "cíl", max_length=30, choices=TARGET_CHOICES, db_index=True
+        "cíl", max_length=30, choices=Target.choices, db_index=True
     )
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
@@ -1216,24 +1210,24 @@ class EmailChangeRequest(models.Model):
         """
         Zpracuje změnu emailu
         """
-        if self.status != EmailChangeRequest.NEW:
+        if self.status != EmailChangeRequest.Status.NEW:
             raise RuntimeError("Can process only new email change requests.")
 
-        if self.target == EmailChangeRequest.REGISTRATION_EMAIL:
+        if self.target == EmailChangeRequest.Target.REGISTRATION_EMAIL:
             raise NotImplementedError()
 
-        if self.target == EmailChangeRequest.CONTACT_EMAIL:
+        if self.target == EmailChangeRequest.Target.CONTACT_EMAIL:
             self.person.contact_email = self.new_email
             self.person._change_reason = "změna kontaktního emailu"
             self.person.save()
 
-        self.status = EmailChangeRequest.DONE
+        self.status = EmailChangeRequest.Status.DONE
         self.save()
 
         for change in EmailChangeRequest.objects.filter(
-            person=self.person, target=self.target, status=EmailChangeRequest.NEW
+            person=self.person, target=self.target, status=EmailChangeRequest.Status.NEW
         ):
-            change.status = EmailChangeRequest.CANCELLED
+            change.status = EmailChangeRequest.Status.CANCELLED
             change.save()
 
     def send(self):

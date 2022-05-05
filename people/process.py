@@ -9,7 +9,7 @@ logger = logging.getLogger()
 
 def resend_email_change_requests():
     for change in EmailChangeRequest.objects.filter(
-        status=EmailChangeRequest.NEW, sent_at=None
+        status=EmailChangeRequest.Status.NEW, sent_at=None
     ):
         try:
             change.send()
@@ -19,7 +19,7 @@ def resend_email_change_requests():
 
 def cleanup_expired_email_change_requests():
     for change in EmailChangeRequest.objects.filter(
-        status=EmailChangeRequest.NEW, expires_at__lt=now()
+        status=EmailChangeRequest.Status.NEW, expires_at__lt=now()
     ):
-        change.status = EmailChangeRequest.EXPIRED
+        change.status = EmailChangeRequest.Status.EXPIRED
         change.save()
