@@ -1,3 +1,5 @@
+import logging
+
 from .base import *
 from .base import env
 
@@ -6,3 +8,6 @@ ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["*"])
 OCTOPUS_ENV = env.str("OCTOPUS_ENV", default="test")
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+
+codegen_logger = logging.getLogger("codegen")
+codegen_logger.setLevel(logging.WARNING)
