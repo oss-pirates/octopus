@@ -25,7 +25,7 @@ def assert_member(
     started_at=None,
     ended_at=None,
     *,
-    role=TeamMembership.MEMBER,
+    role=TeamMembership.Role.MEMBER,
     is_suspended=False
 ):
     if team_names:
@@ -49,9 +49,9 @@ def assert_member(
 
 
 assert_suspended = partial(assert_member, is_suspended=True)
-assert_guest = partial(assert_member, role=TeamMembership.GUEST_MEMBER)
+assert_guest = partial(assert_member, role=TeamMembership.Role.GUEST_MEMBER)
 assert_suspended_guest = partial(
-    assert_member, role=TeamMembership.GUEST_MEMBER, is_suspended=True
+    assert_member, role=TeamMembership.Role.GUEST_MEMBER, is_suspended=True
 )
 
 
@@ -118,7 +118,7 @@ def setup_unrelated_memberships(person, teams_set, team_membership_factory):
         team=teams_set["kf_b"],
         started_at=guest_started_at,
         ended_at=guest_ended_at,
-        role=TeamMembership.GUEST_MEMBER,
+        role=TeamMembership.Role.GUEST_MEMBER,
     )
 
 

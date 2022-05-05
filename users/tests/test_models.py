@@ -97,10 +97,10 @@ def test_user__get_active_regions(
 ):
     for team in teams:
         team_membership_factory(
-            person=user.person, team=teams_set[team], role=TeamMembership.HEAD
+            person=user.person, team=teams_set[team], role=TeamMembership.Role.HEAD
         )
     team_membership_factory(
-        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
+        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.Role.MEMBER
     )
     group = AuthGroup.objects.get(name=group_name)
     user.set_active_group(group)
@@ -120,10 +120,10 @@ def test_user__get_active_districts(
 ):
     for team in teams:
         team_membership_factory(
-            person=user.person, team=teams_set[team], role=TeamMembership.HEAD
+            person=user.person, team=teams_set[team], role=TeamMembership.Role.HEAD
         )
     team_membership_factory(
-        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.MEMBER
+        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.Role.MEMBER
     )
     group = AuthGroup.objects.get(name=group_name)
     user.set_active_group(group)

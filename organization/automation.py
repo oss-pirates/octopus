@@ -15,7 +15,10 @@ def begin_supporter_memberships(person, started_at, types=None):
     if Team.REGP in types:
         regp = Team.objects.get(type=Team.REGP)
         TeamMembership.objects.create(
-            person=person, team=regp, role=TeamMembership.MEMBER, started_at=started_at
+            person=person,
+            team=regp,
+            role=TeamMembership.Role.MEMBER,
+            started_at=started_at,
         )
 
     if Team.KS_REGP in types:
@@ -23,7 +26,7 @@ def begin_supporter_memberships(person, started_at, types=None):
         TeamMembership.objects.create(
             person=person,
             team=ks_regp,
-            role=TeamMembership.MEMBER,
+            role=TeamMembership.Role.MEMBER,
             started_at=started_at,
         )
 
@@ -32,7 +35,7 @@ def begin_supporter_memberships(person, started_at, types=None):
         TeamMembership.objects.create(
             person=person,
             team=ms_regp,
-            role=TeamMembership.MEMBER,
+            role=TeamMembership.Role.MEMBER,
             started_at=started_at,
         )
 
@@ -45,7 +48,7 @@ def end_supporter_memberships(person, ended_at, types=None):
         person=person,
         team__type__in=types,
         ended_at=None,
-        role=TeamMembership.MEMBER,
+        role=TeamMembership.Role.MEMBER,
     ):
         tm.ended_at = ended_at
         tm.save()
@@ -57,7 +60,7 @@ def suspend_supporter_memberships(person):
         team__type__in=[Team.REGP, Team.KS_REGP, Team.MS_REGP],
         ended_at=None,
         is_suspended=False,
-        role=TeamMembership.MEMBER,
+        role=TeamMembership.Role.MEMBER,
     ):
         tm.is_suspended = True
         tm.save()
@@ -69,7 +72,7 @@ def resume_supporter_memberships(person):
         team__type__in=[Team.REGP, Team.KS_REGP, Team.MS_REGP],
         ended_at=None,
         is_suspended=True,
-        role=TeamMembership.MEMBER,
+        role=TeamMembership.Role.MEMBER,
     ):
         tm.is_suspended = False
         tm.save()
@@ -87,19 +90,28 @@ def begin_member_memberships(person, started_at, types=None):
     if Team.CF in types:
         cf = Team.objects.get(type=Team.CF)
         TeamMembership.objects.create(
-            person=person, team=cf, role=TeamMembership.MEMBER, started_at=started_at
+            person=person,
+            team=cf,
+            role=TeamMembership.Role.MEMBER,
+            started_at=started_at,
         )
 
     if Team.KF in types:
         kf = person.region.children.get(type=Team.KF)
         TeamMembership.objects.create(
-            person=person, team=kf, role=TeamMembership.MEMBER, started_at=started_at
+            person=person,
+            team=kf,
+            role=TeamMembership.Role.MEMBER,
+            started_at=started_at,
         )
 
     if Team.MF in types:
         mf = person.district.children.get(type=Team.MF)
         TeamMembership.objects.create(
-            person=person, team=mf, role=TeamMembership.MEMBER, started_at=started_at
+            person=person,
+            team=mf,
+            role=TeamMembership.Role.MEMBER,
+            started_at=started_at,
         )
 
 
@@ -108,7 +120,10 @@ def end_member_memberships(person, ended_at, types=None):
         types = [Team.CF, Team.KF, Team.MF]
 
     for tm in TeamMembership.objects.filter(
-        person=person, team__type__in=types, ended_at=None, role=TeamMembership.MEMBER
+        person=person,
+        team__type__in=types,
+        ended_at=None,
+        role=TeamMembership.Role.MEMBER,
     ):
         tm.ended_at = ended_at
         tm.save()
@@ -120,7 +135,7 @@ def suspend_member_memberships(person):
         team__type__in=[Team.CF, Team.KF, Team.MF],
         ended_at=None,
         is_suspended=False,
-        role=TeamMembership.MEMBER,
+        role=TeamMembership.Role.MEMBER,
     ):
         tm.is_suspended = True
         tm.save()
@@ -132,7 +147,7 @@ def resume_member_memberships(person):
         team__type__in=[Team.CF, Team.KF, Team.MF],
         ended_at=None,
         is_suspended=True,
-        role=TeamMembership.MEMBER,
+        role=TeamMembership.Role.MEMBER,
     ):
         tm.is_suspended = False
         tm.save()
@@ -153,14 +168,14 @@ def begin_guest_membership(person, started_at):
     TeamMembership.objects.create(
         person=person,
         team=team,
-        role=TeamMembership.GUEST_MEMBER,
+        role=TeamMembership.Role.GUEST_MEMBER,
         started_at=started_at,
     )
 
 
 def end_guest_memberships(person, ended_at):
     for tm in TeamMembership.objects.filter(
-        person=person, role=TeamMembership.GUEST_MEMBER, ended_at=None
+        person=person, role=TeamMembership.Role.GUEST_MEMBER, ended_at=None
     ):
         tm.ended_at = ended_at
         tm.save()
@@ -172,7 +187,7 @@ def suspend_guest_memberships(person):
         team__type__in=[Team.KF, Team.MF],
         ended_at=None,
         is_suspended=False,
-        role=TeamMembership.GUEST_MEMBER,
+        role=TeamMembership.Role.GUEST_MEMBER,
     ):
         tm.is_suspended = True
         tm.save()
@@ -184,7 +199,7 @@ def resume_guest_memberships(person):
         team__type__in=[Team.KF, Team.MF],
         ended_at=None,
         is_suspended=True,
-        role=TeamMembership.GUEST_MEMBER,
+        role=TeamMembership.Role.GUEST_MEMBER,
     ):
         tm.is_suspended = False
         tm.save()

@@ -164,7 +164,7 @@ def test_create_summary_email_to_pos__region(
     )
     team = teams_set["ks_b"]
     team_membership_factory(
-        role=TeamMembership.HEAD,
+        role=TeamMembership.Role.HEAD,
         team=teams_set["pks_b"],
         person=person_factory(
             status=Person.Status.MEMBER, contact_email=None, username="mew"
@@ -206,7 +206,7 @@ def test_create_summary_email_to_pos__district(
     )
     team = teams_set["ms_b"]
     team_membership_factory(
-        role=TeamMembership.HEAD,
+        role=TeamMembership.Role.HEAD,
         team=teams_set["pms_b"],
         person=person_factory(
             status=Person.Status.MEMBER, contact_email=None, username="onix"

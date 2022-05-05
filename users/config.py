@@ -554,8 +554,10 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Admin TO",
             bound_roles={
-                MembershipCondition(shortcut="TO", role=TeamMembership.HEAD),
-                MembershipCondition(shortcut="TO-admin", role=TeamMembership.MEMBER),
+                MembershipCondition(shortcut="TO", role=TeamMembership.Role.HEAD),
+                MembershipCondition(
+                    shortcut="TO-admin", role=TeamMembership.Role.MEMBER
+                ),
             },
             permissions=(
                 default_permissions
@@ -579,8 +581,10 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Správce AO",
             bound_roles={
-                MembershipCondition(shortcut="AO", role=TeamMembership.HEAD),
-                MembershipCondition(shortcut="AO-admin", role=TeamMembership.MEMBER),
+                MembershipCondition(shortcut="AO", role=TeamMembership.Role.HEAD),
+                MembershipCondition(
+                    shortcut="AO-admin", role=TeamMembership.Role.MEMBER
+                ),
             },
             permissions=(
                 default_permissions
@@ -615,8 +619,8 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Správce KaS",
             bound_roles={
-                MembershipCondition(shortcut="KaS", role=TeamMembership.HEAD),
-                MembershipCondition(shortcut="KaS", role=TeamMembership.MEMBER),
+                MembershipCondition(shortcut="KaS", role=TeamMembership.Role.HEAD),
+                MembershipCondition(shortcut="KaS", role=TeamMembership.Role.MEMBER),
             },
             permissions=default_permissions
             + [
@@ -629,8 +633,8 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Správce PO",
             bound_roles={
-                MembershipCondition(shortcut="PO", role=TeamMembership.HEAD),
-                MembershipCondition(shortcut="PO", role=TeamMembership.DEPUTY_1),
+                MembershipCondition(shortcut="PO", role=TeamMembership.Role.HEAD),
+                MembershipCondition(shortcut="PO", role=TeamMembership.Role.DEPUTY_1),
             },
             permissions=default_permissions,
             table_column=COL_PO,
@@ -638,7 +642,7 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="KoKs",
             bound_roles={
-                MembershipCondition(type=Team.KOKS, role=TeamMembership.MEMBER)
+                MembershipCondition(type=Team.KOKS, role=TeamMembership.Role.MEMBER)
             },
             permissions=(
                 default_permissions
@@ -655,11 +659,11 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Člen PKS",
             bound_roles={
-                MembershipCondition(type=Team.PKS, role=TeamMembership.HEAD),
-                MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_1),
-                MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_2),
-                MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_3),
-                MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_4),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.HEAD),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_1),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_2),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_3),
+                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_4),
             },
             permissions=(
                 default_permissions
@@ -679,11 +683,11 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Člen PMS",
             bound_roles={
-                MembershipCondition(type=Team.PMS, role=TeamMembership.HEAD),
-                MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_1),
-                MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_2),
-                MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_3),
-                MembershipCondition(type=Team.PMS, role=TeamMembership.DEPUTY_4),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.HEAD),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.DEPUTY_1),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.DEPUTY_2),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.DEPUTY_3),
+                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.DEPUTY_4),
             },
             permissions=(
                 default_permissions
@@ -704,9 +708,9 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Člen KK",
             bound_roles={
-                MembershipCondition(shortcut="KK", role=TeamMembership.HEAD),
-                MembershipCondition(shortcut="KK", role=TeamMembership.DEPUTY_1),
-                MembershipCondition(shortcut="KK", role=TeamMembership.MEMBER),
+                MembershipCondition(shortcut="KK", role=TeamMembership.Role.HEAD),
+                MembershipCondition(shortcut="KK", role=TeamMembership.Role.DEPUTY_1),
+                MembershipCondition(shortcut="KK", role=TeamMembership.Role.MEMBER),
             },
             permissions=default_permissions,
             table_column=COL_KK,
@@ -715,10 +719,10 @@ AUTH_GROUPS = {
             name="Člen RV",
             bound_roles={
                 MembershipCondition(
-                    shortcut="RV", role=TeamMembership.CF_REPRESENTATIVE
+                    shortcut="RV", role=TeamMembership.Role.CF_REPRESENTATIVE
                 ),
                 MembershipCondition(
-                    shortcut="RV", role=TeamMembership.KF_REPRESENTATIVE
+                    shortcut="RV", role=TeamMembership.Role.KF_REPRESENTATIVE
                 ),
             },
             permissions=["view_comment"],

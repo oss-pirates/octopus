@@ -1,15 +1,17 @@
 from collections import defaultdict
 from dataclasses import dataclass
 
-from django.db.models import Q
+from django.db.models import Q, TextChoices
 
 ###############################################################################
 # Konfigurace Týmů
 
 # definice úrovní
-ROOT = "root"
-REGION = "region"
-DISTRICT = "district"
+class Level(TextChoices):
+    ROOT = "root", "celostátní"
+    REGION = "region", "krajská"
+    DISTRICT = "district", "místní"
+
 
 # typy na celostátní úrovni
 PARTY = "party"
@@ -51,43 +53,49 @@ MS_VK = "ms_vk"
 MS_TEAM = "ms_team"
 
 # role v týmu
-MEMBER = "member"
-GUEST_MEMBER = "guest_member"
-HEAD = "head"
-DEPUTY_1 = "deputy_1"
-DEPUTY_2 = "deputy_2"
-DEPUTY_3 = "deputy_3"
-DEPUTY_4 = "deputy_4"
-ASSISTANT = "assistant"
-CF_REPRESENTATIVE = "cf_representative"
-KF_REPRESENTATIVE = "kf_representative"
+class Role(TextChoices):
+    MEMBER = "member"
+    GUEST_MEMBER = "guest_member"
+    HEAD = "head"
+    DEPUTY_1 = "deputy_1"
+    DEPUTY_2 = "deputy_2"
+    DEPUTY_3 = "deputy_3"
+    DEPUTY_4 = "deputy_4"
+    ASSISTANT = "assistant"
+    CF_REPRESENTATIVE = "cf_representative"
+    KF_REPRESENTATIVE = "kf_representative"
+
 
 # role s tituly do konfigurace týmů
-roles_member_only = {MEMBER: "člen/ka"}
-roles_team = {MEMBER: "člen/ka", HEAD: "vedoucí", ASSISTANT: "asistent/ka"}
-roles_forum = {MEMBER: "člen/ka", GUEST_MEMBER: "hostující člen/ka"}
+roles_member_only = {Role.MEMBER: "člen/ka"}
+roles_team = {
+    Role.MEMBER: "člen/ka",
+    Role.HEAD: "vedoucí",
+    Role.ASSISTANT: "asistent/ka",
+}
+roles_forum = {Role.MEMBER: "člen/ka", Role.GUEST_MEMBER: "hostující člen/ka"}
 roles_presidium = {
-    HEAD: "předseda/kyně",
-    DEPUTY_1: "1. místopředseda/kyně",
-    DEPUTY_2: "2. místopředseda/kyně",
-    DEPUTY_3: "3. místopředseda/kyně",
-    DEPUTY_4: "4. místopředseda/kyně",
-    ASSISTANT: "asistent/ka",
+    Role.HEAD: "předseda/kyně",
+    Role.DEPUTY_1: "1. místopředseda/kyně",
+    Role.DEPUTY_2: "2. místopředseda/kyně",
+    Role.DEPUTY_3: "3. místopředseda/kyně",
+    Role.DEPUTY_4: "4. místopředseda/kyně",
+    Role.ASSISTANT: "asistent/ka",
 }
 roles_commission = {
-    MEMBER: "člen/ka",
-    HEAD: "předseda/kyně",
-    DEPUTY_1: "místopředseda/kyně",
-    ASSISTANT: "asistent/ka",
+    Role.MEMBER: "člen/ka",
+    Role.HEAD: "předseda/kyně",
+    Role.DEPUTY_1: "místopředseda/kyně",
+    Role.ASSISTANT: "asistent/ka",
 }
 roles_head = {
-    MEMBER: "člen/ka",
-    HEAD: "vedoucí",
-    DEPUTY_1: "zástupce/kyně vedoucí/ho",
-    ASSISTANT: "asistent/ka",
+    Role.MEMBER: "člen/ka",
+    Role.HEAD: "vedoucí",
+    Role.DEPUTY_1: "zástupce/kyně vedoucí/ho",
+    Role.ASSISTANT: "asistent/ka",
 }
-roles_regp = {MEMBER: "příznivec/kyně"}
-roles_vs = {MEMBER: "člen/ka", HEAD: "volební manažer/ka"}
+roles_regp = {Role.MEMBER: "příznivec/kyně"}
+roles_vs = {Role.MEMBER: "člen/ka", Role.HEAD: "volební manažer/ka"}
 
 
 @dataclass(frozen=True)
@@ -121,7 +129,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=PARTY,
             name="(ce) strana",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(CEN, KS, TEAM),
             is_singleton=True,
             shortcut_part="PIR",
@@ -129,7 +137,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=CEN,
             name="(ce) centrála",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(CF, REGP, RP, RV, KK, RK, DEPARTMENT, COMMISSION, TEAM),
             is_singleton=True,
             shortcut_part="CEN",
@@ -137,7 +145,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=CF,
             name="(ce) CF",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
             shortcut_part="CF",
@@ -149,7 +157,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=RP,
             name="(ce) RP",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(VS, VV, TEAM),
             is_singleton=True,
             shortcut_part="RP",
@@ -159,30 +167,30 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=RV,
             name="(ce) RV",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(JRV, TEAM),
             is_singleton=True,
             shortcut_part="RV",
             expected_end=True,
             roles={
-                CF_REPRESENTATIVE: "zástupce/kyně celostátního fóra",
-                KF_REPRESENTATIVE: "zástupce/kyně krajského fóra",
-                ASSISTANT: "asistent/ka",
+                Role.CF_REPRESENTATIVE: "zástupce/kyně celostátního fóra",
+                Role.KF_REPRESENTATIVE: "zástupce/kyně krajského fóra",
+                Role.ASSISTANT: "asistent/ka",
             },
         ),
         TeamTypeConfig(
             type=JRV,
             name="(ce) JRV",
-            level=ROOT,
+            level=Level.ROOT,
             is_singleton=True,
             shortcut_part="JRV",
             expected_end=True,
-            roles={MEMBER: "jednatel/ka", HEAD: "vedoucí jednatel/ka"},
+            roles={Role.MEMBER: "jednatel/ka", Role.HEAD: "vedoucí jednatel/ka"},
         ),
         TeamTypeConfig(
             type=KK,
             name="(ce) KK",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
             shortcut_part="KK",
@@ -192,7 +200,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=RK,
             name="(ce) RK",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
             shortcut_part="RK",
@@ -202,7 +210,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=DEPARTMENT,
             name="(ce) odbor",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(TEAM,),
             expected_end=True,
             roles=roles_head,
@@ -210,7 +218,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=COMMISSION,
             name="(ce) komise",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(TEAM,),
             expected_end=True,
             roles=roles_commission,
@@ -218,7 +226,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=VS,
             name="(ce) volební štáb",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
             shortcut_part="VS",
@@ -227,7 +235,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=VV,
             name="(ce) volební výbor",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(TEAM,),
             is_singleton=True,
             shortcut_part="VV",
@@ -236,7 +244,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=REGP,
             name="(ce) registrovaní příznivci",
-            level=ROOT,
+            level=Level.ROOT,
             is_singleton=True,
             shortcut_part="RegP",
             roles=roles_regp,
@@ -247,7 +255,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=TEAM,
             name="(ce) tým",
-            level=ROOT,
+            level=Level.ROOT,
             subtypes=(TEAM,),
             roles=roles_team,
         ),
@@ -257,7 +265,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KS,
             name="(ks) KS",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(
                 MS,
                 KF,
@@ -273,7 +281,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KF,
             name="(ks) KF",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
             shortcut_part="KF",
@@ -285,7 +293,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=PKS,
             name="(ks) PKS",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_VS, KS_VK, KS_VV, KS_TEAM),
             is_singleton=True,
             shortcut_part="PKS",
@@ -296,7 +304,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KS_REGP,
             name="(ks) registrovaní příznivci",
-            level=REGION,
+            level=Level.REGION,
             is_singleton=True,
             shortcut_part="RegP",
             roles=roles_regp,
@@ -307,17 +315,17 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KOKS,
             name="(ks) koordinátoři",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
             shortcut_part="KoKs",
-            roles={MEMBER: "koordinátor/ka"},
+            roles={Role.MEMBER: "koordinátor/ka"},
             name_prefix="KoKs ",
         ),
         TeamTypeConfig(
             type=KS_DEPARTMENT,
             name="(ks) krajský odbor",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_TEAM,),
             expected_end=True,
             roles=roles_head,
@@ -325,7 +333,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KS_COMMISSION,
             name="(ks) krajská komise",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_TEAM,),
             expected_end=True,
             roles=roles_commission,
@@ -333,7 +341,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KS_VS,
             name="(ks) volební štáb",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
             shortcut_part="VS",
@@ -342,7 +350,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KS_VV,
             name="(ks) volební výbor",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
             shortcut_part="VV",
@@ -351,7 +359,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KS_VK,
             name="(ks) volební komise",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_TEAM,),
             is_singleton=True,
             shortcut_part="VK",
@@ -360,7 +368,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=KS_TEAM,
             name="(ks) tým",
-            level=REGION,
+            level=Level.REGION,
             subtypes=(KS_TEAM,),
             roles=roles_team,
         ),
@@ -370,14 +378,14 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=MS,
             name="(ms) MS",
-            level=DISTRICT,
+            level=Level.DISTRICT,
             subtypes=(MF, MS_REGP, PMS, MS_TEAM),
             name_prefix="MS ",
         ),
         TeamTypeConfig(
             type=MF,
             name="(ms) MF",
-            level=DISTRICT,
+            level=Level.DISTRICT,
             subtypes=(MS_TEAM,),
             is_singleton=True,
             shortcut_part="MF",
@@ -389,7 +397,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=PMS,
             name="(ms) PMS",
-            level=DISTRICT,
+            level=Level.DISTRICT,
             subtypes=(MS_VS, MS_VV, MS_VK, MS_TEAM),
             is_singleton=True,
             shortcut_part="PMS",
@@ -400,7 +408,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=MS_REGP,
             name="(ms) registrovaní příznivci",
-            level=DISTRICT,
+            level=Level.DISTRICT,
             is_singleton=True,
             roles=roles_regp,
             shortcut_part="RegP",
@@ -411,7 +419,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=MS_VS,
             name="(ms) volební štáb",
-            level=DISTRICT,
+            level=Level.DISTRICT,
             subtypes=(MS_TEAM,),
             is_singleton=True,
             shortcut_part="VS",
@@ -420,7 +428,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=MS_VV,
             name="(ms) volební výbor",
-            level=DISTRICT,
+            level=Level.DISTRICT,
             subtypes=(MS_TEAM,),
             is_singleton=True,
             shortcut_part="VV",
@@ -429,7 +437,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=MS_VK,
             name="(ms) volební komise",
-            level=DISTRICT,
+            level=Level.DISTRICT,
             subtypes=(MS_TEAM,),
             is_singleton=True,
             shortcut_part="VK",
@@ -438,7 +446,7 @@ TYPE_CONFIGS = {
         TeamTypeConfig(
             type=MS_TEAM,
             name="(ms) tým",
-            level=DISTRICT,
+            level=Level.DISTRICT,
             subtypes=(MS_TEAM,),
             roles=roles_team,
         ),
@@ -446,9 +454,9 @@ TYPE_CONFIGS = {
 }
 
 
-ROOT_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == ROOT)
-REGION_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == REGION)
-DISTRICT_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == DISTRICT)
+ROOT_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == Level.ROOT)
+REGION_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == Level.REGION)
+DISTRICT_TYPES = tuple(t for t, c in TYPE_CONFIGS.items() if c.level == Level.DISTRICT)
 
 VALID_PARENT_TYPES = defaultdict(set)
 for conf in TYPE_CONFIGS.values():
@@ -542,7 +550,7 @@ _auto_group_configs = (
         shortcut_part="clenove",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=CF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=CF, role=Role.MEMBER, is_suspended=False),
         },
         forum_priority=1000,
     ),
@@ -553,7 +561,7 @@ _auto_group_configs = (
         shortcut_part="pozastaveni",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=CF, role=MEMBER, is_suspended=True),
+            MembershipCondition(type=CF, role=Role.MEMBER, is_suspended=True),
         },
         forum_priority=1000,
     ),
@@ -563,7 +571,7 @@ _auto_group_configs = (
         shortcut_part="",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=REGP, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=REGP, role=Role.MEMBER, is_suspended=False),
         },
         forum_priority=2000,
     ),
@@ -574,8 +582,8 @@ _auto_group_configs = (
         shortcut_part="clenove-regp",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=CF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=REGP, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=CF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=REGP, role=Role.MEMBER, is_suspended=False),
         },
     ),
     AutoGroupConfig(
@@ -585,7 +593,7 @@ _auto_group_configs = (
         shortcut_part="predsedove-ks",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PKS, role=HEAD),
+            MembershipCondition(type=PKS, role=Role.HEAD),
         },
     ),
     AutoGroupConfig(
@@ -595,7 +603,7 @@ _auto_group_configs = (
         shortcut_part="predsedove-ms",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PMS, role=HEAD),
+            MembershipCondition(type=PMS, role=Role.HEAD),
         },
     ),
     AutoGroupConfig(
@@ -605,11 +613,11 @@ _auto_group_configs = (
         shortcut_part="clenove-pks",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PKS, role=HEAD),
-            MembershipCondition(type=PKS, role=DEPUTY_1),
-            MembershipCondition(type=PKS, role=DEPUTY_2),
-            MembershipCondition(type=PKS, role=DEPUTY_3),
-            MembershipCondition(type=PKS, role=DEPUTY_4),
+            MembershipCondition(type=PKS, role=Role.HEAD),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_1),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_2),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_3),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_4),
         },
     ),
     AutoGroupConfig(
@@ -619,11 +627,11 @@ _auto_group_configs = (
         shortcut_part="clenove-pms",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PMS, role=HEAD),
-            MembershipCondition(type=PMS, role=DEPUTY_1),
-            MembershipCondition(type=PMS, role=DEPUTY_2),
-            MembershipCondition(type=PMS, role=DEPUTY_3),
-            MembershipCondition(type=PMS, role=DEPUTY_4),
+            MembershipCondition(type=PMS, role=Role.HEAD),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_1),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_2),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_3),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_4),
         },
     ),
     AutoGroupConfig(
@@ -633,16 +641,16 @@ _auto_group_configs = (
         shortcut_part="clenove-pos",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PKS, role=HEAD),
-            MembershipCondition(type=PKS, role=DEPUTY_1),
-            MembershipCondition(type=PKS, role=DEPUTY_2),
-            MembershipCondition(type=PKS, role=DEPUTY_3),
-            MembershipCondition(type=PKS, role=DEPUTY_4),
-            MembershipCondition(type=PMS, role=HEAD),
-            MembershipCondition(type=PMS, role=DEPUTY_1),
-            MembershipCondition(type=PMS, role=DEPUTY_2),
-            MembershipCondition(type=PMS, role=DEPUTY_3),
-            MembershipCondition(type=PMS, role=DEPUTY_4),
+            MembershipCondition(type=PKS, role=Role.HEAD),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_1),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_2),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_3),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_4),
+            MembershipCondition(type=PMS, role=Role.HEAD),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_1),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_2),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_3),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_4),
         },
     ),
     ####################################
@@ -654,8 +662,8 @@ _auto_group_configs = (
         shortcut_part="clenove",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=600,
     ),
@@ -666,10 +674,10 @@ _auto_group_configs = (
         shortcut_part="hostujici",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         create_when_roles={
-            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=700,
     ),
@@ -680,10 +688,10 @@ _auto_group_configs = (
         shortcut_part="bez-hostujicich",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
         },
         create_when_roles={
-            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=700,
     ),
@@ -693,12 +701,12 @@ _auto_group_configs = (
         shortcut_part="",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=KS_REGP, role=Role.MEMBER, is_suspended=False),
         },
         create_when_roles={
-            MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=KS_REGP, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=1600,
     ),
@@ -709,9 +717,9 @@ _auto_group_configs = (
         shortcut_part="clenove-regp",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
-            MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=KS_REGP, role=Role.MEMBER, is_suspended=False),
         },
     ),
     AutoGroupConfig(
@@ -721,11 +729,11 @@ _auto_group_configs = (
         shortcut_part="clenove-bez-hostujicich-regp",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=KF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=KS_REGP, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=KS_REGP, role=Role.MEMBER, is_suspended=False),
         },
         create_when_roles={
-            MembershipCondition(type=KF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
     ),
     AutoGroupConfig(
@@ -734,11 +742,11 @@ _auto_group_configs = (
         shortcut_part="clenove",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PKS, role=HEAD),
-            MembershipCondition(type=PKS, role=DEPUTY_1),
-            MembershipCondition(type=PKS, role=DEPUTY_2),
-            MembershipCondition(type=PKS, role=DEPUTY_3),
-            MembershipCondition(type=PKS, role=DEPUTY_4),
+            MembershipCondition(type=PKS, role=Role.HEAD),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_1),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_2),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_3),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_4),
         },
     ),
     AutoGroupConfig(
@@ -748,10 +756,10 @@ _auto_group_configs = (
         shortcut_part="asistenti",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PKS, role=ASSISTANT),
+            MembershipCondition(type=PKS, role=Role.ASSISTANT),
         },
         create_when_roles={
-            MembershipCondition(type=PKS, role=ASSISTANT),
+            MembershipCondition(type=PKS, role=Role.ASSISTANT),
         },
     ),
     AutoGroupConfig(
@@ -761,15 +769,15 @@ _auto_group_configs = (
         shortcut_part="clenove-asistenti",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PKS, role=HEAD),
-            MembershipCondition(type=PKS, role=DEPUTY_1),
-            MembershipCondition(type=PKS, role=DEPUTY_2),
-            MembershipCondition(type=PKS, role=DEPUTY_3),
-            MembershipCondition(type=PKS, role=DEPUTY_4),
-            MembershipCondition(type=PKS, role=ASSISTANT),
+            MembershipCondition(type=PKS, role=Role.HEAD),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_1),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_2),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_3),
+            MembershipCondition(type=PKS, role=Role.DEPUTY_4),
+            MembershipCondition(type=PKS, role=Role.ASSISTANT),
         },
         create_when_roles={
-            MembershipCondition(type=PKS, role=ASSISTANT),
+            MembershipCondition(type=PKS, role=Role.ASSISTANT),
         },
     ),
     ####################################
@@ -781,8 +789,8 @@ _auto_group_configs = (
         shortcut_part="clenove",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=300,
     ),
@@ -793,10 +801,10 @@ _auto_group_configs = (
         shortcut_part="hostujici",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         create_when_roles={
-            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=400,
     ),
@@ -807,10 +815,10 @@ _auto_group_configs = (
         shortcut_part="bez-hostujicich",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
         },
         create_when_roles={
-            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=400,
     ),
@@ -820,12 +828,12 @@ _auto_group_configs = (
         shortcut_part="",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=MS_REGP, role=Role.MEMBER, is_suspended=False),
         },
         create_when_roles={
-            MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=MS_REGP, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
         forum_priority=1300,
     ),
@@ -836,9 +844,9 @@ _auto_group_configs = (
         shortcut_part="clenove-regp",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
-            MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=MS_REGP, role=Role.MEMBER, is_suspended=False),
         },
     ),
     AutoGroupConfig(
@@ -848,11 +856,11 @@ _auto_group_configs = (
         shortcut_part="clenove-bez-hostujicich-regp",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=MF, role=MEMBER, is_suspended=False),
-            MembershipCondition(type=MS_REGP, role=MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
+            MembershipCondition(type=MS_REGP, role=Role.MEMBER, is_suspended=False),
         },
         create_when_roles={
-            MembershipCondition(type=MF, role=GUEST_MEMBER, is_suspended=False),
+            MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
     ),
     AutoGroupConfig(
@@ -861,11 +869,11 @@ _auto_group_configs = (
         shortcut_part="clenove",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PMS, role=HEAD),
-            MembershipCondition(type=PMS, role=DEPUTY_1),
-            MembershipCondition(type=PMS, role=DEPUTY_2),
-            MembershipCondition(type=PMS, role=DEPUTY_3),
-            MembershipCondition(type=PMS, role=DEPUTY_4),
+            MembershipCondition(type=PMS, role=Role.HEAD),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_1),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_2),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_3),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_4),
         },
     ),
     AutoGroupConfig(
@@ -875,10 +883,10 @@ _auto_group_configs = (
         shortcut_part="asistenti",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PMS, role=ASSISTANT),
+            MembershipCondition(type=PMS, role=Role.ASSISTANT),
         },
         create_when_roles={
-            MembershipCondition(type=PMS, role=ASSISTANT),
+            MembershipCondition(type=PMS, role=Role.ASSISTANT),
         },
     ),
     AutoGroupConfig(
@@ -888,15 +896,15 @@ _auto_group_configs = (
         shortcut_part="clenove-asistenti",
         management=AUTO,
         bound_roles={
-            MembershipCondition(type=PMS, role=HEAD),
-            MembershipCondition(type=PMS, role=DEPUTY_1),
-            MembershipCondition(type=PMS, role=DEPUTY_2),
-            MembershipCondition(type=PMS, role=DEPUTY_3),
-            MembershipCondition(type=PMS, role=DEPUTY_4),
-            MembershipCondition(type=PMS, role=ASSISTANT),
+            MembershipCondition(type=PMS, role=Role.HEAD),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_1),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_2),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_3),
+            MembershipCondition(type=PMS, role=Role.DEPUTY_4),
+            MembershipCondition(type=PMS, role=Role.ASSISTANT),
         },
         create_when_roles={
-            MembershipCondition(type=PMS, role=ASSISTANT),
+            MembershipCondition(type=PMS, role=Role.ASSISTANT),
         },
     ),
 )

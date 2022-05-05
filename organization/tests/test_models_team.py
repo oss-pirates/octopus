@@ -18,9 +18,9 @@ fake = Faker()
     "type, level",
     [
         # namátkový check několika variant
-        (Team.CF, Team.ROOT),
-        (Team.KF, Team.REGION),
-        (Team.MF, Team.DISTRICT),
+        (Team.CF, Team.Level.ROOT),
+        (Team.KF, Team.Level.REGION),
+        (Team.MF, Team.Level.DISTRICT),
     ],
 )
 def test_save_level(team_factory, type, level):
@@ -33,8 +33,8 @@ def test_save_level(team_factory, type, level):
     [
         # namátkový check několika variant
         (Team.PARTY, set()),
-        (Team.CF, {TeamMembership.MEMBER}),
-        (Team.KF, {TeamMembership.MEMBER, TeamMembership.GUEST_MEMBER}),
+        (Team.CF, {TeamMembership.Role.MEMBER}),
+        (Team.KF, {TeamMembership.Role.MEMBER, TeamMembership.Role.GUEST_MEMBER}),
         (Team.KS, set()),
     ],
 )

@@ -120,7 +120,7 @@ def test_get_or_create__created__creates_memberships(
 ):
     config = AUTO_GROUP_CONFIGS["cf_clenove"]
     team = teams_set["cf"]
-    tm = team_membership_factory(team=team, role=TeamMembership.MEMBER)
+    tm = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
     Group.objects.all().delete()
 
     group, created = Group.get_or_create(config, teams_set["cf"])
@@ -140,21 +140,21 @@ def test_update_auto_memberships__create_memberships(
     config = AUTO_GROUP_CONFIGS["cf_clenove"]
     team = teams_set["cf"]
     group, _ = Group.get_or_create(config, teams_set["cf"])
-    tm1 = team_membership_factory(team=team, role=TeamMembership.MEMBER)
+    tm1 = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
     tm2 = team_membership_factory(
         team=team,
-        role=TeamMembership.MEMBER,
+        role=TeamMembership.Role.MEMBER,
         started_at=fake.past_date(),
         ended_at=fake.future_date(),
     )
     tm3 = team_membership_factory(
-        team=team, role=TeamMembership.MEMBER, is_suspended=True
+        team=team, role=TeamMembership.Role.MEMBER, is_suspended=True
     )
     tm4 = team_membership_factory(
-        team=team, role=TeamMembership.MEMBER, ended_at=fake.past_date()
+        team=team, role=TeamMembership.Role.MEMBER, ended_at=fake.past_date()
     )
     tm5 = team_membership_factory(
-        team=team, role=TeamMembership.MEMBER, started_at=fake.future_date()
+        team=team, role=TeamMembership.Role.MEMBER, started_at=fake.future_date()
     )
     for gm in GroupMembership.objects.all():
         gm.delete()
@@ -182,15 +182,15 @@ def test_update_auto_memberships__clean_memberships(teams_set, team_membership_f
     config = AUTO_GROUP_CONFIGS["cf_clenove"]
     team = teams_set["cf"]
     group, _ = Group.get_or_create(config, teams_set["cf"])
-    tm1 = team_membership_factory(team=team, role=TeamMembership.MEMBER)
+    tm1 = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
     tm2 = team_membership_factory(
-        team=team, role=TeamMembership.MEMBER, started_at=fake.future_date()
+        team=team, role=TeamMembership.Role.MEMBER, started_at=fake.future_date()
     )
     tm3 = team_membership_factory(
-        team=team, role=TeamMembership.MEMBER, ended_at=fake.past_date()
+        team=team, role=TeamMembership.Role.MEMBER, ended_at=fake.past_date()
     )
     tm4 = team_membership_factory(
-        team=team, role=TeamMembership.MEMBER, is_suspended=True
+        team=team, role=TeamMembership.Role.MEMBER, is_suspended=True
     )
     GroupMembership.objects.create(
         group=group, person=tm2.person, is_auto=True, team_membership=tm2

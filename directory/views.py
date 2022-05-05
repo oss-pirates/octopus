@@ -50,7 +50,7 @@ class AreaDetailView(DetailView):
         context["leaders"] = (
             TeamMembership.objects.active()
             .filter(team__type=Team.PKS, team__region=self.object)
-            .exclude(role=TeamMembership.ASSISTANT)
+            .exclude(role=TeamMembership.Role.ASSISTANT)
             .select_related("person", "team")
         )
 
@@ -82,7 +82,7 @@ class AreaDetailView(DetailView):
         context["leaders"] = (
             TeamMembership.objects.active()
             .filter(team__type=Team.PMS, team__district=self.object)
-            .exclude(role=TeamMembership.ASSISTANT)
+            .exclude(role=TeamMembership.Role.ASSISTANT)
             .select_related("person", "team")
         )
 

@@ -28,15 +28,7 @@ class Team(TreeNode):
     Koukni na pomocné objects Manager metody v managers.TeamQuerySet
     """
 
-    ROOT = config.ROOT
-    REGION = config.REGION
-    DISTRICT = config.DISTRICT
-
-    LEVEL_CHOICES = (
-        (ROOT, "celostátní"),
-        (REGION, "krajská"),
-        (DISTRICT, "místní"),
-    )
+    Level = config.Level
 
     # typy na celostátní úrovni
     PARTY = config.PARTY
@@ -94,7 +86,7 @@ class Team(TreeNode):
     )
     type = models.CharField("typ", max_length=20, choices=TYPE_CHOICES, db_index=True)
     level = models.CharField(
-        "úroveň", max_length=10, choices=LEVEL_CHOICES, db_index=True
+        "úroveň", max_length=10, choices=Level.choices, db_index=True
     )
     name = models.CharField("název", max_length=255)
     shortcut = models.CharField(
@@ -198,13 +190,13 @@ class Team(TreeNode):
     def make_shortcut(self):
         parts = []
 
-        if self.level == Team.REGION and self.type != Team.KS and self.region:
+        if self.level == Team.Level.REGION and self.type != Team.KS and self.region:
             parts.append(self.region.shortcut_part)
 
         elif self.type == Team.MS and self.region:
             parts.append(self.region.shortcut_part)
 
-        elif self.level == Team.DISTRICT and self.type != Team.MS:
+        elif self.level == Team.Level.DISTRICT and self.type != Team.MS:
             if self.region:
                 parts.append(self.region.shortcut_part)
             if self.district:
@@ -256,35 +248,13 @@ class TeamMembership(models.Model):
     Koukni na pomocné objects Manager metody v managers.TeamMembershipQuerySet
     """
 
-    MEMBER = config.MEMBER
-    GUEST_MEMBER = config.GUEST_MEMBER
-    HEAD = config.HEAD
-    DEPUTY_1 = config.DEPUTY_1
-    DEPUTY_2 = config.DEPUTY_2
-    DEPUTY_3 = config.DEPUTY_3
-    DEPUTY_4 = config.DEPUTY_4
-    ASSISTANT = config.ASSISTANT
-    CF_REPRESENTATIVE = config.CF_REPRESENTATIVE
-    KF_REPRESENTATIVE = config.KF_REPRESENTATIVE
-
-    ROLE_CHOICES = (
-        (HEAD, HEAD),
-        (DEPUTY_1, DEPUTY_1),
-        (DEPUTY_2, DEPUTY_2),
-        (DEPUTY_3, DEPUTY_3),
-        (DEPUTY_4, DEPUTY_4),
-        (MEMBER, MEMBER),
-        (GUEST_MEMBER, GUEST_MEMBER),
-        (CF_REPRESENTATIVE, CF_REPRESENTATIVE),
-        (KF_REPRESENTATIVE, KF_REPRESENTATIVE),
-        (ASSISTANT, ASSISTANT),
-    )
+    Role = config.Role
 
     person = models.ForeignKey(
         "people.Person", verbose_name="osoba", on_delete=models.CASCADE
     )
     team = models.ForeignKey(Team, verbose_name="tým", on_delete=models.CASCADE)
-    role = models.CharField("role", max_length=30, choices=ROLE_CHOICES, db_index=True)
+    role = models.CharField("role", max_length=30, choices=Role.choices, db_index=True)
     is_suspended = models.BooleanField("pozastaveno", default=False)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     changed_at = models.DateTimeField("změněno", auto_now=True)
@@ -320,7 +290,7 @@ class TeamMembership(models.Model):
                 f"Start date '{self.started_at}' bigger than end date '{self.ended_at}'."
             )
 
-        self.role_order = [ch[0] for ch in TeamMembership.ROLE_CHOICES].index(self.role)
+        self.role_order = TeamMembership.Role.values.index(self.role)
 
         super().save(*args, **kwargs)
 
@@ -538,21 +508,21 @@ class Group(models.Model):
     def make_shortcut(config, team):
         parts = []
 
-        if team.level == Team.REGION:
+        if team.level == Team.Level.REGION:
             if team.type == Team.KS:
                 parts.append(team.shortcut)
             else:
                 parts.append(team.region.shortcut)
                 parts.append(team.shortcut_part)
 
-        if team.level == Team.DISTRICT:
+        if team.level == Team.Level.DISTRICT:
             if team.type == Team.MS:
                 parts.append(team.shortcut)
             else:
                 parts.append(team.district.shortcut)
                 parts.append(team.shortcut_part)
 
-        if team.level == Team.ROOT:
+        if team.level == Team.Level.ROOT:
             ancestor = team.parent
             while ancestor:
                 if ancestor.type == Team.CEN:

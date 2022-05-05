@@ -18,7 +18,7 @@ class TeamFactory(DjangoModelFactory):
 class TeamMembershipFactory(DjangoModelFactory):
     team = SubFactory(TeamFactory)
     person = SubFactory(PersonFactory)
-    role = TeamMembership.MEMBER
+    role = TeamMembership.Role.MEMBER
 
     class Meta:
         model = TeamMembership

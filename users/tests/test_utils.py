@@ -61,7 +61,7 @@ def test_reset_user_auth_groups__sets_staff_flag(
     user_nda, team_to, team_membership_factory
 ):
     team_membership_factory(
-        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+        person=user_nda.person, team=team_to, role=TeamMembership.Role.HEAD
     )
     reset_user_auth_groups(user_nda)
     user_nda.refresh_from_db(fields=["is_staff"])
@@ -72,7 +72,7 @@ def test_reset_user_auth_groups__has_bound_group(
     user_nda, team_to, team_membership_factory
 ):
     team_membership_factory(
-        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+        person=user_nda.person, team=team_to, role=TeamMembership.Role.HEAD
     )
     user_nda.available_groups.clear()
     user_nda.groups.clear()
@@ -86,7 +86,9 @@ def test_reset_user_auth_groups__has_bound_group(
 def test_reset_user_auth_groups__has_bound_group__missing_nda(
     user, team_to, team_membership_factory
 ):
-    team_membership_factory(person=user.person, team=team_to, role=TeamMembership.HEAD)
+    team_membership_factory(
+        person=user.person, team=team_to, role=TeamMembership.Role.HEAD
+    )
     user.available_groups.clear()
     user.groups.clear()
     reset_user_auth_groups(user)
@@ -98,10 +100,10 @@ def test_reset_user_auth_groups__has_multiple_bound_groups(
     user_nda, team_to, team_rv, team_membership_factory
 ):
     team_membership_factory(
-        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+        person=user_nda.person, team=team_to, role=TeamMembership.Role.HEAD
     )
     team_membership_factory(
-        person=user_nda.person, team=team_rv, role=TeamMembership.CF_REPRESENTATIVE
+        person=user_nda.person, team=team_rv, role=TeamMembership.Role.CF_REPRESENTATIVE
     )
     user_nda.available_groups.clear()
     user_nda.groups.clear()
@@ -116,9 +118,11 @@ def test_reset_user_auth_groups__has_multiple_bound_groups(
 def test_reset_user_auth_groups__has_multiple_bound_groups__missing_nda(
     user, team_to, team_rv, team_membership_factory
 ):
-    team_membership_factory(person=user.person, team=team_to, role=TeamMembership.HEAD)
     team_membership_factory(
-        person=user.person, team=team_rv, role=TeamMembership.CF_REPRESENTATIVE
+        person=user.person, team=team_to, role=TeamMembership.Role.HEAD
+    )
+    team_membership_factory(
+        person=user.person, team=team_rv, role=TeamMembership.Role.CF_REPRESENTATIVE
     )
     user.available_groups.clear()
     user.groups.clear()
@@ -133,12 +137,12 @@ def test_reset_user_auth_groups__ignore_past_membership(
     user_nda, team_to, team_rv, team_membership_factory
 ):
     team_membership_factory(
-        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+        person=user_nda.person, team=team_to, role=TeamMembership.Role.HEAD
     )
     team_membership_factory(
         person=user_nda.person,
         team=team_rv,
-        role=TeamMembership.CF_REPRESENTATIVE,
+        role=TeamMembership.Role.CF_REPRESENTATIVE,
         ended_at=fake.past_date(),
     )
     user_nda.available_groups.clear()
@@ -154,7 +158,7 @@ def test_reset_user_auth_groups__sets_available_groups_and_active_group(
     user_nda, team_to, team_membership_factory
 ):
     team_membership_factory(
-        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+        person=user_nda.person, team=team_to, role=TeamMembership.Role.HEAD
     )
     user_nda.available_groups.set(AuthGroup.objects.all())
     user_nda.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
@@ -169,10 +173,10 @@ def test_reset_user_auth_groups__keep_active_group_if_available(
     user_nda, team_to, team_rv, team_membership_factory
 ):
     team_membership_factory(
-        person=user_nda.person, team=team_to, role=TeamMembership.HEAD
+        person=user_nda.person, team=team_to, role=TeamMembership.Role.HEAD
     )
     team_membership_factory(
-        person=user_nda.person, team=team_rv, role=TeamMembership.CF_REPRESENTATIVE
+        person=user_nda.person, team=team_rv, role=TeamMembership.Role.CF_REPRESENTATIVE
     )
     user_nda.available_groups.set(AuthGroup.objects.filter(name="Člen RV"))
     user_nda.set_active_group(AuthGroup.objects.get(name="Člen RV"))
@@ -199,7 +203,9 @@ def test_reset_user_auth_groups__condition_mismatch(
     team_factory(type=Team.DEPARTMENT, shortcut="TO")
     # vytvoříme tým bez `shortcut`
     team = team_factory(type=Team.TEAM, shortcut=None)
-    team_membership_factory(person=user_nda.person, team=team, role=TeamMembership.HEAD)
+    team_membership_factory(
+        person=user_nda.person, team=team, role=TeamMembership.Role.HEAD
+    )
     # tohle by mělo padnout na `ValueError` kvůli mixu podmínek pro `type` a `shortcut`:
     #  - MembershipCondition(role='head', type='team', shortcut=None)
     #  - MembershipCondition(role='head', type=None, shortcut='TO')

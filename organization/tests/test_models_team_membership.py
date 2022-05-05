@@ -22,11 +22,11 @@ D = partial(date, 2000, 1)
     "team, role",
     [
         # namátkový check několika variant
-        ("cf", TeamMembership.MEMBER),
-        ("pks_a", TeamMembership.HEAD),
-        ("pks_a", TeamMembership.DEPUTY_4),
-        ("kf_b", TeamMembership.MEMBER),
-        ("kf_b", TeamMembership.GUEST_MEMBER),
+        ("cf", TeamMembership.Role.MEMBER),
+        ("pks_a", TeamMembership.Role.HEAD),
+        ("pks_a", TeamMembership.Role.DEPUTY_4),
+        ("kf_b", TeamMembership.Role.MEMBER),
+        ("kf_b", TeamMembership.Role.GUEST_MEMBER),
     ],
 )
 def test_available_roles(teams_set, team_membership_factory, team, role):
@@ -40,12 +40,12 @@ def test_available_roles(teams_set, team_membership_factory, team, role):
     "team, role",
     [
         # namátkový check několika variant
-        ("party", TeamMembership.MEMBER),
-        ("cf", TeamMembership.GUEST_MEMBER),
-        ("kf_a", TeamMembership.CF_REPRESENTATIVE),
-        ("kf_a", TeamMembership.ASSISTANT),
-        ("ks_b", TeamMembership.MEMBER),
-        ("ms_b", TeamMembership.MEMBER),
+        ("party", TeamMembership.Role.MEMBER),
+        ("cf", TeamMembership.Role.GUEST_MEMBER),
+        ("kf_a", TeamMembership.Role.CF_REPRESENTATIVE),
+        ("kf_a", TeamMembership.Role.ASSISTANT),
+        ("ks_b", TeamMembership.Role.MEMBER),
+        ("ms_b", TeamMembership.Role.MEMBER),
     ],
 )
 def test_wrong_roles(teams_set, team_membership_factory, team, role):
@@ -79,12 +79,12 @@ def test_wrong_start_end(team_membership_factory):
 
 def test_order_by_role_order(team_membership_factory, teams_set):
     team = teams_set["pks_a"]
-    tm1 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_2)
-    tm2 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_1)
-    tm3 = team_membership_factory(team=team, role=TeamMembership.ASSISTANT)
-    tm4 = team_membership_factory(team=team, role=TeamMembership.HEAD)
-    tm5 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_3)
-    tm6 = team_membership_factory(team=team, role=TeamMembership.DEPUTY_4)
+    tm1 = team_membership_factory(team=team, role=TeamMembership.Role.DEPUTY_2)
+    tm2 = team_membership_factory(team=team, role=TeamMembership.Role.DEPUTY_1)
+    tm3 = team_membership_factory(team=team, role=TeamMembership.Role.ASSISTANT)
+    tm4 = team_membership_factory(team=team, role=TeamMembership.Role.HEAD)
+    tm5 = team_membership_factory(team=team, role=TeamMembership.Role.DEPUTY_3)
+    tm6 = team_membership_factory(team=team, role=TeamMembership.Role.DEPUTY_4)
     expected = [tm4, tm2, tm1, tm5, tm6, tm3]
     assert list(TeamMembership.objects.all().order_by("role_order")) == expected
 
@@ -154,18 +154,18 @@ def test_has_collision(
     tm = team_membership_factory(
         person=person,
         team=team,
-        role=TeamMembership.MEMBER,
+        role=TeamMembership.Role.MEMBER,
         started_at=ex_started_at,
         ended_at=ex_ended_at,
     )
 
     result = TeamMembership.has_collision(
-        team, person, TeamMembership.MEMBER, started_at, ended_at
+        team, person, TeamMembership.Role.MEMBER, started_at, ended_at
     )
     assert result == expected
 
     result_excluded = TeamMembership.has_collision(
-        team, person, TeamMembership.MEMBER, started_at, ended_at, exclude_id=tm.id
+        team, person, TeamMembership.Role.MEMBER, started_at, ended_at, exclude_id=tm.id
     )
     assert result_excluded is False
 
@@ -197,18 +197,18 @@ def test_has_collision__edge_cases(
     tm = team_membership_factory(
         person=person,
         team=team,
-        role=TeamMembership.MEMBER,
+        role=TeamMembership.Role.MEMBER,
         started_at=ex_started_at,
         ended_at=ex_ended_at,
     )
 
     result = TeamMembership.has_collision(
-        team, person, TeamMembership.MEMBER, started_at, ended_at
+        team, person, TeamMembership.Role.MEMBER, started_at, ended_at
     )
     assert result is True
 
     result_excluded = TeamMembership.has_collision(
-        team, person, TeamMembership.MEMBER, started_at, ended_at, exclude_id=tm.id
+        team, person, TeamMembership.Role.MEMBER, started_at, ended_at, exclude_id=tm.id
     )
     assert result_excluded is False
 
@@ -230,31 +230,31 @@ def test_save__reset_user_auth_groups__no_user(person, mocker, team_membership_f
     [
         (
             "kf_a",
-            TeamMembership.MEMBER,
+            TeamMembership.Role.MEMBER,
             False,
             MembershipCondition(
-                type=Team.KF, role=TeamMembership.MEMBER, is_suspended=False
+                type=Team.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
             ),
         ),
         (
             "mf_b",
-            TeamMembership.GUEST_MEMBER,
+            TeamMembership.Role.GUEST_MEMBER,
             True,
             MembershipCondition(
-                type=Team.MF, role=TeamMembership.GUEST_MEMBER, is_suspended=True
+                type=Team.MF, role=TeamMembership.Role.GUEST_MEMBER, is_suspended=True
             ),
         ),
         (
             "pks_a",
-            TeamMembership.DEPUTY_1,
+            TeamMembership.Role.DEPUTY_1,
             False,
-            MembershipCondition(type=Team.PKS, role=TeamMembership.DEPUTY_1),
+            MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_1),
         ),
         (
             "pms_b",
-            TeamMembership.HEAD,
+            TeamMembership.Role.HEAD,
             True,
-            MembershipCondition(type=Team.PMS, role=TeamMembership.HEAD),
+            MembershipCondition(type=Team.PMS, role=TeamMembership.Role.HEAD),
         ),
     ],
 )
@@ -269,7 +269,9 @@ def test_membership_condition(
 def test_save__create_auto_groups__conditional__match(
     teams_set, team_membership_factory
 ):
-    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.GUEST_MEMBER)
+    team_membership_factory(
+        team=teams_set["kf_a"], role=TeamMembership.Role.GUEST_MEMBER
+    )
     assert Group.objects.filter(shortcut="ksa_kf_hostujici").exists()
     assert Group.objects.filter(shortcut="ksa_kf_bez-hostujicich").exists()
 
@@ -277,13 +279,13 @@ def test_save__create_auto_groups__conditional__match(
 def test_save__create_auto_groups__conditional__no_match(
     teams_set, team_membership_factory
 ):
-    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.MEMBER)
+    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER)
     assert not Group.objects.filter(shortcut="ksa_kf_hostujici").exists()
     assert not Group.objects.filter(shortcut="ksa_kf_bez-hostujicich").exists()
 
 
 def test_save__create_auto_groups__bound(teams_set, team_membership_factory):
-    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.MEMBER)
+    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER)
     assert Group.objects.filter(shortcut="ksa_kf_clenove").exists()
     assert Group.objects.filter(shortcut="ksa_clenove-regp").exists()
 
@@ -291,7 +293,7 @@ def test_save__create_auto_groups__bound(teams_set, team_membership_factory):
 def test_save__create_auto_groups__sibling_conditional_match(
     teams_set, team_membership_factory
 ):
-    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.MEMBER)
+    team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER)
     assert Group.objects.filter(shortcut="ksa_regp").exists()
 
 
@@ -299,7 +301,7 @@ def test_save__update_auto_group_memberships__create(
     person, teams_set, team_membership_factory
 ):
     tm = team_membership_factory(
-        person=person, team=teams_set["kf_a"], role=TeamMembership.MEMBER
+        person=person, team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER
     )
     assert GroupMembership.objects.filter(
         person=person,
@@ -322,7 +324,7 @@ def test_save__update_auto_group_memberships__remove(
     person, teams_set, team_membership_factory
 ):
     tm = team_membership_factory(
-        person=person, team=teams_set["kf_a"], role=TeamMembership.MEMBER
+        person=person, team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER
     )
     tm.ended_at = fake.past_date()
     tm.save()
@@ -333,10 +335,10 @@ def test_save__update_auto_group_memberships__colliding_conditions(
     person, teams_set, team_membership_factory
 ):
     tm1 = team_membership_factory(
-        person=person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+        person=person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
     tm2 = team_membership_factory(
-        person=person, team=teams_set["pms_a"], role=TeamMembership.DEPUTY_1
+        person=person, team=teams_set["pms_a"], role=TeamMembership.Role.DEPUTY_1
     )
     assert GroupMembership.objects.filter(
         person=person,
@@ -376,7 +378,7 @@ def test_save__update_auto_group_memberships__suspension(
     person, teams_set, team_membership_factory
 ):
     tm = team_membership_factory(
-        person=person, team=teams_set["kf_a"], role=TeamMembership.MEMBER
+        person=person, team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER
     )
     assert GroupMembership.objects.filter(
         person=person,

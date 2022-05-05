@@ -188,11 +188,11 @@ def test_verification_application__can_process__region_by_pks(
 ):
     person = person_factory(home_team=teams_set[team_key].parent)
     team_membership_factory(
-        person=person, team=teams_set[team_key], role=TeamMembership.MEMBER
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
     )
     verification_application = verification_application_factory(person=person)
     team_membership_factory(
-        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
     approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
     assert verification_application.can_process(approver) is expected
@@ -218,11 +218,11 @@ def test_verification_application__can_process__region_by_pms(
 ):
     person = person_factory(home_team=teams_set[team_key].parent)
     team_membership_factory(
-        person=person, team=teams_set[team_key], role=TeamMembership.MEMBER
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
     )
     verification_application = verification_application_factory(person=person)
     team_membership_factory(
-        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
     )
     approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
     assert verification_application.can_process(approver) is expected
@@ -418,11 +418,11 @@ def test_supporter_application__can_process__pks(
 ):
     person = person_factory(home_team=teams_set[team_key].parent)
     team_membership_factory(
-        person=person, team=teams_set[team_key], role=TeamMembership.MEMBER
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
     )
     supporter_application = supporter_application_factory(person=person)
     team_membership_factory(
-        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
     approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
     assert supporter_application.can_process(approver) is expected
@@ -448,11 +448,11 @@ def test_supporter_application__can_process__pms(
 ):
     person = person_factory(home_team=teams_set[team_key].parent)
     team_membership_factory(
-        person=person, team=teams_set[team_key], role=TeamMembership.MEMBER
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
     )
     supporter_application = supporter_application_factory(person=person)
     team_membership_factory(
-        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
     )
     approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
     assert supporter_application.can_process(approver) is expected
@@ -710,11 +710,11 @@ def test_membership_application__can_process__pks(
 ):
     person = person_factory(home_team=teams_set[team_key].parent)
     team_membership_factory(
-        person=person, team=teams_set[team_key], role=TeamMembership.MEMBER
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
     )
     membership_application = membership_application_factory(person=person)
     team_membership_factory(
-        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.HEAD
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
     approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
     assert membership_application.can_process(approver) is expected
@@ -740,11 +740,11 @@ def test_membership_application__can_process__pms(
 ):
     person = person_factory(home_team=teams_set[team_key].parent)
     team_membership_factory(
-        person=person, team=teams_set[team_key], role=TeamMembership.MEMBER
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
     )
     membership_application = membership_application_factory(person=person)
     team_membership_factory(
-        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.HEAD
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
     )
     approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
     assert membership_application.can_process(approver) is expected
