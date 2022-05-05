@@ -69,29 +69,29 @@ class CandidatesListForm(forms.ModelForm):
         type = cleaned_data.get("type")
         parties = cleaned_data.get("parties")
 
-        if election.type != Election.MUNICIPAL and parties:
+        if election.type != Election.Type.MUNICIPAL and parties:
             for party in parties:
                 if party.shortcut == INDEPENDENT_PARTY_SHORTCUT:
                     msg = f"„{party}“ lze zvolit pouze v komunálních volbách."
                     self.add_error("parties", msg)
 
-        if type == CandidatesList.INDEPENDENT and election.type not in [
-            Election.SENATE,
-            Election.PRESIDENT,
+        if type == CandidatesList.Type.INDEPENDENT and election.type not in [
+            Election.Type.SENATE,
+            Election.Type.PRESIDENT,
         ]:
             msg = "Kandidátní listina typu nezávislý kandidát může být pouze v senátních a prezidentských volbách."
             self.add_error("type", msg)
 
-        if type == CandidatesList.INDEPENDENT and parties:
+        if type == CandidatesList.Type.INDEPENDENT and parties:
             msg = "Na kandidátní listině nezávislého kandidáta se nevybírá navrhující strana či hnutí."
             self.add_error("parties", msg)
 
-        if type == CandidatesList.SOLO:
+        if type == CandidatesList.Type.SOLO:
             if not parties or parties and len(parties) != 1:
                 msg = "Na samostatné kandidátní listině musí být právě jedna navrhující strana či hnutí."
                 self.add_error("parties", msg)
 
-        if type == CandidatesList.COALITION:
+        if type == CandidatesList.Type.COALITION:
             if not parties or parties and len(parties) < 2:
                 msg = "Na koaliční kandidátní listinu vyberte alespoň dvě navrhující strany či hnutí."
                 self.add_error("parties", msg)

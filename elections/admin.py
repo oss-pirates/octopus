@@ -112,10 +112,10 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
         restricted_fields = None
         if obj:
             if obj.type in [
-                Election.PARLIMENT,
-                Election.EUROPEAN,
-                Election.REGIONAL,
-                Election.MUNICIPAL,
+                Election.Type.PARLIMENT,
+                Election.Type.EUROPEAN,
+                Election.Type.REGIONAL,
+                Election.Type.MUNICIPAL,
             ]:
                 restricted_fields = ["second_round_start", "second_round_end"]
         gconfig = request.user.get_active_group_config()
@@ -238,7 +238,7 @@ class CandidatesListAdmin(
 
         restricted_fields = []
         if obj:
-            if obj.election.type in [Election.SENATE, Election.PRESIDENT]:
+            if obj.election.type in [Election.Type.SENATE, Election.Type.PRESIDENT]:
                 restricted_fields += ["substitutes_num", "extended_head_num"]
 
         gconfig = request.user.get_active_group_config()
@@ -248,7 +248,7 @@ class CandidatesListAdmin(
         fields = super().get_readonly_fields(request, obj)
         if obj:
             fields |= {"election", "team"}
-            if obj.election.type in [Election.SENATE, Election.PRESIDENT]:
+            if obj.election.type in [Election.Type.SENATE, Election.Type.PRESIDENT]:
                 fields |= {"elected_num", "substitutes_num"}
         return fields
 

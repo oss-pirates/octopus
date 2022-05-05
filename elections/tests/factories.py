@@ -7,7 +7,7 @@ from ..models import Candidate, CandidatesList, Election, ElectionParty
 
 
 class ElectionFactory(DjangoModelFactory):
-    type = Election.MUNICIPAL
+    type = Election.Type.MUNICIPAL
     year = Faker("year")
 
     class Meta:
@@ -24,7 +24,7 @@ class ElectionPartyFactory(DjangoModelFactory):
 
 class CandidatesListFactory(DjangoModelFactory):
     election = SubFactory(ElectionFactory)
-    type = CandidatesList.SOLO
+    type = CandidatesList.Type.SOLO
     title = Faker("city")
     elected_num = Faker("random_digit_not_null")
     substitutes_num = Faker("random_digit_not_null")

@@ -23,24 +23,16 @@ class Election(models.Model):
     Model reprezentující volby.
     """
 
-    SENATE = "senate"
-    PARLIMENT = "parliment"
-    EUROPEAN = "european"
-    REGIONAL = "regional"
-    MUNICIPAL = "municipal"
-    PRESIDENT = "president"
-
-    TYPE_CHOICES = (
-        (SENATE, "Senát"),
-        (PARLIMENT, "Poslanecká sněmovna"),
-        (EUROPEAN, "Evropský parlament"),
-        (REGIONAL, "Zastupitelstva krajů"),
-        (MUNICIPAL, "Zastupitelstva obcí"),
-        (PRESIDENT, "Prezident republiky"),
-    )
+    class Type(models.TextChoices):
+        SENATE = "senate", "Senát"
+        PARLIMENT = "parliment", "Poslanecká sněmovna"
+        EUROPEAN = "european", "Evropský parlament"
+        REGIONAL = "regional", "Zastupitelstva krajů"
+        MUNICIPAL = "municipal", "Zastupitelstva obcí"
+        PRESIDENT = "president", "Prezident republiky"
 
     type = models.CharField(
-        "druh voleb", max_length=10, choices=TYPE_CHOICES, db_index=True
+        "druh voleb", max_length=10, choices=Type.choices, db_index=True
     )
     year = models.IntegerField("rok")
 
@@ -199,27 +191,22 @@ class CandidatesList(models.Model):
     Model reprezentující kandidátní listinu.
     """
 
-    SOLO = "solo"
-    COALITION = "coalition"
-    INDEPENDENT = "independent"
-
-    TYPE_CHOICES = (
-        (SOLO, "samostatná kandidátní listina"),
-        (COALITION, "koaliční kandidátní listina"),
-        (INDEPENDENT, "nezávislý kandidát"),
-    )
+    class Type(models.TextChoices):
+        SOLO = "solo", "samostatná kandidátní listina"
+        COALITION = "coalition", "koaliční kandidátní listina"
+        INDEPENDENT = "independent", "nezávislý kandidát"
 
     TYPE_DISPLAY_SHORT = {
-        SOLO: "samostatná",
-        COALITION: "koaliční",
-        INDEPENDENT: "nezávislý",
+        Type.SOLO: "samostatná",
+        Type.COALITION: "koaliční",
+        Type.INDEPENDENT: "nezávislý",
     }
 
     election = models.ForeignKey(
         Election, on_delete=models.PROTECT, verbose_name="volby"
     )
     type = models.CharField(
-        "typ listiny", max_length=25, choices=TYPE_CHOICES, db_index=True
+        "typ listiny", max_length=25, choices=Type.choices, db_index=True
     )
     location = models.CharField(
         "místo", max_length=255, help_text="název kraje, obce, senátního obvodu, apod."
@@ -319,13 +306,9 @@ class Candidate(models.Model):
     Model reprezentující kandidáta.
     """
 
-    MALE = "M"
-    FEMALE = "F"
-
-    SEX_CHOICES = (
-        (MALE, "muž"),
-        (FEMALE, "žena"),
-    )
+    class Sex(models.TextChoices):
+        MALE = "M", "muž"
+        FEMALE = "F", "žena"
 
     candidates_list = models.ForeignKey(
         CandidatesList, on_delete=models.PROTECT, verbose_name="kandidátní listina"
@@ -357,7 +340,7 @@ class Candidate(models.Model):
     )
     birth_date = models.DateField("datum narození", null=True, blank=True)
     official_sex = models.CharField(
-        "úřední pohlaví", max_length=1, choices=SEX_CHOICES, null=True, blank=True
+        "úřední pohlaví", max_length=1, choices=Sex.choices, null=True, blank=True
     )
     occupation = models.CharField("povolání", max_length=255, null=True, blank=True)
     residence = models.CharField("bydliště", max_length=255, null=True, blank=True)
