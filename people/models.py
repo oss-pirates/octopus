@@ -60,85 +60,63 @@ class Person(models.Model):
     Koukni na pomocné objects Manager metody v managers.PersonQuerySet
     """
 
-    PERSON = "person"
-    MEMBER = "member"
-    SUSPENDED_MEMBER = "suspended_member"
-    SUPPORTER = "supporter"
-    SUSPENDED_SUPPORTER = "suspended_supporter"
-    DEAD = "dead"
-
-    STATUS_CHOICES = (
-        (PERSON, "osoba"),
-        (MEMBER, "člen"),
-        (SUSPENDED_MEMBER, "PozČ"),
-        (SUPPORTER, "RegP"),
-        (SUSPENDED_SUPPORTER, "PozRegP"),
-        (DEAD, "nežije"),
-    )
+    class Status(models.TextChoices):
+        PERSON = "person", "osoba"
+        MEMBER = "member", "člen"
+        SUSPENDED_MEMBER = "suspended_member", "PozČ"
+        SUPPORTER = "supporter", "RegP"
+        SUSPENDED_SUPPORTER = "suspended_supporter", "PozRegP"
+        DEAD = "dead", "nežije"
 
     STATUS_COLORS = {
-        PERSON: Color.DARK_GREY,
-        SUPPORTER: Color.BLUE,
-        MEMBER: Color.GREEN,
-        SUSPENDED_MEMBER: Color.ORANGE,
-        SUSPENDED_SUPPORTER: Color.PURPLE,
-        DEAD: Color.GREY,
+        Status.PERSON: Color.DARK_GREY,
+        Status.SUPPORTER: Color.BLUE,
+        Status.MEMBER: Color.GREEN,
+        Status.SUSPENDED_MEMBER: Color.ORANGE,
+        Status.SUSPENDED_SUPPORTER: Color.PURPLE,
+        Status.DEAD: Color.GREY,
     }
 
     STATUS_MARKS = {
-        PERSON: "○",
-        SUPPORTER: "●",
-        MEMBER: "●",
-        SUSPENDED_MEMBER: "●",
-        SUSPENDED_SUPPORTER: "●",
-        DEAD: "✝",
+        Status.PERSON: "○",
+        Status.SUPPORTER: "●",
+        Status.MEMBER: "●",
+        Status.SUSPENDED_MEMBER: "●",
+        Status.SUSPENDED_SUPPORTER: "●",
+        Status.DEAD: "✝",
     }
 
-    NO = "no"
-    YES = "yes"
-    SCAN = "scan"
+    class Application(models.TextChoices):
+        NO = "no", "ne"
+        YES = "yes", "ano"
+        SCAN = "scan", "scan"
 
-    APPLICATION_CHOICES = (
-        (NO, "ne"),
-        (YES, "ano"),
-        (SCAN, "scan"),
-    )
+    class Sex(models.TextChoices):
+        MALE = "M", "muž"
+        FEMALE = "F", "žena"
+        __empty__ = "neuvedeno"
 
-    MALE = "M"
-    FEMALE = "F"
-    NONBINARY = "X"
+    class Gender(models.TextChoices):
+        MALE = "M", "muž"
+        FEMALE = "F", "žena"
+        NONBINARY = "X", "nebinární"
+        __empty__ = "neuveden"
 
-    SEX_CHOICES = (
-        (None, "neuvedeno"),
-        (MALE, "muž"),
-        (FEMALE, "žena"),
-    )
-
-    GENDER_CHOICES = (
-        (None, "neuveden"),
-        (MALE, "muž"),
-        (FEMALE, "žena"),
-        (NONBINARY, "nebinární"),
-    )
-
-    SHOW_TO_ADMINISTRATION = 10
-    SHOW_TO_MEMBERS = 20
-    SHOW_TO_SUPPORTERS = 30
-    SHOW_TO_LOGGED_IN = 40
-    SHOW_TO_ANYONE = 50
-
-    VISIBILITY_CHOICES = (
-        (SHOW_TO_ADMINISTRATION, "administrativa"),
-        (SHOW_TO_MEMBERS, "administrativa a členové"),
-        (SHOW_TO_SUPPORTERS, "administrativa, členové a registrovaní příznivci"),
-        (SHOW_TO_LOGGED_IN, "kdokoliv přihlášený"),
-        (SHOW_TO_ANYONE, "kdokoliv"),
-    )
+    class Visibility(models.IntegerChoices):
+        SHOW_TO_ADMINISTRATION = 10, "administrativa"
+        SHOW_TO_MEMBERS = 20, "administrativa a členové"
+        SHOW_TO_SUPPORTERS = 30, "administrativa, členové a registrovaní příznivci"
+        SHOW_TO_LOGGED_IN = 40, "kdokoliv přihlášený"
+        SHOW_TO_ANYONE = 50, "kdokoliv"
 
     # status
 
     status = models.CharField(
-        "status", max_length=30, choices=STATUS_CHOICES, default=PERSON, db_index=True
+        "status",
+        max_length=30,
+        choices=Status.choices,
+        default=Status.PERSON,
+        db_index=True,
     )
     is_verified = models.BooleanField("totožnost ověřena", default=False)
     is_membership_banned = models.BooleanField("zákaz žádat o členství", default=False)
@@ -178,10 +156,10 @@ class Person(models.Model):
     )
     birth_date = models.DateField("datum narození", null=True, blank=True)
     official_sex = models.CharField(
-        "úřední pohlaví", max_length=1, choices=SEX_CHOICES, null=True, blank=True
+        "úřední pohlaví", max_length=1, choices=Sex.choices, null=True, blank=True
     )
     gender = models.CharField(
-        "gender", max_length=1, choices=GENDER_CHOICES, null=True, blank=True
+        "gender", max_length=1, choices=Gender.choices, null=True, blank=True
     )
     citizenship = models.CharField("občanství", max_length=255, null=True, blank=True)
     occupation = models.CharField("povolání", max_length=255, null=True, blank=True)
@@ -196,22 +174,22 @@ class Person(models.Model):
     contact_email = models.EmailField("kontaktní email", null=True, blank=True)
     contact_email_visibility = models.IntegerField(
         "viditelnost kontaktního emailu",
-        choices=VISIBILITY_CHOICES,
-        default=SHOW_TO_ADMINISTRATION,
+        choices=Visibility.choices,
+        default=Visibility.SHOW_TO_ADMINISTRATION,
     )
     phone = models.CharField("telefon", max_length=255, null=True, blank=True)
     phone_visibility = models.IntegerField(
         "viditelnost telefonu",
-        choices=VISIBILITY_CHOICES,
-        default=SHOW_TO_ADMINISTRATION,
+        choices=Visibility.choices,
+        default=Visibility.SHOW_TO_ADMINISTRATION,
     )
     databox_id = models.CharField(
         "ID datové schránky", max_length=255, null=True, blank=True
     )
     databox_id_visibility = models.IntegerField(
         "viditelnost ID datové schránky",
-        choices=VISIBILITY_CHOICES,
-        default=SHOW_TO_ADMINISTRATION,
+        choices=Visibility.choices,
+        default=Visibility.SHOW_TO_ADMINISTRATION,
     )
     permanent_address_name = models.CharField(
         "trvalá adresa jméno", max_length=255, null=True, blank=True
@@ -245,8 +223,8 @@ class Person(models.Model):
     )
     contact_address_visibility = models.IntegerField(
         "viditelnost kontaktní adresy",
-        choices=VISIBILITY_CHOICES,
-        default=SHOW_TO_ADMINISTRATION,
+        choices=Visibility.choices,
+        default=Visibility.SHOW_TO_ADMINISTRATION,
     )
     contact_address_is_same = models.BooleanField(
         "kontaktní adresa je stejná jako trvalá", default=False
@@ -278,8 +256,8 @@ class Person(models.Model):
     application_exists = models.CharField(
         "existuje přihláška",
         max_length=10,
-        choices=APPLICATION_CHOICES,
-        default=NO,
+        choices=Application.choices,
+        default=Application.NO,
     )
     last_payment = models.DateField("datum platby", null=True, blank=True)
     next_payment = models.DateField("příští platba", null=True, blank=True)
@@ -519,26 +497,29 @@ class Person(models.Model):
 
     @property
     def can_change_home_team(self):
-        return self.status == Person.PERSON
+        return self.status == Person.Status.PERSON
 
     def home_team_full_name(self):
         return self.home_team.full_name() if self.home_team else ""
 
     @property
     def is_supporter(self):
-        return self.status == Person.SUPPORTER
+        return self.status == Person.Status.SUPPORTER
 
     @property
     def is_supporter_like(self):
-        return self.status in [Person.SUPPORTER, Person.SUSPENDED_SUPPORTER]
+        return self.status in [
+            Person.Status.SUPPORTER,
+            Person.Status.SUSPENDED_SUPPORTER,
+        ]
 
     @property
     def is_member(self):
-        return self.status == Person.MEMBER
+        return self.status == Person.Status.MEMBER
 
     @property
     def is_member_like(self):
-        return self.status in [Person.MEMBER, Person.SUSPENDED_MEMBER]
+        return self.status in [Person.Status.MEMBER, Person.Status.SUSPENDED_MEMBER]
 
     @property
     def is_guest_member(self):
@@ -598,7 +579,7 @@ class Person(models.Model):
 
     @cached_property
     def is_suspended_by_payment(self):
-        if self.status == Person.SUSPENDED_MEMBER:
+        if self.status == Person.Status.SUSPENDED_MEMBER:
             state = PersonEvent.determine_state(PersonEvent.get_events_list(self))
             return state["active_suspension_payment"]
         return False
@@ -606,13 +587,13 @@ class Person(models.Model):
     @classmethod
     def status_marks_info(cls):
         info = []
-        for status, name in cls.STATUS_CHOICES:
+        for status in cls.Status:
             info.append(
                 format_html(
                     '<span style="color: #{};">{} {}</span>',
                     cls.STATUS_COLORS[status],
                     cls.STATUS_MARKS[status],
-                    name,
+                    status.label,
                 )
             )
         return "Status osoby: &nbsp;" + " &nbsp;&nbsp; ".join(info)
@@ -848,7 +829,7 @@ class PersonEvent(models.Model):
 
         elif self.event == PersonEvent.VERIFICATION_DONE:
             # nebyl zrovna ověřen zájemce o RegP?
-            if self.person.status == Person.PERSON:
+            if self.person.status == Person.Status.PERSON:
                 events = PersonEvent.get_events_list(self.person)
                 state = PersonEvent.determine_state(events)
                 if state["valid_supporter_acceptation"]:
@@ -862,7 +843,7 @@ class PersonEvent(models.Model):
 
         elif self.event == PersonEvent.VERIFICATION_CANCELLED:
             # ověření je podmínka RegP
-            if self.person.status == Person.SUPPORTER:
+            if self.person.status == Person.Status.SUPPORTER:
                 PersonEvent.objects.create(
                     person=self.person,
                     date=self.date,
@@ -876,7 +857,7 @@ class PersonEvent(models.Model):
             state = PersonEvent.determine_state(events)
 
             # nemá pozastavené členství kvůli platbě?
-            if self.person.status == Person.SUSPENDED_MEMBER:
+            if self.person.status == Person.Status.SUSPENDED_MEMBER:
                 if state["active_suspension_payment"]:
                     PersonEvent.objects.create(
                         person=self.person,
@@ -887,7 +868,7 @@ class PersonEvent(models.Model):
                     )
 
             # nesplňuje podmínky členství?
-            elif self.person.status != Person.MEMBER:
+            elif self.person.status != Person.Status.MEMBER:
                 if (
                     state["valid_membership_application"]
                     and state["valid_membership_acceptation"]
@@ -981,7 +962,7 @@ class PersonEvent(models.Model):
         Dle historie eventů vyhodnotí očekávaný state osoby.
         """
         state = {
-            "status": Person.PERSON,
+            "status": Person.Status.PERSON,
             "is_verified": False,
             "is_membership_banned": False,
             "is_supporter_banned": False,
@@ -1010,17 +991,17 @@ class PersonEvent(models.Model):
                 state["valid_membership_application"] = True
 
             elif event == PersonEvent.MEMBERSHIP_BEGIN:
-                state["status"] = Person.MEMBER
+                state["status"] = Person.Status.MEMBER
 
             elif event == PersonEvent.MEMBERSHIP_END:
-                state["status"] = Person.PERSON
+                state["status"] = Person.Status.PERSON
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False
                 state["is_guest_member"] = False
 
             elif event == PersonEvent.MEMBERSHIP_EXPULSED:
-                state["status"] = Person.PERSON
+                state["status"] = Person.Status.PERSON
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False
@@ -1038,15 +1019,15 @@ class PersonEvent(models.Model):
                 state["valid_supporter_acceptation"] = True
 
             elif event == PersonEvent.SUPPORTER_BEGIN:
-                state["status"] = Person.SUPPORTER
+                state["status"] = Person.Status.SUPPORTER
                 state["is_former_supporter"] = True
 
             elif event == PersonEvent.SUPPORTER_END_UNVERIFIED:
-                state["status"] = Person.PERSON
+                state["status"] = Person.Status.PERSON
                 state["is_former_supporter"] = False
 
             elif event == PersonEvent.SUPPORTER_END:
-                state["status"] = Person.PERSON
+                state["status"] = Person.Status.PERSON
                 state["valid_supporter_acceptation"] = False
                 state["is_former_supporter"] = False
 
@@ -1062,31 +1043,31 @@ class PersonEvent(models.Model):
                 state["valid_supporter_acceptation"] = False
 
             elif event == PersonEvent.SUSPENSION_BEGIN:
-                state["status"] = Person.SUSPENDED_MEMBER
+                state["status"] = Person.Status.SUSPENDED_MEMBER
                 state["active_suspension_other"] = True
 
             elif event == PersonEvent.SUSPENSION_PAYMENT:
-                state["status"] = Person.SUSPENDED_MEMBER
+                state["status"] = Person.Status.SUSPENDED_MEMBER
                 state["active_suspension_payment"] = True
 
             elif event == PersonEvent.SUSPENSION_END:
                 state["active_suspension_other"] = False
                 if not state["active_suspension_payment"]:
-                    state["status"] = Person.MEMBER
+                    state["status"] = Person.Status.MEMBER
 
             elif event == PersonEvent.SUSPENSION_PAYMENT_END:
                 state["active_suspension_payment"] = False
                 if not state["active_suspension_other"]:
-                    state["status"] = Person.MEMBER
+                    state["status"] = Person.Status.MEMBER
 
             elif event == PersonEvent.SUPPORTER_SUSPENSION_BEGIN:
-                state["status"] = Person.SUSPENDED_SUPPORTER
+                state["status"] = Person.Status.SUSPENDED_SUPPORTER
 
             elif event == PersonEvent.SUPPORTER_SUSPENSION_END:
-                state["status"] = Person.SUPPORTER
+                state["status"] = Person.Status.SUPPORTER
 
             elif event == PersonEvent.DEATH:
-                state["status"] = Person.DEAD
+                state["status"] = Person.Status.DEAD
                 state["can_be_contacted"] = False
                 state["is_guest_member"] = False
 
@@ -1110,60 +1091,81 @@ class PersonEventSyncProxy(PersonEvent):
 
 
 _any_status = {
-    Person.PERSON,
-    Person.SUPPORTER,
-    Person.MEMBER,
-    Person.SUSPENDED_MEMBER,
-    Person.SUSPENDED_SUPPORTER,
-    Person.DEAD,
+    Person.Status.PERSON,
+    Person.Status.SUPPORTER,
+    Person.Status.MEMBER,
+    Person.Status.SUSPENDED_MEMBER,
+    Person.Status.SUSPENDED_SUPPORTER,
+    Person.Status.DEAD,
 }
 
 _any_but_dead_statuses = {
-    Person.PERSON,
-    Person.SUPPORTER,
-    Person.MEMBER,
-    Person.SUSPENDED_MEMBER,
-    Person.SUSPENDED_SUPPORTER,
+    Person.Status.PERSON,
+    Person.Status.SUPPORTER,
+    Person.Status.MEMBER,
+    Person.Status.SUSPENDED_MEMBER,
+    Person.Status.SUSPENDED_SUPPORTER,
 }
 
 
 # tohle je důležité, tak na to nesahej pokud nemáš vážný důvod (např. se změnily
 # předpisy a něco má fungovat fundamentálně jinak)
 EVENT_RESTRICTIONS = {
-    PersonEvent.REGISTRATION: {Person.PERSON},
+    PersonEvent.REGISTRATION: {Person.Status.PERSON},
     PersonEvent.VERIFICATION_APPLIED: _any_but_dead_statuses,
     PersonEvent.VERIFICATION_DONE: _any_but_dead_statuses,
     PersonEvent.VERIFICATION_CANCELLED: _any_but_dead_statuses,
-    PersonEvent.SUPPORTER_APPLIED: {Person.PERSON},
-    PersonEvent.SUPPORTER_ACCEPTED: {Person.PERSON},
-    PersonEvent.SUPPORTER_BEGIN: {Person.PERSON},
+    PersonEvent.SUPPORTER_APPLIED: {Person.Status.PERSON},
+    PersonEvent.SUPPORTER_ACCEPTED: {Person.Status.PERSON},
+    PersonEvent.SUPPORTER_BEGIN: {Person.Status.PERSON},
     PersonEvent.SUPPORTER_END_UNVERIFIED: {
-        Person.SUPPORTER,
-        Person.SUSPENDED_SUPPORTER,
+        Person.Status.SUPPORTER,
+        Person.Status.SUSPENDED_SUPPORTER,
     },
-    PersonEvent.SUPPORTER_END: {Person.SUPPORTER, Person.SUSPENDED_SUPPORTER},
+    PersonEvent.SUPPORTER_END: {
+        Person.Status.SUPPORTER,
+        Person.Status.SUSPENDED_SUPPORTER,
+    },
     PersonEvent.SUPPORTER_BAN: _any_but_dead_statuses,
     PersonEvent.SUPPORTER_BAN_END: _any_but_dead_statuses,
-    PersonEvent.SUPPORTER_SUSPENSION_BEGIN: {Person.SUPPORTER},
-    PersonEvent.SUPPORTER_SUSPENSION_END: {Person.SUSPENDED_SUPPORTER},
-    PersonEvent.MEMBERSHIP_APPLIED: {Person.PERSON, Person.SUPPORTER},
-    PersonEvent.MEMBERSHIP_ACCEPTED: {Person.PERSON, Person.SUPPORTER},
-    PersonEvent.MEMBERSHIP_APPLICATION: {Person.PERSON, Person.SUPPORTER},
-    PersonEvent.MEMBERSHIP_BEGIN: {Person.PERSON, Person.SUPPORTER},
-    PersonEvent.MEMBERSHIP_END: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.SUPPORTER_SUSPENSION_BEGIN: {Person.Status.SUPPORTER},
+    PersonEvent.SUPPORTER_SUSPENSION_END: {Person.Status.SUSPENDED_SUPPORTER},
+    PersonEvent.MEMBERSHIP_APPLIED: {Person.Status.PERSON, Person.Status.SUPPORTER},
+    PersonEvent.MEMBERSHIP_ACCEPTED: {Person.Status.PERSON, Person.Status.SUPPORTER},
+    PersonEvent.MEMBERSHIP_APPLICATION: {Person.Status.PERSON, Person.Status.SUPPORTER},
+    PersonEvent.MEMBERSHIP_BEGIN: {Person.Status.PERSON, Person.Status.SUPPORTER},
+    PersonEvent.MEMBERSHIP_END: {Person.Status.MEMBER, Person.Status.SUSPENDED_MEMBER},
     PersonEvent.MEMBERSHIP_EXPULSED: _any_but_dead_statuses,
     PersonEvent.MEMBERSHIP_BAN: _any_but_dead_statuses,
     PersonEvent.MEMBERSHIP_BAN_END: _any_but_dead_statuses,
-    PersonEvent.SUSPENSION_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.SUSPENSION_END: {Person.SUSPENDED_MEMBER},
-    PersonEvent.SUSPENSION_PAYMENT: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.SUSPENSION_PAYMENT_END: {Person.SUSPENDED_MEMBER},
-    PersonEvent.GUEST_MEMBERSHIP_BEGIN: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.GUEST_MEMBERSHIP_END: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.SUSPENSION_BEGIN: {
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+    },
+    PersonEvent.SUSPENSION_END: {Person.Status.SUSPENDED_MEMBER},
+    PersonEvent.SUSPENSION_PAYMENT: {
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+    },
+    PersonEvent.SUSPENSION_PAYMENT_END: {Person.Status.SUSPENDED_MEMBER},
+    PersonEvent.GUEST_MEMBERSHIP_BEGIN: {
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+    },
+    PersonEvent.GUEST_MEMBERSHIP_END: {
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+    },
     PersonEvent.PAYMENT_RECEIVED: _any_status,
     PersonEvent.PAYMENT_PAIRED: _any_but_dead_statuses,
-    PersonEvent.PAYMENT_NOTIFICATION: {Person.MEMBER, Person.SUSPENDED_MEMBER},
-    PersonEvent.PAYMENT_REMINDER: {Person.MEMBER, Person.SUSPENDED_MEMBER},
+    PersonEvent.PAYMENT_NOTIFICATION: {
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+    },
+    PersonEvent.PAYMENT_REMINDER: {
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+    },
     PersonEvent.TRANSFER: _any_but_dead_statuses,
     PersonEvent.DEATH: _any_but_dead_statuses,
 }

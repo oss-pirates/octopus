@@ -17,7 +17,7 @@ def test_candidate__update_from_person(person, candidate_factory):
     person.degree_before_name = fake.prefix()
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
-    person.official_sex = random.choice((Person.MALE, Person.FEMALE))
+    person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
     candidate.update_from_person()
     assert candidate.first_name == person.official_first_name
     assert candidate.last_name == person.official_last_name
@@ -37,7 +37,7 @@ def test_candidate__update_from_person__is_frozen(
     person.degree_before_name = fake.prefix()
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
-    person.official_sex = random.choice((Person.MALE, Person.FEMALE))
+    person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
     candidate.update_from_person()
     assert candidate.first_name != person.official_first_name
     assert candidate.last_name != person.official_last_name
@@ -54,7 +54,7 @@ def test_candidate__save__update_from_person(person, candidate_factory):
     person.degree_before_name = fake.prefix()
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
-    person.official_sex = random.choice((Person.MALE, Person.FEMALE))
+    person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
     candidate.save()
     assert candidate.first_name == person.official_first_name
     assert candidate.last_name == person.official_last_name
@@ -74,7 +74,7 @@ def test_candidate__save__update_from_person__is_frozen(
     person.degree_before_name = fake.prefix()
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
-    person.official_sex = random.choice((Person.MALE, Person.FEMALE))
+    person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
     candidate.save()
     assert candidate.first_name != person.official_first_name
     assert candidate.last_name != person.official_last_name

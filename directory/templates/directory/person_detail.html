@@ -46,13 +46,13 @@
           </td>
         </tr>
       {% endif %}
-      {% if object.contact_email and object.contact_email_visibility == object.SHOW_TO_ANYONE %}
+      {% if object.contact_email and object.contact_email_visibility == object.Visibility.SHOW_TO_ANYONE %}
         <tr>
           <td>Email</td>
           <td><a href="mailto:{{ object.contact_email }}">{{ object.contact_email }}</a></td>
         </tr>
       {% endif %}
-      {% if object.phone and object.phone_visibility == object.SHOW_TO_ANYONE %}
+      {% if object.phone and object.phone_visibility == object.Visibility.SHOW_TO_ANYONE %}
         <tr>
           <td>Telefon</td>
           <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>

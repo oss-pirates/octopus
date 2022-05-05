@@ -267,7 +267,7 @@ def test_payment__pair_with_person__payment_suspension_end(
     person.last_payment = date(2019, 2, 3)
     person.next_payment = date(2020, 2, 10)
     person.save()
-    assert person.status == Person.SUSPENDED_MEMBER
+    assert person.status == Person.Status.SUSPENDED_MEMBER
     payment = payment_factory(date=date(2020, 8, 9))
 
     payment.pair_with_person(person)
@@ -300,4 +300,4 @@ def test_payment__pair_with_person__payment_suspension_end(
     person.refresh_from_db()
     assert person.last_payment == date(2020, 8, 9)
     assert person.next_payment == date(2021, 2, 10)
-    assert person.status == Person.MEMBER
+    assert person.status == Person.Status.MEMBER

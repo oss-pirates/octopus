@@ -205,7 +205,7 @@ class PersonWithTeamAutocomplete(autocomplete.Select2QuerySetView):
         qs = Person.objects.all().select_related("home_team__region")
 
         if self.forwarded.get("exclude_dead", False):
-            qs = qs.exclude(status=Person.DEAD)
+            qs = qs.exclude(status=Person.Status.DEAD)
 
         if self.forwarded.get("limit_people", False):
             gconfig = self.request.user.get_active_group_config()

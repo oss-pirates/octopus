@@ -26,19 +26,21 @@ def person_events_side_effects_mock(mocker):
 
 @pytest.mark.freeze_time("2020-06-10")
 def test_people_to_be_notified__filtered_by_timeframe(person_factory):
-    person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 9))
-    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 10))
-    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 24))
-    person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 25))
+    person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 6, 9))
+    p1 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 6, 10))
+    p2 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 6, 24))
+    person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 6, 25))
     assert set(people_to_be_notified()) == {p1, p2}
 
 
 @pytest.mark.freeze_time("2020-06-10")
 def test_people_to_be_notified__filtered_members(person_factory):
-    person_factory(status=Person.SUPPORTER, next_payment=date(2020, 6, 15))
-    person_factory(status=Person.DEAD, next_payment=date(2020, 6, 15))
-    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 15))
-    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=date(2020, 6, 15))
+    person_factory(status=Person.Status.SUPPORTER, next_payment=date(2020, 6, 15))
+    person_factory(status=Person.Status.DEAD, next_payment=date(2020, 6, 15))
+    p1 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 6, 15))
+    p2 = person_factory(
+        status=Person.Status.SUSPENDED_MEMBER, next_payment=date(2020, 6, 15)
+    )
     assert set(people_to_be_notified()) == {p1, p2}
 
 
@@ -51,24 +53,26 @@ def test_people_to_be_notified__already_notified(
     person_event_factory(
         person=p1, date=date(2020, 6, 5), event=PersonEvent.PAYMENT_NOTIFICATION
     )
-    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 6, 15))
+    p2 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 6, 15))
     assert set(people_to_be_notified()) == {p2}
 
 
 @pytest.mark.freeze_time("2020-07-17")
 def test_people_to_be_reminded__filtered_by_timeframe(person_factory):
-    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 1))
-    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 10))
-    person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 11))
+    p1 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 1))
+    p2 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 10))
+    person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 11))
     assert set(people_to_be_reminded()) == {p1, p2}
 
 
 @pytest.mark.freeze_time("2020-07-17")
 def test_people_to_be_reminded__filtered_members(person_factory):
-    person_factory(status=Person.SUPPORTER, next_payment=date(2020, 7, 1))
-    person_factory(status=Person.DEAD, next_payment=date(2020, 7, 1))
-    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 1))
-    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=date(2020, 7, 1))
+    person_factory(status=Person.Status.SUPPORTER, next_payment=date(2020, 7, 1))
+    person_factory(status=Person.Status.DEAD, next_payment=date(2020, 7, 1))
+    p1 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 1))
+    p2 = person_factory(
+        status=Person.Status.SUSPENDED_MEMBER, next_payment=date(2020, 7, 1)
+    )
     assert set(people_to_be_reminded()) == {p1, p2}
 
 
@@ -81,7 +85,7 @@ def test_people_to_be_reminded__already_notified(
     person_event_factory(
         person=p1, date=date(2020, 7, 8), event=PersonEvent.PAYMENT_REMINDER
     )
-    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 1))
+    p2 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 1))
     assert set(people_to_be_reminded()) == {p2}
 
 
@@ -121,18 +125,20 @@ def test_process_payment_reminder(
 
 @pytest.mark.freeze_time("2020-01-20")
 def test_people_with_overdue_payment__filtered_by_timeframe(person_factory):
-    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 1, 1))
-    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 1, 4))
-    person_factory(status=Person.MEMBER, next_payment=date(2020, 1, 10))
+    p1 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 1, 1))
+    p2 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 1, 4))
+    person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 1, 10))
     assert list(people_with_overdue_payment()) == [p2, p1]
 
 
 @pytest.mark.freeze_time("2020-01-20")
 def test_people_with_overdue_payment__filtered_members(person_factory):
-    person_factory(status=Person.SUPPORTER, next_payment=date(2020, 1, 1))
-    person_factory(status=Person.DEAD, next_payment=date(2020, 1, 1))
-    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 1, 1))
-    p2 = person_factory(status=Person.SUSPENDED_MEMBER, next_payment=date(2020, 1, 1))
+    person_factory(status=Person.Status.SUPPORTER, next_payment=date(2020, 1, 1))
+    person_factory(status=Person.Status.DEAD, next_payment=date(2020, 1, 1))
+    p1 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 1, 1))
+    p2 = person_factory(
+        status=Person.Status.SUSPENDED_MEMBER, next_payment=date(2020, 1, 1)
+    )
     assert set(people_with_overdue_payment()) == {p1, p2}
 
 
@@ -170,18 +176,18 @@ def test_people_with_overdue_payment__annotated_with_dates__missing_notification
 
 @pytest.mark.freeze_time("2020-08-31")
 def test_people_to_be_suspended__filtered_by_timeframe(person_factory):
-    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 1))
-    p2 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 31))
-    person_factory(status=Person.MEMBER, next_payment=date(2020, 8, 1))
+    p1 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 1))
+    p2 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 31))
+    person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 8, 1))
     assert set(people_to_be_suspended()) == {p1, p2}
 
 
 @pytest.mark.freeze_time("2020-08-31")
 def test_people_to_be_suspended__filtered_members(person_factory):
-    person_factory(status=Person.SUPPORTER, next_payment=date(2020, 7, 1))
-    person_factory(status=Person.DEAD, next_payment=date(2020, 7, 1))
-    p1 = person_factory(status=Person.MEMBER, next_payment=date(2020, 7, 1))
-    person_factory(status=Person.SUSPENDED_MEMBER, next_payment=date(2020, 7, 1))
+    person_factory(status=Person.Status.SUPPORTER, next_payment=date(2020, 7, 1))
+    person_factory(status=Person.Status.DEAD, next_payment=date(2020, 7, 1))
+    p1 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 1))
+    person_factory(status=Person.Status.SUSPENDED_MEMBER, next_payment=date(2020, 7, 1))
     assert set(people_to_be_suspended()) == {p1}
 
 

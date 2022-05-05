@@ -8,12 +8,12 @@ from ..models import Person
 @pytest.fixture
 def people(person_factory):
     return {
-        "person": person_factory(status=Person.PERSON),
-        "supporter": person_factory(status=Person.SUPPORTER),
-        "member": person_factory(status=Person.MEMBER),
-        "suspended_member": person_factory(status=Person.SUSPENDED_MEMBER),
-        "suspended_supporter": person_factory(status=Person.SUSPENDED_SUPPORTER),
-        "dead": person_factory(status=Person.DEAD),
+        "person": person_factory(status=Person.Status.PERSON),
+        "supporter": person_factory(status=Person.Status.SUPPORTER),
+        "member": person_factory(status=Person.Status.MEMBER),
+        "suspended_member": person_factory(status=Person.Status.SUSPENDED_MEMBER),
+        "suspended_supporter": person_factory(status=Person.Status.SUSPENDED_SUPPORTER),
+        "dead": person_factory(status=Person.Status.DEAD),
     }
 
 

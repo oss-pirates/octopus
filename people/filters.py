@@ -96,9 +96,11 @@ class MemberStatusListFilter(admin.SimpleListFilter):
 
     def lookups(self, request, model_admin):
         return [
-            choice
-            for choice in Person.STATUS_CHOICES
-            if choice[0] in (Person.MEMBER, Person.SUSPENDED_MEMBER)
+            (Person.Status.MEMBER.value, Person.Status.MEMBER.label),
+            (
+                Person.Status.SUSPENDED_MEMBER.value,
+                Person.Status.SUSPENDED_MEMBER.label,
+            ),
         ]
 
     def queryset(self, request, queryset):
@@ -113,9 +115,11 @@ class SupporterStatusListFilter(admin.SimpleListFilter):
 
     def lookups(self, request, model_admin):
         return [
-            choice
-            for choice in Person.STATUS_CHOICES
-            if choice[0] in (Person.SUPPORTER, Person.SUSPENDED_SUPPORTER)
+            (Person.Status.SUPPORTER.value, Person.Status.SUPPORTER.label),
+            (
+                Person.Status.SUSPENDED_SUPPORTER.value,
+                Person.Status.SUSPENDED_SUPPORTER.label,
+            ),
         ]
 
     def queryset(self, request, queryset):
@@ -163,7 +167,12 @@ class MemberProblemTagListFilter(ProblemTagListFilter):
         return ProblemTag.objects.annotate(
             count=Count(
                 "person",
-                filter=Q(person__status__in=[Person.MEMBER, Person.SUSPENDED_MEMBER]),
+                filter=Q(
+                    person__status__in=[
+                        Person.Status.MEMBER,
+                        Person.Status.SUSPENDED_MEMBER,
+                    ]
+                ),
             )
         ).filter(count__gt=0)
 
@@ -174,7 +183,10 @@ class SupporterProblemTagListFilter(ProblemTagListFilter):
             count=Count(
                 "person",
                 filter=Q(
-                    person__status__in=[Person.SUPPORTER, Person.SUSPENDED_SUPPORTER]
+                    person__status__in=[
+                        Person.Status.SUPPORTER,
+                        Person.Status.SUSPENDED_SUPPORTER,
+                    ]
                 ),
             )
         ).filter(count__gt=0)

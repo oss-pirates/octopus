@@ -414,10 +414,10 @@ def clean_new_memebrs_group(forum, *, dry_run=False, printer=print):
     members_and_supporters = set(
         Person.objects.filter(
             status__in=[
-                Person.MEMBER,
-                Person.SUSPENDED_MEMBER,
-                Person.SUPPORTER,
-                Person.SUSPENDED_SUPPORTER,
+                Person.Status.MEMBER,
+                Person.Status.SUSPENDED_MEMBER,
+                Person.Status.SUPPORTER,
+                Person.Status.SUSPENDED_SUPPORTER,
             ]
         ).values_list("forum_id", flat=True)
     )

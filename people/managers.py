@@ -14,18 +14,23 @@ class PersonQuerySet(QuerySet):
 
     def members(self):
         """Filters members"""
-        return self.filter(status=self.model.MEMBER)
+        return self.filter(status=self.model.Status.MEMBER)
 
     def supporters(self):
         """Filters members"""
-        return self.filter(status=self.model.SUPPORTER)
+        return self.filter(status=self.model.Status.SUPPORTER)
 
     def members_like(self):
         """Filters members and suspended members"""
-        return self.filter(status__in=[self.model.MEMBER, self.model.SUSPENDED_MEMBER])
+        return self.filter(
+            status__in=[self.model.Status.MEMBER, self.model.Status.SUSPENDED_MEMBER]
+        )
 
     def supporters_like(self):
         """Filters supporters and suspended supporters"""
         return self.filter(
-            status__in=[self.model.SUPPORTER, self.model.SUSPENDED_SUPPORTER]
+            status__in=[
+                self.model.Status.SUPPORTER,
+                self.model.Status.SUSPENDED_SUPPORTER,
+            ]
         )

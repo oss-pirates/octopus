@@ -173,7 +173,7 @@ def assert_person_teams(
 def test_process_team_membership__supporter_begin__home_region(
     person_factory, person_event_factory, teams_set, team_membership_factory
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ks_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ks_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
@@ -187,7 +187,7 @@ def test_process_team_membership__supporter_begin__home_region(
 def test_process_team_membership__supporter_begin__home_district(
     person_factory, person_event_factory, teams_set, team_membership_factory
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
@@ -203,7 +203,7 @@ def test_process_team_membership__supporter_begin__home_district(
 def test_process_team_membership__supporter_begin__home_void(
     person_factory, person_event_factory, teams_set, team_membership_factory
 ):
-    person = person_factory(status=Person.PERSON, home_team=None)
+    person = person_factory(status=Person.Status.PERSON, home_team=None)
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
@@ -217,7 +217,7 @@ def test_process_team_membership__supporter_begin__home_void(
 def test_process_team_membership__supporter_end(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -251,7 +251,7 @@ def test_process_team_membership__supporter_end(
 def test_process_team_membership__supporter_end_unverified(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -287,7 +287,7 @@ def test_process_team_membership__supporter_end_unverified(
 def test_process_team_membership__supporter_suspension_begin(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -313,7 +313,7 @@ def test_process_team_membership__supporter_suspension_begin(
 def test_process_team_membership__supporter_suspension_end__home_region(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ks_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ks_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -346,7 +346,7 @@ def test_process_team_membership__supporter_suspension_end__home_region(
 def test_process_team_membership__supporter_suspension_end__home_district(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -385,7 +385,7 @@ def test_process_team_membership__supporter_suspension_end__home_district(
 def test_process_team_membership__membership_begin__home_region(
     person_factory, person_event_factory, teams_set, team_membership_factory
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ks_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ks_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
@@ -399,7 +399,7 @@ def test_process_team_membership__membership_begin__home_region(
 def test_process_team_membership__membership_begin__home_district(
     person_factory, person_event_factory, teams_set, team_membership_factory
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
@@ -413,7 +413,7 @@ def test_process_team_membership__membership_begin__home_district(
 def test_process_team_membership__membership_begin__home_void(
     person_factory, person_event_factory, teams_set, team_membership_factory
 ):
-    person = person_factory(status=Person.PERSON, home_team=None)
+    person = person_factory(status=Person.Status.PERSON, home_team=None)
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
@@ -427,7 +427,7 @@ def test_process_team_membership__membership_begin__home_void(
 def test_process_team_membership__membership_end__former_citizen(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -456,7 +456,7 @@ def test_process_team_membership__membership_end__former_citizen(
 def test_process_team_membership__membership_end__former_supporter(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -512,7 +512,7 @@ def test_process_team_membership__membership_end__former_supporter(
 def test_process_team_membership__suspension_begin(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -548,7 +548,7 @@ def test_process_team_membership__suspension_begin(
 def test_process_team_membership__suspension_payment(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -584,7 +584,7 @@ def test_process_team_membership__suspension_payment(
 def test_process_team_membership__suspension_end(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -629,7 +629,7 @@ def test_process_team_membership__suspension_end(
 def test_process_team_membership__suspension_payment_end(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -674,7 +674,7 @@ def test_process_team_membership__suspension_payment_end(
 def test_process_team_membership__suspension_end__with_payment_suspension(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -728,7 +728,7 @@ def test_process_team_membership__suspension_end__with_payment_suspension(
 def test_process_team_membership__suspension_payment_end__with_other_suspension(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -782,7 +782,7 @@ def test_process_team_membership__suspension_payment_end__with_other_suspension(
 def test_process_team_membership__membership_expulsed(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -813,7 +813,7 @@ def test_process_team_membership__membership_expulsed(
 def test_process_team_membership__death__supporter(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -846,7 +846,7 @@ def test_process_team_membership__death__supporter(
 def test_process_team_membership__death__member(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -877,7 +877,7 @@ def test_process_team_membership__death__member(
 def test_process_team_membership__guest_membership_begin__region(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ks_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ks_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -906,7 +906,7 @@ def test_process_team_membership__guest_membership_begin__region(
 def test_process_team_membership__guest_membership_begin__district(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -935,7 +935,7 @@ def test_process_team_membership__guest_membership_begin__district(
 def test_process_team_membership__guest_membership_end(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -973,7 +973,7 @@ def test_process_team_membership__guest_membership_end(
 def test_process_team_membership__death__guest_member(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -1017,7 +1017,7 @@ def test_process_team_membership__death__guest_member(
 def test_process_team_membership__guest_member__membership_end(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(
@@ -1061,7 +1061,7 @@ def test_process_team_membership__guest_member__membership_end(
 def test_process_team_membership__guest_member__membership_expulsed(
     person_factory, person_event_factory, teams_set, team_membership_factory, date_gen
 ):
-    person = person_factory(status=Person.PERSON, home_team=teams_set["ms_a"])
+    person = person_factory(status=Person.Status.PERSON, home_team=teams_set["ms_a"])
     setup_unrelated_memberships(person, teams_set, team_membership_factory)
 
     event1 = person_event_factory(

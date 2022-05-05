@@ -305,11 +305,11 @@ def test_supporter_application__create__has_old_application(
 @pytest.mark.parametrize(
     "person_status",
     [
-        Person.SUPPORTER,
-        Person.MEMBER,
-        Person.SUSPENDED_SUPPORTER,
-        Person.SUSPENDED_MEMBER,
-        Person.DEAD,
+        Person.Status.SUPPORTER,
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_SUPPORTER,
+        Person.Status.SUSPENDED_MEMBER,
+        Person.Status.DEAD,
     ],
 )
 def test_supporter_application__create__wrong_person_status(
@@ -524,10 +524,10 @@ def test_membership_application__create__has_old_application(
 @pytest.mark.parametrize(
     "person_status",
     [
-        Person.MEMBER,
-        Person.SUSPENDED_SUPPORTER,
-        Person.SUSPENDED_MEMBER,
-        Person.DEAD,
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_SUPPORTER,
+        Person.Status.SUSPENDED_MEMBER,
+        Person.Status.DEAD,
     ],
 )
 def test_membership_application__create__wrong_person_status(

@@ -60,7 +60,7 @@ class AreaDetailView(DetailView):
                 .filter(
                     team__type=Team.KF,
                     team__region=self.object,
-                    person__status=Person.MEMBER,
+                    person__status=Person.Status.MEMBER,
                 )
                 .values("person_id")
             )
@@ -72,7 +72,7 @@ class AreaDetailView(DetailView):
                 .filter(
                     team__type=Team.KS_REGP,
                     team__region=self.object,
-                    person__status=Person.SUPPORTER,
+                    person__status=Person.Status.SUPPORTER,
                 )
                 .values("person_id")
             )
@@ -92,7 +92,7 @@ class AreaDetailView(DetailView):
                 .filter(
                     team__type=Team.MF,
                     team__district=self.object,
-                    person__status=Person.MEMBER,
+                    person__status=Person.Status.MEMBER,
                 )
                 .values("person_id")
             )
@@ -104,7 +104,7 @@ class AreaDetailView(DetailView):
                 .filter(
                     team__type=Team.MS_REGP,
                     team__district=self.object,
-                    person__status=Person.SUPPORTER,
+                    person__status=Person.Status.SUPPORTER,
                 )
                 .values("person_id")
             )
@@ -197,7 +197,7 @@ class SearchView(TemplateView):
 
         if form.is_valid():
             people = Person.objects.filter(
-                status__in=[Person.MEMBER, Person.SUPPORTER]
+                status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER]
             ).search(form.cleaned_data["q"], self.SEARCH_FIELDS)
         else:
             people = Person.objects.none()

@@ -166,7 +166,9 @@ def test_create_summary_email_to_pos__region(
     team_membership_factory(
         role=TeamMembership.HEAD,
         team=teams_set["pks_b"],
-        person=person_factory(status=Person.MEMBER, contact_email=None, username="mew"),
+        person=person_factory(
+            status=Person.Status.MEMBER, contact_email=None, username="mew"
+        ),
     )
     mark = fake.word()
     people = [p for p in people_with_overdue_payment() if p.region == team]
@@ -207,7 +209,7 @@ def test_create_summary_email_to_pos__district(
         role=TeamMembership.HEAD,
         team=teams_set["pms_b"],
         person=person_factory(
-            status=Person.MEMBER, contact_email=None, username="onix"
+            status=Person.Status.MEMBER, contact_email=None, username="onix"
         ),
     )
     mark = fake.word()

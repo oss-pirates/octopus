@@ -25,12 +25,12 @@ def person_events_side_effects_mock(mocker):
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.PERSON, True),
-        (Person.SUPPORTER, False),
-        (Person.MEMBER, False),
-        (Person.SUSPENDED_MEMBER, False),
-        (Person.SUSPENDED_SUPPORTER, False),
-        (Person.DEAD, False),
+        (Person.Status.PERSON, True),
+        (Person.Status.SUPPORTER, False),
+        (Person.Status.MEMBER, False),
+        (Person.Status.SUSPENDED_MEMBER, False),
+        (Person.Status.SUSPENDED_SUPPORTER, False),
+        (Person.Status.DEAD, False),
     ],
 )
 def test_can_apply_for_supporter(person_factory, status, expected):
@@ -39,19 +39,19 @@ def test_can_apply_for_supporter(person_factory, status, expected):
 
 
 def test_can_apply_for_supporter__banned(person_factory):
-    person = person_factory(status=Person.PERSON, is_supporter_banned=True)
+    person = person_factory(status=Person.Status.PERSON, is_supporter_banned=True)
     assert person.can_apply_for_supporter is False
 
 
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.PERSON, True),
-        (Person.SUPPORTER, True),
-        (Person.MEMBER, False),
-        (Person.SUSPENDED_MEMBER, False),
-        (Person.SUSPENDED_SUPPORTER, False),
-        (Person.DEAD, False),
+        (Person.Status.PERSON, True),
+        (Person.Status.SUPPORTER, True),
+        (Person.Status.MEMBER, False),
+        (Person.Status.SUSPENDED_MEMBER, False),
+        (Person.Status.SUSPENDED_SUPPORTER, False),
+        (Person.Status.DEAD, False),
     ],
 )
 def test_can_apply_for_membership(person_factory, status, expected):
@@ -60,19 +60,19 @@ def test_can_apply_for_membership(person_factory, status, expected):
 
 
 def test_can_apply_for_membership__banned(person_factory):
-    person = person_factory(status=Person.PERSON, is_membership_banned=True)
+    person = person_factory(status=Person.Status.PERSON, is_membership_banned=True)
     assert person.can_apply_for_membership is False
 
 
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.PERSON, True),
-        (Person.SUPPORTER, False),
-        (Person.MEMBER, False),
-        (Person.SUSPENDED_MEMBER, False),
-        (Person.SUSPENDED_SUPPORTER, False),
-        (Person.DEAD, False),
+        (Person.Status.PERSON, True),
+        (Person.Status.SUPPORTER, False),
+        (Person.Status.MEMBER, False),
+        (Person.Status.SUSPENDED_MEMBER, False),
+        (Person.Status.SUSPENDED_SUPPORTER, False),
+        (Person.Status.DEAD, False),
     ],
 )
 def test_can_change_home_team(person_factory, status, expected):
@@ -83,12 +83,12 @@ def test_can_change_home_team(person_factory, status, expected):
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.PERSON, False),
-        (Person.SUPPORTER, True),
-        (Person.MEMBER, False),
-        (Person.SUSPENDED_MEMBER, False),
-        (Person.SUSPENDED_SUPPORTER, False),
-        (Person.DEAD, False),
+        (Person.Status.PERSON, False),
+        (Person.Status.SUPPORTER, True),
+        (Person.Status.MEMBER, False),
+        (Person.Status.SUSPENDED_MEMBER, False),
+        (Person.Status.SUSPENDED_SUPPORTER, False),
+        (Person.Status.DEAD, False),
     ],
 )
 def test_is_supporter(person_factory, status, expected):
@@ -99,12 +99,12 @@ def test_is_supporter(person_factory, status, expected):
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.PERSON, False),
-        (Person.SUPPORTER, True),
-        (Person.MEMBER, False),
-        (Person.SUSPENDED_MEMBER, False),
-        (Person.SUSPENDED_SUPPORTER, True),
-        (Person.DEAD, False),
+        (Person.Status.PERSON, False),
+        (Person.Status.SUPPORTER, True),
+        (Person.Status.MEMBER, False),
+        (Person.Status.SUSPENDED_MEMBER, False),
+        (Person.Status.SUSPENDED_SUPPORTER, True),
+        (Person.Status.DEAD, False),
     ],
 )
 def test_is_supporter_like(person_factory, status, expected):
@@ -115,12 +115,12 @@ def test_is_supporter_like(person_factory, status, expected):
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.PERSON, False),
-        (Person.SUPPORTER, False),
-        (Person.MEMBER, True),
-        (Person.SUSPENDED_MEMBER, False),
-        (Person.SUSPENDED_SUPPORTER, False),
-        (Person.DEAD, False),
+        (Person.Status.PERSON, False),
+        (Person.Status.SUPPORTER, False),
+        (Person.Status.MEMBER, True),
+        (Person.Status.SUSPENDED_MEMBER, False),
+        (Person.Status.SUSPENDED_SUPPORTER, False),
+        (Person.Status.DEAD, False),
     ],
 )
 def test_is_member(person_factory, status, expected):
@@ -131,12 +131,12 @@ def test_is_member(person_factory, status, expected):
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.PERSON, False),
-        (Person.SUPPORTER, False),
-        (Person.MEMBER, True),
-        (Person.SUSPENDED_MEMBER, True),
-        (Person.SUSPENDED_SUPPORTER, False),
-        (Person.DEAD, False),
+        (Person.Status.PERSON, False),
+        (Person.Status.SUPPORTER, False),
+        (Person.Status.MEMBER, True),
+        (Person.Status.SUSPENDED_MEMBER, True),
+        (Person.Status.SUSPENDED_SUPPORTER, False),
+        (Person.Status.DEAD, False),
     ],
 )
 def test_is_member_like(person_factory, status, expected):
@@ -301,12 +301,12 @@ def test_permanent_address_in_line(
     "status, event, expected",
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
-        (Person.PERSON, PersonEvent.SUPPORTER_APPLIED, True),
-        (Person.PERSON, PersonEvent.MEMBERSHIP_APPLIED, True),
-        (Person.PERSON, PersonEvent.PAYMENT_NOTIFICATION, False),
-        (Person.MEMBER, PersonEvent.PAYMENT_PAIRED, True),
-        (Person.MEMBER, PersonEvent.SUSPENSION_END, False),
-        (Person.DEAD, PersonEvent.MEMBERSHIP_APPLIED, False),
+        (Person.Status.PERSON, PersonEvent.SUPPORTER_APPLIED, True),
+        (Person.Status.PERSON, PersonEvent.MEMBERSHIP_APPLIED, True),
+        (Person.Status.PERSON, PersonEvent.PAYMENT_NOTIFICATION, False),
+        (Person.Status.MEMBER, PersonEvent.PAYMENT_PAIRED, True),
+        (Person.Status.MEMBER, PersonEvent.SUSPENSION_END, False),
+        (Person.Status.DEAD, PersonEvent.MEMBERSHIP_APPLIED, False),
     ],
 )
 def test_can_event_happen(person_factory, status, event, expected):
@@ -346,14 +346,14 @@ def test_can_event_happen__ban(
 
 
 def test_can_event_happen__guest_membership_end__not_guest_member(person_factory):
-    person = person_factory(status=Person.MEMBER)
+    person = person_factory(status=Person.Status.MEMBER)
     assert person.can_event_happen(PersonEvent.GUEST_MEMBERSHIP_END) is False
 
 
 def test_can_event_happen__guest_membership_end__is_guest_member(
     person_factory, guest_team
 ):
-    person = person_factory(status=Person.MEMBER, guest_team=guest_team)
+    person = person_factory(status=Person.Status.MEMBER, guest_team=guest_team)
     assert person.can_event_happen(PersonEvent.GUEST_MEMBERSHIP_END) is True
 
 
@@ -455,12 +455,12 @@ def test_home_team_full_name__district(person_factory, teams_set):
 @pytest.mark.parametrize(
     "status, expected",
     [
-        (Person.PERSON, None),
-        (Person.SUPPORTER, None),
-        (Person.MEMBER, "blackbeard@pirati.cz"),
-        (Person.SUSPENDED_MEMBER, "blackbeard@pirati.cz"),
-        (Person.SUSPENDED_SUPPORTER, None),
-        (Person.DEAD, None),
+        (Person.Status.PERSON, None),
+        (Person.Status.SUPPORTER, None),
+        (Person.Status.MEMBER, "blackbeard@pirati.cz"),
+        (Person.Status.SUSPENDED_MEMBER, "blackbeard@pirati.cz"),
+        (Person.Status.SUSPENDED_SUPPORTER, None),
+        (Person.Status.DEAD, None),
     ],
 )
 def test_pirate_email(person_factory, status, expected):
@@ -472,28 +472,28 @@ def test_pirate_email(person_factory, status, expected):
     "status, registration_email, contact_email, username, expected",
     [
         (
-            Person.PERSON,
+            Person.Status.PERSON,
             "captain@barbarosa.pi",
             None,
             "Captain.Barbarosa",
             "captain@barbarosa.pi",
         ),
         (
-            Person.SUPPORTER,
+            Person.Status.SUPPORTER,
             "captain.hook@pirate.sea",
             "hook@innocent.sailor",
             "Captain.Hook",
             "hook@innocent.sailor",
         ),
         (
-            Person.MEMBER,
+            Person.Status.MEMBER,
             "long.john.silver@pirates.co",
             None,
             "Long.John.Silver",
             "long.john.silver@pirati.cz",
         ),
         (
-            Person.MEMBER,
+            Person.Status.MEMBER,
             "jack.sparrow@swimming.fun",
             "jack@sparrow.name",
             "Jack.Sparrow",
@@ -716,7 +716,7 @@ def test_update_related_candidates(person, candidate_factory):
     person.degree_before_name = fake.prefix()
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
-    person.official_sex = random.choice((Person.MALE, Person.FEMALE))
+    person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
     person.save()
     candidate.refresh_from_db()
     assert candidate.first_name == person.official_first_name
@@ -737,7 +737,7 @@ def test_update_related_candidates__is_frozen(
     person.degree_before_name = fake.prefix()
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
-    person.official_sex = random.choice((Person.MALE, Person.FEMALE))
+    person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
     person.save()
     candidate.refresh_from_db()
     assert candidate.first_name != person.official_first_name

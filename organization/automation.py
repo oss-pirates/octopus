@@ -219,7 +219,7 @@ def process_team_membership(event):
         suspend_guest_memberships(event.person)
 
     elif event.event in [event.SUSPENSION_END, event.SUSPENSION_PAYMENT_END]:
-        if event.person.status == event.person.MEMBER:
+        if event.person.status == event.person.Status.MEMBER:
             resume_member_memberships(event.person)
             resume_guest_memberships(event.person)
 
@@ -244,7 +244,7 @@ def transfer_membership(person, new_team, transfer_date):
 
     end_date = transfer_date - relativedelta(days=1)
 
-    if person.status in [person.SUPPORTER, person.SUSPENDED_SUPPORTER]:
+    if person.status in [person.Status.SUPPORTER, person.Status.SUSPENDED_SUPPORTER]:
         if not old_team:
             end_types = None
             if new_team.type == Team.MS:
@@ -281,10 +281,10 @@ def transfer_membership(person, new_team, transfer_date):
         if begin_types:
             begin_supporter_memberships(person, transfer_date, begin_types)
 
-        if person.status == person.SUSPENDED_SUPPORTER:
+        if person.status == person.Status.SUSPENDED_SUPPORTER:
             suspend_supporter_memberships(person)
 
-    if person.status in [person.MEMBER, person.SUSPENDED_MEMBER]:
+    if person.status in [person.Status.MEMBER, person.Status.SUSPENDED_MEMBER]:
         if not old_team:
             end_types = None
             if new_team.type == Team.MS:
@@ -321,5 +321,5 @@ def transfer_membership(person, new_team, transfer_date):
         if begin_types:
             begin_member_memberships(person, transfer_date, begin_types)
 
-        if person.status == person.SUSPENDED_MEMBER:
+        if person.status == person.Status.SUSPENDED_MEMBER:
             suspend_member_memberships(person)

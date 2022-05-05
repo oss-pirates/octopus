@@ -166,31 +166,31 @@ def test_group_email__pms(team_factory):
 
 def test_members_emails(team, person_factory, team_membership_factory):
     p1 = person_factory(
-        status=Person.MEMBER,
+        status=Person.Status.MEMBER,
         registration_email="pikachu@pokemon.jp",
         contact_email=None,
         username="pikachu",
     )
     p2 = person_factory(
-        status=Person.MEMBER,
+        status=Person.Status.MEMBER,
         registration_email="charmander@pokemon.jp",
         contact_email="info@charmander.name",
         username="charmander",
     )
     p3 = person_factory(
-        status=Person.SUPPORTER,
+        status=Person.Status.SUPPORTER,
         registration_email="bulbasaur@pokemon.jp",
         contact_email=None,
         username="bulbasaur",
     )
     p4 = person_factory(
-        status=Person.MEMBER,
+        status=Person.Status.MEMBER,
         registration_email="squirtle@pokemon.jp",
         contact_email=None,
         username="squirtle",
     )
     p5 = person_factory(
-        status=Person.MEMBER,
+        status=Person.Status.MEMBER,
         registration_email="metapod@pokemon.jp",
         contact_email=None,
         username="metapod",

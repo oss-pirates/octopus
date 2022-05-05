@@ -265,7 +265,7 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         """
         Vytvoří novou žádost ověření totožnosti.
         """
-        if person.status != Person.PERSON:
+        if person.status != Person.Status.PERSON:
             raise ValueError(
                 "Žádost stát se RegP je omezena pouze na osoby se statusem 'osoba'."
             )
@@ -457,7 +457,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         """
         Vytvoří novou žádost stát se členem.
         """
-        if person.status not in [Person.PERSON, Person.SUPPORTER]:
+        if person.status not in [Person.Status.PERSON, Person.Status.SUPPORTER]:
             raise ValueError(
                 "Žádost stát se členem je omezena pouze na osoby se statusem 'osoba' nebo 'RegP'."
             )

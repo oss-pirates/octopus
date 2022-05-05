@@ -15,8 +15,8 @@ logger = logging.getLogger()
 
 
 def split_suspended(people):
-    suspended = [p for p in people if p.status == Person.SUSPENDED_MEMBER]
-    overdue = [p for p in people if p.status != Person.SUSPENDED_MEMBER]
+    suspended = [p for p in people if p.status == Person.Status.SUSPENDED_MEMBER]
+    overdue = [p for p in people if p.status != Person.Status.SUSPENDED_MEMBER]
     return (overdue, suspended)
 
 
