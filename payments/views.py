@@ -22,7 +22,7 @@ class PaymentPairingView(PermissionRequiredMixin, FormView):
     def get(self, request, *args, **kwargs):
         payment = self.get_payment()
 
-        if payment.status != Payment.NEW:
+        if payment.status != Payment.Status.NEW:
             messages.warning(self.request, "Párovat lze pouze nové nespárované platby.")
             return redirect(self.get_success_url())
 
@@ -56,7 +56,11 @@ class PaymentReturnView(PermissionRequiredMixin, FormView):
     def get(self, request, *args, **kwargs):
         payment = self.get_payment()
 
-        if payment.status not in [Payment.NEW, Payment.REPEATED, Payment.INSUFFICIENT]:
+        if payment.status not in [
+            Payment.Status.NEW,
+            Payment.Status.REPEATED,
+            Payment.Status.INSUFFICIENT,
+        ]:
             messages.warning(
                 self.request, "Vracet lze pouze nové, opakované a nedostatečné platby."
             )
@@ -72,7 +76,7 @@ class PaymentReturnView(PermissionRequiredMixin, FormView):
 
     def form_valid(self, form):
         payment = self.get_payment()
-        payment.status = Payment.RETURNED
+        payment.status = Payment.Status.RETURNED
         payment._change_reason = "ruční vrácení platby"
         payment.save()
         messages.success(self.request, "Platba byla nastavena jako vrácená.")
@@ -93,7 +97,11 @@ class PaymentIgnoreView(PermissionRequiredMixin, FormView):
     def get(self, request, *args, **kwargs):
         payment = self.get_payment()
 
-        if payment.status not in [Payment.NEW, Payment.REPEATED, Payment.INSUFFICIENT]:
+        if payment.status not in [
+            Payment.Status.NEW,
+            Payment.Status.REPEATED,
+            Payment.Status.INSUFFICIENT,
+        ]:
             messages.warning(
                 self.request, "Odložit lze pouze nové, opakované a nedostatečné platby."
             )
@@ -109,7 +117,7 @@ class PaymentIgnoreView(PermissionRequiredMixin, FormView):
 
     def form_valid(self, form):
         payment = self.get_payment()
-        payment.status = Payment.IGNORED
+        payment.status = Payment.Status.IGNORED
         payment._change_reason = "ruční odložení platby"
         payment.save()
         messages.success(self.request, "Platba byla nastavena jako odložená.")

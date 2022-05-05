@@ -69,7 +69,7 @@ class Command(BaseCommand):
         self.stdout.write("\nPairing new payments")
 
         for payment in payments:
-            if payment.status == Payment.NEW:
+            if payment.status == Payment.Status.NEW:
                 is_paired = payment.try_auto_pair()
                 if is_paired:
                     self.stdout.write(f" + paired {payment} with {payment.person}")

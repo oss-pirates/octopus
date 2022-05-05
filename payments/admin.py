@@ -169,12 +169,16 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         extra_context["show_ignore_button"] = False
 
         if request.user.has_perm("payments.can_pair_payments"):
-            if Payment.objects.filter(id=object_id, status=Payment.NEW).exists():
+            if Payment.objects.filter(id=object_id, status=Payment.Status.NEW).exists():
                 extra_context["show_pairing_button"] = True
 
             if Payment.objects.filter(
                 id=object_id,
-                status__in=[Payment.NEW, Payment.REPEATED, Payment.INSUFFICIENT],
+                status__in=[
+                    Payment.Status.NEW,
+                    Payment.Status.REPEATED,
+                    Payment.Status.INSUFFICIENT,
+                ],
             ).exists():
                 extra_context["show_return_button"] = True
                 extra_context["show_ignore_button"] = True

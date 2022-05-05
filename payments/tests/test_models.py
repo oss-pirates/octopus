@@ -18,26 +18,26 @@ def person_events_side_effects_mock(mocker):
 
 def test_payment__create__sufficient_amount(payment_factory):
     payment = payment_factory(amount=200)
-    assert payment.status == Payment.NEW
+    assert payment.status == Payment.Status.NEW
 
 
 def test_payment__create__insufficient_amount(payment_factory):
     payment = payment_factory(amount=199)
-    assert payment.status == Payment.INSUFFICIENT
+    assert payment.status == Payment.Status.INSUFFICIENT
 
 
 def test_payment__save__insufficient_amount(payment_factory):
     payment = payment_factory(amount=199)
-    assert payment.status == Payment.INSUFFICIENT
-    payment.status = Payment.RETURNED
+    assert payment.status == Payment.Status.INSUFFICIENT
+    payment.status = Payment.Status.RETURNED
     payment.save()
     payment.refresh_from_db(fields=["status"])
-    assert payment.status == Payment.RETURNED
+    assert payment.status == Payment.Status.RETURNED
 
 
 def test_payment__create__outgoing(payment_factory):
     payment = payment_factory(amount=-500)
-    assert payment.status == Payment.OUTGOING
+    assert payment.status == Payment.Status.OUTGOING
 
 
 def test_payment__find_person__wrong_variable_symbol(payment_factory):
@@ -62,7 +62,7 @@ def test_payment__pair_with_person__first_payment(person_factory, payment_factor
     payment = payment_factory(date=date(1999, 3, 7))
     payment.pair_with_person(person)
     payment.refresh_from_db()
-    assert payment.status == Payment.PAIRED
+    assert payment.status == Payment.Status.PAIRED
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
@@ -93,7 +93,7 @@ def test_payment__pair_with_person__in_time_payment(person_factory, payment_fact
     payment = payment_factory(date=date(2000, 2, 5))
     payment.pair_with_person(person)
     payment.refresh_from_db()
-    assert payment.status == Payment.PAIRED
+    assert payment.status == Payment.Status.PAIRED
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
@@ -124,7 +124,7 @@ def test_payment__pair_with_person__late_payment(person_factory, payment_factory
     payment = payment_factory(date=date(2000, 4, 8))
     payment.pair_with_person(person)
     payment.refresh_from_db()
-    assert payment.status == Payment.PAIRED
+    assert payment.status == Payment.Status.PAIRED
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
@@ -155,7 +155,7 @@ def test_payment__pair_with_person__historical_payment(person_factory, payment_f
     payment = payment_factory(date=date(1999, 4, 25))
     payment.pair_with_person(person)
     payment.refresh_from_db()
-    assert payment.status == Payment.PAIRED
+    assert payment.status == Payment.Status.PAIRED
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
@@ -181,7 +181,7 @@ def test_payment__pair_with_person__repeated_payment(person_factory, payment_fac
     payment = payment_factory(date=date(2000, 7, 13))
     payment.pair_with_person(person)
     payment.refresh_from_db()
-    assert payment.status == Payment.REPEATED
+    assert payment.status == Payment.Status.REPEATED
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert not PersonEvent.objects.filter(
@@ -198,7 +198,7 @@ def test_payment__pair_with_person__repeated_payment(person_factory, payment_fac
 def test_payment__pair_with_person__set_auto(person, payment):
     payment.pair_with_person(person, auto=True)
     payment.refresh_from_db()
-    assert payment.status == Payment.PAIRED
+    assert payment.status == Payment.Status.PAIRED
     assert payment.person == person
     assert payment.is_paired_automatically is True
     assert PersonEvent.objects.filter(
@@ -222,7 +222,7 @@ def test_payment__pair_with_person__set_auto(person, payment):
 def test_payment__pair_with_person__set_user(person, payment, user):
     payment.pair_with_person(person, user=user)
     payment.refresh_from_db()
-    assert payment.status == Payment.PAIRED
+    assert payment.status == Payment.Status.PAIRED
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
@@ -244,7 +244,13 @@ def test_payment__pair_with_person__set_user(person, payment, user):
 
 
 @pytest.mark.parametrize(
-    "status", [Payment.INSUFFICIENT, Payment.PAIRED, Payment.RETURNED, Payment.OUTGOING]
+    "status",
+    [
+        Payment.Status.INSUFFICIENT,
+        Payment.Status.PAIRED,
+        Payment.Status.RETURNED,
+        Payment.Status.OUTGOING,
+    ],
 )
 def test_payment__pair_with_person__wrong_status(status, person, payment_factory):
     payment = payment_factory(status=status)
@@ -279,7 +285,7 @@ def test_payment__pair_with_person__payment_suspension_end(
     payment.pair_with_person(person)
 
     payment.refresh_from_db()
-    assert payment.status == Payment.PAIRED
+    assert payment.status == Payment.Status.PAIRED
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(

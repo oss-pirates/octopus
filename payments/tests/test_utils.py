@@ -26,10 +26,14 @@ def test_payments_sum(
     p1 = person_factory()
     team_membership_factory(person=p1, team=teams_set["cf"])
     team_membership_factory(person=p1, team=teams_set["kf_a"])
-    payment_factory(person=p1, amount=200, date=date(2020, 5, 1), status=Payment.PAIRED)
-    payment_factory(person=p1, amount=200, date=date(2021, 5, 7), status=Payment.PAIRED)
     payment_factory(
-        person=p1, amount=200, date=date(2021, 5, 9), status=Payment.REPEATED
+        person=p1, amount=200, date=date(2020, 5, 1), status=Payment.Status.PAIRED
+    )
+    payment_factory(
+        person=p1, amount=200, date=date(2021, 5, 7), status=Payment.Status.PAIRED
+    )
+    payment_factory(
+        person=p1, amount=200, date=date(2021, 5, 9), status=Payment.Status.REPEATED
     )
 
     # změnil KS
@@ -42,10 +46,10 @@ def test_payments_sum(
         person=p2, team=teams_set["kf_b"], started_at=date(2021, 2, 4)
     )
     payment_factory(
-        person=p2, amount=1000, date=date(2020, 7, 2), status=Payment.PAIRED
+        person=p2, amount=1000, date=date(2020, 7, 2), status=Payment.Status.PAIRED
     )
     payment_factory(
-        person=p2, amount=1000, date=date(2021, 7, 6), status=Payment.PAIRED
+        person=p2, amount=1000, date=date(2021, 7, 6), status=Payment.Status.PAIRED
     )
 
     # ukončil členství
@@ -57,7 +61,7 @@ def test_payments_sum(
         person=p3, team=teams_set["kf_b"], ended_at=date(2020, 12, 24)
     )
     payment_factory(
-        person=p3, amount=10000, date=date(2020, 11, 15), status=Payment.PAIRED
+        person=p3, amount=10000, date=date(2020, 11, 15), status=Payment.Status.PAIRED
     )
 
     result = set(

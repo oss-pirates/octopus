@@ -19,38 +19,39 @@ class Payment(models.Model, ColoredStatusMixin):
     Model reprezentující platbu na účtu členských příspěvků.
     """
 
-    NEW = "new"
-    PAIRED = "paired"
-    REPEATED = "repeated"
-    INSUFFICIENT = "insufficient"
-    RETURNED = "returned"
-    OUTGOING = "outgoing"
-    IGNORED = "ignored"
-
-    STATUS_CHOICES = (
-        (NEW, "nová"),
-        (PAIRED, "spárovaná"),
-        (REPEATED, "opakovaná"),
-        (INSUFFICIENT, "nedostatečná"),
-        (RETURNED, "vrácená"),
-        (OUTGOING, "odchozí"),
-        (IGNORED, "odloženo"),
-    )
+    class Status(models.TextChoices):
+        NEW = "new", "nová"
+        PAIRED = "paired", "spárovaná"
+        REPEATED = "repeated", "opakovaná"
+        INSUFFICIENT = "insufficient", "nedostatečná"
+        RETURNED = "returned", "vrácená"
+        OUTGOING = "outgoing", "odchozí"
+        IGNORED = "ignored", "odloženo"
 
     STATUS_COLORS = {
-        NEW: Color.ORANGE,
-        PAIRED: Color.GREEN,
-        REPEATED: Color.BLUE,
-        INSUFFICIENT: Color.RED,
-        RETURNED: Color.PURPLE,
-        OUTGOING: Color.GREY,
-        IGNORED: Color.GREY,
+        Status.NEW: Color.ORANGE,
+        Status.PAIRED: Color.GREEN,
+        Status.REPEATED: Color.BLUE,
+        Status.INSUFFICIENT: Color.RED,
+        Status.RETURNED: Color.PURPLE,
+        Status.OUTGOING: Color.GREY,
+        Status.IGNORED: Color.GREY,
     }
 
-    EDITABLE_STATUSES = (NEW, REPEATED, INSUFFICIENT, RETURNED, IGNORED)
+    EDITABLE_STATUSES = (
+        Status.NEW,
+        Status.REPEATED,
+        Status.INSUFFICIENT,
+        Status.RETURNED,
+        Status.IGNORED,
+    )
 
     status = models.CharField(
-        "status", max_length=15, choices=STATUS_CHOICES, default=NEW, db_index=True
+        "status",
+        max_length=15,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
     )
     person = models.ForeignKey(
         Person, verbose_name="osoba", on_delete=models.PROTECT, null=True, blank=True
@@ -111,16 +112,16 @@ class Payment(models.Model, ColoredStatusMixin):
     def save(self, *args, **kwargs):
         if self._state.adding is True:
             if self.amount < 0:
-                self.status = Payment.OUTGOING
+                self.status = Payment.Status.OUTGOING
             elif self.amount < settings.PAYMENTS_MIN_AMOUNT:
-                self.status = Payment.INSUFFICIENT
+                self.status = Payment.Status.INSUFFICIENT
         super().save(*args, **kwargs)
 
     def pair_with_person(self, person, *, user=None, auto=False):
         """
         Spáruje platbu s osobou
         """
-        if self.status != Payment.NEW:
+        if self.status != Payment.Status.NEW:
             raise ValueError("Can pair only new payments.")
 
         # jedná se o první platbu?
@@ -143,7 +144,7 @@ class Payment(models.Model, ColoredStatusMixin):
 
     def _finish_as_paired(self, person, user, auto):
         self.person = person
-        self.status = Payment.PAIRED
+        self.status = Payment.Status.PAIRED
         self.is_paired_automatically = auto
         self.save()
 
@@ -176,7 +177,7 @@ class Payment(models.Model, ColoredStatusMixin):
 
     def _finish_as_historical(self, person, user, auto):
         self.person = person
-        self.status = Payment.PAIRED
+        self.status = Payment.Status.PAIRED
         self.is_paired_automatically = auto
         self.save()
 
@@ -191,7 +192,7 @@ class Payment(models.Model, ColoredStatusMixin):
 
     def _finish_as_repeated(self, person, user, auto):
         self.person = person
-        self.status = Payment.REPEATED
+        self.status = Payment.Status.REPEATED
         self.is_paired_automatically = auto
         self.save()
 

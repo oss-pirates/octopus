@@ -43,7 +43,7 @@ def payments_sum(year):
         Sum(
             "teammembership__person__payment__amount",
             filter=(end_of_year_active_memberships | ended_memberships)
-            & Q(teammembership__person__payment__status=Payment.PAIRED)
+            & Q(teammembership__person__payment__status=Payment.Status.PAIRED)
             & Q(teammembership__person__payment__date__year=year),
         ),
         0,
