@@ -115,13 +115,15 @@ class VerificationApplicationAdmin(
                 "person__membershipapplication",
                 distinct=True,
                 filter=Q(
-                    person__membershipapplication__status=MembershipApplication.NEW
+                    person__membershipapplication__status=MembershipApplication.Status.NEW
                 ),
             ),
             new_supporter_applications_count=Count(
                 "person__supporterapplication",
                 distinct=True,
-                filter=Q(person__supporterapplication__status=SupporterApplication.NEW),
+                filter=Q(
+                    person__supporterapplication__status=SupporterApplication.Status.NEW
+                ),
             ),
         )
 
@@ -141,7 +143,7 @@ class VerificationApplicationAdmin(
 
     @admin.display(description="akce")
     def process_link(self, obj):
-        if obj.status == VerificationApplication.NEW:
+        if obj.status == VerificationApplication.Status.NEW:
             if obj.person == self.request.user.person:
                 return format_html('<abbr title="nemůžete ověřit sebe">nelze</abbr>')
             return format_html(
@@ -154,7 +156,7 @@ class VerificationApplicationAdmin(
         return (lambda: date.today() - timedelta(days=7), date.today)
 
     def is_ready(self, obj):
-        if obj.status != VerificationApplication.NEW:
+        if obj.status != VerificationApplication.Status.NEW:
             return False
         if hasattr(obj, "new_supporter_applications_count"):
             if obj.new_supporter_applications_count:
@@ -163,11 +165,11 @@ class VerificationApplicationAdmin(
                 return False
         else:
             if SupporterApplication.objects.filter(
-                person=obj.person, status=SupporterApplication.NEW
+                person=obj.person, status=SupporterApplication.Status.NEW
             ).exists():
                 return False
             if MembershipApplication.objects.filter(
-                person=obj.person, status=MembershipApplication.NEW
+                person=obj.person, status=MembershipApplication.Status.NEW
             ).exists():
                 return False
         return True
@@ -279,7 +281,7 @@ class SupporterApplicationAdmin(
 
     @admin.display(description="akce")
     def process_link(self, obj):
-        if obj.status == SupporterApplication.NEW:
+        if obj.status == SupporterApplication.Status.NEW:
             if obj.can_process(self.request.user):
                 return format_html(
                     '<a href="{}">zpracovat</a>',
@@ -413,8 +415,8 @@ class MembershipApplicationAdmin(
         restricted_fields = []
         if obj:
             if obj.status in [
-                MembershipApplication.NEW,
-                MembershipApplication.APPROVED,
+                MembershipApplication.Status.NEW,
+                MembershipApplication.Status.APPROVED,
             ] and obj.can_process(self.request.user):
                 restricted_fields.append("acceptation_link")
             else:
@@ -493,7 +495,10 @@ class MembershipApplicationAdmin(
 
     @admin.display(description="PDF pro tisk")
     def print_pdf_link(self, obj):
-        if obj.status in [MembershipApplication.NEW, MembershipApplication.APPROVED]:
+        if obj.status in [
+            MembershipApplication.Status.NEW,
+            MembershipApplication.Status.APPROVED,
+        ]:
             if obj.can_process(self.request.user):
                 if obj.is_printable:
                     return format_html(
@@ -588,7 +593,7 @@ class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMi
             and not request.user.has_perm(
                 "applications.view_archived_paper_applications"
             )
-            and obj.status != PaperApplication.NEW
+            and obj.status != PaperApplication.Status.NEW
         ):
             fields.remove("scan_file")
         return fields
@@ -596,7 +601,7 @@ class PaperApplicationAdmin(SimpleHistoryAdmin, PersonExtrasMixin, ExtraFieldsMi
     def get_readonly_fields(self, request, obj=None):
         gconfig = request.user.get_active_group_config()
         fields = gconfig.get_readonly_fields(self.model)
-        if obj and obj.status != PaperApplication.NEW:
+        if obj and obj.status != PaperApplication.Status.NEW:
             fields.add("person")
         return fields
 

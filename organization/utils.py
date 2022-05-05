@@ -34,19 +34,19 @@ def transfer_person(person, team, user=None):
     )
 
     for application in person.verificationapplication_set.filter(
-        status=VerificationApplication.NEW
+        status=VerificationApplication.Status.NEW
     ):
         application.team = team
         application.save()
 
     for application in person.supporterapplication_set.filter(
-        status=SupporterApplication.NEW
+        status=SupporterApplication.Status.NEW
     ):
         application.team = team
         application.save()
 
     for application in person.membershipapplication_set.filter(
-        status=MembershipApplication.NEW
+        status=MembershipApplication.Status.NEW
     ):
         application.team = team
         application.save()

@@ -36,7 +36,7 @@ def test_verification_application__create_incorrectly(person_wht):
 
 def test_verification_application__create(person_wht, user):
     verification_application = VerificationApplication.create(person_wht, user)
-    assert verification_application.status == VerificationApplication.NEW
+    assert verification_application.status == VerificationApplication.Status.NEW
     assert verification_application.person == person_wht
     assert verification_application.team == person_wht.home_team
     assert verification_application.created_by == user
@@ -67,7 +67,8 @@ def test_verification_application__create__has_new_application(person_wht, user)
 
 
 @pytest.mark.parametrize(
-    "old_status", [VerificationApplication.APPROVED, VerificationApplication.CANCELLED]
+    "old_status",
+    [VerificationApplication.Status.APPROVED, VerificationApplication.Status.CANCELLED],
 )
 def test_verification_application__create__has_old_application(
     person_wht, user, old_status
@@ -84,7 +85,7 @@ def test_verification_application__create__has_old_application(
 def test_verification_application__approve(verification_application, user, approver):
     verification_application.approve(approver)
     verification_application.refresh_from_db()
-    assert verification_application.status == VerificationApplication.APPROVED
+    assert verification_application.status == VerificationApplication.Status.APPROVED
     assert verification_application.created_by == user
     assert verification_application.approved_by == approver
     assert PersonEvent.objects.filter(
@@ -126,7 +127,7 @@ def test_verification_application__approve__no_self_approvals(
 def test_verification_application__cancel(verification_application, user):
     verification_application.cancel(user)
     verification_application.refresh_from_db(fields=["status"])
-    assert verification_application.status == VerificationApplication.CANCELLED
+    assert verification_application.status == VerificationApplication.Status.CANCELLED
 
 
 def test_verification_application__cancel__already_approved(
@@ -259,7 +260,7 @@ def test_supporter_application__create_incorrectly(person):
 
 def test_supporter_application__create(person_wht, user):
     application = SupporterApplication.create(person_wht, user)
-    assert application.status == SupporterApplication.NEW
+    assert application.status == SupporterApplication.Status.NEW
     assert application.person == person_wht
     assert application.team == person_wht.home_team
     assert application.created_by == user
@@ -288,7 +289,8 @@ def test_supporter_application__create__has_new_application(person_wht, user):
 
 
 @pytest.mark.parametrize(
-    "old_status", [SupporterApplication.APPROVED, SupporterApplication.CANCELLED]
+    "old_status",
+    [SupporterApplication.Status.APPROVED, SupporterApplication.Status.CANCELLED],
 )
 def test_supporter_application__create__has_old_application(
     person_wht, user, old_status
@@ -327,7 +329,7 @@ def test_supporter_application__create__wrong_person_status(
 def test_supporter_application__cancel(supporter_application, user):
     supporter_application.cancel(user)
     supporter_application.refresh_from_db(fields=["status"])
-    assert supporter_application.status == SupporterApplication.CANCELLED
+    assert supporter_application.status == SupporterApplication.Status.CANCELLED
 
 
 def test_supporter_application__cancel__already_approved(
@@ -349,7 +351,7 @@ def test_supporter_application__cancel__already_cancelled(supporter_application,
 def test_supporter_application__approve(supporter_application, user, approver):
     supporter_application.approve(approver)
     supporter_application.refresh_from_db()
-    assert supporter_application.status == SupporterApplication.APPROVED
+    assert supporter_application.status == SupporterApplication.Status.APPROVED
     assert supporter_application.created_by == user
     assert supporter_application.approved_by == approver
     assert PersonEvent.objects.filter(
@@ -463,7 +465,7 @@ def test_membership_application__create_incorrectly(person):
 
 def test_membership_application__create(person_wht, user):
     application = MembershipApplication.create(person_wht, user)
-    assert application.status == MembershipApplication.NEW
+    assert application.status == MembershipApplication.Status.NEW
     assert application.person == person_wht
     assert application.team == person_wht.home_team
     assert application.created_by == user
@@ -487,8 +489,8 @@ def test_membership_application__create__with_note(person_wht, user):
 @pytest.mark.parametrize(
     "old_status",
     [
-        MembershipApplication.NEW,
-        MembershipApplication.APPROVED,
+        MembershipApplication.Status.NEW,
+        MembershipApplication.Status.APPROVED,
     ],
 )
 def test_membership_application__create__has_new_application(
@@ -505,8 +507,8 @@ def test_membership_application__create__has_new_application(
 @pytest.mark.parametrize(
     "old_status",
     [
-        MembershipApplication.DONE,
-        MembershipApplication.CANCELLED,
+        MembershipApplication.Status.DONE,
+        MembershipApplication.Status.CANCELLED,
     ],
 )
 def test_membership_application__create__has_old_application(
@@ -545,7 +547,7 @@ def test_membership_application__create__wrong_person_status(
 def test_membership_application__cancel(membership_application, user):
     membership_application.cancel(user)
     membership_application.refresh_from_db(fields=["status"])
-    assert membership_application.status == MembershipApplication.CANCELLED
+    assert membership_application.status == MembershipApplication.Status.CANCELLED
 
 
 def test_membership_application__cancel__already_approved(
@@ -579,7 +581,7 @@ def test_membership_application__cancel__already_cancelled(
 def test_membership_application__approve(membership_application, user, approver):
     membership_application.approve(approver, "https://foo.bar")
     membership_application.refresh_from_db()
-    assert membership_application.status == MembershipApplication.APPROVED
+    assert membership_application.status == MembershipApplication.Status.APPROVED
     assert membership_application.created_by == user
     assert membership_application.is_approved is True
     assert membership_application.approved_by == approver
@@ -628,7 +630,7 @@ def test_membership_application__confirm(
     membership_application.approve(approver, None)
     membership_application.confirm(confirmer)
     membership_application.refresh_from_db()
-    assert membership_application.status == MembershipApplication.DONE
+    assert membership_application.status == MembershipApplication.Status.DONE
     assert membership_application.created_by == user
     assert membership_application.is_approved is True
     assert membership_application.approved_by == approver
@@ -761,5 +763,5 @@ def test_membership_application__approve__cancels_new_supporter_applications(
     membership_application.approve(approver, "https://foo.bar")
     membership_application.refresh_from_db()
     supporter_application.refresh_from_db()
-    assert membership_application.status == MembershipApplication.APPROVED
-    assert supporter_application.status == SupporterApplication.CANCELLED
+    assert membership_application.status == MembershipApplication.Status.APPROVED
+    assert supporter_application.status == SupporterApplication.Status.CANCELLED

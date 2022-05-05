@@ -20,24 +20,23 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
     Nehraj si s modelem přímo, ale použij metody `create`, `cancel` a `approve`.
     """
 
-    NEW = "new"
-    APPROVED = "approved"
-    CANCELLED = "cancelled"
-
-    STATUS_CHOICES = (
-        (NEW, "nová"),
-        (APPROVED, "schválená"),
-        (CANCELLED, "zrušená"),
-    )
+    class Status(models.TextChoices):
+        NEW = "new", "nová"
+        APPROVED = "approved", "schválená"
+        CANCELLED = "cancelled", "zrušená"
 
     STATUS_COLORS = {
-        NEW: Color.ORANGE,
-        APPROVED: Color.GREEN,
-        CANCELLED: Color.GREY,
+        Status.NEW: Color.ORANGE,
+        Status.APPROVED: Color.GREEN,
+        Status.CANCELLED: Color.GREY,
     }
 
     status = models.CharField(
-        "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
+        "status",
+        max_length=10,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
     )
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
     team = models.ForeignKey(
@@ -90,7 +89,7 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         """
         # storno starých žádostí
         if cls.objects.filter(
-            person=person, status=VerificationApplication.NEW
+            person=person, status=VerificationApplication.Status.NEW
         ).exists():
             raise ValueError("Žádost ověření totožnosti pro danou osobu již existuje.")
 
@@ -119,10 +118,10 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         """
         Zruší žádost ověření totožnosti.
         """
-        if self.status != VerificationApplication.NEW:
+        if self.status != VerificationApplication.Status.NEW:
             raise ValueError("Zrušit lze pouze nová žádost.")
 
-        self.status = VerificationApplication.CANCELLED
+        self.status = VerificationApplication.Status.CANCELLED
         self._history_user = user
         self.save()
 
@@ -130,13 +129,13 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         """
         Schválí žádost ověření totožnosti.
         """
-        if self.status != VerificationApplication.NEW:
+        if self.status != VerificationApplication.Status.NEW:
             raise ValueError("Schválit lze pouze nová žádost.")
 
         if self.person == user.person:
             raise ValueError("Nelze ověřit sebe. Požádejte o ověření někoho jiného.")
 
-        self.status = VerificationApplication.APPROVED
+        self.status = VerificationApplication.Status.APPROVED
         self.approved_by = user
         self._history_user = user
         self.save()
@@ -177,7 +176,9 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
     @classmethod
     def get_active(cls, person):
         try:
-            return cls.objects.get(status=VerificationApplication.NEW, person=person)
+            return cls.objects.get(
+                status=VerificationApplication.Status.NEW, person=person
+            )
         except cls.DoesNotExist:
             return None
 
@@ -198,24 +199,23 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
     Nehraj si s modelem přímo, ale použij metody `create`, `cancel` a `approve`.
     """
 
-    NEW = "new"
-    APPROVED = "approved"
-    CANCELLED = "cancelled"
-
-    STATUS_CHOICES = (
-        (NEW, "nová"),
-        (APPROVED, "schválená"),
-        (CANCELLED, "zrušená"),
-    )
+    class Status(models.TextChoices):
+        NEW = "new", "nová"
+        APPROVED = "approved", "schválená"
+        CANCELLED = "cancelled", "zrušená"
 
     STATUS_COLORS = {
-        NEW: Color.ORANGE,
-        APPROVED: Color.GREEN,
-        CANCELLED: Color.GREY,
+        Status.NEW: Color.ORANGE,
+        Status.APPROVED: Color.GREEN,
+        Status.CANCELLED: Color.GREY,
     }
 
     status = models.CharField(
-        "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
+        "status",
+        max_length=10,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
     )
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
     team = models.ForeignKey(
@@ -270,7 +270,9 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
                 "Žádost stát se RegP je omezena pouze na osoby se statusem 'osoba'."
             )
 
-        if cls.objects.filter(person=person, status=SupporterApplication.NEW).exists():
+        if cls.objects.filter(
+            person=person, status=SupporterApplication.Status.NEW
+        ).exists():
             raise ValueError("Žádost stát se RegP pro danou osobu již existuje.")
 
         # vytvoření žádosti
@@ -298,10 +300,10 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         """
         Zruší žádost stát se RegP.
         """
-        if self.status != SupporterApplication.NEW:
+        if self.status != SupporterApplication.Status.NEW:
             raise ValueError("Zrušit lze pouze nová žádost.")
 
-        self.status = SupporterApplication.CANCELLED
+        self.status = SupporterApplication.Status.CANCELLED
         self._history_user = user
         self.save()
 
@@ -309,10 +311,10 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         """
         Schválí žádost stát se RegP.
         """
-        if self.status != SupporterApplication.NEW:
+        if self.status != SupporterApplication.Status.NEW:
             raise ValueError("Schválit lze pouze nová žádost.")
 
-        self.status = SupporterApplication.APPROVED
+        self.status = SupporterApplication.Status.APPROVED
         self.approved_by = user
         self._history_user = user
         self.save()
@@ -364,27 +366,25 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
     Nehraj si s modelem přímo, ale použij metody `create`, `cancel` a `approve`.
     """
 
-    NEW = "new"
-    APPROVED = "approved"
-    DONE = "done"
-    CANCELLED = "cancelled"
-
-    STATUS_CHOICES = (
-        (NEW, "nová"),
-        (APPROVED, "schválená"),
-        (DONE, "dokončená"),
-        (CANCELLED, "zrušená"),
-    )
+    class Status(models.TextChoices):
+        NEW = "new", "nová"
+        APPROVED = "approved", "schválená"
+        DONE = "done", "dokončená"
+        CANCELLED = "cancelled", "zrušená"
 
     STATUS_COLORS = {
-        NEW: Color.ORANGE,
-        APPROVED: Color.BLUE,
-        DONE: Color.GREEN,
-        CANCELLED: Color.GREY,
+        Status.NEW: Color.ORANGE,
+        Status.APPROVED: Color.BLUE,
+        Status.DONE: Color.GREEN,
+        Status.CANCELLED: Color.GREY,
     }
 
     status = models.CharField(
-        "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
+        "status",
+        max_length=10,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
     )
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
     team = models.ForeignKey(
@@ -464,7 +464,10 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
 
         if cls.objects.filter(
             person=person,
-            status__in=[MembershipApplication.NEW, MembershipApplication.APPROVED],
+            status__in=[
+                MembershipApplication.Status.NEW,
+                MembershipApplication.Status.APPROVED,
+            ],
         ).exists():
             raise ValueError("Žádost stát se členem pro danou osobu již existuje.")
 
@@ -495,10 +498,10 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         """
         Zruší žádost stát se členem.
         """
-        if self.status != MembershipApplication.NEW:
+        if self.status != MembershipApplication.Status.NEW:
             raise ValueError("Zrušit lze pouze nová žádost.")
 
-        self.status = MembershipApplication.CANCELLED
+        self.status = MembershipApplication.Status.CANCELLED
         self._history_user = user
         self.save()
 
@@ -506,10 +509,10 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         """
         Schválí žádost stát se členem.
         """
-        if self.status != MembershipApplication.NEW:
+        if self.status != MembershipApplication.Status.NEW:
             raise ValueError("Schválit lze pouze nová žádost.")
 
-        self.status = MembershipApplication.APPROVED
+        self.status = MembershipApplication.Status.APPROVED
         self.acceptation_url = acceptation_url
         self.is_approved = True
         self.approved_by = user
@@ -528,7 +531,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
 
         # storno případných žádostí stát se registrovaným příznivcem
         for application in self.person.supporterapplication_set.filter(
-            status=SupporterApplication.NEW
+            status=SupporterApplication.Status.NEW
         ):
             application.cancel(user)
 
@@ -536,10 +539,10 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         """
         Potvrdí žádost stát se členem.
         """
-        if self.status != MembershipApplication.APPROVED:
+        if self.status != MembershipApplication.Status.APPROVED:
             raise ValueError("Potvrdit lze pouze schválená žádost.")
 
-        self.status = MembershipApplication.DONE
+        self.status = MembershipApplication.Status.DONE
         self.is_confirmed = True
         self.confirmed_by = user
         self._history_user = user
@@ -584,11 +587,13 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         return user.has_perm("applications.confirm_membership")
 
     def can_be_approved(self):
-        return self.status == MembershipApplication.NEW
+        return self.status == MembershipApplication.Status.NEW
 
     def can_be_confirmed(self):
         paper = PaperApplication.get_for_person(self.person)
-        return self.is_approved and paper and paper.status == PaperApplication.VALID
+        return (
+            self.is_approved and paper and paper.status == PaperApplication.Status.VALID
+        )
 
     @property
     def is_printable(self):
@@ -602,13 +607,13 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
     def paper_application_status(self):
         paper = PaperApplication.get_for_person(self.person)
 
-        if paper and paper.status == PaperApplication.NEW:
+        if paper and paper.status == PaperApplication.Status.NEW:
             return format_html(
                 '<img src="/static/admin/img/icon-maybe.svg"> <a href="{}">nová</a>',
                 reverse("admin:applications_paperapplication_change", args=[paper.id]),
             )
 
-        if paper and paper.status == PaperApplication.VALID:
+        if paper and paper.status == PaperApplication.Status.VALID:
             return format_html(
                 '<img src="/static/admin/img/icon-yes.svg"> <a href="{}">platná</a>',
                 reverse("admin:applications_paperapplication_change", args=[paper.id]),
@@ -633,24 +638,23 @@ class PaperApplication(models.Model, ColoredStatusMixin):
     Papírová přihláška člena.
     """
 
-    NEW = "new"
-    VALID = "valid"
-    OUTDATED = "outdated"
-
-    STATUS_CHOICES = (
-        (NEW, "nová"),
-        (VALID, "platná"),
-        (OUTDATED, "vyřazená"),
-    )
+    class Status(models.TextChoices):
+        NEW = "new", "nová"
+        VALID = "valid", "platná"
+        OUTDATED = "outdated", "vyřazená"
 
     STATUS_COLORS = {
-        NEW: Color.ORANGE,
-        VALID: Color.GREEN,
-        OUTDATED: Color.GREY,
+        Status.NEW: Color.ORANGE,
+        Status.VALID: Color.GREEN,
+        Status.OUTDATED: Color.GREY,
     }
 
     status = models.CharField(
-        "status", max_length=10, choices=STATUS_CHOICES, default=NEW, db_index=True
+        "status",
+        max_length=10,
+        choices=Status.choices,
+        default=Status.NEW,
+        db_index=True,
     )
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
     scan_file = models.FileField(
@@ -683,7 +687,7 @@ class PaperApplication(models.Model, ColoredStatusMixin):
         return (
             cls.objects.filter(
                 person=person,
-                status__in=[PaperApplication.NEW, PaperApplication.VALID],
+                status__in=[PaperApplication.Status.NEW, PaperApplication.Status.VALID],
             )
             .order_by("created_at")
             .first()

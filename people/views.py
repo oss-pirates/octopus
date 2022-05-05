@@ -36,7 +36,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         context[
             "has_verification_application"
         ] = VerificationApplication.objects.filter(
-            person=person, status=VerificationApplication.NEW
+            person=person, status=VerificationApplication.Status.NEW
         ).exists()
 
         if self.request.user.has_perm("people.transfer_person"):

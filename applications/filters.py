@@ -20,7 +20,7 @@ class IsReadyListFilter(RadioListFilter):
     def queryset(self, request, queryset):
         if self.value() == "1":
             return queryset.filter(
-                status=VerificationApplication.NEW,
+                status=VerificationApplication.Status.NEW,
                 new_supporter_applications_count=0,
                 new_membership_applications_count=0,
             )

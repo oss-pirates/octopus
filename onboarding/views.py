@@ -45,9 +45,9 @@ class ActiveMembershipApplicationMixin:
         try:
             return MembershipApplication.objects.get(
                 status__in=[
-                    MembershipApplication.NEW,
-                    MembershipApplication.APPROVED,
-                    MembershipApplication.DONE,
+                    MembershipApplication.Status.NEW,
+                    MembershipApplication.Status.APPROVED,
+                    MembershipApplication.Status.DONE,
                 ],
                 person=self.request.user.person,
             )
@@ -75,7 +75,10 @@ class ApplicationsView(
     def get_active_supporter_application(self):
         try:
             return SupporterApplication.objects.get(
-                status__in=[SupporterApplication.NEW, SupporterApplication.APPROVED],
+                status__in=[
+                    SupporterApplication.Status.NEW,
+                    SupporterApplication.Status.APPROVED,
+                ],
                 person=self.request.user.person,
             )
         except SupporterApplication.DoesNotExist:
@@ -173,7 +176,7 @@ class ApplicationsView(
             application = VerificationApplication.get_active(request.user.person)
             if (
                 application is not None
-                and application.status == VerificationApplication.NEW
+                and application.status == VerificationApplication.Status.NEW
             ):
                 application.cancel(request.user)
                 messages.success(request, "Žádost ověření totožnosti byla zrušena.")
@@ -191,7 +194,7 @@ class ApplicationsView(
             application = self.get_active_supporter_application()
             if (
                 application is not None
-                and application.status == SupporterApplication.NEW
+                and application.status == SupporterApplication.Status.NEW
             ):
                 application.cancel(request.user)
                 msg = "Žádost stát se registrovaným příznivcem byla zrušena."
@@ -201,7 +204,7 @@ class ApplicationsView(
             application = self.active_membership_application
             if (
                 application is not None
-                and application.status == MembershipApplication.NEW
+                and application.status == MembershipApplication.Status.NEW
             ):
                 application.cancel(request.user)
                 messages.success(request, "Žádost stát se členem byla zrušena.")

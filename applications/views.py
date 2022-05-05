@@ -308,8 +308,8 @@ class MembershipApplicationPdfView(WeasyTemplateResponseMixin, TemplateView):
             )
 
         if self.application.status not in [
-            MembershipApplication.NEW,
-            MembershipApplication.APPROVED,
+            MembershipApplication.Status.NEW,
+            MembershipApplication.Status.APPROVED,
         ]:
             logger.exception("MembershipApplication is not in process.")
             messages.warning(

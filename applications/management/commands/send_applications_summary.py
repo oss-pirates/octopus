@@ -23,10 +23,10 @@ logger = logging.getLogger()
 
 def map_count(since=None):
     if since is None:
-        filter = Q(membershipapplication__status=MembershipApplication.NEW)
+        filter = Q(membershipapplication__status=MembershipApplication.Status.NEW)
     else:
         filter = Q(
-            membershipapplication__status=MembershipApplication.NEW,
+            membershipapplication__status=MembershipApplication.Status.NEW,
             membershipapplication__created_at__gte=since,
         )
     return Count("membershipapplication", distinct=True, filter=filter)
@@ -34,10 +34,10 @@ def map_count(since=None):
 
 def sap_count(since=None):
     if since is None:
-        filter = Q(supporterapplication__status=SupporterApplication.NEW)
+        filter = Q(supporterapplication__status=SupporterApplication.Status.NEW)
     else:
         filter = Q(
-            supporterapplication__status=SupporterApplication.NEW,
+            supporterapplication__status=SupporterApplication.Status.NEW,
             supporterapplication__created_at__gte=since,
         )
     return Count("supporterapplication", distinct=True, filter=filter)
@@ -45,10 +45,10 @@ def sap_count(since=None):
 
 def vap_count(since=None):
     if since is None:
-        filter = Q(verificationapplication__status=VerificationApplication.NEW)
+        filter = Q(verificationapplication__status=VerificationApplication.Status.NEW)
     else:
         filter = Q(
-            verificationapplication__status=VerificationApplication.NEW,
+            verificationapplication__status=VerificationApplication.Status.NEW,
             verificationapplication__created_at__gte=since,
         )
     return Count("verificationapplication", distinct=True, filter=filter)
@@ -56,19 +56,23 @@ def vap_count(since=None):
 
 def vap_ready_count():
     ready_ids = (
-        VerificationApplication.objects.filter(status=VerificationApplication.NEW)
+        VerificationApplication.objects.filter(
+            status=VerificationApplication.Status.NEW
+        )
         .annotate(
             new_membership_applications_count=Count(
                 "person__membershipapplication",
                 distinct=True,
                 filter=Q(
-                    person__membershipapplication__status=MembershipApplication.NEW
+                    person__membershipapplication__status=MembershipApplication.Status.NEW
                 ),
             ),
             new_supporter_applications_count=Count(
                 "person__supporterapplication",
                 distinct=True,
-                filter=Q(person__supporterapplication__status=SupporterApplication.NEW),
+                filter=Q(
+                    person__supporterapplication__status=SupporterApplication.Status.NEW
+                ),
             ),
         )
         .filter(new_membership_applications_count=0, new_supporter_applications_count=0)
