@@ -365,7 +365,7 @@ class MembersAdmin(PeopleAdmin):
         return qs.annotate(
             membership_begin=Max(
                 "personevent__date",
-                filter=Q(personevent__event=PersonEvent.MEMBERSHIP_BEGIN),
+                filter=Q(personevent__event=PersonEvent.Event.MEMBERSHIP_BEGIN),
             )
         )
 
@@ -405,7 +405,7 @@ class SupportersAdmin(PeopleAdmin):
         return qs.annotate(
             supporter_begin=Max(
                 "personevent__date",
-                filter=Q(personevent__event=PersonEvent.SUPPORTER_BEGIN),
+                filter=Q(personevent__event=PersonEvent.Event.SUPPORTER_BEGIN),
             )
         )
 
@@ -466,8 +466,8 @@ class PersonEventAdmin(admin.ModelAdmin, PersonExtrasMixin):
 @admin.register(PersonEventSyncProxy)
 class PersonEventSyncProxyAdmin(PersonEventAdmin):
     FILTER_EVENTS = (
-        PersonEvent.SUSPENSION_PAYMENT,
-        PersonEvent.SUSPENSION_PAYMENT_END,
+        PersonEvent.Event.SUSPENSION_PAYMENT,
+        PersonEvent.Event.SUSPENSION_PAYMENT_END,
     )
 
     list_display = (

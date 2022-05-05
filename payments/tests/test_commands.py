@@ -52,18 +52,18 @@ def prepare_person(person_factory, teams_set, person_event_factory, date_gen):
         person.save()
         person_event_factory(
             person=person,
-            event=PersonEvent.PAYMENT_NOTIFICATION,
+            event=PersonEvent.Event.PAYMENT_NOTIFICATION,
             date=next_payment - timedelta(days=14),
         )
         person_event_factory(
             person=person,
-            event=PersonEvent.PAYMENT_REMINDER,
+            event=PersonEvent.Event.PAYMENT_REMINDER,
             date=next_payment + timedelta(days=7),
         )
         if suspended:
             person_event_factory(
                 person=person,
-                event=PersonEvent.SUSPENSION_PAYMENT,
+                event=PersonEvent.Event.SUSPENSION_PAYMENT,
                 date=next_payment + timedelta(days=31),
             )
 

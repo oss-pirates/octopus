@@ -108,7 +108,7 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
             person=person,
             set_by=user,
             date=verification.created_at.date(),
-            event=PersonEvent.VERIFICATION_APPLIED,
+            event=PersonEvent.Event.VERIFICATION_APPLIED,
             note=event_note,
             is_auto=False,
         )
@@ -146,7 +146,7 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
             person=self.person,
             set_by=user,
             date=self.changed_at.date(),
-            event=PersonEvent.VERIFICATION_DONE,
+            event=PersonEvent.Event.VERIFICATION_DONE,
             is_auto=False,
         )
 
@@ -287,7 +287,7 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
             person=person,
             set_by=user,
             date=application.created_at.date(),
-            event=PersonEvent.SUPPORTER_APPLIED,
+            event=PersonEvent.Event.SUPPORTER_APPLIED,
             note=event_note,
             is_auto=False,
         )
@@ -322,7 +322,7 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
             person=self.person,
             set_by=user,
             date=self.changed_at.date(),
-            event=PersonEvent.SUPPORTER_ACCEPTED,
+            event=PersonEvent.Event.SUPPORTER_ACCEPTED,
             is_auto=False,
         )
 
@@ -484,7 +484,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
             person=person,
             set_by=user,
             date=application.created_at.date(),
-            event=PersonEvent.MEMBERSHIP_APPLIED,
+            event=PersonEvent.Event.MEMBERSHIP_APPLIED,
             note=event_note,
             is_auto=False,
         )
@@ -521,7 +521,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
             person=self.person,
             set_by=user,
             date=self.changed_at.date(),
-            event=PersonEvent.MEMBERSHIP_ACCEPTED,
+            event=PersonEvent.Event.MEMBERSHIP_ACCEPTED,
             is_auto=False,
             note=acceptation_url,
         )
@@ -550,7 +550,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
             person=self.person,
             set_by=user,
             date=self.changed_at.date(),
-            event=PersonEvent.MEMBERSHIP_APPLICATION,
+            event=PersonEvent.Event.MEMBERSHIP_APPLICATION,
             is_auto=False,
         )
 

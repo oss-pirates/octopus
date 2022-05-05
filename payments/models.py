@@ -148,7 +148,7 @@ class Payment(models.Model, ColoredStatusMixin):
         self.save()
 
         PersonEvent.objects.create(
-            event=PersonEvent.PAYMENT_RECEIVED,
+            event=PersonEvent.Event.PAYMENT_RECEIVED,
             person=person,
             date=self.date,
             set_by=user,
@@ -166,7 +166,7 @@ class Payment(models.Model, ColoredStatusMixin):
         today = date.today()
 
         PersonEvent.objects.create(
-            event=PersonEvent.PAYMENT_PAIRED,
+            event=PersonEvent.Event.PAYMENT_PAIRED,
             person=person,
             date=today,
             set_by=user,
@@ -181,7 +181,7 @@ class Payment(models.Model, ColoredStatusMixin):
         self.save()
 
         PersonEvent.objects.create(
-            event=PersonEvent.PAYMENT_RECEIVED,
+            event=PersonEvent.Event.PAYMENT_RECEIVED,
             person=person,
             date=self.date,
             set_by=user,

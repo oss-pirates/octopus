@@ -16,7 +16,7 @@ def people_to_be_notified():
     future = today + timedelta(days=settings.PAYMENT_NOTIFICATION_DAYS)
 
     notified = PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_NOTIFICATION, date__gte=past
+        event=PersonEvent.Event.PAYMENT_NOTIFICATION, date__gte=past
     ).values_list("person_id", flat=True)
 
     return (
@@ -30,7 +30,7 @@ def people_to_be_reminded():
     past = now() - timedelta(days=settings.PAYMENT_REMINDER_DAYS)
 
     reminded = PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_REMINDER, date__gte=F("person__next_payment")
+        event=PersonEvent.Event.PAYMENT_REMINDER, date__gte=F("person__next_payment")
     ).values_list("person_id", flat=True)
 
     return (
@@ -43,7 +43,7 @@ def people_to_be_reminded():
 def process_payment_notification(person):
     PersonEvent.objects.create(
         person=person,
-        event=PersonEvent.PAYMENT_NOTIFICATION,
+        event=PersonEvent.Event.PAYMENT_NOTIFICATION,
         date=date.today(),
         is_auto=True,
     )
@@ -52,7 +52,7 @@ def process_payment_notification(person):
 def process_payment_reminder(person):
     PersonEvent.objects.create(
         person=person,
-        event=PersonEvent.PAYMENT_REMINDER,
+        event=PersonEvent.Event.PAYMENT_REMINDER,
         date=date.today(),
         is_auto=True,
     )
@@ -68,12 +68,12 @@ def people_with_overdue_payment():
 
     for person in people:
         notification = person.personevent_set.filter(
-            event=PersonEvent.PAYMENT_NOTIFICATION
+            event=PersonEvent.Event.PAYMENT_NOTIFICATION
         ).first()
         person.payment_notification_date = notification.date if notification else None
 
         reminder = person.personevent_set.filter(
-            event=PersonEvent.PAYMENT_REMINDER
+            event=PersonEvent.Event.PAYMENT_REMINDER
         ).first()
         person.payment_reminder_date = reminder.date if reminder else None
 
@@ -88,7 +88,7 @@ def people_to_be_suspended():
 def process_suspension(person):
     PersonEvent.objects.create(
         person=person,
-        event=PersonEvent.SUSPENSION_PAYMENT,
+        event=PersonEvent.Event.SUSPENSION_PAYMENT,
         date=date.today(),
         is_auto=True,
     )

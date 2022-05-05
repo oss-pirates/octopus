@@ -3,21 +3,21 @@ from django.contrib import admin
 from .models import Person, PersonEvent
 
 MANUAL_EVENTS = [
-    PersonEvent.VERIFICATION_CANCELLED,
-    PersonEvent.SUPPORTER_ACCEPTED,
-    PersonEvent.SUPPORTER_END,
-    PersonEvent.SUPPORTER_BAN,
-    PersonEvent.SUPPORTER_BAN_END,
-    PersonEvent.SUPPORTER_SUSPENSION_BEGIN,
-    PersonEvent.SUPPORTER_SUSPENSION_END,
-    PersonEvent.MEMBERSHIP_END,
-    PersonEvent.MEMBERSHIP_EXPULSED,
-    PersonEvent.MEMBERSHIP_BAN,
-    PersonEvent.MEMBERSHIP_BAN_END,
-    PersonEvent.SUSPENSION_BEGIN,
-    PersonEvent.SUSPENSION_END,
-    PersonEvent.GUEST_MEMBERSHIP_END,
-    PersonEvent.DEATH,
+    PersonEvent.Event.VERIFICATION_CANCELLED,
+    PersonEvent.Event.SUPPORTER_ACCEPTED,
+    PersonEvent.Event.SUPPORTER_END,
+    PersonEvent.Event.SUPPORTER_BAN,
+    PersonEvent.Event.SUPPORTER_BAN_END,
+    PersonEvent.Event.SUPPORTER_SUSPENSION_BEGIN,
+    PersonEvent.Event.SUPPORTER_SUSPENSION_END,
+    PersonEvent.Event.MEMBERSHIP_END,
+    PersonEvent.Event.MEMBERSHIP_EXPULSED,
+    PersonEvent.Event.MEMBERSHIP_BAN,
+    PersonEvent.Event.MEMBERSHIP_BAN_END,
+    PersonEvent.Event.SUSPENSION_BEGIN,
+    PersonEvent.Event.SUSPENSION_END,
+    PersonEvent.Event.GUEST_MEMBERSHIP_END,
+    PersonEvent.Event.DEATH,
 ]
 
 
@@ -62,7 +62,7 @@ class PersonEventInline(admin.TabularInline):
         if db_field.name == "event":
             kwargs["choices"] = [
                 ch
-                for ch in PersonEvent.EVENT_CHOICES
+                for ch in PersonEvent.Event.choices
                 if ch[0] in MANUAL_EVENTS and self._parent_obj.can_event_happen(ch[0])
             ]
         return super().formfield_for_choice_field(db_field, request, **kwargs)

@@ -27,7 +27,7 @@ def transfer_person(person, team, user=None):
     PersonEvent.objects.create(
         person=person,
         date=transfer_date,
-        event=PersonEvent.TRANSFER,
+        event=PersonEvent.Event.TRANSFER,
         is_auto=False,
         set_by=user,
         note=f"{old_name} => {new_name}",

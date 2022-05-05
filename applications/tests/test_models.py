@@ -44,7 +44,7 @@ def test_verification_application__create(person_wht, user):
         person=person_wht,
         set_by=user,
         date=verification_application.created_at.date(),
-        event=PersonEvent.VERIFICATION_APPLIED,
+        event=PersonEvent.Event.VERIFICATION_APPLIED,
         note="KS T – MS T",
         is_auto=False,
     ).exists()
@@ -91,7 +91,7 @@ def test_verification_application__approve(verification_application, user, appro
         person=verification_application.person,
         set_by=approver,
         date=verification_application.changed_at.date(),
-        event=PersonEvent.VERIFICATION_DONE,
+        event=PersonEvent.Event.VERIFICATION_DONE,
         note=None,
         is_auto=False,
     ).exists()
@@ -267,7 +267,7 @@ def test_supporter_application__create(person_wht, user):
         person=person_wht,
         set_by=user,
         date=application.created_at.date(),
-        event=PersonEvent.SUPPORTER_APPLIED,
+        event=PersonEvent.Event.SUPPORTER_APPLIED,
         note="KS T – MS T",
         is_auto=False,
     ).exists()
@@ -356,7 +356,7 @@ def test_supporter_application__approve(supporter_application, user, approver):
         person=supporter_application.person,
         set_by=approver,
         date=supporter_application.changed_at.date(),
-        event=PersonEvent.SUPPORTER_ACCEPTED,
+        event=PersonEvent.Event.SUPPORTER_ACCEPTED,
         note=None,
         is_auto=False,
     ).exists()
@@ -471,7 +471,7 @@ def test_membership_application__create(person_wht, user):
         person=person_wht,
         set_by=user,
         date=application.created_at.date(),
-        event=PersonEvent.MEMBERSHIP_APPLIED,
+        event=PersonEvent.Event.MEMBERSHIP_APPLIED,
         note="KS T – MS T",
         is_auto=False,
     ).exists()
@@ -588,7 +588,7 @@ def test_membership_application__approve(membership_application, user, approver)
         person=membership_application.person,
         set_by=approver,
         date=membership_application.changed_at.date(),
-        event=PersonEvent.MEMBERSHIP_ACCEPTED,
+        event=PersonEvent.Event.MEMBERSHIP_ACCEPTED,
         note="https://foo.bar",
         is_auto=False,
     ).exists()
@@ -638,7 +638,7 @@ def test_membership_application__confirm(
         person=membership_application.person,
         set_by=confirmer,
         date=membership_application.changed_at.date(),
-        event=PersonEvent.MEMBERSHIP_APPLICATION,
+        event=PersonEvent.Event.MEMBERSHIP_APPLICATION,
         note=None,
         is_auto=False,
     ).exists()

@@ -194,42 +194,48 @@ def process_team_membership(event):
     """
     Vyhodnotí a provede změny zařazení osoby do týmů na základě PersonEvent.
     """
-    if event.event in event.SUPPORTER_BEGIN:
+    if event.event in event.Event.SUPPORTER_BEGIN:
         begin_supporter_memberships(event.person, event.date)
 
-    elif event.event in [event.SUPPORTER_END, event.SUPPORTER_END_UNVERIFIED]:
+    elif event.event in [
+        event.Event.SUPPORTER_END,
+        event.Event.SUPPORTER_END_UNVERIFIED,
+    ]:
         end_supporter_memberships(event.person, event.date - relativedelta(days=1))
 
-    elif event.event == event.SUPPORTER_SUSPENSION_BEGIN:
+    elif event.event == event.Event.SUPPORTER_SUSPENSION_BEGIN:
         suspend_supporter_memberships(event.person)
 
-    elif event.event == event.SUPPORTER_SUSPENSION_END:
+    elif event.event == event.Event.SUPPORTER_SUSPENSION_END:
         resume_supporter_memberships(event.person)
 
-    elif event.event == event.MEMBERSHIP_BEGIN:
+    elif event.event == event.Event.MEMBERSHIP_BEGIN:
         end_supporter_memberships(event.person, event.date - relativedelta(days=1))
         begin_member_memberships(event.person, event.date)
 
-    elif event.event in [event.MEMBERSHIP_END, event.MEMBERSHIP_EXPULSED]:
+    elif event.event in [event.Event.MEMBERSHIP_END, event.Event.MEMBERSHIP_EXPULSED]:
         end_member_memberships(event.person, event.date - relativedelta(days=1))
         end_guest_memberships(event.person, event.date - relativedelta(days=1))
 
-    elif event.event in [event.SUSPENSION_BEGIN, event.SUSPENSION_PAYMENT]:
+    elif event.event in [event.Event.SUSPENSION_BEGIN, event.Event.SUSPENSION_PAYMENT]:
         suspend_member_memberships(event.person)
         suspend_guest_memberships(event.person)
 
-    elif event.event in [event.SUSPENSION_END, event.SUSPENSION_PAYMENT_END]:
+    elif event.event in [
+        event.Event.SUSPENSION_END,
+        event.Event.SUSPENSION_PAYMENT_END,
+    ]:
         if event.person.status == event.person.Status.MEMBER:
             resume_member_memberships(event.person)
             resume_guest_memberships(event.person)
 
-    elif event.event == event.GUEST_MEMBERSHIP_BEGIN:
+    elif event.event == event.Event.GUEST_MEMBERSHIP_BEGIN:
         begin_guest_membership(event.person, event.date)
 
-    elif event.event == event.GUEST_MEMBERSHIP_END:
+    elif event.event == event.Event.GUEST_MEMBERSHIP_END:
         end_guest_memberships(event.person, event.date - relativedelta(days=1))
 
-    elif event.event == event.DEATH:
+    elif event.event == event.Event.DEATH:
         end_all_memberships(event.person, event.date - relativedelta(days=1))
 
 

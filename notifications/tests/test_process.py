@@ -242,7 +242,9 @@ def test_send_person_event_notifications__missing_template(
     person_factory, teams_set, person_event_factory, mailoutbox, caplog
 ):
     person = person_factory(home_team=teams_set["ks_a"])
-    event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    event = person_event_factory(
+        person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN
+    )
     send_person_event_notifications(event)
     assert not Notification.objects.exists()
     assert len(mailoutbox) == 0
@@ -259,7 +261,9 @@ def test_send_person_event_notifications__membership_begin(
     snapshot,
 ):
     person = person_factory(home_team=teams_set["ks_a"])
-    event = person_event_factory(person=person, event=PersonEvent.MEMBERSHIP_BEGIN)
+    event = person_event_factory(
+        person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN
+    )
     send_person_event_notifications(event)
     assert_email(person, membership_begin_email_template, mailoutbox, snapshot)
 
@@ -273,7 +277,7 @@ def test_send_person_event_notifications__supporter_begin(
     snapshot,
 ):
     person = person_factory(home_team=teams_set["ks_a"])
-    event = person_event_factory(person=person, event=PersonEvent.SUPPORTER_BEGIN)
+    event = person_event_factory(person=person, event=PersonEvent.Event.SUPPORTER_BEGIN)
     send_person_event_notifications(event)
     assert_email(person, supporter_begin_email_template, mailoutbox, snapshot)
 
@@ -299,7 +303,7 @@ def test_send_person_event_notifications__suspension_payment(
     person.next_payment = date(2021, 5, 9)
     person.save()
     event = person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUSPENSION_PAYMENT
     )
 
     send_person_event_notifications(event)
@@ -321,7 +325,9 @@ def test_send_person_event_notifications__suspension_payment_end(
     person.next_payment = date(2021, 4, 20)
     person.save()
     event = person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_PAYMENT_END
+        person=person,
+        date=next(date_gen),
+        event=PersonEvent.Event.SUSPENSION_PAYMENT_END,
     )
 
     send_person_event_notifications(event)
@@ -350,7 +356,7 @@ def test_send_person_event_notifications__payment_notification(
     person.next_payment = date(2021, 12, 7)
     person.save()
     event = person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_NOTIFICATION
+        person=person, date=next(date_gen), event=PersonEvent.Event.PAYMENT_NOTIFICATION
     )
 
     send_person_event_notifications(event)
@@ -379,7 +385,7 @@ def test_send_person_event_notifications__payment_reminder(
     person.next_payment = date(2020, 8, 1)
     person.save()
     event = person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.PAYMENT_REMINDER
+        person=person, date=next(date_gen), event=PersonEvent.Event.PAYMENT_REMINDER
     )
 
     send_person_event_notifications(event)

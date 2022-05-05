@@ -137,7 +137,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     person.guest_team = guest_team
                     person.save()
                     PersonEvent.objects.create(
-                        event=PersonEvent.GUEST_MEMBERSHIP_BEGIN,
+                        event=PersonEvent.Event.GUEST_MEMBERSHIP_BEGIN,
                         person=person,
                         date=form.cleaned_data["started_at"],
                         note=form.cleaned_data["note"],

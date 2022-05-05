@@ -301,12 +301,12 @@ def test_permanent_address_in_line(
     "status, event, expected",
     [
         # NOTE: jen pár namátkových příkladů, je tam moc kombinací
-        (Person.Status.PERSON, PersonEvent.SUPPORTER_APPLIED, True),
-        (Person.Status.PERSON, PersonEvent.MEMBERSHIP_APPLIED, True),
-        (Person.Status.PERSON, PersonEvent.PAYMENT_NOTIFICATION, False),
-        (Person.Status.MEMBER, PersonEvent.PAYMENT_PAIRED, True),
-        (Person.Status.MEMBER, PersonEvent.SUSPENSION_END, False),
-        (Person.Status.DEAD, PersonEvent.MEMBERSHIP_APPLIED, False),
+        (Person.Status.PERSON, PersonEvent.Event.SUPPORTER_APPLIED, True),
+        (Person.Status.PERSON, PersonEvent.Event.MEMBERSHIP_APPLIED, True),
+        (Person.Status.PERSON, PersonEvent.Event.PAYMENT_NOTIFICATION, False),
+        (Person.Status.MEMBER, PersonEvent.Event.PAYMENT_PAIRED, True),
+        (Person.Status.MEMBER, PersonEvent.Event.SUSPENSION_END, False),
+        (Person.Status.DEAD, PersonEvent.Event.MEMBERSHIP_APPLIED, False),
     ],
 )
 def test_can_event_happen(person_factory, status, event, expected):
@@ -317,22 +317,22 @@ def test_can_event_happen(person_factory, status, event, expected):
 @pytest.mark.parametrize(
     "is_membership_banned, is_supporter_banned, event, expected",
     [
-        (False, False, PersonEvent.SUPPORTER_BAN, True),
-        (False, True, PersonEvent.SUPPORTER_BAN, False),
-        (True, False, PersonEvent.SUPPORTER_BAN, True),
-        (True, True, PersonEvent.SUPPORTER_BAN, False),
-        (False, False, PersonEvent.MEMBERSHIP_BAN, True),
-        (False, True, PersonEvent.MEMBERSHIP_BAN, True),
-        (True, False, PersonEvent.MEMBERSHIP_BAN, False),
-        (True, True, PersonEvent.MEMBERSHIP_BAN, False),
-        (False, False, PersonEvent.SUPPORTER_BAN_END, False),
-        (False, True, PersonEvent.SUPPORTER_BAN_END, True),
-        (True, False, PersonEvent.SUPPORTER_BAN_END, False),
-        (True, True, PersonEvent.SUPPORTER_BAN_END, True),
-        (False, False, PersonEvent.MEMBERSHIP_BAN_END, False),
-        (False, True, PersonEvent.MEMBERSHIP_BAN_END, False),
-        (True, False, PersonEvent.MEMBERSHIP_BAN_END, True),
-        (True, True, PersonEvent.MEMBERSHIP_BAN_END, True),
+        (False, False, PersonEvent.Event.SUPPORTER_BAN, True),
+        (False, True, PersonEvent.Event.SUPPORTER_BAN, False),
+        (True, False, PersonEvent.Event.SUPPORTER_BAN, True),
+        (True, True, PersonEvent.Event.SUPPORTER_BAN, False),
+        (False, False, PersonEvent.Event.MEMBERSHIP_BAN, True),
+        (False, True, PersonEvent.Event.MEMBERSHIP_BAN, True),
+        (True, False, PersonEvent.Event.MEMBERSHIP_BAN, False),
+        (True, True, PersonEvent.Event.MEMBERSHIP_BAN, False),
+        (False, False, PersonEvent.Event.SUPPORTER_BAN_END, False),
+        (False, True, PersonEvent.Event.SUPPORTER_BAN_END, True),
+        (True, False, PersonEvent.Event.SUPPORTER_BAN_END, False),
+        (True, True, PersonEvent.Event.SUPPORTER_BAN_END, True),
+        (False, False, PersonEvent.Event.MEMBERSHIP_BAN_END, False),
+        (False, True, PersonEvent.Event.MEMBERSHIP_BAN_END, False),
+        (True, False, PersonEvent.Event.MEMBERSHIP_BAN_END, True),
+        (True, True, PersonEvent.Event.MEMBERSHIP_BAN_END, True),
     ],
 )
 def test_can_event_happen__ban(
@@ -347,14 +347,14 @@ def test_can_event_happen__ban(
 
 def test_can_event_happen__guest_membership_end__not_guest_member(person_factory):
     person = person_factory(status=Person.Status.MEMBER)
-    assert person.can_event_happen(PersonEvent.GUEST_MEMBERSHIP_END) is False
+    assert person.can_event_happen(PersonEvent.Event.GUEST_MEMBERSHIP_END) is False
 
 
 def test_can_event_happen__guest_membership_end__is_guest_member(
     person_factory, guest_team
 ):
     person = person_factory(status=Person.Status.MEMBER, guest_team=guest_team)
-    assert person.can_event_happen(PersonEvent.GUEST_MEMBERSHIP_END) is True
+    assert person.can_event_happen(PersonEvent.Event.GUEST_MEMBERSHIP_END) is True
 
 
 def test_username_clean(person):
@@ -593,7 +593,7 @@ def test_is_suspended_by_payment__suspended_by_other_reason(
 ):
     create_member(person, person_event_factory, date_gen)
     person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUSPENSION_BEGIN
     )
     assert person.is_suspended_by_payment is False
 
@@ -603,7 +603,7 @@ def test_is_suspended_by_payment__multiple_suspensions(
 ):
     create_suspended_member_by_payment(person, person_event_factory, date_gen)
     person_event_factory(
-        person=person, date=next(date_gen), event=PersonEvent.SUSPENSION_BEGIN
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUSPENSION_BEGIN
     )
     assert person.is_suspended_by_payment is True
 

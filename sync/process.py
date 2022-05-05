@@ -240,7 +240,7 @@ def import_person(keydb, keyapi, forum, ldapdb, keycloak_id):
 
     PersonEvent.objects.create(
         person=person,
-        event=PersonEvent.REGISTRATION,
+        event=PersonEvent.Event.REGISTRATION,
         date=date_registered,
         note=note_registered,
         is_auto=False,

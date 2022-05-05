@@ -51,7 +51,7 @@ def test_people_to_be_notified__already_notified(
     p1 = person_factory(next_payment=date(2020, 6, 15))
     create_member(p1, person_event_factory, date_gen)
     person_event_factory(
-        person=p1, date=date(2020, 6, 5), event=PersonEvent.PAYMENT_NOTIFICATION
+        person=p1, date=date(2020, 6, 5), event=PersonEvent.Event.PAYMENT_NOTIFICATION
     )
     p2 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 6, 15))
     assert set(people_to_be_notified()) == {p2}
@@ -83,7 +83,7 @@ def test_people_to_be_reminded__already_notified(
     p1 = person_factory(next_payment=date(2020, 7, 1))
     create_member(p1, person_event_factory, date_gen)
     person_event_factory(
-        person=p1, date=date(2020, 7, 8), event=PersonEvent.PAYMENT_REMINDER
+        person=p1, date=date(2020, 7, 8), event=PersonEvent.Event.PAYMENT_REMINDER
     )
     p2 = person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 7, 1))
     assert set(people_to_be_reminded()) == {p2}
@@ -100,7 +100,7 @@ def test_process_payment_notification(
 
     assert PersonEvent.objects.filter(
         person=person,
-        event=PersonEvent.PAYMENT_NOTIFICATION,
+        event=PersonEvent.Event.PAYMENT_NOTIFICATION,
         date=date(2020, 8, 1),
         is_auto=True,
     ).exists()
@@ -117,7 +117,7 @@ def test_process_payment_reminder(
 
     assert PersonEvent.objects.filter(
         person=person,
-        event=PersonEvent.PAYMENT_REMINDER,
+        event=PersonEvent.Event.PAYMENT_REMINDER,
         date=date(2020, 8, 7),
         is_auto=True,
     ).exists()
@@ -150,10 +150,12 @@ def test_people_with_overdue_payment__annotated_with_dates(
     person.next_payment = date(2020, 1, 20)
     person.save()
     person_event_factory(
-        person=person, event=PersonEvent.PAYMENT_NOTIFICATION, date=date(2020, 1, 4)
+        person=person,
+        event=PersonEvent.Event.PAYMENT_NOTIFICATION,
+        date=date(2020, 1, 4),
     )
     person_event_factory(
-        person=person, event=PersonEvent.PAYMENT_REMINDER, date=date(2020, 1, 27)
+        person=person, event=PersonEvent.Event.PAYMENT_REMINDER, date=date(2020, 1, 27)
     )
     result = people_with_overdue_payment()
     assert set(result) == {person}
@@ -200,7 +202,7 @@ def test_process_suspension(teams_set, person_factory, person_event_factory, dat
 
     assert PersonEvent.objects.filter(
         person=person,
-        event=PersonEvent.SUSPENSION_PAYMENT,
+        event=PersonEvent.Event.SUSPENSION_PAYMENT,
         date=date(2020, 8, 20),
         is_auto=True,
     ).exists()

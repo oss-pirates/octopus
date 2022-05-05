@@ -84,17 +84,17 @@ def send_person_event_notifications(event):
     Pošle notifikace na základě PersonEvent.
     """
     try:
-        if event.event == event.SUPPORTER_BEGIN:
+        if event.event == event.Event.SUPPORTER_BEGIN:
             send_supporter_begin_email(event.person)
-        elif event.event == event.MEMBERSHIP_BEGIN:
+        elif event.event == event.Event.MEMBERSHIP_BEGIN:
             send_membership_begin_email(event.person)
-        elif event.event == event.SUSPENSION_PAYMENT:
+        elif event.event == event.Event.SUSPENSION_PAYMENT:
             send_suspension_payment_email(event.person)
-        elif event.event == event.SUSPENSION_PAYMENT_END:
+        elif event.event == event.Event.SUSPENSION_PAYMENT_END:
             send_suspension_payment_end_email(event.person)
-        elif event.event == event.PAYMENT_NOTIFICATION:
+        elif event.event == event.Event.PAYMENT_NOTIFICATION:
             send_payment_notification_email(event.person)
-        elif event.event == event.PAYMENT_REMINDER:
+        elif event.event == event.Event.PAYMENT_REMINDER:
             send_payment_reminder_email(event.person)
     except EmailTemplate.DoesNotExist:
         logger.error("Missing email template.", exc_info=True)

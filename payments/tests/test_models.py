@@ -66,7 +66,7 @@ def test_payment__pair_with_person__first_payment(person_factory, payment_factor
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_RECEIVED,
+        event=PersonEvent.Event.PAYMENT_RECEIVED,
         person=person,
         date=payment.date,
         set_by=None,
@@ -77,7 +77,7 @@ def test_payment__pair_with_person__first_payment(person_factory, payment_factor
     assert person.last_payment == date(1999, 3, 7)
     assert person.next_payment == date(2000, 3, 7)
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_PAIRED,
+        event=PersonEvent.Event.PAYMENT_PAIRED,
         person=person,
         date=date.today(),
         set_by=None,
@@ -97,7 +97,7 @@ def test_payment__pair_with_person__in_time_payment(person_factory, payment_fact
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_RECEIVED,
+        event=PersonEvent.Event.PAYMENT_RECEIVED,
         person=person,
         date=date(2000, 2, 5),
         set_by=None,
@@ -108,7 +108,7 @@ def test_payment__pair_with_person__in_time_payment(person_factory, payment_fact
     assert person.last_payment == date(2000, 2, 5)
     assert person.next_payment == date(2001, 2, 10)
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_PAIRED,
+        event=PersonEvent.Event.PAYMENT_PAIRED,
         person=person,
         date=date.today(),
         set_by=None,
@@ -128,7 +128,7 @@ def test_payment__pair_with_person__late_payment(person_factory, payment_factory
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_RECEIVED,
+        event=PersonEvent.Event.PAYMENT_RECEIVED,
         person=person,
         date=date(2000, 4, 8),
         set_by=None,
@@ -139,7 +139,7 @@ def test_payment__pair_with_person__late_payment(person_factory, payment_factory
     assert person.last_payment == date(2000, 4, 8)
     assert person.next_payment == date(2001, 3, 11)
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_PAIRED,
+        event=PersonEvent.Event.PAYMENT_PAIRED,
         person=person,
         date=date.today(),
         set_by=None,
@@ -159,7 +159,7 @@ def test_payment__pair_with_person__historical_payment(person_factory, payment_f
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_RECEIVED,
+        event=PersonEvent.Event.PAYMENT_RECEIVED,
         person=person,
         date=date(1999, 4, 25),
         set_by=None,
@@ -169,7 +169,9 @@ def test_payment__pair_with_person__historical_payment(person_factory, payment_f
     person.refresh_from_db()
     assert person.last_payment == date(2000, 5, 10)
     assert person.next_payment == date(2001, 6, 1)
-    assert not PersonEvent.objects.filter(event=PersonEvent.PAYMENT_PAIRED).exists()
+    assert not PersonEvent.objects.filter(
+        event=PersonEvent.Event.PAYMENT_PAIRED
+    ).exists()
 
 
 def test_payment__pair_with_person__repeated_payment(person_factory, payment_factory):
@@ -182,11 +184,15 @@ def test_payment__pair_with_person__repeated_payment(person_factory, payment_fac
     assert payment.status == Payment.REPEATED
     assert payment.person == person
     assert payment.is_paired_automatically is False
-    assert not PersonEvent.objects.filter(event=PersonEvent.PAYMENT_RECEIVED).exists()
+    assert not PersonEvent.objects.filter(
+        event=PersonEvent.Event.PAYMENT_RECEIVED
+    ).exists()
     person.refresh_from_db()
     assert person.last_payment == date(2000, 1, 1)
     assert person.next_payment == date(2001, 2, 1)
-    assert not PersonEvent.objects.filter(event=PersonEvent.PAYMENT_PAIRED).exists()
+    assert not PersonEvent.objects.filter(
+        event=PersonEvent.Event.PAYMENT_PAIRED
+    ).exists()
 
 
 def test_payment__pair_with_person__set_auto(person, payment):
@@ -196,7 +202,7 @@ def test_payment__pair_with_person__set_auto(person, payment):
     assert payment.person == person
     assert payment.is_paired_automatically is True
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_RECEIVED,
+        event=PersonEvent.Event.PAYMENT_RECEIVED,
         person=person,
         date=payment.date,
         set_by=None,
@@ -204,7 +210,7 @@ def test_payment__pair_with_person__set_auto(person, payment):
         note=f"ID transakce: {payment.transaction_id}",
     ).exists()
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_PAIRED,
+        event=PersonEvent.Event.PAYMENT_PAIRED,
         person=person,
         date=date.today(),
         set_by=None,
@@ -220,7 +226,7 @@ def test_payment__pair_with_person__set_user(person, payment, user):
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_RECEIVED,
+        event=PersonEvent.Event.PAYMENT_RECEIVED,
         person=person,
         date=payment.date,
         set_by=user,
@@ -228,7 +234,7 @@ def test_payment__pair_with_person__set_user(person, payment, user):
         note=f"ID transakce: {payment.transaction_id}",
     ).exists()
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_PAIRED,
+        event=PersonEvent.Event.PAYMENT_PAIRED,
         person=person,
         date=date.today(),
         set_by=user,
@@ -277,7 +283,7 @@ def test_payment__pair_with_person__payment_suspension_end(
     assert payment.person == person
     assert payment.is_paired_automatically is False
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_RECEIVED,
+        event=PersonEvent.Event.PAYMENT_RECEIVED,
         person=person,
         date=date(2020, 8, 9),
         set_by=None,
@@ -285,7 +291,7 @@ def test_payment__pair_with_person__payment_suspension_end(
         note=f"ID transakce: {payment.transaction_id}",
     ).exists()
     assert PersonEvent.objects.filter(
-        event=PersonEvent.PAYMENT_PAIRED,
+        event=PersonEvent.Event.PAYMENT_PAIRED,
         person=person,
         date=date(2020, 8, 10),
         set_by=None,
@@ -293,7 +299,7 @@ def test_payment__pair_with_person__payment_suspension_end(
         note=f"ID transakce: {payment.transaction_id}",
     ).exists()
     assert PersonEvent.objects.filter(
-        event=PersonEvent.SUSPENSION_PAYMENT_END,
+        event=PersonEvent.Event.SUSPENSION_PAYMENT_END,
         person=person,
         date=date(2020, 8, 10),
     ).exists()

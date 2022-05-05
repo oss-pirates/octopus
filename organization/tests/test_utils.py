@@ -23,7 +23,7 @@ def test_transfer_person(person_factory, teams_set, user):
     assert person.district == teams_set["ms_b"]
     assert PersonEvent.objects.filter(
         person=person,
-        event=PersonEvent.TRANSFER,
+        event=PersonEvent.Event.TRANSFER,
         is_auto=False,
         set_by=user,
         note="KS A – MS A => KS B – MS B",

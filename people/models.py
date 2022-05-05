@@ -469,29 +469,35 @@ class Person(models.Model):
         return self.official_name != self.display_name
 
     def can_event_happen(self, event):
-        if self.is_membership_banned and event == PersonEvent.MEMBERSHIP_BAN:
+        if self.is_membership_banned and event == PersonEvent.Event.MEMBERSHIP_BAN:
             return False
-        if not self.is_membership_banned and event == PersonEvent.MEMBERSHIP_BAN_END:
+        if (
+            not self.is_membership_banned
+            and event == PersonEvent.Event.MEMBERSHIP_BAN_END
+        ):
             return False
-        if self.is_supporter_banned and event == PersonEvent.SUPPORTER_BAN:
+        if self.is_supporter_banned and event == PersonEvent.Event.SUPPORTER_BAN:
             return False
-        if not self.is_supporter_banned and event == PersonEvent.SUPPORTER_BAN_END:
+        if (
+            not self.is_supporter_banned
+            and event == PersonEvent.Event.SUPPORTER_BAN_END
+        ):
             return False
-        if not self.is_guest_member and event == PersonEvent.GUEST_MEMBERSHIP_END:
+        if not self.is_guest_member and event == PersonEvent.Event.GUEST_MEMBERSHIP_END:
             return False
         return self.status in EVENT_RESTRICTIONS[event]
 
     @property
     def can_apply_for_supporter(self):
         return (
-            self.can_event_happen(PersonEvent.SUPPORTER_APPLIED)
+            self.can_event_happen(PersonEvent.Event.SUPPORTER_APPLIED)
             and not self.is_supporter_banned
         )
 
     @property
     def can_apply_for_membership(self):
         return (
-            self.can_event_happen(PersonEvent.MEMBERSHIP_APPLIED)
+            self.can_event_happen(PersonEvent.Event.MEMBERSHIP_APPLIED)
             and not self.is_membership_banned
         )
 
@@ -671,78 +677,46 @@ class PersonEvent(models.Model):
     Záznamy událostí, které obvykle mají vliv na status osoby.
     """
 
-    REGISTRATION = "registration"
-    VERIFICATION_APPLIED = "verification_applied"
-    VERIFICATION_DONE = "verification_done"
-    VERIFICATION_CANCELLED = "verification_cancelled"
-    SUPPORTER_APPLIED = "supporter_applied"
-    SUPPORTER_ACCEPTED = "supporter_accepted"
-    SUPPORTER_BEGIN = "supporter_begin"
-    SUPPORTER_END_UNVERIFIED = "supporter_end_unverified"
-    SUPPORTER_END = "supporter_end"
-    SUPPORTER_BAN = "supporter_ban"
-    SUPPORTER_BAN_END = "supporter_ban_end"
-    SUPPORTER_SUSPENSION_BEGIN = "supporter_suspension_begin"
-    SUPPORTER_SUSPENSION_END = "supporter_suspension_end"
-    MEMBERSHIP_APPLIED = "membership_applied"
-    MEMBERSHIP_ACCEPTED = "membership_accepted"
-    MEMBERSHIP_APPLICATION = "membership_application"
-    MEMBERSHIP_BEGIN = "membership_begin"
-    MEMBERSHIP_END = "membership_end"
-    MEMBERSHIP_EXPULSED = "membership_expulsed"
-    MEMBERSHIP_BAN = "membership_ban"
-    MEMBERSHIP_BAN_END = "membership_ban_end"
-    SUSPENSION_BEGIN = "suspension_begin"
-    SUSPENSION_END = "suspension_end"
-    SUSPENSION_PAYMENT = "suspension_payment"
-    SUSPENSION_PAYMENT_END = "suspension_payment_end"
-    GUEST_MEMBERSHIP_BEGIN = "guest_membership_begin"
-    GUEST_MEMBERSHIP_END = "guest_membership_end"
-    PAYMENT_RECEIVED = "payment_received"
-    PAYMENT_PAIRED = "payment_paired"
-    PAYMENT_NOTIFICATION = "payment_notification"
-    PAYMENT_REMINDER = "payment_reminder"
-    TRANSFER = "transfer"
-    DEATH = "death"
-
-    EVENT_CHOICES = (
-        (REGISTRATION, "registrace"),
-        (VERIFICATION_APPLIED, "ověření - žádost"),
-        (VERIFICATION_DONE, "ověření - provedeno"),
-        (VERIFICATION_CANCELLED, "ověření - storno"),
-        (SUPPORTER_APPLIED, "RegP - žádost"),
-        (SUPPORTER_ACCEPTED, "RegP - přijetí"),
-        (SUPPORTER_BEGIN, "RegP - vznik"),
-        (SUPPORTER_END_UNVERIFIED, "RegP - ukončení neověřen"),
-        (SUPPORTER_END, "RegP - ukončení"),
-        (SUPPORTER_BAN, "RegP - zákaz"),
-        (SUPPORTER_BAN_END, "RegP - konec zákazu"),
-        (SUPPORTER_SUSPENSION_BEGIN, "PozRegP - začátek"),
-        (SUPPORTER_SUSPENSION_END, "PozRegP - konec"),
-        (MEMBERSHIP_APPLIED, "členství - žádost"),
-        (MEMBERSHIP_ACCEPTED, "členství - přijetí"),
-        (MEMBERSHIP_APPLICATION, "členství - přihláška"),
-        (MEMBERSHIP_BEGIN, "členství - vznik"),
-        (MEMBERSHIP_END, "členství - ukončení"),
-        (MEMBERSHIP_EXPULSED, "členství - vyloučení"),
-        (MEMBERSHIP_BAN, "členství - zákaz"),
-        (MEMBERSHIP_BAN_END, "členství - konec zákazu"),
-        (SUSPENSION_BEGIN, "PozČ - začátek"),
-        (SUSPENSION_END, "PozČ - konec"),
-        (SUSPENSION_PAYMENT, "PozČ - platba"),
-        (SUSPENSION_PAYMENT_END, "PozČ - platba konec"),
-        (GUEST_MEMBERSHIP_BEGIN, "hostování - začátek"),
-        (GUEST_MEMBERSHIP_END, "hostování - konec"),
-        (PAYMENT_RECEIVED, "platba - přijata"),
-        (PAYMENT_PAIRED, "platba - spárována"),
-        (PAYMENT_NOTIFICATION, "platba - notifikace"),
-        (PAYMENT_REMINDER, "platba - upomínka"),
-        (TRANSFER, "změna domácího sdružení"),
-        (DEATH, "úmrtí"),
-    )
+    class Event(models.TextChoices):
+        REGISTRATION = "registration", "registrace"
+        VERIFICATION_APPLIED = "verification_applied", "ověření - žádost"
+        VERIFICATION_DONE = "verification_done", "ověření - provedeno"
+        VERIFICATION_CANCELLED = "verification_cancelled", "ověření - storno"
+        SUPPORTER_APPLIED = "supporter_applied", "RegP - žádost"
+        SUPPORTER_ACCEPTED = "supporter_accepted", "RegP - přijetí"
+        SUPPORTER_BEGIN = "supporter_begin", "RegP - vznik"
+        SUPPORTER_END_UNVERIFIED = (
+            "supporter_end_unverified",
+            "RegP - ukončení neověřen",
+        )
+        SUPPORTER_END = "supporter_end", "RegP - ukončení"
+        SUPPORTER_BAN = "supporter_ban", "RegP - zákaz"
+        SUPPORTER_BAN_END = "supporter_ban_end", "RegP - konec zákazu"
+        SUPPORTER_SUSPENSION_BEGIN = "supporter_suspension_begin", "PozRegP - začátek"
+        SUPPORTER_SUSPENSION_END = "supporter_suspension_end", "PozRegP - konec"
+        MEMBERSHIP_APPLIED = "membership_applied", "členství - žádost"
+        MEMBERSHIP_ACCEPTED = "membership_accepted", "členství - přijetí"
+        MEMBERSHIP_APPLICATION = "membership_application", "členství - přihláška"
+        MEMBERSHIP_BEGIN = "membership_begin", "členství - vznik"
+        MEMBERSHIP_END = "membership_end", "členství - ukončení"
+        MEMBERSHIP_EXPULSED = "membership_expulsed", "členství - vyloučení"
+        MEMBERSHIP_BAN = "membership_ban", "členství - zákaz"
+        MEMBERSHIP_BAN_END = "membership_ban_end", "členství - konec zákazu"
+        SUSPENSION_BEGIN = "suspension_begin", "PozČ - začátek"
+        SUSPENSION_END = "suspension_end", "PozČ - konec"
+        SUSPENSION_PAYMENT = "suspension_payment", "PozČ - platba"
+        SUSPENSION_PAYMENT_END = "suspension_payment_end", "PozČ - platba konec"
+        GUEST_MEMBERSHIP_BEGIN = "guest_membership_begin", "hostování - začátek"
+        GUEST_MEMBERSHIP_END = "guest_membership_end", "hostování - konec"
+        PAYMENT_RECEIVED = "payment_received", "platba - přijata"
+        PAYMENT_PAIRED = "payment_paired", "platba - spárována"
+        PAYMENT_NOTIFICATION = "payment_notification", "platba - notifikace"
+        PAYMENT_REMINDER = "payment_reminder", "platba - upomínka"
+        TRANSFER = "transfer", "změna domácího sdružení"
+        DEATH = "death", "úmrtí"
 
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
-    event = models.CharField("událost", max_length=30, choices=EVENT_CHOICES)
+    event = models.CharField("událost", max_length=30, choices=Event.choices)
     date = models.DateField("datum")
     note = models.CharField("poznámka", max_length=255, null=True, blank=True)
     is_auto = models.BooleanField("auto")
@@ -795,11 +769,14 @@ class PersonEvent(models.Model):
             self.person.can_be_contacted = state["can_be_contacted"]
             changed = True
 
-        if self.event == PersonEvent.MEMBERSHIP_BEGIN:
+        if self.event == PersonEvent.Event.MEMBERSHIP_BEGIN:
             self.person.next_payment = self.date + relativedelta(years=1)
             changed = True
 
-        if self.event in [PersonEvent.MEMBERSHIP_END, PersonEvent.MEMBERSHIP_EXPULSED]:
+        if self.event in [
+            PersonEvent.Event.MEMBERSHIP_END,
+            PersonEvent.Event.MEMBERSHIP_EXPULSED,
+        ]:
             self.person.last_payment = None
             self.person.next_payment = None
             changed = True
@@ -816,18 +793,18 @@ class PersonEvent(models.Model):
         """
         Vyhodnotí a vygeneruje automatické události na základě předchozích událostí.
         """
-        if self.event == PersonEvent.SUPPORTER_ACCEPTED:
+        if self.event == PersonEvent.Event.SUPPORTER_ACCEPTED:
             # už je ověřen? tak je to RegP
             if self.person.is_verified:
                 PersonEvent.objects.create(
                     person=self.person,
                     date=self.date,
-                    event=PersonEvent.SUPPORTER_BEGIN,
+                    event=PersonEvent.Event.SUPPORTER_BEGIN,
                     is_auto=True,
                     note=NOTE_SUPPORTER_BEGIN,
                 )
 
-        elif self.event == PersonEvent.VERIFICATION_DONE:
+        elif self.event == PersonEvent.Event.VERIFICATION_DONE:
             # nebyl zrovna ověřen zájemce o RegP?
             if self.person.status == Person.Status.PERSON:
                 events = PersonEvent.get_events_list(self.person)
@@ -836,23 +813,23 @@ class PersonEvent(models.Model):
                     PersonEvent.objects.create(
                         person=self.person,
                         date=self.date,
-                        event=PersonEvent.SUPPORTER_BEGIN,
+                        event=PersonEvent.Event.SUPPORTER_BEGIN,
                         is_auto=True,
                         note=NOTE_SUPPORTER_BEGIN,
                     )
 
-        elif self.event == PersonEvent.VERIFICATION_CANCELLED:
+        elif self.event == PersonEvent.Event.VERIFICATION_CANCELLED:
             # ověření je podmínka RegP
             if self.person.status == Person.Status.SUPPORTER:
                 PersonEvent.objects.create(
                     person=self.person,
                     date=self.date,
-                    event=PersonEvent.SUPPORTER_END_UNVERIFIED,
+                    event=PersonEvent.Event.SUPPORTER_END_UNVERIFIED,
                     is_auto=True,
                     note=NOTE_SUPPORTER_END_UNVERIFIED,
                 )
 
-        elif self.event == PersonEvent.PAYMENT_PAIRED:
+        elif self.event == PersonEvent.Event.PAYMENT_PAIRED:
             events = PersonEvent.get_events_list(self.person)
             state = PersonEvent.determine_state(events)
 
@@ -862,7 +839,7 @@ class PersonEvent(models.Model):
                     PersonEvent.objects.create(
                         person=self.person,
                         date=self.date,
-                        event=PersonEvent.SUSPENSION_PAYMENT_END,
+                        event=PersonEvent.Event.SUSPENSION_PAYMENT_END,
                         is_auto=True,
                         note=NOTE_SUSPENSION_PAYMENT_END,
                     )
@@ -876,47 +853,47 @@ class PersonEvent(models.Model):
                     PersonEvent.objects.create(
                         person=self.person,
                         date=self.date,
-                        event=PersonEvent.MEMBERSHIP_BEGIN,
+                        event=PersonEvent.Event.MEMBERSHIP_BEGIN,
                         is_auto=True,
                         note=NOTE_MEMBERSHIP_BEGIN,
                     )
 
-        elif self.event == PersonEvent.MEMBERSHIP_ACCEPTED:
+        elif self.event == PersonEvent.Event.MEMBERSHIP_ACCEPTED:
             events = PersonEvent.get_events_list(self.person)
             state = PersonEvent.determine_state(events)
             if state["valid_membership_application"] and state["valid_payment"]:
                 PersonEvent.objects.create(
                     person=self.person,
                     date=self.date,
-                    event=PersonEvent.MEMBERSHIP_BEGIN,
+                    event=PersonEvent.Event.MEMBERSHIP_BEGIN,
                     is_auto=True,
                     note=NOTE_MEMBERSHIP_BEGIN,
                 )
 
-        elif self.event == PersonEvent.MEMBERSHIP_APPLICATION:
+        elif self.event == PersonEvent.Event.MEMBERSHIP_APPLICATION:
             events = PersonEvent.get_events_list(self.person)
             state = PersonEvent.determine_state(events)
             if state["valid_membership_acceptation"] and state["valid_payment"]:
                 PersonEvent.objects.create(
                     person=self.person,
                     date=self.date,
-                    event=PersonEvent.MEMBERSHIP_BEGIN,
+                    event=PersonEvent.Event.MEMBERSHIP_BEGIN,
                     is_auto=True,
                     note=NOTE_MEMBERSHIP_BEGIN,
                 )
 
-        elif self.event == PersonEvent.MEMBERSHIP_EXPULSED:
+        elif self.event == PersonEvent.Event.MEMBERSHIP_EXPULSED:
             PersonEvent.objects.create(
                 person=self.person,
                 date=self.date,
-                event=PersonEvent.SUPPORTER_BAN,
+                event=PersonEvent.Event.SUPPORTER_BAN,
                 is_auto=True,
                 note=NOTE_MEMBERSHIP_EXPULSED,
             )
             PersonEvent.objects.create(
                 person=self.person,
                 date=self.date,
-                event=PersonEvent.MEMBERSHIP_BAN,
+                event=PersonEvent.Event.MEMBERSHIP_BAN,
                 is_auto=True,
                 note=NOTE_MEMBERSHIP_EXPULSED,
             )
@@ -930,7 +907,7 @@ class PersonEvent(models.Model):
             )
 
         if (
-            self.event == PersonEvent.GUEST_MEMBERSHIP_BEGIN
+            self.event == PersonEvent.Event.GUEST_MEMBERSHIP_BEGIN
             and not self.person.guest_team
         ):
             raise ValueError(
@@ -978,106 +955,106 @@ class PersonEvent(models.Model):
         }
 
         for event in events:
-            if event == PersonEvent.VERIFICATION_DONE:
+            if event == PersonEvent.Event.VERIFICATION_DONE:
                 state["is_verified"] = True
 
-            elif event == PersonEvent.VERIFICATION_CANCELLED:
+            elif event == PersonEvent.Event.VERIFICATION_CANCELLED:
                 state["is_verified"] = False
 
-            elif event == PersonEvent.MEMBERSHIP_ACCEPTED:
+            elif event == PersonEvent.Event.MEMBERSHIP_ACCEPTED:
                 state["valid_membership_acceptation"] = True
 
-            elif event == PersonEvent.MEMBERSHIP_APPLICATION:
+            elif event == PersonEvent.Event.MEMBERSHIP_APPLICATION:
                 state["valid_membership_application"] = True
 
-            elif event == PersonEvent.MEMBERSHIP_BEGIN:
+            elif event == PersonEvent.Event.MEMBERSHIP_BEGIN:
                 state["status"] = Person.Status.MEMBER
 
-            elif event == PersonEvent.MEMBERSHIP_END:
+            elif event == PersonEvent.Event.MEMBERSHIP_END:
                 state["status"] = Person.Status.PERSON
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False
                 state["is_guest_member"] = False
 
-            elif event == PersonEvent.MEMBERSHIP_EXPULSED:
+            elif event == PersonEvent.Event.MEMBERSHIP_EXPULSED:
                 state["status"] = Person.Status.PERSON
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
                 state["valid_payment"] = False
                 state["is_guest_member"] = False
 
-            elif event == PersonEvent.MEMBERSHIP_BAN:
+            elif event == PersonEvent.Event.MEMBERSHIP_BAN:
                 state["is_membership_banned"] = True
                 state["valid_membership_acceptation"] = False
                 state["valid_membership_application"] = False
 
-            elif event == PersonEvent.MEMBERSHIP_BAN_END:
+            elif event == PersonEvent.Event.MEMBERSHIP_BAN_END:
                 state["is_membership_banned"] = False
 
-            elif event == PersonEvent.SUPPORTER_ACCEPTED:
+            elif event == PersonEvent.Event.SUPPORTER_ACCEPTED:
                 state["valid_supporter_acceptation"] = True
 
-            elif event == PersonEvent.SUPPORTER_BEGIN:
+            elif event == PersonEvent.Event.SUPPORTER_BEGIN:
                 state["status"] = Person.Status.SUPPORTER
                 state["is_former_supporter"] = True
 
-            elif event == PersonEvent.SUPPORTER_END_UNVERIFIED:
+            elif event == PersonEvent.Event.SUPPORTER_END_UNVERIFIED:
                 state["status"] = Person.Status.PERSON
                 state["is_former_supporter"] = False
 
-            elif event == PersonEvent.SUPPORTER_END:
+            elif event == PersonEvent.Event.SUPPORTER_END:
                 state["status"] = Person.Status.PERSON
                 state["valid_supporter_acceptation"] = False
                 state["is_former_supporter"] = False
 
-            elif event == PersonEvent.SUPPORTER_BAN:
+            elif event == PersonEvent.Event.SUPPORTER_BAN:
                 state["is_supporter_banned"] = True
                 state["valid_supporter_acceptation"] = False
 
-            elif event == PersonEvent.SUPPORTER_BAN_END:
+            elif event == PersonEvent.Event.SUPPORTER_BAN_END:
                 state["is_supporter_banned"] = False
 
-            elif event == PersonEvent.SUPPORTER_BAN:
+            elif event == PersonEvent.Event.SUPPORTER_BAN:
                 state["is_supporter_banned"] = True
                 state["valid_supporter_acceptation"] = False
 
-            elif event == PersonEvent.SUSPENSION_BEGIN:
+            elif event == PersonEvent.Event.SUSPENSION_BEGIN:
                 state["status"] = Person.Status.SUSPENDED_MEMBER
                 state["active_suspension_other"] = True
 
-            elif event == PersonEvent.SUSPENSION_PAYMENT:
+            elif event == PersonEvent.Event.SUSPENSION_PAYMENT:
                 state["status"] = Person.Status.SUSPENDED_MEMBER
                 state["active_suspension_payment"] = True
 
-            elif event == PersonEvent.SUSPENSION_END:
+            elif event == PersonEvent.Event.SUSPENSION_END:
                 state["active_suspension_other"] = False
                 if not state["active_suspension_payment"]:
                     state["status"] = Person.Status.MEMBER
 
-            elif event == PersonEvent.SUSPENSION_PAYMENT_END:
+            elif event == PersonEvent.Event.SUSPENSION_PAYMENT_END:
                 state["active_suspension_payment"] = False
                 if not state["active_suspension_other"]:
                     state["status"] = Person.Status.MEMBER
 
-            elif event == PersonEvent.SUPPORTER_SUSPENSION_BEGIN:
+            elif event == PersonEvent.Event.SUPPORTER_SUSPENSION_BEGIN:
                 state["status"] = Person.Status.SUSPENDED_SUPPORTER
 
-            elif event == PersonEvent.SUPPORTER_SUSPENSION_END:
+            elif event == PersonEvent.Event.SUPPORTER_SUSPENSION_END:
                 state["status"] = Person.Status.SUPPORTER
 
-            elif event == PersonEvent.DEATH:
+            elif event == PersonEvent.Event.DEATH:
                 state["status"] = Person.Status.DEAD
                 state["can_be_contacted"] = False
                 state["is_guest_member"] = False
 
-            elif event == PersonEvent.PAYMENT_PAIRED:
+            elif event == PersonEvent.Event.PAYMENT_PAIRED:
                 state["valid_payment"] = True
 
-            elif event == PersonEvent.GUEST_MEMBERSHIP_BEGIN:
+            elif event == PersonEvent.Event.GUEST_MEMBERSHIP_BEGIN:
                 state["is_guest_member"] = True
 
-            elif event == PersonEvent.GUEST_MEMBERSHIP_END:
+            elif event == PersonEvent.Event.GUEST_MEMBERSHIP_END:
                 state["is_guest_member"] = False
 
         return state
@@ -1111,63 +1088,75 @@ _any_but_dead_statuses = {
 # tohle je důležité, tak na to nesahej pokud nemáš vážný důvod (např. se změnily
 # předpisy a něco má fungovat fundamentálně jinak)
 EVENT_RESTRICTIONS = {
-    PersonEvent.REGISTRATION: {Person.Status.PERSON},
-    PersonEvent.VERIFICATION_APPLIED: _any_but_dead_statuses,
-    PersonEvent.VERIFICATION_DONE: _any_but_dead_statuses,
-    PersonEvent.VERIFICATION_CANCELLED: _any_but_dead_statuses,
-    PersonEvent.SUPPORTER_APPLIED: {Person.Status.PERSON},
-    PersonEvent.SUPPORTER_ACCEPTED: {Person.Status.PERSON},
-    PersonEvent.SUPPORTER_BEGIN: {Person.Status.PERSON},
-    PersonEvent.SUPPORTER_END_UNVERIFIED: {
+    PersonEvent.Event.REGISTRATION: {Person.Status.PERSON},
+    PersonEvent.Event.VERIFICATION_APPLIED: _any_but_dead_statuses,
+    PersonEvent.Event.VERIFICATION_DONE: _any_but_dead_statuses,
+    PersonEvent.Event.VERIFICATION_CANCELLED: _any_but_dead_statuses,
+    PersonEvent.Event.SUPPORTER_APPLIED: {Person.Status.PERSON},
+    PersonEvent.Event.SUPPORTER_ACCEPTED: {Person.Status.PERSON},
+    PersonEvent.Event.SUPPORTER_BEGIN: {Person.Status.PERSON},
+    PersonEvent.Event.SUPPORTER_END_UNVERIFIED: {
         Person.Status.SUPPORTER,
         Person.Status.SUSPENDED_SUPPORTER,
     },
-    PersonEvent.SUPPORTER_END: {
+    PersonEvent.Event.SUPPORTER_END: {
         Person.Status.SUPPORTER,
         Person.Status.SUSPENDED_SUPPORTER,
     },
-    PersonEvent.SUPPORTER_BAN: _any_but_dead_statuses,
-    PersonEvent.SUPPORTER_BAN_END: _any_but_dead_statuses,
-    PersonEvent.SUPPORTER_SUSPENSION_BEGIN: {Person.Status.SUPPORTER},
-    PersonEvent.SUPPORTER_SUSPENSION_END: {Person.Status.SUSPENDED_SUPPORTER},
-    PersonEvent.MEMBERSHIP_APPLIED: {Person.Status.PERSON, Person.Status.SUPPORTER},
-    PersonEvent.MEMBERSHIP_ACCEPTED: {Person.Status.PERSON, Person.Status.SUPPORTER},
-    PersonEvent.MEMBERSHIP_APPLICATION: {Person.Status.PERSON, Person.Status.SUPPORTER},
-    PersonEvent.MEMBERSHIP_BEGIN: {Person.Status.PERSON, Person.Status.SUPPORTER},
-    PersonEvent.MEMBERSHIP_END: {Person.Status.MEMBER, Person.Status.SUSPENDED_MEMBER},
-    PersonEvent.MEMBERSHIP_EXPULSED: _any_but_dead_statuses,
-    PersonEvent.MEMBERSHIP_BAN: _any_but_dead_statuses,
-    PersonEvent.MEMBERSHIP_BAN_END: _any_but_dead_statuses,
-    PersonEvent.SUSPENSION_BEGIN: {
+    PersonEvent.Event.SUPPORTER_BAN: _any_but_dead_statuses,
+    PersonEvent.Event.SUPPORTER_BAN_END: _any_but_dead_statuses,
+    PersonEvent.Event.SUPPORTER_SUSPENSION_BEGIN: {Person.Status.SUPPORTER},
+    PersonEvent.Event.SUPPORTER_SUSPENSION_END: {Person.Status.SUSPENDED_SUPPORTER},
+    PersonEvent.Event.MEMBERSHIP_APPLIED: {
+        Person.Status.PERSON,
+        Person.Status.SUPPORTER,
+    },
+    PersonEvent.Event.MEMBERSHIP_ACCEPTED: {
+        Person.Status.PERSON,
+        Person.Status.SUPPORTER,
+    },
+    PersonEvent.Event.MEMBERSHIP_APPLICATION: {
+        Person.Status.PERSON,
+        Person.Status.SUPPORTER,
+    },
+    PersonEvent.Event.MEMBERSHIP_BEGIN: {Person.Status.PERSON, Person.Status.SUPPORTER},
+    PersonEvent.Event.MEMBERSHIP_END: {
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,
     },
-    PersonEvent.SUSPENSION_END: {Person.Status.SUSPENDED_MEMBER},
-    PersonEvent.SUSPENSION_PAYMENT: {
+    PersonEvent.Event.MEMBERSHIP_EXPULSED: _any_but_dead_statuses,
+    PersonEvent.Event.MEMBERSHIP_BAN: _any_but_dead_statuses,
+    PersonEvent.Event.MEMBERSHIP_BAN_END: _any_but_dead_statuses,
+    PersonEvent.Event.SUSPENSION_BEGIN: {
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,
     },
-    PersonEvent.SUSPENSION_PAYMENT_END: {Person.Status.SUSPENDED_MEMBER},
-    PersonEvent.GUEST_MEMBERSHIP_BEGIN: {
+    PersonEvent.Event.SUSPENSION_END: {Person.Status.SUSPENDED_MEMBER},
+    PersonEvent.Event.SUSPENSION_PAYMENT: {
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,
     },
-    PersonEvent.GUEST_MEMBERSHIP_END: {
+    PersonEvent.Event.SUSPENSION_PAYMENT_END: {Person.Status.SUSPENDED_MEMBER},
+    PersonEvent.Event.GUEST_MEMBERSHIP_BEGIN: {
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,
     },
-    PersonEvent.PAYMENT_RECEIVED: _any_status,
-    PersonEvent.PAYMENT_PAIRED: _any_but_dead_statuses,
-    PersonEvent.PAYMENT_NOTIFICATION: {
+    PersonEvent.Event.GUEST_MEMBERSHIP_END: {
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,
     },
-    PersonEvent.PAYMENT_REMINDER: {
+    PersonEvent.Event.PAYMENT_RECEIVED: _any_status,
+    PersonEvent.Event.PAYMENT_PAIRED: _any_but_dead_statuses,
+    PersonEvent.Event.PAYMENT_NOTIFICATION: {
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,
     },
-    PersonEvent.TRANSFER: _any_but_dead_statuses,
-    PersonEvent.DEATH: _any_but_dead_statuses,
+    PersonEvent.Event.PAYMENT_REMINDER: {
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+    },
+    PersonEvent.Event.TRANSFER: _any_but_dead_statuses,
+    PersonEvent.Event.DEATH: _any_but_dead_statuses,
 }
 
 
