@@ -468,10 +468,11 @@ for conf in TYPE_CONFIGS.values():
 ###############################################################################
 # Konfigurace Skupin
 
-# typ skupiny
-AUTO = "auto"
-SEMIAUTO = "semiauto"
-MANUAL = "manual"
+# správa skupiny
+class Management(TextChoices):
+    AUTO = "auto", "automatická"
+    SEMIAUTO = "semiauto", "kombinovaná"
+    MANUAL = "manual", "manuální"
 
 
 @dataclass(frozen=True)
@@ -548,7 +549,7 @@ _auto_group_configs = (
         key="cf_clenove",
         team_type=CF,
         shortcut_part="clenove",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=CF, role=Role.MEMBER, is_suspended=False),
         },
@@ -559,7 +560,7 @@ _auto_group_configs = (
         team_type=CF,
         name_format="Pozastavené členství",
         shortcut_part="pozastaveni",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=CF, role=Role.MEMBER, is_suspended=True),
         },
@@ -569,7 +570,7 @@ _auto_group_configs = (
         key="regp_regp",
         team_type=REGP,
         shortcut_part="",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=REGP, role=Role.MEMBER, is_suspended=False),
         },
@@ -580,7 +581,7 @@ _auto_group_configs = (
         team_type=CEN,
         name_format="Členové strany a registrovaní příznivci",
         shortcut_part="clenove-regp",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=CF, role=Role.MEMBER, is_suspended=False),
             MembershipCondition(type=REGP, role=Role.MEMBER, is_suspended=False),
@@ -591,7 +592,7 @@ _auto_group_configs = (
         team_type=PARTY,
         name_format="Předsedové KS",
         shortcut_part="predsedove-ks",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PKS, role=Role.HEAD),
         },
@@ -601,7 +602,7 @@ _auto_group_configs = (
         team_type=PARTY,
         name_format="Předsedové MS",
         shortcut_part="predsedove-ms",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PMS, role=Role.HEAD),
         },
@@ -611,7 +612,7 @@ _auto_group_configs = (
         team_type=PARTY,
         name_format="Členové PKS",
         shortcut_part="clenove-pks",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PKS, role=Role.HEAD),
             MembershipCondition(type=PKS, role=Role.DEPUTY_1),
@@ -625,7 +626,7 @@ _auto_group_configs = (
         team_type=PARTY,
         name_format="Členové PMS",
         shortcut_part="clenove-pms",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PMS, role=Role.HEAD),
             MembershipCondition(type=PMS, role=Role.DEPUTY_1),
@@ -639,7 +640,7 @@ _auto_group_configs = (
         team_type=PARTY,
         name_format="Členové POS",
         shortcut_part="clenove-pos",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PKS, role=Role.HEAD),
             MembershipCondition(type=PKS, role=Role.DEPUTY_1),
@@ -660,7 +661,7 @@ _auto_group_configs = (
         key="kf_clenove",
         team_type=KF,
         shortcut_part="clenove",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
             MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
@@ -672,7 +673,7 @@ _auto_group_configs = (
         team_type=KF,
         name_format="{team_name} hostující",
         shortcut_part="hostujici",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
@@ -686,7 +687,7 @@ _auto_group_configs = (
         team_type=KF,
         name_format="{team_name} bez hostujících",
         shortcut_part="bez-hostujicich",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
         },
@@ -699,7 +700,7 @@ _auto_group_configs = (
         key="ks_regp_regp",
         team_type=KS_REGP,
         shortcut_part="",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=KS_REGP, role=Role.MEMBER, is_suspended=False),
         },
@@ -715,7 +716,7 @@ _auto_group_configs = (
         team_type=KS,
         name_format="{team_name} členové a RegP",
         shortcut_part="clenove-regp",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
             MembershipCondition(type=KF, role=Role.GUEST_MEMBER, is_suspended=False),
@@ -727,7 +728,7 @@ _auto_group_configs = (
         team_type=KS,
         name_format="{team_name} členové bez hostujících a RegP",
         shortcut_part="clenove-bez-hostujicich-regp",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=KF, role=Role.MEMBER, is_suspended=False),
             MembershipCondition(type=KS_REGP, role=Role.MEMBER, is_suspended=False),
@@ -740,7 +741,7 @@ _auto_group_configs = (
         key="pks_clenove",
         team_type=PKS,
         shortcut_part="clenove",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PKS, role=Role.HEAD),
             MembershipCondition(type=PKS, role=Role.DEPUTY_1),
@@ -754,7 +755,7 @@ _auto_group_configs = (
         team_type=PKS,
         name_format="{team_name} asistenti",
         shortcut_part="asistenti",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PKS, role=Role.ASSISTANT),
         },
@@ -767,7 +768,7 @@ _auto_group_configs = (
         team_type=PKS,
         name_format="{team_name} členové a asistenti",
         shortcut_part="clenove-asistenti",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PKS, role=Role.HEAD),
             MembershipCondition(type=PKS, role=Role.DEPUTY_1),
@@ -787,7 +788,7 @@ _auto_group_configs = (
         key="mf_clenove",
         team_type=MF,
         shortcut_part="clenove",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
             MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
@@ -799,7 +800,7 @@ _auto_group_configs = (
         team_type=MF,
         name_format="{team_name} hostující",
         shortcut_part="hostujici",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
         },
@@ -813,7 +814,7 @@ _auto_group_configs = (
         team_type=MF,
         name_format="{team_name} bez hostujících",
         shortcut_part="bez-hostujicich",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
         },
@@ -826,7 +827,7 @@ _auto_group_configs = (
         key="ms_regp_regp",
         team_type=MS_REGP,
         shortcut_part="",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=MS_REGP, role=Role.MEMBER, is_suspended=False),
         },
@@ -842,7 +843,7 @@ _auto_group_configs = (
         team_type=MS,
         name_format="{team_name} členové a RegP",
         shortcut_part="clenove-regp",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
             MembershipCondition(type=MF, role=Role.GUEST_MEMBER, is_suspended=False),
@@ -854,7 +855,7 @@ _auto_group_configs = (
         team_type=MS,
         name_format="{team_name} členové bez hostujících a RegP",
         shortcut_part="clenove-bez-hostujicich-regp",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=MF, role=Role.MEMBER, is_suspended=False),
             MembershipCondition(type=MS_REGP, role=Role.MEMBER, is_suspended=False),
@@ -867,7 +868,7 @@ _auto_group_configs = (
         key="pms_clenove",
         team_type=PMS,
         shortcut_part="clenove",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PMS, role=Role.HEAD),
             MembershipCondition(type=PMS, role=Role.DEPUTY_1),
@@ -881,7 +882,7 @@ _auto_group_configs = (
         team_type=PMS,
         name_format="{team_name} asistenti",
         shortcut_part="asistenti",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PMS, role=Role.ASSISTANT),
         },
@@ -894,7 +895,7 @@ _auto_group_configs = (
         team_type=PMS,
         name_format="{team_name} členové a asistenti",
         shortcut_part="clenove-asistenti",
-        management=AUTO,
+        management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=PMS, role=Role.HEAD),
             MembershipCondition(type=PMS, role=Role.DEPUTY_1),

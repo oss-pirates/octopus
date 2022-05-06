@@ -443,21 +443,13 @@ class Group(models.Model):
     Model reprezentující Skupinu v organizační struktuře.
     """
 
-    AUTO = config.AUTO
-    SEMIAUTO = config.SEMIAUTO
-    MANUAL = config.MANUAL
-
-    MANAGEMENT_CHOICES = (
-        (AUTO, "automatická"),
-        (SEMIAUTO, "kombinovaná"),
-        (MANUAL, "manuální"),
-    )
+    Management = config.Management
 
     config_key = models.CharField(
         "identifikátor konfigurace", max_length=50, null=True, blank=True
     )
     management = models.CharField(
-        "správa", max_length=10, choices=MANAGEMENT_CHOICES, db_index=True
+        "správa", max_length=10, choices=Management.choices, db_index=True
     )
     name = models.CharField("název", unique=True, max_length=255)
     shortcut = models.CharField(

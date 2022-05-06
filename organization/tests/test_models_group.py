@@ -19,7 +19,7 @@ def make_config(team_type, shortcut_part="test", name_format=None):
         team_type=team_type,
         name_format=name_format,
         shortcut_part=shortcut_part,
-        management=Group.AUTO,
+        management=Group.Management.AUTO,
         bound_roles=set(),
     )
 
@@ -93,7 +93,7 @@ def test_get_or_create__created(teams_set):
     assert created
     assert group == Group.objects.get(
         config_key="pks_clenove",
-        management=Group.AUTO,
+        management=Group.Management.AUTO,
         name="Předsednictvo",
         shortcut="ksa_pks_clenove",
         team=teams_set["pks_a"],
@@ -108,7 +108,7 @@ def test_get_or_create__already_exists(teams_set):
     assert Group.objects.count() == 1
     assert group == Group.objects.get(
         config_key="pms_clenove",
-        management=Group.AUTO,
+        management=Group.Management.AUTO,
         name="Masters",
         shortcut="ksb-msb_pms_clenove",
         team=teams_set["pms_b"],
