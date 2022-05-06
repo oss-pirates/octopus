@@ -303,6 +303,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "team_link",
         "team_search_icon",
         "management",
+        "voting",
         "forum_link",
         "sync_to_forum",
     )
@@ -311,6 +312,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
 
     list_filter = (
         "management",
+        ("voting", RadioBooleanListFilter),
         ("sync_to_forum", RadioBooleanListFilter),
         TeamAutocompleteFilter,
         TeamRegionListFilter,
@@ -325,6 +327,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "management",
         "team",
         "members_count",
+        "voting",
         "forum_id",
         "forum_link",
         "sync_to_forum",
@@ -353,6 +356,12 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
             if obj.members_count <= self.MAX_INLINE_MEMBERS:
                 inlines.append(GroupMembershipReadInline)
         return inlines
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj and obj.config.voting:
+            fields += ["voting"]
+        return fields
 
     @admin.display(description="členů skupiny", ordering="members_count")
     def members_count(self, obj):

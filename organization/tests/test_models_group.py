@@ -13,7 +13,7 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
-def make_config(team_type, shortcut_part="test", name_format=None):
+def make_config(team_type, shortcut_part="test", name_format=None, voting=False):
     return AutoGroupConfig(
         key=f"{team_type}_{shortcut_part}",
         team_type=team_type,
@@ -21,6 +21,7 @@ def make_config(team_type, shortcut_part="test", name_format=None):
         shortcut_part=shortcut_part,
         management=Group.Management.AUTO,
         bound_roles=set(),
+        voting=voting,
     )
 
 
@@ -85,6 +86,14 @@ def test_get_or_create__name(teams_set, name_format, expected, mocker):
     mocker.patch.dict(AUTO_GROUP_CONFIGS, {"party_test": config})
     group, created = Group.get_or_create(config, teams_set["party"])
     assert group.name == expected
+
+
+@pytest.mark.parametrize("voting", [True, False])
+def test_get_or_create__voting(teams_set, voting, mocker):
+    config = make_config(Team.Type.PARTY, name_format="Lucky", voting=voting)
+    mocker.patch.dict(AUTO_GROUP_CONFIGS, {"party_test": config})
+    group, created = Group.get_or_create(config, teams_set["party"])
+    assert group.voting == voting
 
 
 def test_get_or_create__created(teams_set):

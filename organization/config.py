@@ -547,6 +547,7 @@ class AutoGroupConfig:
     name_format: str = "{team_name}"  # Group.name format string
     create_when_roles: set = None  # vytvořit až když jsou osoby v roli
     forum_priority: int = 9999  # priorita skupiny ve fóru jako výchozí uživatele
+    voting: bool = False  # hlasovací skupina
 
 
 _auto_group_configs = (
@@ -562,6 +563,7 @@ _auto_group_configs = (
             MembershipCondition(type=Type.CF, role=Role.MEMBER, is_suspended=False),
         },
         forum_priority=1000,
+        voting=True,
     ),
     AutoGroupConfig(
         key="cf_pozastaveni",
@@ -594,6 +596,7 @@ _auto_group_configs = (
             MembershipCondition(type=Type.CF, role=Role.MEMBER, is_suspended=False),
             MembershipCondition(type=Type.REGP, role=Role.MEMBER, is_suspended=False),
         },
+        voting=True,
     ),
     AutoGroupConfig(
         key="party_predsedove-ks",
@@ -677,6 +680,7 @@ _auto_group_configs = (
             ),
         },
         forum_priority=600,
+        voting=True,
     ),
     AutoGroupConfig(
         key="kf_hostujici",
@@ -711,6 +715,7 @@ _auto_group_configs = (
             ),
         },
         forum_priority=700,
+        voting=True,
     ),
     AutoGroupConfig(
         key="ks_regp_regp",
@@ -748,6 +753,7 @@ _auto_group_configs = (
                 type=Type.KS_REGP, role=Role.MEMBER, is_suspended=False
             ),
         },
+        voting=True,
     ),
     AutoGroupConfig(
         key="ks_clenove-bez-hostujicich-regp",
@@ -766,6 +772,7 @@ _auto_group_configs = (
                 type=Type.KF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
         },
+        voting=True,
     ),
     AutoGroupConfig(
         key="pks_clenove",
@@ -826,6 +833,7 @@ _auto_group_configs = (
             ),
         },
         forum_priority=300,
+        voting=True,
     ),
     AutoGroupConfig(
         key="mf_hostujici",
@@ -860,6 +868,7 @@ _auto_group_configs = (
             ),
         },
         forum_priority=400,
+        voting=True,
     ),
     AutoGroupConfig(
         key="ms_regp_regp",
@@ -897,6 +906,7 @@ _auto_group_configs = (
                 type=Type.MS_REGP, role=Role.MEMBER, is_suspended=False
             ),
         },
+        voting=True,
     ),
     AutoGroupConfig(
         key="ms_clenove-bez-hostujicich-regp",
@@ -915,6 +925,7 @@ _auto_group_configs = (
                 type=Type.MF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
         },
+        voting=True,
     ),
     AutoGroupConfig(
         key="pms_clenove",
@@ -968,16 +979,3 @@ assert len(_auto_group_configs) == len(set(c.key for c in _auto_group_configs))
 AUTO_GROUP_CONFIGS = {
     auto_config.key: auto_config for auto_config in _auto_group_configs
 }
-
-VOTERS_GROUPS_KEYS = (
-    "cf_clenove",
-    "cen_clenove-regp",
-    "kf_clenove",
-    "kf_bez-hostujicich",
-    "ks_clenove-regp",
-    "ks_clenove-bez-hostujicich-regp",
-    "mf_clenove",
-    "mf_bez-hostujicich",
-    "ms_clenove-regp",
-    "ms_clenove-bez-hostujicich-regp",
-)

@@ -6,7 +6,6 @@ from strawberry.types.info import Info
 from strawberry_django_plus import gql
 from strawberry_django_plus.gql import relay
 
-from organization.config import VOTERS_GROUPS_KEYS
 from organization.models import Group, GroupMembership
 from people.models import Person
 

@@ -424,6 +424,7 @@ class Group(models.Model):
     )
     forum_id = models.IntegerField("ID ve fóru", unique=True, null=True, blank=True)
     sync_to_forum = models.BooleanField("sync s fórem", default=False)
+    voting = models.BooleanField("hlasovací", default=False)
 
     history = HistoricalRecords()
 
@@ -452,6 +453,7 @@ class Group(models.Model):
                 management=config.management,
                 shortcut=cls.make_shortcut(config, team),
                 name=config.name_format.format(team_name=team.name),
+                voting=config.voting,
             )
             created = True
 
