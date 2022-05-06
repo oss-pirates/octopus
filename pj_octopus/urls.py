@@ -1,8 +1,6 @@
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path, re_path
-from django.views.decorators.csrf import csrf_exempt
-from graphene_django.views import GraphQLView
 from pirates.urls import urlpatterns as pirates_urlpatterns
 
 from shared.views import protected_media_view
@@ -10,7 +8,6 @@ from shared.views import protected_media_view
 urlpatterns = [
     path("", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
-    path("graphql/", csrf_exempt(GraphQLView.as_view(graphiql=True))),
 ] + pirates_urlpatterns
 
 

@@ -1,6 +1,7 @@
 import asyncio
 import re
 
+from asgiref.sync import sync_to_async
 from django.utils.decorators import sync_and_async_middleware
 
 from .models import ApiToken
@@ -30,7 +31,9 @@ def token_authorization(get_response):
     if asyncio.iscoroutinefunction(get_response):
 
         async def middleware(request):
-            request.auth_scopes = get_auth_scopes(request.headers)
+            request.auth_scopes = await sync_to_async(
+                get_auth_scopes, thread_sensitive=True
+            )(request.headers)
             return await get_response(request)
 
     else:
