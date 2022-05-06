@@ -29,7 +29,7 @@ class RegionListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
         if gconfig.limit_view_by_district(self.model):
             return []
 
-        choices = Team.objects.filter(type=Team.KS).values_list("id", "name")
+        choices = Team.objects.filter(type=Team.Type.KS).values_list("id", "name")
         return list(choices) + [(NONE, NO_TEAM_LABEL)]
 
     def queryset(self, request, queryset):
@@ -59,12 +59,12 @@ class DistrictListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
         if "region" in request.GET:
             region_id = request.GET["region"]
             if region_id != NONE:
-                choices = Team.objects.filter(type=Team.MS, region_id=region_id)
+                choices = Team.objects.filter(type=Team.Type.MS, region_id=region_id)
 
         if gconfig.limit_view_by_region(self.model):
             regions = request.user.get_active_regions()
             if len(regions) == 1:
-                choices = Team.objects.filter(type=Team.MS, region=regions[0])
+                choices = Team.objects.filter(type=Team.Type.MS, region=regions[0])
 
         if gconfig.limit_view_by_district(self.model):
             districts = request.user.get_active_districts()

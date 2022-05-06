@@ -243,7 +243,7 @@ class TeamPaymentsSummaryAdmin(ExportMixin, SimpleHistoryAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return (
-            qs.filter(type=Team.KF)
+            qs.filter(type=Team.Type.KF)
             .annotate(
                 region_name=F("region__name"),
                 payments_2018=payments_sum(2018),

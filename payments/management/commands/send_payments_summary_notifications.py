@@ -60,7 +60,7 @@ def create_summary_email_to_koks(mark, people, team):
     }
     body = template.render(context)
 
-    koks_team = Team.objects.get(type=Team.KOKS, region=team)
+    koks_team = Team.objects.get(type=Team.Type.KOKS, region=team)
     recipients = list(koks_team.members_emails()) + [settings.DEFAULT_FROM_EMAIL]
 
     return Notification.objects.create(
@@ -85,10 +85,10 @@ def create_summary_email_to_pos(mark, people, team):
     }
     body = template.render(context)
 
-    if team.type == Team.KS:
-        pos_team = Team.objects.get(type=Team.PKS, region=team)
+    if team.type == Team.Type.KS:
+        pos_team = Team.objects.get(type=Team.Type.PKS, region=team)
     else:
-        pos_team = Team.objects.get(type=Team.PMS, district=team)
+        pos_team = Team.objects.get(type=Team.Type.PMS, district=team)
     recipients = list(pos_team.members_emails()) + [settings.DEFAULT_FROM_EMAIL]
 
     return Notification.objects.create(

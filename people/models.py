@@ -360,10 +360,10 @@ class Person(models.Model):
                 raise ValueError(f"Email @{ending} nelze použít jako registrační.")
 
         if self.home_team:
-            if self.home_team.type == self.home_team.MS:
+            if self.home_team.type == self.home_team.Type.MS:
                 self.region = self.home_team.region
                 self.district = self.home_team
-            elif self.home_team.type == self.home_team.KS:
+            elif self.home_team.type == self.home_team.Type.KS:
                 self.region = self.home_team
                 self.district = None
             else:
@@ -375,7 +375,10 @@ class Person(models.Model):
         if self.guest_team:
             if self.guest_team == self.home_team or self.guest_team == self.region:
                 raise ValueError("Wrong guest team.")
-            if self.guest_team.type not in [self.guest_team.KS, self.guest_team.MS]:
+            if self.guest_team.type not in [
+                self.guest_team.Type.KS,
+                self.guest_team.Type.MS,
+            ]:
                 raise ValueError("Wrong type of guest team.")
 
         if self.contact_address_is_same:

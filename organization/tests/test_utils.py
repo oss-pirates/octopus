@@ -149,7 +149,7 @@ def test_transfer_person__keep_done_membership_application(
 
 
 # namátkový test několika variant
-@pytest.mark.parametrize("type", [Team.KS, Team.MF, Team.TEAM])
+@pytest.mark.parametrize("type", [Team.Type.KS, Team.Type.MF, Team.Type.TEAM])
 def test_create_default_district_teams__wrong_type(type, team_factory):
     team = team_factory(type=type)
     with pytest.raises(ValueError):
@@ -157,16 +157,18 @@ def test_create_default_district_teams__wrong_type(type, team_factory):
 
 
 def test_create_default_district_teams__wrong_prefix(team_factory):
-    team = team_factory(type=Team.MS, name="MSko Nové")
+    team = team_factory(type=Team.Type.MS, name="MSko Nové")
     with pytest.raises(ValueError):
         create_default_district_teams(team)
 
 
 def test_create_default_district_teams(team_factory):
-    team = team_factory(type=Team.MS, name="MS Nové")
+    team = team_factory(type=Team.Type.MS, name="MS Nové")
     create_default_district_teams(team)
-    assert Team.objects.filter(type=Team.MF, parent=team, name="MF Nové").exists()
-    assert Team.objects.filter(type=Team.PMS, parent=team, name="PMS Nové").exists()
+    assert Team.objects.filter(type=Team.Type.MF, parent=team, name="MF Nové").exists()
     assert Team.objects.filter(
-        type=Team.MS_REGP, parent=team, name="RegP Nové"
+        type=Team.Type.PMS, parent=team, name="PMS Nové"
+    ).exists()
+    assert Team.objects.filter(
+        type=Team.Type.MS_REGP, parent=team, name="RegP Nové"
     ).exists()

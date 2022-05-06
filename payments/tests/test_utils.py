@@ -12,7 +12,7 @@ pytestmark = pytest.mark.django_db
 
 def test_payments_sum__nothing(teams_set):
     result = set(
-        Team.objects.filter(type=Team.KF)
+        Team.objects.filter(type=Team.Type.KF)
         .annotate(payments_2021=payments_sum(2021))
         .values_list("name", "payments_2021")
     )
@@ -65,7 +65,7 @@ def test_payments_sum(
     )
 
     result = set(
-        Team.objects.filter(type=Team.KF)
+        Team.objects.filter(type=Team.Type.KF)
         .annotate(
             payments_2020=payments_sum(2020),
             payments_2021=payments_sum(2021),

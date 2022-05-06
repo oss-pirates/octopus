@@ -18,9 +18,9 @@ fake = Faker()
     "type, level",
     [
         # namátkový check několika variant
-        (Team.CF, Team.Level.ROOT),
-        (Team.KF, Team.Level.REGION),
-        (Team.MF, Team.Level.DISTRICT),
+        (Team.Type.CF, Team.Level.ROOT),
+        (Team.Type.KF, Team.Level.REGION),
+        (Team.Type.MF, Team.Level.DISTRICT),
     ],
 )
 def test_save_level(team_factory, type, level):
@@ -32,10 +32,10 @@ def test_save_level(team_factory, type, level):
     "type, expected",
     [
         # namátkový check několika variant
-        (Team.PARTY, set()),
-        (Team.CF, {TeamMembership.Role.MEMBER}),
-        (Team.KF, {TeamMembership.Role.MEMBER, TeamMembership.Role.GUEST_MEMBER}),
-        (Team.KS, set()),
+        (Team.Type.PARTY, set()),
+        (Team.Type.CF, {TeamMembership.Role.MEMBER}),
+        (Team.Type.KF, {TeamMembership.Role.MEMBER, TeamMembership.Role.GUEST_MEMBER}),
+        (Team.Type.KS, set()),
     ],
 )
 def test_available_roles(team_factory, type, expected):
@@ -48,13 +48,13 @@ def test_available_roles(team_factory, type, expected):
     "type, expected",
     [
         # namátkový check několika variant
-        (Team.PARTY, False),
-        (Team.CF, False),
-        (Team.KF, False),
-        (Team.KS, False),
-        (Team.PKS, True),
-        (Team.DEPARTMENT, True),
-        (Team.MS_TEAM, True),
+        (Team.Type.PARTY, False),
+        (Team.Type.CF, False),
+        (Team.Type.KF, False),
+        (Team.Type.KS, False),
+        (Team.Type.PKS, True),
+        (Team.Type.DEPARTMENT, True),
+        (Team.Type.MS_TEAM, True),
     ],
 )
 def test_has_editable_members(team_factory, type, expected):
@@ -66,12 +66,12 @@ def test_has_editable_members(team_factory, type, expected):
     "type, parent_type",
     [
         # namátkový check několika variant
-        (Team.CEN, Team.PARTY),
-        (Team.CF, Team.CEN),
-        (Team.RP, Team.CEN),
-        (Team.KK, Team.CEN),
-        (Team.PKS, Team.KS),
-        (Team.PMS, Team.MS),
+        (Team.Type.CEN, Team.Type.PARTY),
+        (Team.Type.CF, Team.Type.CEN),
+        (Team.Type.RP, Team.Type.CEN),
+        (Team.Type.KK, Team.Type.CEN),
+        (Team.Type.PKS, Team.Type.KS),
+        (Team.Type.PMS, Team.Type.MS),
     ],
 )
 def test_is_singleton(team_factory, type, parent_type):
@@ -85,12 +85,12 @@ def test_is_singleton(team_factory, type, parent_type):
     "type, parent_type",
     [
         # namátkový check několika variant
-        (Team.CEN, Team.PARTY),
-        (Team.CF, Team.CEN),
-        (Team.RP, Team.CEN),
-        (Team.KK, Team.CEN),
-        (Team.PKS, Team.KS),
-        (Team.PMS, Team.MS),
+        (Team.Type.CEN, Team.Type.PARTY),
+        (Team.Type.CF, Team.Type.CEN),
+        (Team.Type.RP, Team.Type.CEN),
+        (Team.Type.KK, Team.Type.CEN),
+        (Team.Type.PKS, Team.Type.KS),
+        (Team.Type.PMS, Team.Type.MS),
     ],
 )
 def test_is_singleton__can_be_saved(team_factory, type, parent_type):
@@ -106,10 +106,10 @@ def test_is_singleton__can_be_saved(team_factory, type, parent_type):
     "type, parent_type",
     [
         # namátkový check několika variant
-        (Team.KS, Team.PARTY),
-        (Team.MS, Team.KS),
-        (Team.TEAM, Team.CF),
-        (Team.KS_TEAM, Team.PKS),
+        (Team.Type.KS, Team.Type.PARTY),
+        (Team.Type.MS, Team.Type.KS),
+        (Team.Type.TEAM, Team.Type.CF),
+        (Team.Type.KS_TEAM, Team.Type.PKS),
     ],
 )
 def test_is_not_singleton(team_factory, type, parent_type):
@@ -122,18 +122,18 @@ def test_is_not_singleton(team_factory, type, parent_type):
 
 
 def test_full_name__region(team_factory):
-    team = team_factory(type=Team.KS, name="KS Boat")
+    team = team_factory(type=Team.Type.KS, name="KS Boat")
     assert team.full_name() == "KS Boat"
 
 
 def test_full_name__district(team_factory):
-    parent = team_factory(type=Team.KS, name="KS Boat")
-    team = team_factory(type=Team.MS, name="MS Below Deck", parent=parent)
+    parent = team_factory(type=Team.Type.KS, name="KS Boat")
+    team = team_factory(type=Team.Type.MS, name="MS Below Deck", parent=parent)
     assert team.full_name() == "KS Boat – MS Below Deck"
 
 
 def test_full_name__wrong_type(team_factory):
-    team = team_factory(type=Team.KF)
+    team = team_factory(type=Team.Type.KF)
     with pytest.raises(NotImplementedError):
         team.full_name()
 
@@ -142,10 +142,10 @@ def test_full_name__wrong_type(team_factory):
     "type, parent_type",
     [
         # namátkový check několika variant
-        (Team.KF, Team.PARTY),
-        (Team.PMS, Team.CF),
-        (Team.KK, Team.KS),
-        (Team.MS_TEAM, Team.KS),
+        (Team.Type.KF, Team.Type.PARTY),
+        (Team.Type.PMS, Team.Type.CF),
+        (Team.Type.KK, Team.Type.KS),
+        (Team.Type.MS_TEAM, Team.Type.KS),
     ],
 )
 def test_wrong_parent(team_factory, type, parent_type):
@@ -155,12 +155,12 @@ def test_wrong_parent(team_factory, type, parent_type):
 
 
 def test_group_email__pks(team_factory):
-    team = team_factory(type=Team.PKS, name="PKS Žluťoučký kraj")
+    team = team_factory(type=Team.Type.PKS, name="PKS Žluťoučký kraj")
     assert team.group_email == "zlutouckykraj@pirati.cz"
 
 
 def test_group_email__pms(team_factory):
-    team = team_factory(type=Team.PMS, name="PMS Ďábelské Ódy")
+    team = team_factory(type=Team.Type.PMS, name="PMS Ďábelské Ódy")
     assert team.group_email == "dabelskeody@pirati.cz"
 
 
@@ -227,12 +227,12 @@ def test_save__denormalize_region_and_district(teams_set):
 
 
 def test_save__shortcut_part__predefined(team_factory):
-    team = team_factory(type=Team.PARTY, shortcut_part="wrong")
+    team = team_factory(type=Team.Type.PARTY, shortcut_part="wrong")
     assert team.shortcut_part == "PIR"
 
 
 def test_save__shortcut_part__custom(team_factory):
-    team = team_factory(type=Team.TEAM, shortcut_part="ACME")
+    team = team_factory(type=Team.Type.TEAM, shortcut_part="ACME")
     assert team.shortcut_part == "ACME"
 
 
@@ -253,13 +253,13 @@ def test_make_shortcut(teams_set, name, expected):
 @pytest.mark.parametrize(
     "type, parent, shortcut_part, expected",
     [
-        (Team.TEAM, "party", "LSD", "LSD"),
-        (Team.RP, "cen", "wrong", "RP"),
-        (Team.TEAM, "cen", "TNT", "TNT"),
-        (Team.KS_VK, "pks_a", "wrong", "KSA-VK"),
-        (Team.KS_TEAM, "ks_b", "LOL", "KSB-LOL"),
-        (Team.MS_VV, "pms_b", "wrong", "KSB-MSB-VV"),
-        (Team.MS_TEAM, "ms_a", "OMG", "KSA-MSA-OMG"),
+        (Team.Type.TEAM, "party", "LSD", "LSD"),
+        (Team.Type.RP, "cen", "wrong", "RP"),
+        (Team.Type.TEAM, "cen", "TNT", "TNT"),
+        (Team.Type.KS_VK, "pks_a", "wrong", "KSA-VK"),
+        (Team.Type.KS_TEAM, "ks_b", "LOL", "KSB-LOL"),
+        (Team.Type.MS_VV, "pms_b", "wrong", "KSB-MSB-VV"),
+        (Team.Type.MS_TEAM, "ms_a", "OMG", "KSA-MSA-OMG"),
     ],
 )
 def test_save__shortcut__root_level__predefined(

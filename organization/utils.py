@@ -53,8 +53,10 @@ def transfer_person(person, team, user=None):
 
 
 def create_default_district_teams(district):
-    if district.type != Team.MS:
-        raise ValueError(f"Wrong team type '{district.type}'. Expected '{Team.MS}'.")
+    if district.type != Team.Type.MS:
+        raise ValueError(
+            f"Wrong team type '{district.type}'. Expected '{Team.Type.MS}'."
+        )
 
     prefix = district.type_config.name_prefix
     if not district.name.startswith(prefix):
@@ -65,17 +67,17 @@ def create_default_district_teams(district):
     name = district.name[len(prefix) :]
 
     Team.objects.create(
-        type=Team.MF,
+        type=Team.Type.MF,
         parent=district,
-        name=f"{TYPE_CONFIGS[Team.MF].name_prefix}{name}",
+        name=f"{TYPE_CONFIGS[Team.Type.MF].name_prefix}{name}",
     )
     Team.objects.create(
-        type=Team.PMS,
+        type=Team.Type.PMS,
         parent=district,
-        name=f"{TYPE_CONFIGS[Team.PMS].name_prefix}{name}",
+        name=f"{TYPE_CONFIGS[Team.Type.PMS].name_prefix}{name}",
     )
     Team.objects.create(
-        type=Team.MS_REGP,
+        type=Team.Type.MS_REGP,
         parent=district,
-        name=f"{TYPE_CONFIGS[Team.MS_REGP].name_prefix}{name}",
+        name=f"{TYPE_CONFIGS[Team.Type.MS_REGP].name_prefix}{name}",
     )

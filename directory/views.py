@@ -27,8 +27,8 @@ class AreaIndexView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        regions = Team.objects.live().filter(type=Team.KS)
-        districts = Team.objects.live().filter(type=Team.MS)
+        regions = Team.objects.live().filter(type=Team.Type.KS)
+        districts = Team.objects.live().filter(type=Team.Type.MS)
         for region in regions:
             region.districts = [d for d in districts if d.region_id == region.id]
 
@@ -40,16 +40,16 @@ class AreaDetailView(DetailView):
     model = Team
 
     def get_template_names(self):
-        if self.object.type == Team.KS:
+        if self.object.type == Team.Type.KS:
             return ["directory/area_detail_region.html"]
         return ["directory/area_detail_district.html"]
 
     def set_region_context(self, context):
-        context["districts"] = self.object.children.live().filter(type=Team.MS)
+        context["districts"] = self.object.children.live().filter(type=Team.Type.MS)
 
         context["leaders"] = (
             TeamMembership.objects.active()
-            .filter(team__type=Team.PKS, team__region=self.object)
+            .filter(team__type=Team.Type.PKS, team__region=self.object)
             .exclude(role=TeamMembership.Role.ASSISTANT)
             .select_related("person", "team")
         )
@@ -58,7 +58,7 @@ class AreaDetailView(DetailView):
             id__in=Subquery(
                 TeamMembership.objects.active()
                 .filter(
-                    team__type=Team.KF,
+                    team__type=Team.Type.KF,
                     team__region=self.object,
                     person__status=Person.Status.MEMBER,
                 )
@@ -70,7 +70,7 @@ class AreaDetailView(DetailView):
             id__in=Subquery(
                 TeamMembership.objects.active()
                 .filter(
-                    team__type=Team.KS_REGP,
+                    team__type=Team.Type.KS_REGP,
                     team__region=self.object,
                     person__status=Person.Status.SUPPORTER,
                 )
@@ -81,7 +81,7 @@ class AreaDetailView(DetailView):
     def set_district_context(self, context):
         context["leaders"] = (
             TeamMembership.objects.active()
-            .filter(team__type=Team.PMS, team__district=self.object)
+            .filter(team__type=Team.Type.PMS, team__district=self.object)
             .exclude(role=TeamMembership.Role.ASSISTANT)
             .select_related("person", "team")
         )
@@ -90,7 +90,7 @@ class AreaDetailView(DetailView):
             id__in=Subquery(
                 TeamMembership.objects.active()
                 .filter(
-                    team__type=Team.MF,
+                    team__type=Team.Type.MF,
                     team__district=self.object,
                     person__status=Person.Status.MEMBER,
                 )
@@ -102,7 +102,7 @@ class AreaDetailView(DetailView):
             id__in=Subquery(
                 TeamMembership.objects.active()
                 .filter(
-                    team__type=Team.MS_REGP,
+                    team__type=Team.Type.MS_REGP,
                     team__district=self.object,
                     person__status=Person.Status.SUPPORTER,
                 )
@@ -112,15 +112,15 @@ class AreaDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        if self.object.type == Team.KS:
+        if self.object.type == Team.Type.KS:
             self.set_region_context(context)
-        elif self.object.type == Team.MS:
+        elif self.object.type == Team.Type.MS:
             self.set_district_context(context)
         return context
 
     def get(self, request, *args, **kwargs):
         response = super().get(request, *args, **kwargs)
-        if self.object.type not in [Team.KS, Team.MS]:
+        if self.object.type not in [Team.Type.KS, Team.Type.MS]:
             return redirect("directory:area_index")
         return response
 

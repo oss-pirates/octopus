@@ -75,41 +75,55 @@ def date_gen():
 
 @pytest.fixture
 def teams_set(team_factory):
-    party = team_factory(type=Team.PARTY, name="Party")
-    cen = team_factory(type=Team.CEN, parent=party, name="Centrála")
-    cf = team_factory(type=Team.CF, parent=cen, name="Celostátní fórum")
-    regp = team_factory(type=Team.REGP, parent=cen, name="RegP")
-    some_team = team_factory(type=Team.TEAM, parent=cf, name="some team")
+    party = team_factory(type=Team.Type.PARTY, name="Party")
+    cen = team_factory(type=Team.Type.CEN, parent=party, name="Centrála")
+    cf = team_factory(type=Team.Type.CF, parent=cen, name="Celostátní fórum")
+    regp = team_factory(type=Team.Type.REGP, parent=cen, name="RegP")
+    some_team = team_factory(type=Team.Type.TEAM, parent=cf, name="some team")
     ks_a = team_factory(
-        type=Team.KS, parent=party, name="KS A", shortcut_part="KSA", people_db_id=10001
+        type=Team.Type.KS,
+        parent=party,
+        name="KS A",
+        shortcut_part="KSA",
+        people_db_id=10001,
     )
     ks_b = team_factory(
-        type=Team.KS, parent=party, name="KS B", shortcut_part="KSB", people_db_id=20002
+        type=Team.Type.KS,
+        parent=party,
+        name="KS B",
+        shortcut_part="KSB",
+        people_db_id=20002,
     )
-    kf_a = team_factory(type=Team.KF, parent=ks_a, name="KF A")
-    kf_b = team_factory(type=Team.KF, parent=ks_b, name="KF B")
-    pks_a = team_factory(type=Team.PKS, parent=ks_a, name="PKS A")
-    pks_b = team_factory(type=Team.PKS, parent=ks_b, name="PKS B")
-    regp_ks_a = team_factory(type=Team.KS_REGP, parent=ks_a, name="RegP KS A")
-    regp_ks_b = team_factory(type=Team.KS_REGP, parent=ks_b, name="RegP KS B")
-    team_ks_a = team_factory(type=Team.KS_TEAM, parent=kf_a, name="Team KS A")
-    team_ks_b = team_factory(type=Team.KS_TEAM, parent=kf_b, name="Team KS B")
-    koks_a = team_factory(type=Team.KOKS, parent=ks_a, name="KoKs A")
-    koks_b = team_factory(type=Team.KOKS, parent=ks_b, name="KoKs B")
-    ms_a = team_factory(type=Team.MS, parent=ks_a, name="MS A", shortcut_part="MSA")
-    ms_a2 = team_factory(type=Team.MS, parent=ks_a, name="MS A2", shortcut_part="MSA2")
-    ms_b = team_factory(type=Team.MS, parent=ks_b, name="MS B", shortcut_part="MSB")
-    mf_a = team_factory(type=Team.MF, parent=ms_a, name="MF A")
-    mf_a2 = team_factory(type=Team.MF, parent=ms_a2, name="MF A2")
-    mf_b = team_factory(type=Team.MF, parent=ms_b, name="MF B")
-    pms_a = team_factory(type=Team.PMS, parent=ms_a, name="PMS A")
-    pms_a2 = team_factory(type=Team.PMS, parent=ms_a2, name="PMS A2")
-    pms_b = team_factory(type=Team.PMS, parent=ms_b, name="PMS B")
-    regp_ms_a = team_factory(type=Team.MS_REGP, parent=ms_a, name="RegP MS A")
-    regp_ms_a2 = team_factory(type=Team.MS_REGP, parent=ms_a2, name="RegP MS A2")
-    regp_ms_b = team_factory(type=Team.MS_REGP, parent=ms_b, name="RegP MS B")
-    team_ms_a = team_factory(type=Team.MS_TEAM, parent=ms_a, name="Team MS A")
-    team_ms_b = team_factory(type=Team.MS_TEAM, parent=ms_b, name="Team MS B")
+    kf_a = team_factory(type=Team.Type.KF, parent=ks_a, name="KF A")
+    kf_b = team_factory(type=Team.Type.KF, parent=ks_b, name="KF B")
+    pks_a = team_factory(type=Team.Type.PKS, parent=ks_a, name="PKS A")
+    pks_b = team_factory(type=Team.Type.PKS, parent=ks_b, name="PKS B")
+    regp_ks_a = team_factory(type=Team.Type.KS_REGP, parent=ks_a, name="RegP KS A")
+    regp_ks_b = team_factory(type=Team.Type.KS_REGP, parent=ks_b, name="RegP KS B")
+    team_ks_a = team_factory(type=Team.Type.KS_TEAM, parent=kf_a, name="Team KS A")
+    team_ks_b = team_factory(type=Team.Type.KS_TEAM, parent=kf_b, name="Team KS B")
+    koks_a = team_factory(type=Team.Type.KOKS, parent=ks_a, name="KoKs A")
+    koks_b = team_factory(type=Team.Type.KOKS, parent=ks_b, name="KoKs B")
+    ms_a = team_factory(
+        type=Team.Type.MS, parent=ks_a, name="MS A", shortcut_part="MSA"
+    )
+    ms_a2 = team_factory(
+        type=Team.Type.MS, parent=ks_a, name="MS A2", shortcut_part="MSA2"
+    )
+    ms_b = team_factory(
+        type=Team.Type.MS, parent=ks_b, name="MS B", shortcut_part="MSB"
+    )
+    mf_a = team_factory(type=Team.Type.MF, parent=ms_a, name="MF A")
+    mf_a2 = team_factory(type=Team.Type.MF, parent=ms_a2, name="MF A2")
+    mf_b = team_factory(type=Team.Type.MF, parent=ms_b, name="MF B")
+    pms_a = team_factory(type=Team.Type.PMS, parent=ms_a, name="PMS A")
+    pms_a2 = team_factory(type=Team.Type.PMS, parent=ms_a2, name="PMS A2")
+    pms_b = team_factory(type=Team.Type.PMS, parent=ms_b, name="PMS B")
+    regp_ms_a = team_factory(type=Team.Type.MS_REGP, parent=ms_a, name="RegP MS A")
+    regp_ms_a2 = team_factory(type=Team.Type.MS_REGP, parent=ms_a2, name="RegP MS A2")
+    regp_ms_b = team_factory(type=Team.Type.MS_REGP, parent=ms_b, name="RegP MS B")
+    team_ms_a = team_factory(type=Team.Type.MS_TEAM, parent=ms_a, name="Team MS A")
+    team_ms_b = team_factory(type=Team.Type.MS_TEAM, parent=ms_b, name="Team MS B")
     return {
         "party": party,
         "cen": cen,
@@ -150,11 +164,11 @@ def person_wht(person_factory, team_factory):
     """
     Person with home_team
     """
-    ks = team_factory(type=Team.KS, name="KS T")
-    ms = team_factory(type=Team.MS, parent=ks, name="MS T")
+    ks = team_factory(type=Team.Type.KS, name="KS T")
+    ms = team_factory(type=Team.Type.MS, parent=ks, name="MS T")
     return person_factory(home_team=ms)
 
 
 @pytest.fixture
 def guest_team(team_factory):
-    return team_factory(type=Team.KS)
+    return team_factory(type=Team.Type.KS)

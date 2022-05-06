@@ -13,12 +13,12 @@ fake = Faker()
 
 @pytest.fixture
 def team_to(team_factory):
-    return team_factory(type=Team.DEPARTMENT, shortcut_part="TO")
+    return team_factory(type=Team.Type.DEPARTMENT, shortcut_part="TO")
 
 
 @pytest.fixture
 def team_rv(team_factory):
-    return team_factory(type=Team.RV, shortcut_part="RV")
+    return team_factory(type=Team.Type.RV, shortcut_part="RV")
 
 
 @pytest.fixture
@@ -200,9 +200,9 @@ def test_reset_user_auth_groups__condition_mismatch(
     user_nda, team_factory, team_membership_factory
 ):
     # vytvoříme tým TO s `shortcut`
-    team_factory(type=Team.DEPARTMENT, shortcut="TO")
+    team_factory(type=Team.Type.DEPARTMENT, shortcut="TO")
     # vytvoříme tým bez `shortcut`
-    team = team_factory(type=Team.TEAM, shortcut=None)
+    team = team_factory(type=Team.Type.TEAM, shortcut=None)
     team_membership_factory(
         person=user_nda.person, team=team, role=TeamMembership.Role.HEAD
     )

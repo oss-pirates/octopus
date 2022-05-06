@@ -24,7 +24,7 @@ class VerificationApplicationFactory(DjangoModelFactory):
     @classmethod
     def _create(cls, model_class, *args, **kwargs):
         if args[0] is None:
-            team = TeamFactory(type=Team.KS)
+            team = TeamFactory(type=Team.Type.KS)
             person = PersonFactory(home_team=team)
             args = (person, args[1])
         return model_class.create(*args, **kwargs)
@@ -41,7 +41,7 @@ class SupporterApplicationFactory(DjangoModelFactory):
     @classmethod
     def _create(cls, model_class, *args, **kwargs):
         if args[0] is None:
-            team = TeamFactory(type=Team.KS)
+            team = TeamFactory(type=Team.Type.KS)
             person = PersonFactory(home_team=team)
             args = (person, args[1])
         return model_class.create(*args, **kwargs)
@@ -58,7 +58,7 @@ class MembershipApplicationFactory(DjangoModelFactory):
     @classmethod
     def _create(cls, model_class, *args, **kwargs):
         if args[0] is None:
-            team = TeamFactory(type=Team.KS)
+            team = TeamFactory(type=Team.Type.KS)
             person = PersonFactory(home_team=team)
             args = (person, args[1])
         return model_class.create(*args, **kwargs)

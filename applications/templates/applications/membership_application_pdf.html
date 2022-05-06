@@ -171,7 +171,7 @@ v nutných případech.</p>
     <td class="value"></td>
     <td>Krajské sdružení <span class="star">*</span></td>
     <td class="value">
-      {% if application.team.type == application.team.KS %}
+      {% if application.team.type == application.team.Type.KS %}
         {{ application.team }}
       {% else %}
         {{ application.team.region }}
@@ -183,7 +183,7 @@ v nutných případech.</p>
     <td class="value"></td>
     <td>Místní sdružení</td>
     <td class="value">
-      {% if application.team.type == application.team.MS %}
+      {% if application.team.type == application.team.Type.MS %}
         {{ application.team }}
       {% endif %}
     </td>

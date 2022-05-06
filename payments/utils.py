@@ -31,7 +31,7 @@ def payments_sum(year):
                 ended_at__year=year,
                 person__in=Subquery(
                     TeamMembership.objects.filter(
-                        team__type=Team.CF, ended_at__year=year
+                        team__type=Team.Type.CF, ended_at__year=year
                     ).values("person__pk")
                 ),
             )

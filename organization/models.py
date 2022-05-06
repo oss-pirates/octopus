@@ -29,51 +29,7 @@ class Team(TreeNode):
     """
 
     Level = config.Level
-
-    # typy na celostátní úrovni
-    PARTY = config.PARTY
-    CEN = config.CEN
-    CF = config.CF
-    RP = config.RP
-    RV = config.RV
-    JRV = config.JRV
-    KK = config.KK
-    RK = config.RK
-    DEPARTMENT = config.DEPARTMENT
-    COMMISSION = config.COMMISSION
-    VS = config.VS
-    VV = config.VV
-    REGP = config.REGP
-    TEAM = config.TEAM
-
-    # typy na krajské úrovni
-    KS = config.KS
-    KF = config.KF
-    PKS = config.PKS
-    KS_REGP = config.KS_REGP
-    KOKS = config.KOKS
-    KS_DEPARTMENT = config.KS_DEPARTMENT
-    KS_COMMISSION = config.KS_COMMISSION
-    KS_VS = config.KS_VS
-    KS_VV = config.KS_VV
-    KS_VK = config.KS_VK
-    KS_TEAM = config.KS_TEAM
-
-    # typy na místní úrovni
-    MS = config.MS
-    MF = config.MF
-    PMS = config.PMS
-    MS_REGP = config.MS_REGP
-    MS_VS = config.MS_VS
-    MS_VV = config.MS_VV
-    MS_VK = config.MS_VK
-    MS_TEAM = config.MS_TEAM
-
-    ROOT_TYPES = config.ROOT_TYPES
-    REGION_TYPES = config.REGION_TYPES
-    DISTRICT_TYPES = config.DISTRICT_TYPES
-
-    TYPE_CHOICES = tuple((k, c.name) for k, c in config.TYPE_CONFIGS.items())
+    Type = config.Type
 
     parent = TreeNodeForeignKey(
         "self",
@@ -84,7 +40,7 @@ class Team(TreeNode):
         related_name="children",
         related_query_name="child",
     )
-    type = models.CharField("typ", max_length=20, choices=TYPE_CHOICES, db_index=True)
+    type = models.CharField("typ", max_length=20, choices=Type.choices, db_index=True)
     level = models.CharField(
         "úroveň", max_length=10, choices=Level.choices, db_index=True
     )
@@ -154,10 +110,14 @@ class Team(TreeNode):
         if self.parent:
             # team is not saved yet so we can't use ancestors() directly
             self.region = (
-                self.parent.ancestors(include_self=True).filter(type=Team.KS).first()
+                self.parent.ancestors(include_self=True)
+                .filter(type=Team.Type.KS)
+                .first()
             )
             self.district = (
-                self.parent.ancestors(include_self=True).filter(type=Team.MS).first()
+                self.parent.ancestors(include_self=True)
+                .filter(type=Team.Type.MS)
+                .first()
             )
 
         if self.type_config.shortcut_part:
@@ -181,22 +141,26 @@ class Team(TreeNode):
         return bool(self.available_roles and not self.type_config.auto_members)
 
     def full_name(self):
-        if self.type == Team.MS:
+        if self.type == Team.Type.MS:
             return f"{self.region.name} – {self.name}"
-        if self.type == Team.KS:
+        if self.type == Team.Type.KS:
             return self.name
         raise NotImplementedError("Team.full_name works now only for type KS or MS.")
 
     def make_shortcut(self):
         parts = []
 
-        if self.level == Team.Level.REGION and self.type != Team.KS and self.region:
+        if (
+            self.level == Team.Level.REGION
+            and self.type != Team.Type.KS
+            and self.region
+        ):
             parts.append(self.region.shortcut_part)
 
-        elif self.type == Team.MS and self.region:
+        elif self.type == Team.Type.MS and self.region:
             parts.append(self.region.shortcut_part)
 
-        elif self.level == Team.Level.DISTRICT and self.type != Team.MS:
+        elif self.level == Team.Level.DISTRICT and self.type != Team.Type.MS:
             if self.region:
                 parts.append(self.region.shortcut_part)
             if self.district:
@@ -207,7 +171,7 @@ class Team(TreeNode):
 
     @property
     def group_email(self):
-        if self.type in [Team.PKS, Team.PMS]:
+        if self.type in [Team.Type.PKS, Team.Type.PMS]:
             slug = slugify(self.name).replace("-", "")[3:]
             return f"{slug}@{settings.EMAIL_DOMAIN}"
         raise NotImplementedError("Team.group_email works only for type PKS or PMS.")
@@ -501,14 +465,14 @@ class Group(models.Model):
         parts = []
 
         if team.level == Team.Level.REGION:
-            if team.type == Team.KS:
+            if team.type == Team.Type.KS:
                 parts.append(team.shortcut)
             else:
                 parts.append(team.region.shortcut)
                 parts.append(team.shortcut_part)
 
         if team.level == Team.Level.DISTRICT:
-            if team.type == Team.MS:
+            if team.type == Team.Type.MS:
                 parts.append(team.shortcut)
             else:
                 parts.append(team.district.shortcut)
@@ -517,10 +481,10 @@ class Group(models.Model):
         if team.level == Team.Level.ROOT:
             ancestor = team.parent
             while ancestor:
-                if ancestor.type == Team.CEN:
+                if ancestor.type == Team.Type.CEN:
                     parts.append(ancestor.shortcut)
                     break
-                if ancestor.type == Team.PARTY:
+                if ancestor.type == Team.Type.PARTY:
                     parts.append(ancestor.shortcut)
                     break
                 ancestor = ancestor.parent

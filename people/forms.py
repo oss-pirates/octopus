@@ -64,7 +64,7 @@ class PersonTransferForm(forms.Form):
     home_team = TeamModelChoiceField(
         label="domácí sdružení",
         queryset=Team.objects.live()
-        .filter(type__in=[Team.KS, Team.MS])
+        .filter(type__in=[Team.Type.KS, Team.Type.MS])
         .select_related("region")
         .order_by("parent__name", "name"),
         empty_label="--- vyberte oblastní sdružení ---",
@@ -79,7 +79,7 @@ class GuestMembershipForm(forms.Form):
     guest_team = TeamModelChoiceField(
         label="hostující sdružení",
         queryset=Team.objects.live()
-        .filter(type__in=[Team.KS, Team.MS])
+        .filter(type__in=[Team.Type.KS, Team.Type.MS])
         .select_related("region")
         .order_by("parent__name", "name"),
         empty_label="--- vyberte oblastní sdružení ---",

@@ -510,9 +510,9 @@ class AuthGroupConfig:
         memberships = user.person.teammembership_set.active().filter(cond)
         return Team.objects.filter(
             # podmínka pro KS -> KOKS ; KS -> PMS
-            Q(type=Team.KS, child__teammembership__in=memberships)
+            Q(type=Team.Type.KS, child__teammembership__in=memberships)
             # podmínka pro KS -> MS -> PMS
-            | Q(type=Team.KS, child__child__teammembership__in=memberships)
+            | Q(type=Team.Type.KS, child__child__teammembership__in=memberships)
         ).distinct()
 
     def get_user_districts(self, user):
@@ -527,7 +527,7 @@ class AuthGroupConfig:
         memberships = user.person.teammembership_set.active().filter(cond)
         return Team.objects.filter(
             # podmínka pro MS -> PMS
-            type=Team.MS,
+            type=Team.Type.MS,
             child__teammembership__in=memberships,
         ).distinct()
 
@@ -642,7 +642,9 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="KoKs",
             bound_roles={
-                MembershipCondition(type=Team.KOKS, role=TeamMembership.Role.MEMBER)
+                MembershipCondition(
+                    type=Team.Type.KOKS, role=TeamMembership.Role.MEMBER
+                )
             },
             permissions=(
                 default_permissions
@@ -659,11 +661,19 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Člen PKS",
             bound_roles={
-                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.HEAD),
-                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_1),
-                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_2),
-                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_3),
-                MembershipCondition(type=Team.PKS, role=TeamMembership.Role.DEPUTY_4),
+                MembershipCondition(type=Team.Type.PKS, role=TeamMembership.Role.HEAD),
+                MembershipCondition(
+                    type=Team.Type.PKS, role=TeamMembership.Role.DEPUTY_1
+                ),
+                MembershipCondition(
+                    type=Team.Type.PKS, role=TeamMembership.Role.DEPUTY_2
+                ),
+                MembershipCondition(
+                    type=Team.Type.PKS, role=TeamMembership.Role.DEPUTY_3
+                ),
+                MembershipCondition(
+                    type=Team.Type.PKS, role=TeamMembership.Role.DEPUTY_4
+                ),
             },
             permissions=(
                 default_permissions
@@ -683,11 +693,19 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Člen PMS",
             bound_roles={
-                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.HEAD),
-                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.DEPUTY_1),
-                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.DEPUTY_2),
-                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.DEPUTY_3),
-                MembershipCondition(type=Team.PMS, role=TeamMembership.Role.DEPUTY_4),
+                MembershipCondition(type=Team.Type.PMS, role=TeamMembership.Role.HEAD),
+                MembershipCondition(
+                    type=Team.Type.PMS, role=TeamMembership.Role.DEPUTY_1
+                ),
+                MembershipCondition(
+                    type=Team.Type.PMS, role=TeamMembership.Role.DEPUTY_2
+                ),
+                MembershipCondition(
+                    type=Team.Type.PMS, role=TeamMembership.Role.DEPUTY_3
+                ),
+                MembershipCondition(
+                    type=Team.Type.PMS, role=TeamMembership.Role.DEPUTY_4
+                ),
             },
             permissions=(
                 default_permissions

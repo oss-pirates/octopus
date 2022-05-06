@@ -21,7 +21,7 @@ class HomeTeamForm(forms.Form):
 
     region = forms.ModelChoiceField(
         label="krajské sdružení",
-        queryset=Team.objects.live().filter(type=Team.KS),
+        queryset=Team.objects.live().filter(type=Team.Type.KS),
         empty_label="--- vyberte krajské sdružení ---",
     )
     district = forms.IntegerField(

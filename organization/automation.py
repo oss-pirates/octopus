@@ -6,14 +6,14 @@ from .models import Team, TeamMembership
 def begin_supporter_memberships(person, started_at, types=None):
     if types is None:
         if person.district:
-            types = [Team.REGP, Team.KS_REGP, Team.MS_REGP]
+            types = [Team.Type.REGP, Team.Type.KS_REGP, Team.Type.MS_REGP]
         elif person.region:
-            types = [Team.REGP, Team.KS_REGP]
+            types = [Team.Type.REGP, Team.Type.KS_REGP]
         else:
-            types = [Team.REGP]
+            types = [Team.Type.REGP]
 
-    if Team.REGP in types:
-        regp = Team.objects.get(type=Team.REGP)
+    if Team.Type.REGP in types:
+        regp = Team.objects.get(type=Team.Type.REGP)
         TeamMembership.objects.create(
             person=person,
             team=regp,
@@ -21,8 +21,8 @@ def begin_supporter_memberships(person, started_at, types=None):
             started_at=started_at,
         )
 
-    if Team.KS_REGP in types:
-        ks_regp = person.region.children.get(type=Team.KS_REGP)
+    if Team.Type.KS_REGP in types:
+        ks_regp = person.region.children.get(type=Team.Type.KS_REGP)
         TeamMembership.objects.create(
             person=person,
             team=ks_regp,
@@ -30,8 +30,8 @@ def begin_supporter_memberships(person, started_at, types=None):
             started_at=started_at,
         )
 
-    if Team.MS_REGP in types:
-        ms_regp = person.district.children.get(type=Team.MS_REGP)
+    if Team.Type.MS_REGP in types:
+        ms_regp = person.district.children.get(type=Team.Type.MS_REGP)
         TeamMembership.objects.create(
             person=person,
             team=ms_regp,
@@ -42,7 +42,7 @@ def begin_supporter_memberships(person, started_at, types=None):
 
 def end_supporter_memberships(person, ended_at, types=None):
     if types is None:
-        types = [Team.REGP, Team.KS_REGP, Team.MS_REGP]
+        types = [Team.Type.REGP, Team.Type.KS_REGP, Team.Type.MS_REGP]
 
     for tm in TeamMembership.objects.filter(
         person=person,
@@ -57,7 +57,7 @@ def end_supporter_memberships(person, ended_at, types=None):
 def suspend_supporter_memberships(person):
     for tm in TeamMembership.objects.filter(
         person=person,
-        team__type__in=[Team.REGP, Team.KS_REGP, Team.MS_REGP],
+        team__type__in=[Team.Type.REGP, Team.Type.KS_REGP, Team.Type.MS_REGP],
         ended_at=None,
         is_suspended=False,
         role=TeamMembership.Role.MEMBER,
@@ -69,7 +69,7 @@ def suspend_supporter_memberships(person):
 def resume_supporter_memberships(person):
     for tm in TeamMembership.objects.filter(
         person=person,
-        team__type__in=[Team.REGP, Team.KS_REGP, Team.MS_REGP],
+        team__type__in=[Team.Type.REGP, Team.Type.KS_REGP, Team.Type.MS_REGP],
         ended_at=None,
         is_suspended=True,
         role=TeamMembership.Role.MEMBER,
@@ -81,14 +81,14 @@ def resume_supporter_memberships(person):
 def begin_member_memberships(person, started_at, types=None):
     if types is None:
         if person.district:
-            types = [Team.CF, Team.KF, Team.MF]
+            types = [Team.Type.CF, Team.Type.KF, Team.Type.MF]
         elif person.region:
-            types = [Team.CF, Team.KF]
+            types = [Team.Type.CF, Team.Type.KF]
         else:
-            types = [Team.CF]
+            types = [Team.Type.CF]
 
-    if Team.CF in types:
-        cf = Team.objects.get(type=Team.CF)
+    if Team.Type.CF in types:
+        cf = Team.objects.get(type=Team.Type.CF)
         TeamMembership.objects.create(
             person=person,
             team=cf,
@@ -96,8 +96,8 @@ def begin_member_memberships(person, started_at, types=None):
             started_at=started_at,
         )
 
-    if Team.KF in types:
-        kf = person.region.children.get(type=Team.KF)
+    if Team.Type.KF in types:
+        kf = person.region.children.get(type=Team.Type.KF)
         TeamMembership.objects.create(
             person=person,
             team=kf,
@@ -105,8 +105,8 @@ def begin_member_memberships(person, started_at, types=None):
             started_at=started_at,
         )
 
-    if Team.MF in types:
-        mf = person.district.children.get(type=Team.MF)
+    if Team.Type.MF in types:
+        mf = person.district.children.get(type=Team.Type.MF)
         TeamMembership.objects.create(
             person=person,
             team=mf,
@@ -117,7 +117,7 @@ def begin_member_memberships(person, started_at, types=None):
 
 def end_member_memberships(person, ended_at, types=None):
     if types is None:
-        types = [Team.CF, Team.KF, Team.MF]
+        types = [Team.Type.CF, Team.Type.KF, Team.Type.MF]
 
     for tm in TeamMembership.objects.filter(
         person=person,
@@ -132,7 +132,7 @@ def end_member_memberships(person, ended_at, types=None):
 def suspend_member_memberships(person):
     for tm in TeamMembership.objects.filter(
         person=person,
-        team__type__in=[Team.CF, Team.KF, Team.MF],
+        team__type__in=[Team.Type.CF, Team.Type.KF, Team.Type.MF],
         ended_at=None,
         is_suspended=False,
         role=TeamMembership.Role.MEMBER,
@@ -144,7 +144,7 @@ def suspend_member_memberships(person):
 def resume_member_memberships(person):
     for tm in TeamMembership.objects.filter(
         person=person,
-        team__type__in=[Team.CF, Team.KF, Team.MF],
+        team__type__in=[Team.Type.CF, Team.Type.KF, Team.Type.MF],
         ended_at=None,
         is_suspended=True,
         role=TeamMembership.Role.MEMBER,
@@ -160,10 +160,10 @@ def end_all_memberships(person, ended_at):
 
 
 def begin_guest_membership(person, started_at):
-    if person.guest_team.type == Team.KS:
-        team = person.guest_team.children.get(type=Team.KF)
+    if person.guest_team.type == Team.Type.KS:
+        team = person.guest_team.children.get(type=Team.Type.KF)
     else:
-        team = person.guest_team.children.get(type=Team.MF)
+        team = person.guest_team.children.get(type=Team.Type.MF)
 
     TeamMembership.objects.create(
         person=person,
@@ -184,7 +184,7 @@ def end_guest_memberships(person, ended_at):
 def suspend_guest_memberships(person):
     for tm in TeamMembership.objects.filter(
         person=person,
-        team__type__in=[Team.KF, Team.MF],
+        team__type__in=[Team.Type.KF, Team.Type.MF],
         ended_at=None,
         is_suspended=False,
         role=TeamMembership.Role.GUEST_MEMBER,
@@ -196,7 +196,7 @@ def suspend_guest_memberships(person):
 def resume_guest_memberships(person):
     for tm in TeamMembership.objects.filter(
         person=person,
-        team__type__in=[Team.KF, Team.MF],
+        team__type__in=[Team.Type.KF, Team.Type.MF],
         ended_at=None,
         is_suspended=True,
         role=TeamMembership.Role.GUEST_MEMBER,
@@ -268,34 +268,34 @@ def transfer_membership(person, new_team, transfer_date):
     if person.status in [person.Status.SUPPORTER, person.Status.SUSPENDED_SUPPORTER]:
         if not old_team:
             end_types = None
-            if new_team.type == Team.MS:
-                begin_types = [Team.KS_REGP, Team.MS_REGP]
-            elif new_team.type == Team.KS:
-                begin_types = [Team.KS_REGP]
-        elif old_team.type == Team.MS and new_team.type == Team.MS:
+            if new_team.type == Team.Type.MS:
+                begin_types = [Team.Type.KS_REGP, Team.Type.MS_REGP]
+            elif new_team.type == Team.Type.KS:
+                begin_types = [Team.Type.KS_REGP]
+        elif old_team.type == Team.Type.MS and new_team.type == Team.Type.MS:
             if old_team.parent == new_team.parent:
-                end_types = [Team.MS_REGP]
-                begin_types = [Team.MS_REGP]
+                end_types = [Team.Type.MS_REGP]
+                begin_types = [Team.Type.MS_REGP]
             else:
-                end_types = [Team.MS_REGP, Team.KS_REGP]
-                begin_types = [Team.MS_REGP, Team.KS_REGP]
-        elif old_team.type == Team.MS and new_team.type == Team.KS:
+                end_types = [Team.Type.MS_REGP, Team.Type.KS_REGP]
+                begin_types = [Team.Type.MS_REGP, Team.Type.KS_REGP]
+        elif old_team.type == Team.Type.MS and new_team.type == Team.Type.KS:
             if old_team.parent == new_team:
-                end_types = [Team.MS_REGP]
+                end_types = [Team.Type.MS_REGP]
                 begin_types = None
             else:
-                end_types = [Team.MS_REGP, Team.KS_REGP]
-                begin_types = [Team.KS_REGP]
-        elif old_team.type == Team.KS and new_team.type == Team.MS:
+                end_types = [Team.Type.MS_REGP, Team.Type.KS_REGP]
+                begin_types = [Team.Type.KS_REGP]
+        elif old_team.type == Team.Type.KS and new_team.type == Team.Type.MS:
             if old_team == new_team.parent:
                 end_types = None
-                begin_types = [Team.MS_REGP]
+                begin_types = [Team.Type.MS_REGP]
             else:
-                end_types = [Team.KS_REGP]
-                begin_types = [Team.KS_REGP, Team.MS_REGP]
+                end_types = [Team.Type.KS_REGP]
+                begin_types = [Team.Type.KS_REGP, Team.Type.MS_REGP]
         else:
-            end_types = [Team.KS_REGP]
-            begin_types = [Team.KS_REGP]
+            end_types = [Team.Type.KS_REGP]
+            begin_types = [Team.Type.KS_REGP]
 
         if end_types:
             end_supporter_memberships(person, end_date, end_types)
@@ -308,34 +308,34 @@ def transfer_membership(person, new_team, transfer_date):
     if person.status in [person.Status.MEMBER, person.Status.SUSPENDED_MEMBER]:
         if not old_team:
             end_types = None
-            if new_team.type == Team.MS:
-                begin_types = [Team.KF, Team.MF]
-            elif new_team.type == Team.KS:
-                begin_types = [Team.KF]
-        elif old_team.type == Team.MS and new_team.type == Team.MS:
+            if new_team.type == Team.Type.MS:
+                begin_types = [Team.Type.KF, Team.Type.MF]
+            elif new_team.type == Team.Type.KS:
+                begin_types = [Team.Type.KF]
+        elif old_team.type == Team.Type.MS and new_team.type == Team.Type.MS:
             if old_team.parent == new_team.parent:
-                end_types = [Team.MF]
-                begin_types = [Team.MF]
+                end_types = [Team.Type.MF]
+                begin_types = [Team.Type.MF]
             else:
-                end_types = [Team.MF, Team.KF]
-                begin_types = [Team.MF, Team.KF]
-        elif old_team.type == Team.MS and new_team.type == Team.KS:
+                end_types = [Team.Type.MF, Team.Type.KF]
+                begin_types = [Team.Type.MF, Team.Type.KF]
+        elif old_team.type == Team.Type.MS and new_team.type == Team.Type.KS:
             if old_team.parent == new_team:
-                end_types = [Team.MF]
+                end_types = [Team.Type.MF]
                 begin_types = None
             else:
-                end_types = [Team.MF, Team.KF]
-                begin_types = [Team.KF]
-        elif old_team.type == Team.KS and new_team.type == Team.MS:
+                end_types = [Team.Type.MF, Team.Type.KF]
+                begin_types = [Team.Type.KF]
+        elif old_team.type == Team.Type.KS and new_team.type == Team.Type.MS:
             if old_team == new_team.parent:
                 end_types = None
-                begin_types = [Team.MF]
+                begin_types = [Team.Type.MF]
             else:
-                end_types = [Team.KF]
-                begin_types = [Team.KF, Team.MF]
+                end_types = [Team.Type.KF]
+                begin_types = [Team.Type.KF, Team.Type.MF]
         else:
-            end_types = [Team.KF]
-            begin_types = [Team.KF]
+            end_types = [Team.Type.KF]
+            begin_types = [Team.Type.KF]
 
         if end_types:
             end_member_memberships(person, end_date, end_types)

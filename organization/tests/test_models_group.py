@@ -25,49 +25,49 @@ def make_config(team_type, shortcut_part="test", name_format=None):
 
 
 def test_make_shortcut__under_party(teams_set):
-    config = make_config(Team.PARTY, shortcut_part="sheeps")
+    config = make_config(Team.Type.PARTY, shortcut_part="sheeps")
     shortcut = Group.make_shortcut(config, teams_set["party"])
     assert shortcut == "pir_sheeps"
 
 
 def test_make_shortcut__under_central(teams_set):
-    config = make_config(Team.CF, shortcut_part="wolves")
+    config = make_config(Team.Type.CF, shortcut_part="wolves")
     shortcut = Group.make_shortcut(config, teams_set["cf"])
     assert shortcut == "cen_cf_wolves"
 
 
 def test_make_shortcut__under_region(teams_set):
-    config = make_config(Team.PKS, shortcut_part="horses")
+    config = make_config(Team.Type.PKS, shortcut_part="horses")
     shortcut = Group.make_shortcut(config, teams_set["pks_a"])
     assert shortcut == "ksa_pks_horses"
 
 
 def test_make_shortcut__under_district(teams_set):
-    config = make_config(Team.PMS, shortcut_part="bulls")
+    config = make_config(Team.Type.PMS, shortcut_part="bulls")
     shortcut = Group.make_shortcut(config, teams_set["pms_b"])
     assert shortcut == "ksb-msb_pms_bulls"
 
 
 def test_make_shortcut__region(teams_set):
-    config = make_config(Team.KS, shortcut_part="fishes")
+    config = make_config(Team.Type.KS, shortcut_part="fishes")
     shortcut = Group.make_shortcut(config, teams_set["ks_a"])
     assert shortcut == "ksa_fishes"
 
 
 def test_make_shortcut__district(teams_set):
-    config = make_config(Team.MS, shortcut_part="birds")
+    config = make_config(Team.Type.MS, shortcut_part="birds")
     shortcut = Group.make_shortcut(config, teams_set["ms_b"])
     assert shortcut == "ksb-msb_birds"
 
 
 def test_make_shortcut__no_shortcut(teams_set):
-    config = make_config(Team.REGP, shortcut_part="")
+    config = make_config(Team.Type.REGP, shortcut_part="")
     shortcut = Group.make_shortcut(config, teams_set["regp"])
     assert shortcut == "cen_regp"
 
 
 def test_get_or_create__wrong_team_type(teams_set):
-    config = make_config(Team.PKS)
+    config = make_config(Team.Type.PKS)
     with pytest.raises(ValueError):
         Group.get_or_create(config, teams_set["pms_a"])
 
@@ -81,14 +81,16 @@ def test_get_or_create__wrong_team_type(teams_set):
     ],
 )
 def test_get_or_create__name(teams_set, name_format, expected, mocker):
-    config = make_config(Team.PARTY, name_format=name_format)
+    config = make_config(Team.Type.PARTY, name_format=name_format)
     mocker.patch.dict(AUTO_GROUP_CONFIGS, {"party_test": config})
     group, created = Group.get_or_create(config, teams_set["party"])
     assert group.name == expected
 
 
 def test_get_or_create__created(teams_set):
-    config = make_config(Team.PKS, shortcut_part="clenove", name_format="Předsednictvo")
+    config = make_config(
+        Team.Type.PKS, shortcut_part="clenove", name_format="Předsednictvo"
+    )
     group, created = Group.get_or_create(config, teams_set["pks_a"])
     assert created
     assert group == Group.objects.get(
@@ -101,7 +103,7 @@ def test_get_or_create__created(teams_set):
 
 
 def test_get_or_create__already_exists(teams_set):
-    config = make_config(Team.PMS, shortcut_part="clenove", name_format="Masters")
+    config = make_config(Team.Type.PMS, shortcut_part="clenove", name_format="Masters")
     Group.get_or_create(config, teams_set["pms_b"])
     group, created = Group.get_or_create(config, teams_set["pms_b"])
     assert not created
@@ -216,7 +218,7 @@ def test_update_auto_memberships__clean_memberships(teams_set, team_membership_f
 
 
 def test_config(mocker, teams_set):
-    config = make_config(Team.PARTY, name_format="Test")
+    config = make_config(Team.Type.PARTY, name_format="Test")
     mocker.patch.dict(AUTO_GROUP_CONFIGS, {"party_test": config})
     group, created = Group.get_or_create(config, teams_set["party"])
     assert group.config == config

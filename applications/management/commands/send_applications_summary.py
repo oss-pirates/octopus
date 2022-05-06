@@ -100,7 +100,7 @@ def create_summary_email_to_koks(mark, target_team, teams):
     context = {"tables": tables}
     body = template.render(context)
 
-    koks_team = Team.objects.get(type=Team.KOKS, region=target_team)
+    koks_team = Team.objects.get(type=Team.Type.KOKS, region=target_team)
     recipients = list(koks_team.members_emails())
 
     return Notification.objects.create(
@@ -122,10 +122,10 @@ def create_summary_email_to_pos(mark, target_team, teams):
     context = {"tables": tables}
     body = template.render(context)
 
-    if target_team.type == Team.KS:
-        pos_team = Team.objects.get(type=Team.PKS, region=target_team)
+    if target_team.type == Team.Type.KS:
+        pos_team = Team.objects.get(type=Team.Type.PKS, region=target_team)
     else:
-        pos_team = Team.objects.get(type=Team.PMS, district=target_team)
+        pos_team = Team.objects.get(type=Team.Type.PMS, district=target_team)
     recipients = list(pos_team.members_emails())
 
     return Notification.objects.create(
@@ -186,8 +186,8 @@ class Command(BaseCommand):
         #         f"{t.vap_week:2d} {t.vap_month:2d} {t.vap_half:2d} {t.vap_year:2d} {t.vap_total:2d} | {t.name}"
         #     )
 
-        regions = {t for t in teams if t.type == Team.KS}
-        regions |= {t.region for t in teams if t.type == Team.MS}
+        regions = {t for t in teams if t.type == Team.Type.KS}
+        regions |= {t.region for t in teams if t.type == Team.Type.MS}
 
         # pro KoKs
         if weekday in settings.APPLICATIONS_EMAIL_KOKS_WEEKDAYS:
@@ -206,7 +206,7 @@ class Command(BaseCommand):
             for team in teams:
                 mark = f"applications-summary_pos_team-{team.id}_d-{weekday}_w-{week}"
                 if not Notification.objects.filter(mark=mark).exists():
-                    if team.type == Team.KS:
+                    if team.type == Team.Type.KS:
                         selected_teams = filter_region_teams(team, teams)
                     else:
                         selected_teams = [team]

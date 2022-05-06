@@ -17,7 +17,10 @@ class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
 
     def get_result_label(self, item):
         if item.parent:
-            if item.parent.parent and item.parent.type not in [Team.KS, Team.CEN]:
+            if item.parent.parent and item.parent.type not in [
+                Team.Type.KS,
+                Team.Type.CEN,
+            ]:
                 return format_html(
                     '{} <span class="text-quiet">&nbsp;&lt;&nbsp; {} &nbsp;&lt;&nbsp; {}</span>',
                     item,
@@ -42,7 +45,7 @@ class TeamHasEditableMembersAutocomplete(TeamWithParentAutocomplete):
 class RegionsAndDistrictsAutocomplete(TeamWithParentAutocomplete):
     def get_queryset(self):
         qs = super().get_queryset()
-        qs = qs.live().filter(type__in=[Team.KS, Team.MS])
+        qs = qs.live().filter(type__in=[Team.Type.KS, Team.Type.MS])
 
         if self.forwarded.get("limit_candidates_list_add", False):
             gconfig = self.request.user.get_active_group_config()
@@ -78,9 +81,7 @@ class TeamSubtypesAutocomplete(AutocompleteCheckMixin, autocomplete.Select2ListV
         team_id = self.forwarded.get("parent", None)
         if team_id:
             team = Team.objects.get(id=team_id)
-            return [
-                ch for ch in Team.TYPE_CHOICES if ch[0] in team.type_config.subtypes
-            ]
+            return [(ch.value, ch.label) for ch in team.type_config.subtypes]
         return []
 
 

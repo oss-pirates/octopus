@@ -145,9 +145,9 @@ class TeamAdmin(SimpleHistoryAdmin):
 
         if obj:
             fields[fields.index("parent")] = "parent_link"
-            if obj.type == Team.PARTY:
+            if obj.type == Team.Type.PARTY:
                 fields.remove("parent_link")
-            if obj.type in [Team.KS, Team.MS]:
+            if obj.type in [Team.Type.KS, Team.Type.MS]:
                 fields += ["people_db_id"]
             if obj.available_roles:
                 fields += ["members_count"]
@@ -166,7 +166,7 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
-        if not change and obj.type == Team.MS:
+        if not change and obj.type == Team.Type.MS:
             create_default_district_teams(obj)
             messages.success(
                 request, f"Pod {obj.name} byly vytvořeny podřazené týmy MF, PMS a RegP."

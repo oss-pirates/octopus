@@ -23,7 +23,7 @@ class CandidateListDistrictListFilter(DistrictListFilter):
     def queryset(self, request, queryset):
         if self.value():
             if self.value() == NONE:
-                return queryset.filter(team__type=Team.KS)
+                return queryset.filter(team__type=Team.Type.KS)
             # při přepínání region tu zůstane ID district z jiného kraje
             available = [str(ch[0]) for ch in self.lookups(request, None)]
             if self.value() in available:
@@ -47,7 +47,7 @@ class CandidateDistrictListFilter(DistrictListFilter):
     def queryset(self, request, queryset):
         if self.value():
             if self.value() == NONE:
-                return queryset.filter(candidates_list__team__type=Team.KS)
+                return queryset.filter(candidates_list__team__type=Team.Type.KS)
             # při přepínání region tu zůstane ID district z jiného kraje
             available = [str(ch[0]) for ch in self.lookups(request, None)]
             if self.value() in available:
