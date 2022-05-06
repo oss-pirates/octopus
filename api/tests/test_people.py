@@ -1,36 +1,34 @@
-import json
-
 import pytest
 from glom import glom
-from graphene.relay import Node
 
 from people.models import Person
 
 from .. import types
 from ..models import ApiToken
+from .utils import get_global_id
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.urls("pj_api.urls")]
 
 
 @pytest.fixture
 def people(person_factory):
     return {
-        "person": person_factory(status=Person.PERSON, username="horse"),
-        "supporter": person_factory(status=Person.SUPPORTER, username="pig"),
-        "member": person_factory(status=Person.MEMBER, username="sheep"),
+        "person": person_factory(status=Person.Status.PERSON, username="horse"),
+        "supporter": person_factory(status=Person.Status.SUPPORTER, username="pig"),
+        "member": person_factory(status=Person.Status.MEMBER, username="sheep"),
         "suspended_member": person_factory(
-            status=Person.SUSPENDED_MEMBER, username="cat"
+            status=Person.Status.SUSPENDED_MEMBER, username="cat"
         ),
         "suspended_supporter": person_factory(
-            status=Person.SUSPENDED_SUPPORTER, username="dog"
+            status=Person.Status.SUSPENDED_SUPPORTER, username="dog"
         ),
-        "dead": person_factory(status=Person.DEAD, username="zombie"),
+        "dead": person_factory(status=Person.Status.DEAD, username="zombie"),
     }
 
 
-def test_person(client_query, person_factory):
+def test_person(api_call, person_factory):
     person = person_factory(
-        status=Person.MEMBER,
+        status=Person.Status.MEMBER,
         username="fish",
         is_verified=True,
         degree_before_name="Mgr.",
@@ -42,10 +40,10 @@ def test_person(client_query, person_factory):
         is_display_name_approved=True,
         contact_email="secret@mail.cz",
     )
-    id = Node.to_global_id(types.PersonNode, person.id)
-    response = client_query(
+    id = get_global_id(types.PersonType, person.id)
+    response = api_call(
         """
-        query ($id: ID) {
+        query ($id: GlobalID!) {
             person (id: $id) {
                 status
                 username
@@ -65,10 +63,9 @@ def test_person(client_query, person_factory):
         """,
         variables={"id": id},
     )
-    content = json.loads(response.content)
-    assert "errors" not in content
-    assert glom(content, "data.person") == {
-        "status": "MEMBER",
+    assert "errors" not in response
+    assert glom(response, "data.person") == {
+        "status": Person.Status.MEMBER,
         "username": "fish",
         "isVerified": True,
         "officialName": "Mgr. Kapr Obecný DPH",
@@ -83,16 +80,16 @@ def test_person(client_query, person_factory):
     }
 
 
-def test_person__restricted_fields(client_query, person_factory, api_token_factory):
+def test_person__restricted_fields(api_call, person_factory, api_token_factory):
     api_token = api_token_factory(scopes=[ApiToken.PERSON_EMAIL])
     headers = {"HTTP_AUTHORIZATION": f"Bearer {api_token.token}"}
     person = person_factory(
-        status=Person.MEMBER, username="bat", contact_email="secret@mail.cz"
+        status=Person.Status.MEMBER, username="bat", contact_email="secret@mail.cz"
     )
-    id = Node.to_global_id(types.PersonNode, person.id)
-    response = client_query(
+    id = get_global_id(types.PersonType, person.id)
+    response = api_call(
         """
-        query ($id: ID) {
+        query ($id: GlobalID!) {
             person (id: $id) {
                 username
                 email
@@ -102,21 +99,21 @@ def test_person__restricted_fields(client_query, person_factory, api_token_facto
         variables={"id": id},
         headers=headers,
     )
-    content = json.loads(response.content)
-    assert "errors" not in content
-    assert glom(content, "data.person") == {
+    assert "errors" not in response
+    assert glom(response, "data.person") == {
         "username": "bat",
         "email": "secret@mail.cz",
     }
 
 
-def test_all_people__visible_in_directory_only(client_query, people):
-    response = client_query(
+def test_all_people__visible_in_directory_only(api_call, people):
+    response = api_call(
         """
         query {
             allPeople {
                 edges {
                     node {
+                        id
                         status
                     }
                 }
@@ -124,21 +121,20 @@ def test_all_people__visible_in_directory_only(client_query, people):
         }
         """
     )
-    content = json.loads(response.content)
-    assert "errors" not in content
-    assert set(glom(content, ("data.allPeople.edges", ["node.status"]))) == {
-        "MEMBER",
-        "SUSPENDED_MEMBER",
-        "SUPPORTER",
-        "SUSPENDED_SUPPORTER",
+    assert "errors" not in response
+    assert set(glom(response, ("data.allPeople.edges", ["node.status"]))) == {
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+        Person.Status.SUPPORTER,
+        Person.Status.SUSPENDED_SUPPORTER,
     }
 
 
-def test_all_people__filter_by_username(client_query, people):
-    response = client_query(
+def test_all_people__filter_by_username(api_call, people):
+    response = api_call(
         """
         query data ($username: String) {
-            allPeople (username: $username) {
+            allPeople (filters: {username: {exact: $username}}) {
                 edges {
                     node {
                         status
@@ -150,18 +146,17 @@ def test_all_people__filter_by_username(client_query, people):
         """,
         variables={"username": "sheep"},
     )
-    content = json.loads(response.content)
-    assert "errors" not in content
-    assert glom(content, ("data.allPeople.edges", ["node"])) == [
-        {"username": "sheep", "status": "MEMBER"}
+    assert "errors" not in response
+    assert glom(response, ("data.allPeople.edges", ["node"])) == [
+        {"username": "sheep", "status": Person.Status.MEMBER}
     ]
 
 
-def test_all_people__filter_by_status(client_query, people):
-    response = client_query(
+def test_all_people__filter_by_status(api_call, people):
+    response = api_call(
         """
-        query data ($status: String) {
-            allPeople (status: $status) {
+        query data ($status: Status) {
+            allPeople (filters: {status: $status}) {
                 edges {
                     node {
                         status
@@ -171,20 +166,42 @@ def test_all_people__filter_by_status(client_query, people):
             }
         }
         """,
-        variables={"status": "suspended_member"},
+        variables={"status": "SUSPENDED_MEMBER"},
     )
-    content = json.loads(response.content)
-    assert "errors" not in content
-    assert glom(content, ("data.allPeople.edges", ["node"])) == [
-        {"username": "cat", "status": "SUSPENDED_MEMBER"}
+    assert "errors" not in response
+    assert glom(response, ("data.allPeople.edges", ["node"])) == [
+        {"username": "cat", "status": Person.Status.SUSPENDED_MEMBER}
     ]
 
 
-def test_all_people__search(client_query, people):
-    response = client_query(
+def test_all_people__filter_by_status_in(api_call, people):
+    response = api_call(
+        """
+        query data ($status: [Status!]) {
+            allPeople (filters: {statusIn: $status}) {
+                edges {
+                    node {
+                        status
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"status": ["SUSPENDED_MEMBER", "MEMBER"]},
+    )
+    assert "errors" not in response
+    nodes = glom(response, ("data.allPeople.edges", ["node"]))
+    assert len(nodes) == 2
+    assert {"username": "cat", "status": Person.Status.SUSPENDED_MEMBER} in nodes
+    assert {"username": "sheep", "status": Person.Status.MEMBER} in nodes
+
+
+def test_all_people__search(api_call, people):
+    response = api_call(
         """
         query data ($search: String) {
-            allPeople (search: $search) {
+            allPeople (filters: {search: $search}) {
                 edges {
                     node {
                         status
@@ -196,8 +213,7 @@ def test_all_people__search(client_query, people):
         """,
         variables={"search": "heep"},
     )
-    content = json.loads(response.content)
-    assert "errors" not in content
-    assert {"username": "sheep", "status": "MEMBER"} in glom(
-        content, ("data.allPeople.edges", ["node"])
+    assert "errors" not in response
+    assert {"username": "sheep", "status": Person.Status.MEMBER} in glom(
+        response, ("data.allPeople.edges", ["node"])
     )

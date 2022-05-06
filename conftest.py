@@ -1,7 +1,9 @@
+import json
 from datetime import date, timedelta
 
 import pytest
 from django.core.management import call_command
+from django.urls import reverse
 from pytest_factoryboy import register
 
 from api.tests.factories import ApiTokenFactory
@@ -61,6 +63,22 @@ register(VerificationApplicationFactory)
 def django_db_setup(django_db_setup, django_db_blocker):
     with django_db_blocker.unblock():
         call_command("load_auth_groups")
+
+
+@pytest.fixture
+def api_call(client):
+    def fun(query, variables=None, headers=None):
+        payload = {"query": query, "variables": variables or {}}
+        headers = headers or {}
+        response = client.post(
+            reverse("graphql"),
+            json.dumps(payload),
+            content_type="application/json",
+            **headers
+        )
+        return json.loads(response.content)
+
+    return fun
 
 
 @pytest.fixture
