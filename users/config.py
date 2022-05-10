@@ -510,9 +510,9 @@ class AuthGroupConfig:
         memberships = user.person.teammembership_set.active().filter(cond)
         return Team.objects.filter(
             # podmínka pro KS -> KOKS ; KS -> PMS
-            Q(type=Team.Type.KS, child__teammembership__in=memberships)
+            Q(type=Team.Type.KS, child__membership__in=memberships)
             # podmínka pro KS -> MS -> PMS
-            | Q(type=Team.Type.KS, child__child__teammembership__in=memberships)
+            | Q(type=Team.Type.KS, child__child__membership__in=memberships)
         ).distinct()
 
     def get_user_districts(self, user):
@@ -528,7 +528,7 @@ class AuthGroupConfig:
         return Team.objects.filter(
             # podmínka pro MS -> PMS
             type=Team.Type.MS,
-            child__teammembership__in=memberships,
+            child__membership__in=memberships,
         ).distinct()
 
     def limit_by(self, table, value, model):

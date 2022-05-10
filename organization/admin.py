@@ -96,33 +96,27 @@ class TeamAdmin(SimpleHistoryAdmin):
         now = date.today()
         return qs.annotate(
             members_count=Count(
-                "teammembership__person",
+                "membership__person",
                 filter=(
-                    Q(teammembership__is_suspended=False)
+                    Q(membership__is_suspended=False)
                     & (
-                        Q(teammembership__started_at=None)
-                        | Q(teammembership__started_at__lte=now)
+                        Q(membership__started_at=None)
+                        | Q(membership__started_at__lte=now)
                     )
-                    & (
-                        Q(teammembership__ended_at=None)
-                        | Q(teammembership__ended_at__gte=now)
-                    )
+                    & (Q(membership__ended_at=None) | Q(membership__ended_at__gte=now))
                 ),
                 distinct=True,
             )
         ).annotate(
             suspended_count=Count(
-                "teammembership__person",
+                "membership__person",
                 filter=(
-                    Q(teammembership__is_suspended=True)
+                    Q(membership__is_suspended=True)
                     & (
-                        Q(teammembership__started_at=None)
-                        | Q(teammembership__started_at__lte=now)
+                        Q(membership__started_at=None)
+                        | Q(membership__started_at__lte=now)
                     )
-                    & (
-                        Q(teammembership__ended_at=None)
-                        | Q(teammembership__ended_at__gte=now)
-                    )
+                    & (Q(membership__ended_at=None) | Q(membership__ended_at__gte=now))
                 ),
                 distinct=True,
             )

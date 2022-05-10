@@ -177,9 +177,7 @@ class Team(TreeNode):
         raise NotImplementedError("Team.group_email works only for type PKS or PMS.")
 
     def members_emails(self):
-        tms = (
-            self.teammembership_set.active().not_suspended().prefetch_related("person")
-        )
+        tms = self.memberships.active().not_suspended().prefetch_related("person")
         return {tm.person.first_available_email for tm in tms}
 
     # pomocné funkce pro admin
@@ -217,7 +215,13 @@ class TeamMembership(models.Model):
     person = models.ForeignKey(
         "people.Person", verbose_name="osoba", on_delete=models.CASCADE
     )
-    team = models.ForeignKey(Team, verbose_name="tým", on_delete=models.CASCADE)
+    team = models.ForeignKey(
+        Team,
+        verbose_name="tým",
+        on_delete=models.CASCADE,
+        related_name="memberships",
+        related_query_name="membership",
+    )
     role = models.CharField("role", max_length=30, choices=Role.choices, db_index=True)
     is_suspended = models.BooleanField("pozastaveno", default=False)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
@@ -512,13 +516,11 @@ class Group(models.Model):
         )
 
         expected = {tm.id for tm in team_memberships}
-        actual = set(
-            self.groupmembership_set.values_list("team_membership_id", flat=True)
-        )
+        actual = set(self.memberships.values_list("team_membership_id", flat=True))
 
         # remove extra
         for tm_id in actual - expected:
-            for gm in self.groupmembership_set.filter(team_membership_id=tm_id):
+            for gm in self.memberships.filter(team_membership_id=tm_id):
                 gm.delete()
 
         # add missing
@@ -562,7 +564,13 @@ class GroupMembership(models.Model):
     person = models.ForeignKey(
         "people.Person", verbose_name="osoba", on_delete=models.CASCADE
     )
-    group = models.ForeignKey(Group, verbose_name="skupina", on_delete=models.CASCADE)
+    group = models.ForeignKey(
+        Group,
+        verbose_name="skupina",
+        on_delete=models.CASCADE,
+        related_name="memberships",
+        related_query_name="membership",
+    )
     team_membership = models.ForeignKey(
         TeamMembership,
         verbose_name="související členství v týmu",

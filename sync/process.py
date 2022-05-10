@@ -379,7 +379,7 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
     printer(f" {group} > {forum_group.group_name}")
 
     forum_members = set(forum.select_group_members(forum_group.group_id))
-    members = set(group.groupmembership_set.values_list("person__forum_id", flat=True))
+    members = set(group.memberships.values_list("person__forum_id", flat=True))
 
     # missing members
     for user_id in members - forum_members:

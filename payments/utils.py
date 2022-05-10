@@ -15,7 +15,7 @@ def payments_sum(year):
     Používá se v anotacích modelu Team.
     """
     end_of_year_active_memberships = Q(
-        teammembership__in=Subquery(
+        membership__in=Subquery(
             TeamMembership.objects.filter(team__id=OuterRef("id"))
             .active(date(year, 12, 31))
             .values("pk")
@@ -25,7 +25,7 @@ def payments_sum(year):
     # ověřujeme, že bylo ukončeno členství nejen v oblastním sdružení, ale i v
     # CF (mohl se jen přesunout do jiného sdružení)
     ended_memberships = Q(
-        teammembership__in=Subquery(
+        membership__in=Subquery(
             TeamMembership.objects.filter(team__id=OuterRef("id"))
             .filter(
                 ended_at__year=year,
@@ -41,10 +41,10 @@ def payments_sum(year):
 
     return Coalesce(
         Sum(
-            "teammembership__person__payment__amount",
+            "membership__person__payment__amount",
             filter=(end_of_year_active_memberships | ended_memberships)
-            & Q(teammembership__person__payment__status=Payment.Status.PAIRED)
-            & Q(teammembership__person__payment__date__year=year),
+            & Q(membership__person__payment__status=Payment.Status.PAIRED)
+            & Q(membership__person__payment__date__year=year),
         ),
         0,
     )
