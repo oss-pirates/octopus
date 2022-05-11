@@ -128,7 +128,7 @@ $(function () {
         <p>
           Datum vytvoření žádosti: {{ supporter_application.created_at }}<br>
         </p>
-        {% if supporter_application.status == supporter_application.NEW %}
+        {% if supporter_application.status == supporter_application.Status.NEW %}
           <form class="mt-6 flex justify-end" method="post">
             {% csrf_token %}
             <button class="btn btn--violet-400 btn--hoveractive" name="supporter_cancel">
@@ -136,7 +136,7 @@ $(function () {
             </button>
           </form>
         {% endif %}
-        {% if supporter_application.status == supporter_application.APPROVED %}
+        {% if supporter_application.status == supporter_application.Status.APPROVED %}
           <i>Žádost byla schválena. Zbývá jen provést ověření totožnosti.</i>
         {% endif %}
       </div>
@@ -212,7 +212,7 @@ $(function () {
         <p>
           Datum vytvoření žádosti: {{ membership_application.created_at }}<br>
         </p>
-        {% if membership_application.status == membership_application.NEW %}
+        {% if membership_application.status == membership_application.Status.NEW %}
           {% if membership_application.is_printable %}
             <p>
               <a href="{% url "onboarding:membership_application_pdf" %}">Stáhněte si přihlášku pro tisk</a> a podepsanou* ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
@@ -225,7 +225,7 @@ $(function () {
               <div class="btn__body">zrušit žádost</div>
             </button>
           </form>
-        {% elif membership_application.status == membership_application.APPROVED or membership_application.status == membership_application.DONE %}
+        {% elif membership_application.status == membership_application.Status.APPROVED or membership_application.status == membership_application.Status.DONE %}
           <p>Vaše žádost byla schválena předsednictvem oblastního sdružení a zpracovává se.</p>
           <p>Pokyny k platbě členského příspěvku:</p>
           {% include "onboarding/_payment_instructions.html" with payment_instructions=user.person.payment_instructions %}
