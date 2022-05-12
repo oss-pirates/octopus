@@ -100,3 +100,21 @@ class ZulipAPI:
                 },
             )
             raise RuntimeError
+
+    @skip_on_dry_run
+    def remove_subscriptions(self, user_id, stream_names):
+        result = self.client.remove_subscriptions(
+            streams=stream_names, principals=[user_id]
+        )
+        if result["result"] == ZulipAPI.SUCCESS:
+            return True
+        else:
+            logger.error(
+                "ZulipAPI remove_subscriptions failed",
+                extra={
+                    "user_id": user_id,
+                    "stream_names": stream_names,
+                    "result": result,
+                },
+            )
+            raise RuntimeError

@@ -1,10 +1,13 @@
 import warnings
 
+from django.conf import settings
 from django.core.management.base import BaseCommand
+from django.db.models import Q
 from sqlalchemy import exc as sa_exc
 
-from people.models import Person
+from people.models import Person, PersonEvent
 
+from ...zulipapi import ZulipAPI
 from ...zulipdb import ZulipDB
 
 
@@ -38,6 +41,16 @@ def find_inviters(zdb, email, users):
             yield user.delivery_email
 
 
+def is_ex_member_or_regp(person):
+    if person.status == Person.Status.PERSON:
+        if person.personevent_set.filter(
+            Q(event=PersonEvent.Event.MEMBERSHIP_BEGIN)
+            | Q(event=PersonEvent.Event.SUPPORTER_BEGIN)
+        ).exists():
+            return True
+    return False
+
+
 class Command(BaseCommand):
     help = "Analyzuje uživatele Zulipu"
 
@@ -45,7 +58,12 @@ class Command(BaseCommand):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", category=sa_exc.SAWarning)
             zdb = ZulipDB()
-        users = zdb.select_users()
+        zapi = ZulipAPI()
+
+        users = zdb.select_users(with_message_count=True)
+        default_stream_names = set(
+            zapi.get_stream_names(settings.ZULIP_DEFAULT_STREAMS)
+        )
 
         people = Person.objects.all()
 
@@ -78,7 +96,7 @@ class Command(BaseCommand):
                 pass
 
         print(
-            "zulip id, octo zulip id, aktivní, sso účet, email, jméno, role, status, username, pozvánky, poslední login"
+            "zulip id, octo zulip id, aktivní, sso účet, email, jméno, role, status, ex člen/RegP, username, pozvánky, poslední login, zpráv, streamy"
         )
 
         for user in users:
@@ -89,6 +107,14 @@ class Command(BaseCommand):
             ):
                 # if user.role == ZulipDB.GUEST:
                 #     print(f"{user.id} , {user.full_name} , {user.delivery_email}")
+                continue
+
+            if user.delivery_email.startswith("deleteduser"):
+                continue
+
+            stream_names = set(zdb.select_stream_names(user.id))
+
+            if user.role == ZulipDB.GUEST and stream_names == default_stream_names:
                 continue
 
             if user.person:
@@ -103,9 +129,12 @@ class Command(BaseCommand):
                             user.full_name,
                             nice_role(user.role),
                             user.person.get_status_display(),
+                            ane(is_ex_member_or_regp(user.person)),
                             user.person.username,
                             " ; ".join(find_inviters(zdb, user.delivery_email, users)),
                             user.last_login.isoformat(),
+                            str(user.message_count),
+                            " ; ".join(sorted(stream_names)),
                         )
                     )
                 )
@@ -122,8 +151,11 @@ class Command(BaseCommand):
                             nice_role(user.role),
                             "",
                             "",
+                            "",
                             " ; ".join(find_inviters(zdb, user.delivery_email, users)),
                             user.last_login.isoformat(),
+                            str(user.message_count),
+                            " ; ".join(sorted(stream_names)),
                         )
                     )
                 )

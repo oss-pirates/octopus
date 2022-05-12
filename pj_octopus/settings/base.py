@@ -321,6 +321,7 @@ ZULIP_API_KEY = env.str("ZULIP_API_KEY", default="")
 ZULIP_API_EMAIL = env.str("ZULIP_API_EMAIL", default="")
 ZULIP_API_SITE = env.str("ZULIP_API_SITE", default="https://zulip.pirati.cz")
 
+ZULIP_DEFAULT_STREAMS = tuple(map(int, env.list("ZULIP_DEFAULT_STREAMS", default="")))
 ZULIP_DEFAULT_STREAMS_MEMBER = tuple(
     map(int, env.list("ZULIP_DEFAULT_STREAMS_MEMBER", default=""))
 )

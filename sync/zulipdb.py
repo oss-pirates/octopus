@@ -1,6 +1,6 @@
 from django.conf import settings
 from sqlalchemy import MetaData, create_engine
-from sqlalchemy.sql import select, update
+from sqlalchemy.sql import func, select, update
 
 from .utils import ExecuteMixin, skip_on_dry_run
 
@@ -20,6 +20,10 @@ class ZulipDB(ExecuteMixin):
             only=[
                 "zerver_userprofile",
                 "zerver_preregistrationuser",
+                "zerver_message",
+                "zerver_recipient",
+                "zerver_subscription",
+                "zerver_stream",
             ],
         )
         self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
@@ -32,15 +36,47 @@ class ZulipDB(ExecuteMixin):
     def preregistration(self):
         return self.metadata.tables["zerver_preregistrationuser"]
 
-    def select_users(self):
-        statement = select(
-            self.userprofile.c.id,
-            self.userprofile.c.is_active,
-            self.userprofile.c.full_name,
-            self.userprofile.c.delivery_email,
-            self.userprofile.c.role,
-            self.userprofile.c.last_login,
-        ).where(self.userprofile.c.is_bot == False)
+    @property
+    def message(self):
+        return self.metadata.tables["zerver_message"]
+
+    @property
+    def recipient(self):
+        return self.metadata.tables["zerver_recipient"]
+
+    @property
+    def subscription(self):
+        return self.metadata.tables["zerver_subscription"]
+
+    @property
+    def stream(self):
+        return self.metadata.tables["zerver_stream"]
+
+    def select_users(self, with_message_count=False):
+        if with_message_count:
+            statement = (
+                select(
+                    self.userprofile.c.id,
+                    self.userprofile.c.is_active,
+                    self.userprofile.c.full_name,
+                    self.userprofile.c.delivery_email,
+                    self.userprofile.c.role,
+                    self.userprofile.c.last_login,
+                    func.count(self.message.c.id).label("message_count"),
+                )
+                .where(self.userprofile.c.is_bot == False)
+                .outerjoin(self.message)
+                .group_by(self.userprofile.c.id)
+            )
+        else:
+            statement = select(
+                self.userprofile.c.id,
+                self.userprofile.c.is_active,
+                self.userprofile.c.full_name,
+                self.userprofile.c.delivery_email,
+                self.userprofile.c.role,
+                self.userprofile.c.last_login,
+            ).where(self.userprofile.c.is_bot == False)
         return [self.to_namespace(u) for u in self.fetchall(statement)]
 
     def select_invites(self, email):
@@ -57,3 +93,16 @@ class ZulipDB(ExecuteMixin):
             .values(delivery_email=email)
         )
         self.execute(statement)
+
+    def select_stream_names(self, user_id):
+        statement = (
+            select(self.stream.c.name)
+            .select_from(self.subscription)
+            .join(self.recipient)
+            .outerjoin(self.stream)
+            .where(self.subscription.c.user_profile_id == user_id)
+            .where(self.subscription.c.active == True)
+            .where(self.recipient.c.type == 2)
+            .where(self.stream.c.deactivated == False)
+        )
+        return [row[0] for row in self.fetchall(statement)]
