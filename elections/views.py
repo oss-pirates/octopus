@@ -31,7 +31,7 @@ class CandidatesListAutocomplete(autocomplete.Select2QuerySetView):
                 qs = qs.filter(team__in=self.request.user.get_active_districts())
 
         if self.q:
-            qs = qs.filter(title__istartswith=self.q)
+            qs = qs.filter(title__icontains=self.q)
         else:
             qs = qs.filter(election__year__gte=date.today().year)
 
