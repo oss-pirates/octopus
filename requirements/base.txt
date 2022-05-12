@@ -60,7 +60,6 @@ distro==1.7.0
 django==4.0.4
     # via
     #   -r base.in
-    #   django-debug-toolbar
     #   django-extensions
     #   django-filter
     #   django-import-export
@@ -84,8 +83,6 @@ django-autocomplete-light==3.9.4
     #   dal-admin-filters
 django-colorfield==0.6.3
     # via django-admin-interface
-django-debug-toolbar==3.4.0
-    # via strawberry-django-plus
 django-environ==0.8.1
     # via -r base.in
 django-extensions==3.1.5
@@ -104,7 +101,7 @@ django-markdownx==4.0.0b1
     # via -r base.in
 django-settings-export==1.2.1
     # via -r base.in
-django-simple-history==3.0.0
+django-simple-history==3.1.1
     # via -r base.in
 django-taggit==3.0.0
     # via -r base.in
@@ -142,7 +139,7 @@ jedi==0.18.1
     # via ipython
 josepy==1.13.0
     # via mozilla-django-oidc
-markdown==3.3.6
+markdown==3.3.7
     # via django-markdownx
 markdownify==0.11.2
     # via -r base.in
@@ -225,7 +222,7 @@ requests[security]==2.27.1
     #   zulip
 rsa==4.8
     # via python-jose
-sentry-sdk==1.5.11
+sentry-sdk==1.5.12
     # via -r base.in
 six==1.16.0
     # via
@@ -245,14 +242,12 @@ soupsieve==2.3.2.post1
 sqlalchemy==1.4.36
     # via -r base.in
 sqlparse==0.4.2
-    # via
-    #   django
-    #   django-debug-toolbar
+    # via django
 stack-data==0.2.0
     # via ipython
-strawberry-django-plus==1.10.1
+strawberry-django-plus==1.10.3
     # via -r base.in
-strawberry-graphql==0.111.1
+strawberry-graphql==0.111.2
     # via
     #   -r base.in
     #   strawberry-django-plus
@@ -265,7 +260,7 @@ tinycss2==1.1.1
     # via
     #   cssselect2
     #   weasyprint
-traitlets==5.1.1
+traitlets==5.2.0
     # via
     #   ipython
     #   matplotlib-inline
@@ -291,7 +286,7 @@ webencodings==0.5.1
     #   cssselect2
     #   html5lib
     #   tinycss2
-whitenoise==6.0.0
+whitenoise==6.1.0
     # via -r base.in
 xlrd==2.0.1
     # via tablib

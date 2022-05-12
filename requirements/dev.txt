@@ -22,7 +22,7 @@ execnet==1.9.0
     # via pytest-xdist
 factory-boy==3.2.1
     # via pytest-factoryboy
-faker==13.7.0
+faker==13.11.0
     # via factory-boy
 fastdiff==0.3.0
     # via snapshottest
@@ -46,7 +46,7 @@ py==1.11.0
     # via
     #   pytest
     #   pytest-forked
-pyparsing==3.0.8
+pyparsing==3.0.9
     # via packaging
 pytest==7.1.2
     # via
@@ -63,7 +63,7 @@ pytest-cov==3.0.0
     # via -r dev.in
 pytest-django==4.5.2
     # via -r dev.in
-pytest-factoryboy==2.2.0
+pytest-factoryboy==2.2.1
     # via -r dev.in
 pytest-forked==1.4.0
     # via pytest-xdist
