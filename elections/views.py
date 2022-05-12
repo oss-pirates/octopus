@@ -15,7 +15,7 @@ class ElectionAutocomplete(autocomplete.Select2QuerySetView):
 
 class CandidatesListAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        qs = CandidatesList.objects.all()
+        qs = CandidatesList.objects.select_related("election")
 
         if self.forwarded.get("limit_candidate_add", False):
             gconfig = self.request.user.get_active_group_config()
