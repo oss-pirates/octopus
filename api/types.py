@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Iterable, List, Optional, cast
 
 import strawberry
 from django.db.models import QuerySet
@@ -12,6 +12,7 @@ from people.models import Person
 from .models import ApiToken
 
 PersonStatus = strawberry.enum(Person.Status)
+GroupManagement = strawberry.enum(Group.Management)
 
 
 @gql.django.filter(Person, lookups=True)
@@ -70,41 +71,25 @@ class PersonType(relay.Node):
         return queryset.visible_in_directory()
 
 
-# class GroupMembershipNode(DjangoObjectType):
-#     class Meta:
-#         model = GroupMembership
-#         fields = ("id", "group", "person", "is_auto")
-#         filter_fields = ("group", "person", "is_auto")
-#         interfaces = (relay.Node,)
-
-#     @classmethod
-#     def get_queryset(cls, queryset, info):
-#         return queryset.select_related("person")
+@gql.django.type(GroupMembership)
+class GroupMembershipType(relay.Node):
+    person: PersonType
+    group: "GroupType"
+    is_auto: gql.auto
 
 
-# class GroupFilter(django_filters.FilterSet):
-#     name = django_filters.CharFilter(lookup_expr="icontains")
-#     management = django_filters.ChoiceFilter(choices=Group.MANAGEMENT_CHOICES)
-#     only_voters = django_filters.BooleanFilter(method="filter_voters")
-
-#     class Meta:
-#         model = Group
-#         fields = ("name", "management")
-
-#     def filter_voters(self, queryset, name, value):
-#         if value is True:
-#             return queryset.filter(config_key__in=VOTERS_GROUPS_KEYS)
-#         return queryset
+@gql.django.filter(Group, lookups=True)
+class GroupFilter:
+    name: gql.auto
+    shortcut: gql.auto
+    management: Optional[GroupManagement]
+    voting: gql.auto
 
 
-# class GroupNode(DjangoObjectType):
-#     memberships = DjangoFilterConnectionField(GroupMembershipNode)
-
-#     class Meta:
-#         model = Group
-#         filterset_class = GroupFilter
-#         fields = ("id", "name", "management")
-#         interfaces = (relay.Node,)
-
-#     def resolve_memberships(root, info, **kwargs):
-#         return root.groupmembership_set.all()
+@gql.django.type(Group, filters=GroupFilter)
+class GroupType(relay.Node):
+    name: gql.auto
+    shortcut: gql.auto
+    management: gql.auto
+    voting: gql.auto
+    memberships: Optional[List[GroupMembershipType]]
