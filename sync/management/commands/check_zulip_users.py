@@ -100,6 +100,10 @@ class Command(BaseCommand):
         )
 
         for user in users:
+
+            if not user.is_active:
+                continue
+
             if (
                 user.using_sso
                 and user.person
@@ -114,7 +118,9 @@ class Command(BaseCommand):
 
             stream_names = set(zdb.select_stream_names(user.id))
 
-            if user.role == ZulipDB.GUEST and stream_names == default_stream_names:
+            if user.role == ZulipDB.GUEST and stream_names.issubset(
+                default_stream_names
+            ):
                 continue
 
             if user.person:
