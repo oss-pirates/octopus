@@ -11,7 +11,7 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.urls("pj_api.
 
 
 @pytest.fixture
-def people(person_factory):
+def dummy_people(person_factory):
     return {
         "person": person_factory(status=Person.Status.PERSON, username="horse"),
         "supporter": person_factory(status=Person.Status.SUPPORTER, username="pig"),
@@ -27,19 +27,7 @@ def people(person_factory):
 
 
 def test_person(api_call, person_factory):
-    person = person_factory(
-        status=Person.Status.MEMBER,
-        username="fish",
-        is_verified=True,
-        degree_before_name="Mgr.",
-        official_first_name="Kapr",
-        official_last_name="Obecný",
-        degree_after_name="DPH",
-        display_first_name="Kapřík",
-        display_last_name="Obecník",
-        is_display_name_approved=True,
-        contact_email="secret@mail.cz",
-    )
+    person = person_factory(status=Person.Status.MEMBER)
     id = get_global_id(types.PersonType, person.id)
     response = api_call(
         """
@@ -65,17 +53,17 @@ def test_person(api_call, person_factory):
     )
     assert "errors" not in response
     assert glom(response, "data.person") == {
-        "status": Person.Status.MEMBER,
-        "username": "fish",
-        "isVerified": True,
-        "officialName": "Mgr. Kapr Obecný DPH",
-        "degreeBeforeName": "Mgr.",
-        "officialFirstName": "Kapr",
-        "officialLastName": "Obecný",
-        "degreeAfterName": "DPH",
-        "displayName": "Kapřík Obecník",
-        "displayFirstName": "Kapřík",
-        "displayLastName": "Obecník",
+        "status": person.status,
+        "username": person.username,
+        "isVerified": person.is_verified,
+        "officialName": person.official_name,
+        "degreeBeforeName": person.degree_before_name,
+        "officialFirstName": person.official_first_name,
+        "officialLastName": person.official_last_name,
+        "degreeAfterName": person.degree_after_name,
+        "displayName": person.display_name,
+        "displayFirstName": person.display_first_name,
+        "displayLastName": person.display_last_name,
         "email": None,
     }
 
@@ -83,9 +71,7 @@ def test_person(api_call, person_factory):
 def test_person__restricted_fields(api_call, person_factory, api_token_factory):
     api_token = api_token_factory(scopes=[ApiToken.PERSON_EMAIL])
     headers = {"HTTP_AUTHORIZATION": f"Bearer {api_token.token}"}
-    person = person_factory(
-        status=Person.Status.MEMBER, username="bat", contact_email="secret@mail.cz"
-    )
+    person = person_factory(status=Person.Status.MEMBER)
     id = get_global_id(types.PersonType, person.id)
     response = api_call(
         """
@@ -101,12 +87,12 @@ def test_person__restricted_fields(api_call, person_factory, api_token_factory):
     )
     assert "errors" not in response
     assert glom(response, "data.person") == {
-        "username": "bat",
-        "email": "secret@mail.cz",
+        "username": person.username,
+        "email": person.contact_email,
     }
 
 
-def test_all_people__visible_in_directory_only(api_call, people):
+def test_all_people__visible_in_directory_only(api_call, dummy_people):
     response = api_call(
         """
         query {
@@ -130,7 +116,7 @@ def test_all_people__visible_in_directory_only(api_call, people):
     }
 
 
-def test_all_people__filter_by_username(api_call, people):
+def test_all_people__filter_by_username(api_call, dummy_people):
     response = api_call(
         """
         query data ($username: String) {
@@ -152,7 +138,7 @@ def test_all_people__filter_by_username(api_call, people):
     ]
 
 
-def test_all_people__filter_by_status(api_call, people):
+def test_all_people__filter_by_status(api_call, dummy_people):
     response = api_call(
         """
         query data ($status: Status) {
@@ -174,7 +160,7 @@ def test_all_people__filter_by_status(api_call, people):
     ]
 
 
-def test_all_people__filter_by_status_in(api_call, people):
+def test_all_people__filter_by_status_in(api_call, dummy_people):
     response = api_call(
         """
         query data ($status: [Status!]) {
@@ -197,7 +183,7 @@ def test_all_people__filter_by_status_in(api_call, people):
     assert {"username": "sheep", "status": Person.Status.MEMBER} in nodes
 
 
-def test_all_people__search(api_call, people):
+def test_all_people__search(api_call, dummy_people):
     response = api_call(
         """
         query data ($search: String) {
