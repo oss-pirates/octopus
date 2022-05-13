@@ -4,11 +4,12 @@ import re
 from datetime import datetime
 
 from django.conf import settings
+from django.db.models import Q
 from django.db.models.functions import Coalesce
 from unidecode import unidecode
 
 from notifications.models import Notification
-from organization.models import Group, Team
+from organization.models import Group
 from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
@@ -290,12 +291,15 @@ def create_zulip_user(zapi, person):
     return zulip_id
 
 
-def username_gen(email):
-    m = re.match(r"(.+)@(.+)\.", email)
-    prefix = m.group(1)
-    suffix = m.group(2)
-    yield prefix
-    yield f"{prefix}.{suffix}"
+def username_gen(username):
+    if "@" in username:
+        m = re.match(r"(.+)@(.+)\.", username)
+        prefix = m.group(1)
+        suffix = m.group(2)
+        yield prefix
+        yield f"{prefix}.{suffix}"
+    if " " in username:
+        yield username.replace(" ", ".")
 
 
 def is_username_available(username, keyapi, forum):
@@ -305,7 +309,9 @@ def is_username_available(username, keyapi, forum):
 
 
 def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
-    for person in Person.objects.filter(username__contains="@"):
+    for person in Person.objects.filter(
+        Q(username__contains="@") | Q(username__contains=" ")
+    ):
         printer(f" . fixing {person.keycloak_id} {person.username}")
 
         for username in username_gen(person.username):
@@ -319,10 +325,11 @@ def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
             printer(f"   . skipping not available usernames")
             continue
 
-        body = FIX_USERNAME_EMAIL_BODY.format(person.username, new_username)
+        char = "@" if "@" in person.username else " "
+        body = FIX_USERNAME_EMAIL_BODY.format(person.username, new_username, char)
         if not dry_run:
             person.username = new_username
-            person._change_reason = "auto fix znaku '@' v username"
+            person._change_reason = f"auto fix znaku '{char}' v username"
             person.save()
             keyapi.update_username(person.keycloak_id, new_username)
             forum.update_username(person.forum_id, new_username)

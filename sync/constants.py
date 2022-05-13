@@ -7,7 +7,7 @@ Vaše uživatelské jméno „{}“ bylo změněno na „{}“.
 
 Nové přihlašovací jméno používejte pro přihlášení do pirátských systémů pomocí Pirátské identity na https://auth.pirati.cz a na Pirátském fóru https://forum.pirati.cz
 
-Důvodem změny je to, že z historických důvodů obsahovalo nepovolený znak „@“.
+Důvodem změny je to, že z historických důvodů obsahovalo nepovolený znak „{}“.
 
 S pozdravem,
 Administrativní odbor, Piráti
