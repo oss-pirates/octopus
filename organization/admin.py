@@ -342,7 +342,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         # save request for building filtering urls
         self.request = request
         qs = super().get_queryset(request)
-        return qs.annotate(members_count=Count("groupmembership", distinct=True))
+        return qs.annotate(members_count=Count("membership", distinct=True))
 
     def get_inlines(self, request, obj=None):
         inlines = []
