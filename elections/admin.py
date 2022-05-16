@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.contrib import admin
 from django.db.models import Case, Count, Max, Q, When
 from django.shortcuts import redirect
@@ -553,9 +555,8 @@ class CandidateAdmin(
         )
         number = max_number + 1
         url = reverse("admin:elections_candidate_add")
-        return redirect(
-            f"{url}?candidates_list={obj.candidates_list_id}&number={number}"
-        )
+        params = {"candidates_list": obj.candidates_list_id, "number": number}
+        return redirect(f"{url}?{urlencode(params)}")
 
     def response_add(self, request, obj, post_url_continue=None):
         response = super().response_add(request, obj, post_url_continue)
