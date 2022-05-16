@@ -71,7 +71,7 @@ django==4.0.4
     #   mozilla-django-oidc
     #   strawberry-django-plus
     #   strawberry-graphql-django
-django-admin-interface==0.19.0
+django-admin-interface==0.19.1
     # via -r base.in
 django-admin-rangefilter==0.8.4
     # via -r base.in
@@ -81,7 +81,7 @@ django-autocomplete-light==3.9.4
     # via
     #   -r base.in
     #   dal-admin-filters
-django-colorfield==0.6.3
+django-colorfield==0.7.0
     # via django-admin-interface
 django-environ==0.8.1
     # via -r base.in
@@ -245,9 +245,9 @@ sqlparse==0.4.2
     # via django
 stack-data==0.2.0
     # via ipython
-strawberry-django-plus==1.10.3
+strawberry-django-plus==1.11
     # via -r base.in
-strawberry-graphql==0.111.2
+strawberry-graphql==0.112.0
     # via
     #   -r base.in
     #   strawberry-django-plus
@@ -278,7 +278,7 @@ urllib3==1.26.9
     #   sentry-sdk
 wcwidth==0.2.5
     # via prompt-toolkit
-weasyprint==54.3
+weasyprint==55.0
     # via django-weasyprint
 webencodings==0.5.1
     # via
