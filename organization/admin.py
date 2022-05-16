@@ -273,12 +273,39 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         return fields
 
     def get_changeform_initial_data(self, request):
-        return {"started_at": date.today()}
+        initial = super().get_changeform_initial_data(request)
+        if "started_at" not in initial:
+            initial["started_at"] = date.today()
+        return initial
 
     def has_delete_permission(self, request, obj=None):
         if obj and obj.team.type_config.auto_members:
             return False
         return super().has_delete_permission(request, obj)
+
+    def _another_redirect(self, obj):
+        url = reverse("admin:organization_teammembership_add")
+        params = {
+            "team": obj.team_id,
+            "started_at": obj.started_at or "",
+            "ended_at": obj.ended_at or "",
+            "expected_end_at": obj.expected_end_at or "",
+        }
+        if obj.role == TeamMembership.Role.MEMBER:
+            params["role"] = obj.role
+        return redirect(f"{url}?{urlencode(params)}")
+
+    def response_add(self, request, obj, post_url_continue=None):
+        response = super().response_add(request, obj, post_url_continue)
+        if "_addanother" in request.POST:
+            return self._another_redirect(obj)
+        return response
+
+    def response_change(self, request, obj):
+        response = super().response_change(request, obj)
+        if "_addanother" in request.POST:
+            return self._another_redirect(obj)
+        return response
 
     @admin.display(description="detail")
     def detail_link(self, obj):
