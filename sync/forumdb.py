@@ -147,6 +147,39 @@ def get_default_user_profile_data():
     }
 
 
+SYNC_GROUP_TYPES = (0, 1)
+
+SPECIFIC_GROUP_IDS = (
+    257,  # BAN
+    126,  # Bez hlasovani
+    378,  # Hromadne zpravy
+    538,  # Mailove aliasy
+    726,  # Overene osoby
+    283,  # SpamBAN
+    403,  # Spravci stylu
+    256,  # Databaze svobodne hudby
+    208,  # Obhajoba
+    131,  # PO pracovni
+    677,  # Priprava programu 2021
+    437,  # KS - bez zarazeni
+)
+
+
+def exclude_forum_specific_groups(groups):
+    out = []
+    for group in groups:
+        if group.group_type not in SYNC_GROUP_TYPES:
+            continue
+        if group.group_id in SPECIFIC_GROUP_IDS:
+            continue
+        if group.group_name.startswith("@"):
+            continue
+        if group.group_name.startswith("[archiv] "):
+            continue
+        out.append(group)
+    return out
+
+
 class ForumDB(ExecuteMixin):
     """
     Pomocná třída pro práci s databází fóra phpBB.
@@ -203,6 +236,12 @@ class ForumDB(ExecuteMixin):
     def select_all_groups(self):
         statement = select(self.phpbb_groups)
         return [self.to_namespace(g) for g in self.fetchall(statement)]
+
+    def select_all_group_members(self):
+        statement = select(
+            self.phpbb_user_group.c.group_id, self.phpbb_user_group.c.user_id
+        ).where(self.phpbb_user_group.c.user_pending == 0)
+        return [self.to_namespace(row) for row in self.fetchall(statement)]
 
     def select_supporters(self):
         statement = (

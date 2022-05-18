@@ -423,11 +423,16 @@ class Group(models.Model):
     shortcut = models.CharField(
         "zkratka", max_length=50, unique=True, null=True, blank=True
     )
+    rejman_code = models.CharField(
+        "Rejmanův kód", max_length=50, unique=True, null=True, blank=True
+    )
     team = models.ForeignKey(
         Team, verbose_name="pro tým", on_delete=models.PROTECT, null=True, blank=True
     )
     forum_id = models.IntegerField("ID ve fóru", unique=True, null=True, blank=True)
-    sync_to_forum = models.BooleanField("sync s fórem", default=False)
+    sync_to_forum = models.BooleanField("sync do Fóra", default=False)
+    sync_to_keycloak = models.BooleanField("sync do SSO", default=False)
+    sync_to_nextcloud = models.BooleanField("sync do Mraku", default=False)
     voting = models.BooleanField("hlasovací", default=False)
 
     history = HistoricalRecords()
@@ -535,7 +540,9 @@ class Group(models.Model):
 
     @property
     def config(self):
-        return config.AUTO_GROUP_CONFIGS[self.config_key]
+        if self.config_key:
+            return config.AUTO_GROUP_CONFIGS[self.config_key]
+        return None
 
     # pomocné funkce pro admin
 
@@ -615,6 +622,9 @@ class GroupMembership(models.Model):
 
     @admin.display(description="související členství v týmu")
     def team_membership_link(self):
+        if not self.team_membership:
+            return "-"
+
         url = reverse(
             "admin:organization_teammembership_change", args=(self.team_membership.id,)
         )

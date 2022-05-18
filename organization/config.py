@@ -481,6 +481,7 @@ class Management(TextChoices):
     AUTO = "auto", "automatická"
     SEMIAUTO = "semiauto", "kombinovaná"
     MANUAL = "manual", "manuální"
+    FORUM = "forum", "fórum"
 
 
 @dataclass(frozen=True)

@@ -325,6 +325,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "forum_id",
         "forum_link",
         "sync_to_forum",
+        "rejman_code",
     )
 
     readonly_fields = (
@@ -334,6 +335,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "team",
         "members_count",
         "forum_link",
+        "rejman_code",
     )
 
     inlines = (GroupMembershipReadInline,)
@@ -351,9 +353,17 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
                 inlines.append(GroupMembershipReadInline)
         return inlines
 
+    def get_fields(self, request, obj=None):
+        fields = list(super().get_fields(request, obj))
+        if obj and obj.management == Group.Management.FORUM:
+            fields.remove("sync_to_forum")
+            fields.remove("forum_id")
+            fields.remove("team")
+        return fields
+
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))
-        if obj and obj.config.voting:
+        if obj and obj.config and obj.config.voting:
             fields += ["voting"]
         return fields
 

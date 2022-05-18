@@ -9,11 +9,11 @@ from django.db.models.functions import Coalesce
 from unidecode import unidecode
 
 from notifications.models import Notification
-from organization.models import Group
+from organization.models import Group, GroupMembership
 from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
-from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP
+from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP, exclude_forum_specific_groups
 from .zulipapi import ZulipAPI
 
 logger = logging.getLogger()
@@ -299,13 +299,19 @@ def username_gen(username):
         yield prefix
         yield f"{prefix}.{suffix}"
     if " " in username:
-        yield username.replace(" ", ".")
+        yield make_compatible_username(username)
 
 
-def is_username_available(username, keyapi, forum):
-    return keyapi.is_username_available(username) and forum.is_username_available(
-        username
-    )
+def is_username_available(username, keycloak_id, forum_id, keyapi, forum):
+    key_user = keyapi.select_user_by_username(username)
+    if key_user and key_user.id != keycloak_id:
+        return False
+
+    forum_user = forum.select_user_by_username(username)
+    if forum_user and forum_user.user_id != forum_id:
+        return False
+
+    return True
 
 
 def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
@@ -315,7 +321,9 @@ def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
         printer(f" . fixing {person.keycloak_id} {person.username}")
 
         for username in username_gen(person.username):
-            if is_username_available(username, keyapi, forum):
+            if is_username_available(
+                username, person.keycloak_id, person.forum_id, keyapi, forum
+            ):
                 new_username = username
                 printer(f"   + available: {username}")
                 break
@@ -434,3 +442,124 @@ def clean_new_memebrs_group(forum, *, dry_run=False, printer=print):
         printer(f"   - {user_id}")
         if not dry_run:
             forum.delete_user_group(user_id, NEW_MEMBERS_GROUP)
+
+
+def sync_groups_from_forum(forum, *, dry_run=False, printer=print):
+    """
+    Synchronizace skupin z fóra do Chobotnice
+    """
+    groups = exclude_forum_specific_groups(forum.select_all_groups())
+
+    # exclude groups synced from octopus to forum
+    synced_from_octopus_ids = Group.objects.filter(sync_to_forum=True).values_list(
+        "forum_id", flat=True
+    )
+    groups = [g for g in groups if g.group_id not in synced_from_octopus_ids]
+    groups.sort(key=lambda g: g.group_name)
+
+    # identify new and changed groups
+    existing_pairs = Group.objects.filter(
+        management=Group.Management.FORUM
+    ).values_list("forum_id", "name")
+    existing_ids = {g[0] for g in existing_pairs}
+
+    new_groups = []
+    changed_groups = []
+    for group in groups:
+        if group.group_id in existing_ids:
+            if (group.group_id, group.group_name) not in existing_pairs:
+                changed_groups.append(group)
+        else:
+            new_groups.append(group)
+
+    # update changed groups
+    printer("\n. updating changed groups")
+    for group in changed_groups:
+        octopus_group = Group.objects.get(forum_id=group.group_id)
+        printer(f"  + {octopus_group.name} -> {group.group_name}")
+        if not dry_run:
+            octopus_group.name = group.group_name
+            octopus_group.save()
+
+    # create new groups
+    printer("\n. creating new groups")
+    for group in new_groups:
+        printer(f"  + {group.group_id:3d} | {group.group_name}")
+
+        octo_group = Group.objects.filter(
+            name__unaccent__iexact=group.group_name
+        ).first()
+        if octo_group:
+            printer(f"    . found as: {octo_group.name}")
+            if not dry_run:
+                octo_group.forum_id = group.group_id
+                octo_group.sync_to_forum = True
+                octo_group.save()
+            continue
+
+        if group.group_name.startswith("RegP "):
+            printer(f"    - skipping unexpected group: {group.group_name}")
+            continue
+
+        if not dry_run:
+            Group.objects.create(
+                management=Group.Management.FORUM,
+                forum_id=group.group_id,
+                name=group.group_name,
+            )
+
+
+def sync_group_members_from_forum(forum, *, dry_run=False, printer=print):
+    """
+    Synchronizace členů skupin z fóra do Chobotnice
+    """
+    group_ids = Group.objects.filter(management=Group.Management.FORUM).values_list(
+        "forum_id", flat=True
+    )
+
+    memberships = set(
+        GroupMembership.objects.filter(
+            group__management=Group.Management.FORUM
+        ).values_list("group__forum_id", "person__forum_id")
+    )
+
+    forum_memberships = forum.select_all_group_members()
+    forum_memberships = {
+        (m.group_id, m.user_id) for m in forum_memberships if m.group_id in group_ids
+    }
+
+    missing = forum_memberships - memberships
+    orphaned = memberships - forum_memberships
+
+    printer("\n. removing orphaned members...")
+    for group_id, user_id in sorted(orphaned):
+        gm = GroupMembership.objects.get(
+            group__forum_id=group_id, person__forum_id=user_id
+        )
+        printer(f"  - {gm}")
+        if not dry_run:
+            gm.delete()
+
+    printer("\n. adding missing members...")
+
+    person_cache = {}
+    group_cache = {}
+
+    for group_id, user_id in sorted(missing):
+
+        if group_id not in group_cache:
+            group_cache[group_id] = Group.objects.get(forum_id=group_id)
+        group = group_cache[group_id]
+
+        if user_id not in person_cache:
+            try:
+                person_cache[user_id] = Person.objects.get(forum_id=user_id)
+            except Person.DoesNotExist:
+                printer(f"  - missing person with forum_id {user_id}")
+                logger.warning("Missing person with forum_id '%s'.", user_id)
+                continue
+        person = person_cache[user_id]
+
+        printer(f"  + {person} -> {group}")
+        if not dry_run:
+            GroupMembership.objects.create(group=group, person=person)
