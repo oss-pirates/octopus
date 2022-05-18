@@ -601,22 +601,24 @@ _auto_group_configs = (
     AutoGroupConfig(
         key="party_predsedove-ks",
         team_type=Type.PARTY,
-        name_format="Předsedové KS",
+        name_format="Krajští předsedové",
         shortcut_part="predsedove-ks",
         management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=Type.PKS, role=Role.HEAD),
         },
+        forum_priority=200,
     ),
     AutoGroupConfig(
         key="party_predsedove-ms",
         team_type=Type.PARTY,
-        name_format="Předsedové MS",
+        name_format="Místní předsedové",
         shortcut_part="predsedove-ms",
         management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=Type.PMS, role=Role.HEAD),
         },
+        forum_priority=220,
     ),
     AutoGroupConfig(
         key="party_clenove-pks",
@@ -786,6 +788,7 @@ _auto_group_configs = (
             MembershipCondition(type=Type.PKS, role=Role.DEPUTY_3),
             MembershipCondition(type=Type.PKS, role=Role.DEPUTY_4),
         },
+        forum_priority=210,
     ),
     AutoGroupConfig(
         key="pks_asistenti",
@@ -939,6 +942,7 @@ _auto_group_configs = (
             MembershipCondition(type=Type.PMS, role=Role.DEPUTY_3),
             MembershipCondition(type=Type.PMS, role=Role.DEPUTY_4),
         },
+        forum_priority=230,
     ),
     AutoGroupConfig(
         key="pms_asistenti",
