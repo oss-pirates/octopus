@@ -228,6 +228,7 @@ OCTOPUS_ENV = env.str("OCTOPUS_ENV", default="prod")
 FORUM_DB_DSN = env.str("FORUM_DB_DSN", default="")
 KEYCLOAK_DB_DSN = env.str("KEYCLOAK_DB_DSN", default="")
 ZULIP_DB_DSN = env.str("ZULIP_DB_DSN", default="")
+NEXTCLOUD_DB_DSN = env.str("NEXTCLOUD_DB_DSN", default="")
 
 FIO_TOKEN = env.str("FIO_TOKEN", default="")
 

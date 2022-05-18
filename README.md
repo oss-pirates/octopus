@@ -70,6 +70,7 @@ Různé:
 | `OCTOPUS_ENV` | prod | `prod`/`test`/`dev` prostředí kde Chobotnice běží |
 | `SENTRY_DSN` | | pokud je zadáno, pády se reportují do Sentry |
 | `FORUM_DB_DSN` | | DSN k databázi fóra |
+| `NEXTCLOUD_DB_DSN` | | DSN k databázi Nextcloud |
 | `KEYCLOAK_DB_DSN` | | DSN k databázi Keycloak |
 | `KEYCLOAK_API_URL` | | URL k API Keycloak |
 | `KEYCLOAK_API_USER` | | uživatel k API Keycloak |
