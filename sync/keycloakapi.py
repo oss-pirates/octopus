@@ -53,7 +53,7 @@ class KeycloakAPI:
 
     def select_user_by_username(self, username):
         users = self.api.get_users({"username": username.lower(), "exact": True})
-        return users[0] if users else None
+        return SimpleNamespace(**users[0]) if users else None
 
     def is_username_available(self, username):
         return self.select_user_by_username(username) is None
