@@ -25,13 +25,13 @@ class Command(BaseCommand):
         tim = Timer(self.stdout.write)
         forum = ForumDB()
 
-        self.stdout.write("Sync skupin z fóra do Chobotnice...")
+        self.stdout.write("\nSync skupin z fóra do Chobotnice...")
         sync_groups_from_forum(forum, dry_run=dry_run, printer=self.stdout.write)
 
-        self.stdout.write("Sync členů skupin z fóra do Chobotnice...")
+        self.stdout.write("\nSync členů skupin z fóra do Chobotnice...")
         sync_group_members_from_forum(forum, dry_run=dry_run, printer=self.stdout.write)
 
-        self.stdout.write("Sync členů skupin do fóra...")
+        self.stdout.write("\nSync členů skupin do fóra...")
         for group in Group.objects.filter(sync_to_forum=True).exclude(forum_id=None):
             sync_group_to_forum(
                 forum, group, dry_run=dry_run, printer=self.stdout.write

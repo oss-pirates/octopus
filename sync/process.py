@@ -391,15 +391,13 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
     """
     default_group = forum.select_group(DEFAULT_GROUP)
     forum_group = forum.select_group(group.forum_id)
-    printer(f" {group} > {forum_group.group_name}")
-
     forum_members = set(forum.select_group_members(forum_group.group_id))
     members = set(group.memberships.values_list("person__forum_id", flat=True))
 
     # missing members
     for user_id in members - forum_members:
         forum_user = forum.select_user_by_id(user_id)
-        printer(f"   + {user_id} {forum_user.username}")
+        printer(f"   + {group}: {user_id} {forum_user.username}")
         if not dry_run:
             forum.insert_user_group(user_id, forum_group.group_id)
             refresh_user_chosen_group(forum, forum_user, default_group)
@@ -407,7 +405,7 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
     # orphaned members
     for user_id in forum_members - members:
         forum_user = forum.select_user_by_id(user_id)
-        printer(f"   - {user_id} {forum_user.username}")
+        printer(f"   - {group}: {user_id} {forum_user.username}")
         if not dry_run:
             forum.delete_user_group(user_id, forum_group.group_id)
             if forum_user.group_id == forum_group.group_id:
@@ -437,9 +435,8 @@ def clean_new_memebrs_group(forum, *, dry_run=False, printer=print):
         ).values_list("forum_id", flat=True)
     )
 
-    printer(" Noví členové fóra")
     for user_id in forum_members & members_and_supporters:
-        printer(f"   - {user_id}")
+        printer(f"   - Noví členové fóra: {user_id}")
         if not dry_run:
             forum.delete_user_group(user_id, NEW_MEMBERS_GROUP)
 
