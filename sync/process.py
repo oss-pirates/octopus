@@ -565,22 +565,18 @@ def sync_group_members_from_forum(forum, *, dry_run=False, printer=print):
 def sync_groups_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
     groups = nextcloud.select_all_groups()
 
-    printer("\n. Create new groups...")
+    printer("\n. create new groups...")
     known_codes = [g.gid for g in groups]
-    for octo_group in (
-        Group.objects.filter(sync_to_nextcloud=True)
-        .exclude(rejman_code__in=known_codes)
-        .exclude(rejman_code=None)
+    for octo_group in Group.objects.filter(sync_to_nextcloud=True).exclude(
+        rejman_code__in=known_codes
     ):
         printer(f"  + {octo_group.rejman_code} | {octo_group}")
         if not dry_run:
             nextcloud.insert_group(octo_group.rejman_code, octo_group.name)
 
-    printer("\n. Update groups...")
+    printer("\n. update groups...")
     octo_names = dict(
-        Group.objects.filter(sync_to_nextcloud=True)
-        .exclude(rejman_code=None)
-        .values_list("rejman_code", "name")
+        Group.objects.filter(sync_to_nextcloud=True).values_list("rejman_code", "name")
     )
     for group in groups:
         if group.gid in octo_names and group.displayname != octo_names[group.gid]:
@@ -590,4 +586,27 @@ def sync_groups_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
 
 
 def sync_group_members_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
-    pass
+    members = nextcloud.select_all_group_members()
+
+    managed_ids = Group.objects.filter(sync_to_nextcloud=True).values_list(
+        "rejman_code", flat=True
+    )
+    members = {(m.gid, m.uid) for m in members if m.gid in managed_ids}
+
+    octo_members = set(
+        GroupMembership.objects.filter(group__sync_to_nextcloud=True).values_list(
+            "group__rejman_code", "person__username_clean"
+        )
+    )
+
+    printer("\n. adding missing members...")
+    for gid, uid in sorted(octo_members - members):
+        printer(f"  + {gid} | {uid}")
+        if not dry_run:
+            nextcloud.insert_group_user(gid, uid)
+
+    printer("\n. removing orphaned members...")
+    for gid, uid in sorted(members - octo_members):
+        printer(f"  - {gid} | {uid}")
+        if not dry_run:
+            nextcloud.delete_group_user(gid, uid)

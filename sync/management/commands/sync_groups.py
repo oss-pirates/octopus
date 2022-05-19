@@ -29,18 +29,18 @@ class Command(BaseCommand):
         forum = ForumDB()
         nextcloud = NextcloudDB()
 
-        # self.stdout.write("\nSync skupin z fóra do Chobotnice...")
-        # sync_groups_from_forum(forum, dry_run=dry_run, printer=self.stdout.write)
+        self.stdout.write("\nSync skupin z fóra do Chobotnice...")
+        sync_groups_from_forum(forum, dry_run=dry_run, printer=self.stdout.write)
 
-        # self.stdout.write("\nSync členů skupin z fóra do Chobotnice...")
-        # sync_group_members_from_forum(forum, dry_run=dry_run, printer=self.stdout.write)
+        self.stdout.write("\nSync členů skupin z fóra do Chobotnice...")
+        sync_group_members_from_forum(forum, dry_run=dry_run, printer=self.stdout.write)
 
-        # self.stdout.write("\nSync členů skupin do fóra...")
-        # for group in Group.objects.filter(sync_to_forum=True).exclude(forum_id=None):
-        #     sync_group_to_forum(
-        #         forum, group, dry_run=dry_run, printer=self.stdout.write
-        #     )
-        # clean_new_memebrs_group(forum, dry_run=dry_run, printer=self.stdout.write)
+        self.stdout.write("\nSync členů skupin do fóra...")
+        for group in Group.objects.filter(sync_to_forum=True).exclude(forum_id=None):
+            sync_group_to_forum(
+                forum, group, dry_run=dry_run, printer=self.stdout.write
+            )
+        clean_new_memebrs_group(forum, dry_run=dry_run, printer=self.stdout.write)
 
         self.stdout.write("\nSync skupin do Nextcloudu...")
         sync_groups_to_nextcloud(nextcloud, dry_run=dry_run, printer=self.stdout.write)
@@ -48,7 +48,6 @@ class Command(BaseCommand):
             nextcloud, dry_run=dry_run, printer=self.stdout.write
         )
 
-        # TODO sync do mraku
         # TODO sync do LDAP
 
         tim.print_elapsed()

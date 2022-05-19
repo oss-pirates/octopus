@@ -53,3 +53,15 @@ class NextcloudDB(ExecuteMixin):
             .values(displayname=displayname)
         )
         self.execute(statement)
+
+    @skip_on_dry_run
+    def insert_group_user(self, gid, uid):
+        statement = insert(self.oc_group_user).values(gid=gid, uid=uid)
+        self.execute(statement)
+
+    @skip_on_dry_run
+    def delete_group_user(self, gid, uid):
+        statement = delete(self.oc_group_user).where(
+            self.oc_group_user.c.gid == gid, self.oc_group_user.c.uid == uid
+        )
+        self.execute(statement)
