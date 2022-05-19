@@ -4,7 +4,7 @@ import ldap
 import ldap.asyncsearch
 from django.conf import settings
 from ldap.filter import filter_format
-from ldap.modlist import modifyModlist
+from ldap.modlist import addModlist, modifyModlist
 
 from .utils import skip_on_dry_run
 
@@ -37,6 +37,20 @@ def values_to_bytes(data):
     for key, val in data.items():
         data[key] = [i.encode("utf-8") for i in val]
     return data
+
+
+def make_user_dn(username):
+    return "uid=%s,%s" % (username, USERS_DN)
+
+
+def make_group_dn(cn):
+    return "cn=%s,%s" % (cn, GROUPS_DN)
+
+
+def parse_username_from_user_dn(dn):
+    dn = dn.decode("utf-8")
+    uid_part = dn.split(",")[0]
+    return uid_part.split("=")[1]
 
 
 class LdapDB:
@@ -94,9 +108,20 @@ class LdapDB:
                 return password
         return None
 
+    @staticmethod
+    def get_member_usernames(group):
+        _, obj = group
+        if not "member" in obj:
+            return set()
+        members = obj["member"]
+        return {parse_username_from_user_dn(user) for user in members}
+
     def find_groups_with_forum_id(self):
         filter = "(forumId=*)"
         return self.paginated_find(GROUPS_DN, filter)
+
+    def find_groups(self):
+        return self.paginated_find(GROUPS_DN, None)
 
     def find_users_with_forum_id(self):
         filter = "(forumId=*)"
@@ -128,4 +153,36 @@ class LdapDB:
         else:
             old_data = {}
         new_data = values_to_bytes({"forumId": [str(forum_id)]})
+        self.conn.modify_s(dn, modifyModlist(old_data, new_data))
+
+    @skip_on_dry_run
+    def add_group(self, cn, description, forum_id):
+        dn = make_group_dn(cn)
+        data = values_to_bytes(
+            {
+                "objectClass": ["groupOfPirates"],
+                "cn": [cn],
+                "description": [description],
+                "forumId": [str(forum_id)] if forum_id else [],
+                "member": [],
+            }
+        )
+        self.conn.add_s(dn, addModlist(data))
+
+    @skip_on_dry_run
+    def modify_group_description(self, group, description):
+        dn, info = group
+        old_data = {"description": info["description"]}
+        new_data = values_to_bytes({"description": [description]})
+        self.conn.modify_s(dn, modifyModlist(old_data, new_data))
+
+    @skip_on_dry_run
+    def modify_group_members(self, group, usernames):
+        user_dns = [make_user_dn(u) for u in usernames]
+        dn, info = group
+        if "member" in info:
+            old_data = {"member": info["member"]}
+        else:
+            old_data = {}
+        new_data = values_to_bytes({"member": user_dns})
         self.conn.modify_s(dn, modifyModlist(old_data, new_data))

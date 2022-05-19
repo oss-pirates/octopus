@@ -610,3 +610,62 @@ def sync_group_members_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
         printer(f"  - {gid} | {uid}")
         if not dry_run:
             nextcloud.delete_group_user(gid, uid)
+
+
+def sync_groups_to_ldap(ldap, *, dry_run=False, printer=print):
+    groups = ldap.find_groups()
+    groups = [g for g in groups if ldap.get_cn(g) is not None]
+
+    printer("\n. create new groups...")
+    known_codes = [ldap.get_cn(g) for g in groups]
+    for octo_group in Group.objects.filter(sync_to_keycloak=True).exclude(
+        rejman_code__in=known_codes
+    ):
+        printer(f"  + {octo_group.rejman_code} | {octo_group}")
+        if not dry_run:
+            ldap.add_group(octo_group.rejman_code, octo_group.name, octo_group.forum_id)
+
+    printer("\n. update groups...")
+    octo_names = dict(
+        Group.objects.filter(sync_to_keycloak=True).values_list("rejman_code", "name")
+    )
+    for group in groups:
+        code = ldap.get_cn(group)
+        name = ldap.get_description(group)
+        if code in octo_names and name != octo_names[code]:
+            printer(f"  + {name} -> {octo_names[code]}")
+            if not dry_run:
+                ldap.modify_group_description(group, octo_names[code])
+
+
+def sync_group_members_to_ldap(ldap, *, dry_run=False, printer=print):
+    groups = ldap.find_groups()
+
+    managed_ids = Group.objects.filter(sync_to_keycloak=True).values_list(
+        "rejman_code", flat=True
+    )
+    groups = [g for g in groups if ldap.get_cn(g) in managed_ids]
+
+    all_members = GroupMembership.objects.filter(
+        group__sync_to_keycloak=True
+    ).values_list("group__rejman_code", "person__username_clean")
+
+    printer("\n. update members...")
+    for group in groups:
+        code = ldap.get_cn(group)
+        group_members = ldap.get_member_usernames(group)
+        octo_members = {u for c, u in all_members if c == code}
+
+        if group_members != octo_members:
+            printer(f"  . {code}")
+
+            missing = octo_members - group_members
+            if missing:
+                printer(f"    + {','.join(missing)}")
+
+            orphaned = group_members - octo_members
+            if orphaned:
+                printer(f"    - {','.join(orphaned)}")
+
+            if not dry_run:
+                ldap.modify_group_members(group, octo_members)
