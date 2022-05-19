@@ -643,8 +643,10 @@ class CandidateAdmin(
 
         gconfig = request.user.get_active_group_config()
         if "number" not in gconfig.get_editable_fields(self.model):
-            del actions["move_candidates_up"]
-            del actions["move_candidates_down"]
+            if "move_candidates_up" in actions:
+                del actions["move_candidates_up"]
+            if "move_candidates_down" in actions:
+                del actions["move_candidates_down"]
 
         return actions
 
