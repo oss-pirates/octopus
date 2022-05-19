@@ -1,7 +1,8 @@
 from urllib.parse import urlencode
 
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import Case, Count, Max, Q, When
+from django.db.utils import IntegrityError
 from django.shortcuts import redirect
 from django.templatetags.static import static
 from django.urls import reverse
@@ -312,13 +313,13 @@ class CandidateAdmin(
 ):
     form = CandidateForm
 
-    actions = None
+    actions = ["move_candidates_up", "move_candidates_down"]
     preserve_filters = True
 
     list_display = (
         "candidates_list",
         "candidates_list_search_icon",
-        "number",
+        "number_short",
         "position",
         "full_name",
         "status",
@@ -570,6 +571,79 @@ class CandidateAdmin(
             return self._another_redirect(obj)
         return response
 
+    @admin.action(permissions=["change"], description="posunout kandidáty nahoru")
+    def move_candidates_up(self, request, queryset):
+        candidates = queryset.order_by("number")
+
+        for candidate in candidates:
+            if not self.has_change_permission(request, candidate):
+                self.message_user(
+                    request,
+                    f"Nemáte oprávnění upravovat kandidáta {candidate}.",
+                    level=messages.WARNING,
+                )
+                return
+
+            if candidate.number == 1:
+                self.message_user(
+                    request,
+                    f"Kandidáta {candidate} nelze posunout nahoru.",
+                    level=messages.WARNING,
+                )
+                return
+
+        for candidate in candidates:
+            candidate.number -= 1
+            try:
+                candidate.save()
+                self.message_user(request, f"Kandidát {candidate} byl posunut nahoru.")
+            except IntegrityError:
+                self.message_user(
+                    request,
+                    f"Kandidáta {candidate} nelze posunout nahoru, místo je obsazeno.",
+                    level=messages.WARNING,
+                )
+                return
+
+    @admin.action(permissions=["change"], description="posunout kandidáty dolů")
+    def move_candidates_down(self, request, queryset):
+        candidates = queryset.order_by("-number")
+
+        for candidate in candidates:
+            if not self.has_change_permission(request, candidate):
+                self.message_user(
+                    request,
+                    f"Nemáte oprávnění upravovat kandidáta {candidate}",
+                    level=messages.WARNING,
+                )
+                return
+
+        for candidate in candidates:
+            candidate.number += 1
+            try:
+                candidate.save()
+                self.message_user(request, f"Kandidát {candidate} byl posunut dolů.")
+            except IntegrityError:
+                self.message_user(
+                    request,
+                    f"Kandidáta {candidate} nelze posunout dolů, místo je obsazeno.",
+                    level=messages.WARNING,
+                )
+                return
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+
+        if "delete_selected" in actions:
+            del actions["delete_selected"]
+
+        gconfig = request.user.get_active_group_config()
+        if "number" not in gconfig.get_editable_fields(self.model):
+            del actions["move_candidates_up"]
+            del actions["move_candidates_down"]
+
+        return actions
+
     @admin.display(description="")
     def candidates_list_search_icon(self, obj):
         qs = self.request.GET.copy()
@@ -591,6 +665,10 @@ class CandidateAdmin(
     @admin.display(description="dohled", boolean=True)
     def checks_ok(self, obj):
         return obj.checks_ok
+
+    @admin.display(description="č.", ordering="number")
+    def number_short(self, obj):
+        return obj.number
 
 
 @admin.register(ElectionParty)
