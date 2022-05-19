@@ -46,7 +46,7 @@ COL_RV = 8
 
 # fmt: off
 
-person_row_permissions = {
+person_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "application_exists":           (R,  R,  R,  R,  _,  _,  _,  _,  _),
     "applying_first_time":          (R,  R,  R,  _,  _,  _,  R,  R,  _),
@@ -110,7 +110,7 @@ person_row_permissions = {
     "zulip_id":                     (_,  R,  _,  _,  _,  _,  _,  _,  _),
 }
 
-person_event_row_persmissions = {
+person_event_field_persmissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R,  _),
     "date":                         (R,  R,  W,  R,  R,  R,  R,  R,  _),
@@ -120,7 +120,7 @@ person_event_row_persmissions = {
     "set_by":                       (R,  R,  R,  R,  R,  R,  R,  R,  _),
 }
 
-paper_application_row_persmissions = {
+paper_application_field_persmissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R,  _),
     "scan_file":                    (R,  R,  W,  W,  W,  W,  W,  W,  _),
@@ -129,7 +129,7 @@ paper_application_row_persmissions = {
     "person":                       (R,  R,  W,  W,  W,  W,  W,  W,  _),
 }
 
-membership_application_row_persmissions = {
+membership_application_field_persmissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "acceptation_link":             (R,  R,  R,  R,  R,  R,  R,  R,  _),
     "acceptation_url":              (_,  _,  W,  _,  _,  _,  W,  W,  _),
@@ -153,7 +153,7 @@ membership_application_row_persmissions = {
     "team_name":                    (R,  R,  R,  R,  R,  R,  R,  R,  _),
 }
 
-payment_row_permissions = {
+payment_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "account_name":                 (R,  R,  R,  R,  R,  R,  R,  R,  _),
     "account_number":               (R,  R,  R,  R,  R,  R,  R,  R,  _),
@@ -186,7 +186,7 @@ payment_row_permissions = {
     "variable_symbol":              (R,  R,  R,  R,  R,  R,  R,  R,  _),
 }
 
-candidate_row_permissions = {
+candidate_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "affiliation":                  (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "age":                          (R,  R,  R,  R,  R,  R,  R,  R,  R),
@@ -225,7 +225,7 @@ candidate_row_permissions = {
     "status":                       (R,  R,  R,  R,  R,  R,  R,  R,  R),
 }
 
-candidates_list_row_permissions = {
+candidates_list_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "agent":                        (R,  R,  W,  R,  R,  W,  W,  W,  R),
     "agent_info":                   (R,  R,  R,  R,  R,  R,  R,  R,  R),
@@ -252,7 +252,7 @@ candidates_list_row_permissions = {
     "type_short":                   (R,  R,  R,  R,  R,  R,  R,  R,  R),
 }
 
-election_row_permissions = {
+election_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "announced_date":               (R,  R,  W,  R,  R,  R,  R,  R,  R),
     "candidate_cancel_deadline":    (R,  R,  R,  R,  R,  R,  R,  R,  R),
@@ -271,7 +271,7 @@ election_row_permissions = {
     "year":                         (R,  R,  W,  R,  R,  R,  R,  R,  R),
 }
 
-election_party_row_permissions = {
+election_party_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "is_blocked":                   (R,  R,  W,  R,  R,  R,  R,  R,  R),
     "is_blocked_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R),
@@ -281,7 +281,7 @@ election_party_row_permissions = {
     "shortcut":                     (R,  R,  W,  R,  R,  W,  W,  W,  R),
 }
 
-profile_row_permissions = {
+profile_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "directory_url_link":           (R,  R,  R,  _,  R,  R,  R,  R,  _),
     "email":                        (R,  R,  W,  _,  R,  W,  W,  W,  _),
@@ -302,7 +302,7 @@ profile_row_permissions = {
     "youtube_url":                  (R,  R,  W,  _,  R,  W,  W,  W,  _),
 }
 
-group_row_permissions = {
+group_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
     "config_key":                   (_,  R,  _,  _,  _,  _,  _,  _,  _),
     "forum_id":                     (_,  W,  W,  _,  _,  _,  _,  _,  _),
@@ -324,19 +324,19 @@ group_row_permissions = {
 # fmt: on
 
 MODEL_PERMISSIONS = {
-    Candidate: candidate_row_permissions,
-    CandidatesList: candidates_list_row_permissions,
-    Election: election_row_permissions,
-    ElectionParty: election_party_row_permissions,
-    Group: group_row_permissions,
-    MemberProxy: person_row_permissions,
-    MembershipApplication: membership_application_row_persmissions,
-    PaperApplication: paper_application_row_persmissions,
-    Payment: payment_row_permissions,
-    Person: person_row_permissions,
-    PersonEvent: person_event_row_persmissions,
-    Profile: profile_row_permissions,
-    SupporterProxy: person_row_permissions,
+    Candidate: candidate_field_permissions,
+    CandidatesList: candidates_list_field_permissions,
+    Election: election_field_permissions,
+    ElectionParty: election_party_field_permissions,
+    Group: group_field_permissions,
+    MemberProxy: person_field_permissions,
+    MembershipApplication: membership_application_field_persmissions,
+    PaperApplication: paper_application_field_persmissions,
+    Payment: payment_field_permissions,
+    Person: person_field_permissions,
+    PersonEvent: person_event_field_persmissions,
+    Profile: profile_field_permissions,
+    SupporterProxy: person_field_permissions,
 }
 
 ###############################################################################
