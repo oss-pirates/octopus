@@ -31,7 +31,7 @@ from .filters import (
     TeamDistrictListFilter,
     TeamRegionListFilter,
 )
-from .forms import HistoryTeamForm, TeamMembershipForm
+from .forms import HistoryGroupForm, HistoryTeamForm, TeamMembershipForm
 from .inlines import (
     ChildTeamsInline,
     GroupMembershipReadInline,
@@ -292,6 +292,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     change_form_template = "admin/group_change_form.html"
     actions = None
     preserve_filters = True
+    form = HistoryGroupForm
 
     list_display = (
         "name",

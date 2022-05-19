@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from octopus.forms import HistoryForm
 
 from . import config
-from .models import Team, TeamMembership
+from .models import Group, Team, TeamMembership
 
 
 class HistoryTeamForm(HistoryForm):
@@ -123,3 +123,29 @@ class TeamMembershipForm(forms.ModelForm):
             raise ValidationError(msg)
 
         return cleaned_data
+
+
+class HistoryGroupForm(HistoryForm):
+    class Meta(HistoryForm.Meta):
+        model = Group
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        sync_to_forum = cleaned_data.get("sync_to_forum")
+        if self.instance.id:
+            if self.instance.management == Group.Management.FORUM and sync_to_forum:
+                msg = "Nelze do fóra synchronizovat skupinu spravovanou ve fóru."
+                self.add_error("sync_to_forum", msg)
+
+        sync_to_nextcloud = cleaned_data.get("sync_to_nextcloud")
+        sync_to_keycloak = cleaned_data.get("sync_to_keycloak")
+        rejman_code = cleaned_data.get("rejman_code")
+
+        if sync_to_nextcloud and not rejman_code:
+            msg = "Nelze do Mraku synchronizovat skupinu bez Rejmanova kódu."
+            self.add_error("sync_to_nextcloud", msg)
+
+        if sync_to_keycloak and not rejman_code:
+            msg = "Nelze do SSO synchronizovat skupinu bez Rejmanova kódu."
+            self.add_error("sync_to_keycloak", msg)
