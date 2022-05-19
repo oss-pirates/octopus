@@ -445,6 +445,11 @@ class Group(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        if self.management == Group.Management.FORUM and self.sync_to_forum:
+            raise ValueError("Can't sync to Forum group that is managed in Forum.")
+        super().save(*args, **kwargs)
+
     @classmethod
     def get_or_create(cls, config, team):
         if team.type != config.team_type:

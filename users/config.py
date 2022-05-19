@@ -302,6 +302,25 @@ profile_row_permissions = {
     "youtube_url":                  (R,  R,  W,  _,  R,  W,  W,  W,  _),
 }
 
+group_row_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV
+    "config_key":                   (_,  R,  _,  _,  _,  _,  _,  _,  _),
+    "forum_id":                     (_,  W,  W,  _,  _,  _,  _,  _,  _),
+    "forum_link":                   (R,  R,  R,  R,  R,  R,  R,  R,  _),
+    "management":                   (R,  R,  R,  R,  R,  R,  R,  R,  _),
+    "members_count":                (R,  R,  R,  R,  R,  R,  R,  R,  _),
+    "name":                         (R,  R,  R,  R,  R,  R,  R,  R,  _),
+    "rejman_code":                  (R,  W,  R,  R,  R,  R,  R,  R,  _),
+    "shortcut":                     (R,  R,  R,  R,  R,  R,  R,  R,  _),
+    "sync_to_forum":                (R,  W,  W,  R,  R,  R,  R,  R,  _),
+    "sync_to_keycloak":             (R,  W,  R,  R,  R,  R,  R,  R,  _),
+    "sync_to_nextcloud":            (R,  W,  R,  R,  R,  R,  R,  R,  _),
+    "sync_status"      :            (R,  R,  R,  R,  R,  R,  R,  R,  _),
+    "team":                         (R,  R,  R,  R,  R,  R,  R,  R,  _),
+    "team_link":                    (R,  R,  R,  R,  R,  R,  R,  R,  _),
+    "voting":                       (R,  W,  W,  R,  R,  R,  R,  R,  _),
+}
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -309,6 +328,7 @@ MODEL_PERMISSIONS = {
     CandidatesList: candidates_list_row_permissions,
     Election: election_row_permissions,
     ElectionParty: election_party_row_permissions,
+    Group: group_row_permissions,
     MemberProxy: person_row_permissions,
     MembershipApplication: membership_application_row_persmissions,
     PaperApplication: paper_application_row_persmissions,

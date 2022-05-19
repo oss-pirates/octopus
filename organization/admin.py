@@ -4,6 +4,7 @@ from django.contrib import admin, messages
 from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import (
@@ -13,6 +14,8 @@ from octopus.utils import (
     PersonExtrasMixin,
     RadioBooleanListFilter,
     TeamExtrasMixin,
+    bool_icon,
+    bool_icon_alt,
 )
 from people.filters import (
     DistrictListFilter,
@@ -294,12 +297,13 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         "name",
         "members_count",
         "shortcut",
+        "rejman_code",
         "team_link",
         "team_search_icon",
         "management",
         "voting",
         "forum_link",
-        "sync_to_forum",
+        "sync_status",
     )
 
     list_select_related = ("team",)
@@ -307,36 +311,44 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     list_filter = (
         "management",
         ("voting", RadioBooleanListFilter),
-        ("sync_to_forum", RadioBooleanListFilter),
         TeamAutocompleteFilter,
         TeamRegionListFilter,
         TeamDistrictListFilter,
+        ("sync_to_forum", RadioBooleanListFilter),
+        ("sync_to_keycloak", RadioBooleanListFilter),
+        ("sync_to_nextcloud", RadioBooleanListFilter),
     )
 
     search_fields = ("name", "team__name")
 
-    fields = (
-        "name",
-        "shortcut",
-        "management",
-        "team",
-        "members_count",
-        "voting",
-        "forum_id",
-        "forum_link",
-        "sync_to_forum",
-        "rejman_code",
-    )
-
-    readonly_fields = (
-        "name",
-        "shortcut",
-        "management",
-        "team",
-        "members_count",
-        "forum_link",
-        "rejman_code",
-    )
+    fieldsets = [
+        (
+            None,
+            {
+                "fields": (
+                    "name",
+                    "shortcut",
+                    "management",
+                    "members_count",
+                    "voting",
+                    "team_link",
+                )
+            },
+        ),
+        (
+            "synchronizace",
+            {
+                "fields": (
+                    "rejman_code",
+                    "forum_id",
+                    "forum_link",
+                    "sync_to_forum",
+                    "sync_to_keycloak",
+                    "sync_to_nextcloud",
+                )
+            },
+        ),
+    ]
 
     inlines = (GroupMembershipReadInline,)
 
@@ -353,18 +365,19 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
                 inlines.append(GroupMembershipReadInline)
         return inlines
 
-    def get_fields(self, request, obj=None):
-        fields = list(super().get_fields(request, obj))
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        restricted_fields = None
         if obj and obj.management == Group.Management.FORUM:
-            fields.remove("sync_to_forum")
-            fields.remove("forum_id")
-            fields.remove("team")
-        return fields
+            restricted_fields = ["sync_to_forum", "forum_id", "team_link"]
+        gconfig = request.user.get_active_group_config()
+        return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):
-        fields = list(super().get_readonly_fields(request, obj))
+        gconfig = request.user.get_active_group_config()
+        fields = gconfig.get_readonly_fields(self.model)
         if obj and obj.config and obj.config.voting:
-            fields += ["voting"]
+            fields |= {"voting"}
         return fields
 
     @admin.display(description="členů skupiny", ordering="members_count")
@@ -377,6 +390,17 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     @admin.display(description="pro tým")
     def team_link(self, obj):
         return super().team_link(obj)
+
+    @admin.display(description="sync F S M")
+    def sync_status(self, obj):
+        if obj:
+            if obj.management == Group.Management.FORUM:
+                icons = [bool_icon_alt(False)]
+            else:
+                icons = [bool_icon(obj.sync_to_forum)]
+            icons += [bool_icon(obj.sync_to_keycloak), bool_icon(obj.sync_to_nextcloud)]
+            return mark_safe(" ".join(icons))
+        return "-"
 
 
 @admin.register(GroupMembership)
