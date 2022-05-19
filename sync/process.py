@@ -560,3 +560,34 @@ def sync_group_members_from_forum(forum, *, dry_run=False, printer=print):
         printer(f"  + {person} -> {group}")
         if not dry_run:
             GroupMembership.objects.create(group=group, person=person)
+
+
+def sync_groups_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
+    groups = nextcloud.select_all_groups()
+
+    printer("\n. Create new groups...")
+    known_codes = [g.gid for g in groups]
+    for octo_group in (
+        Group.objects.filter(sync_to_nextcloud=True)
+        .exclude(rejman_code__in=known_codes)
+        .exclude(rejman_code=None)
+    ):
+        printer(f"  + {octo_group.rejman_code} | {octo_group}")
+        if not dry_run:
+            nextcloud.insert_group(octo_group.rejman_code, octo_group.name)
+
+    printer("\n. Update groups...")
+    octo_names = dict(
+        Group.objects.filter(sync_to_nextcloud=True)
+        .exclude(rejman_code=None)
+        .values_list("rejman_code", "name")
+    )
+    for group in groups:
+        if group.gid in octo_names and group.displayname != octo_names[group.gid]:
+            printer(f"  + {group.displayname} -> {octo_names[group.gid]}")
+            if not dry_run:
+                nextcloud.update_group_name(group.gid, octo_names[group.gid])
+
+
+def sync_group_members_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
+    pass

@@ -39,3 +39,17 @@ class NextcloudDB(ExecuteMixin):
     def select_all_group_members(self):
         statement = select(self.oc_group_user)
         return [self.to_namespace(row) for row in self.fetchall(statement)]
+
+    @skip_on_dry_run
+    def insert_group(self, gid, displayname):
+        statement = insert(self.oc_groups).values(gid=gid, displayname=displayname)
+        self.execute(statement)
+
+    @skip_on_dry_run
+    def update_group_name(self, gid, displayname):
+        statement = (
+            update(self.oc_groups)
+            .where(self.oc_groups.c.gid == gid)
+            .values(displayname=displayname)
+        )
+        self.execute(statement)
