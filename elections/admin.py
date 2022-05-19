@@ -415,11 +415,15 @@ class CandidateAdmin(
                                 "age",
                                 "official_sex",
                             ),
+                            "description": SELF_MANAGED,
                         },
                     ),
                     (
                         "kontakty",
-                        {"fields": ("person_email", "person_phone")},
+                        {
+                            "fields": ("person_email", "person_phone"),
+                            "description": SELF_MANAGED,
+                        },
                     ),
                 ]
             else:

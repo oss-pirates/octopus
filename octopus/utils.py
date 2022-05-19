@@ -186,10 +186,9 @@ class ReadonlyAltFieldsMixin:
         out = []
         for name, fset in fieldsets:
             fields = self._non_mutable_fields_replace(fset["fields"], alts)
-            if "classes" in fset:
-                out.append((name, {"fields": fields, "classes": fset["classes"]}))
-            else:
-                out.append((name, {"fields": fields}))
+            field_options = fset.copy()
+            field_options["fields"] = fields
+            out.append((name, field_options))
         return out
 
 
