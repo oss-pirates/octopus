@@ -34,50 +34,37 @@ class PersonType(relay.Node):
     status: gql.auto
     username: gql.auto
 
-    @gql.django.field
+    @gql.django.field(only=["status", "is_verified"])
     def is_verified(self, root: Person, info: Info) -> Optional[bool]:
-        if root.is_visible_in_directory:
-            return root.is_verified
-        return None
+        return root.is_verified if root.is_visible_in_directory else None
 
-    @gql.django.field
+    @gql.django.field(only=["status", "official_first_name"])
     def official_first_name(self, root: Person, info: Info) -> Optional[str]:
-        if root.is_visible_in_directory:
-            return root.official_first_name
-        return None
+        return root.official_first_name if root.is_visible_in_directory else None
 
-    @gql.django.field
+    @gql.django.field(only=["status", "official_last_name"])
     def official_last_name(self, root: Person, info: Info) -> Optional[str]:
-        if root.is_visible_in_directory:
-            return root.official_last_name
-        return None
+        return root.official_last_name if root.is_visible_in_directory else None
 
-    @gql.django.field
+    @gql.django.field(only=["status", "degree_before_name"])
     def degree_before_name(self, root: Person, info: Info) -> Optional[str]:
-        if root.is_visible_in_directory:
-            return root.degree_before_name
-        return None
+        return root.degree_before_name if root.is_visible_in_directory else None
 
-    @gql.django.field
+    @gql.django.field(only=["status", "degree_after_name"])
     def degree_after_name(self, root: Person, info: Info) -> Optional[str]:
-        if root.is_visible_in_directory:
-            return root.degree_after_name
-        return None
+        return root.degree_after_name if root.is_visible_in_directory else None
 
-    @gql.django.field
+    @gql.django.field(only=["status", "display_first_name"])
     def display_first_name(self, root: Person, info: Info) -> Optional[str]:
-        if root.is_visible_in_directory:
-            return root.display_first_name
-        return None
+        return root.display_first_name if root.is_visible_in_directory else None
 
-    @gql.django.field
+    @gql.django.field(only=["status", "display_last_name"])
     def display_last_name(self, root: Person, info: Info) -> Optional[str]:
-        if root.is_visible_in_directory:
-            return root.display_last_name
-        return None
+        return root.display_last_name if root.is_visible_in_directory else None
 
     @gql.django.field(
         only=[
+            "status",
             "degree_before_name",
             "official_first_name",
             "official_last_name",
@@ -85,12 +72,11 @@ class PersonType(relay.Node):
         ]
     )
     def official_name(self, root: Person, info: Info) -> Optional[str]:
-        if root.is_visible_in_directory:
-            return root.official_name
-        return None
+        return root.official_name if root.is_visible_in_directory else None
 
     @gql.django.field(
         only=[
+            "status",
             "official_first_name",
             "official_last_name",
             "display_first_name",
@@ -99,9 +85,7 @@ class PersonType(relay.Node):
         ]
     )
     def display_name(self, root: Person, info: Info) -> Optional[str]:
-        if root.is_visible_in_directory:
-            return root.display_name
-        return None
+        return root.display_name if root.is_visible_in_directory else None
 
     @gql.django.field(
         only=["registration_email", "contact_email", "username_clean", "status"]
