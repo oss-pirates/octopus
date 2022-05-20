@@ -143,18 +143,6 @@ class ContactsForm(forms.ModelForm):
             self.fields["permanent_address_city"].required = True
             self.fields["permanent_address_zip"].required = True
 
-            if all(
-                (
-                    self.initial["permanent_address_street"],
-                    self.initial["permanent_address_city"],
-                    self.initial["permanent_address_zip"],
-                )
-            ):
-                self.fields["permanent_address_name"].disabled = True
-                self.fields["permanent_address_street"].disabled = True
-                self.fields["permanent_address_city"].disabled = True
-                self.fields["permanent_address_zip"].disabled = True
-
 
 class ProfileForm(forms.ModelForm):
     class Meta:
