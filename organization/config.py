@@ -619,7 +619,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=Type.PMS, role=Role.HEAD),
         },
-        forum_priority=220,
+        forum_priority=210,
     ),
     AutoGroupConfig(
         key="party_clenove-pks",
@@ -789,7 +789,7 @@ _auto_group_configs = (
             MembershipCondition(type=Type.PKS, role=Role.DEPUTY_3),
             MembershipCondition(type=Type.PKS, role=Role.DEPUTY_4),
         },
-        forum_priority=210,
+        forum_priority=220,
     ),
     AutoGroupConfig(
         key="pks_asistenti",
