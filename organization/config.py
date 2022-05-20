@@ -242,7 +242,7 @@ TYPE_CONFIGS = {
             level=Level.ROOT,
             subtypes=(Type.TEAM,),
             is_singleton=True,
-            shortcut_part="VS",
+            shortcut_part="CVS",
             roles=roles_vs,
         ),
         TeamTypeConfig(

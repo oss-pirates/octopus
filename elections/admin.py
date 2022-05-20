@@ -251,6 +251,8 @@ class CandidatesListAdmin(
                 restricted_fields += ["substitutes_num", "extended_head_num"]
             if obj.election.type != Election.Type.MUNICIPAL:
                 restricted_fields += ["official_location"]
+            if not self.has_change_permission(request, obj):
+                restricted_fields += ["agent_info", "agent_substitute_info"]
 
         gconfig = request.user.get_active_group_config()
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
@@ -542,8 +544,8 @@ class CandidateAdmin(
         restricted_fields = None
         if obj and not self.has_change_permission(request, obj):
             restricted_fields = ["permanent_address", "declaration_pdf_link"]
-        fieldsets = gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
-        return self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
+        fieldsets = self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
+        return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):
         fields = super().get_readonly_fields(request, obj)
