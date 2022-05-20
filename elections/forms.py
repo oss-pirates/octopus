@@ -44,8 +44,6 @@ class CandidatesListForm(forms.ModelForm):
                 attrs={"data-html": True, "class": "wide-input"},
                 forward=(forward.Const(True, "exclude_dead"),),
             ),
-        }
-        widgets = {
             "title": forms.TextInput(attrs={"class": "wide-input"}),
             "official_location": forms.TextInput(attrs={"class": "wide-input"}),
         }
@@ -141,6 +139,8 @@ class CandidateForm(forms.ModelForm):
                 url="admin:affiliation_autocomplete",
                 attrs={"data-minimum-results-for-search": 10, "class": "wide-input"},
             ),
+            "occupation": forms.TextInput(attrs={"class": "wide-input"}),
+            "permanent_address": forms.TextInput(attrs={"class": "wide-input"}),
         }
 
     class Media:

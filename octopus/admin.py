@@ -13,6 +13,7 @@ from applications.views import (
 )
 from elections.views import (
     AffiliationAutocomplete,
+    CandidateDeclarationPdfView,
     CandidatesListAutocomplete,
     ElectionAutocomplete,
     NominatedByAutocomplete,
@@ -138,6 +139,11 @@ class OctopusAdminSite(AdminSite):
             ),
             self.make_url(
                 "payment_ignore/<int:id>/", PaymentIgnoreView, "payment_ignore"
+            ),
+            self.make_url(
+                "candidate_declaration_pdf/<int:id>/",
+                CandidateDeclarationPdfView,
+                "candidate_declaration_pdf",
             ),
             self.make_url(
                 "_tags/person_system_tags/", SystemTagAutocomplete, "person_system_tags"

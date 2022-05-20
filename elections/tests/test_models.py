@@ -18,6 +18,10 @@ def test_candidate__update_from_person(person, candidate_factory):
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
     person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
+    person.permanent_address_name = fake.name()
+    person.permanent_address_street = fake.street_name()
+    person.permanent_address_zip = fake.postcode()
+    person.permanent_address_city = fake.city()
     candidate.update_from_person()
     assert candidate.first_name == person.official_first_name
     assert candidate.last_name == person.official_last_name
@@ -25,6 +29,7 @@ def test_candidate__update_from_person(person, candidate_factory):
     assert candidate.degree_after_name == person.degree_after_name
     assert candidate.birth_date == person.birth_date
     assert candidate.official_sex == person.official_sex
+    assert candidate.permanent_address == person.permanent_address_in_line
 
 
 def test_candidate__update_from_person__is_frozen(
@@ -38,6 +43,10 @@ def test_candidate__update_from_person__is_frozen(
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
     person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
+    person.permanent_address_name = fake.name()
+    person.permanent_address_street = fake.street_name()
+    person.permanent_address_zip = fake.postcode()
+    person.permanent_address_city = fake.city()
     candidate.update_from_person()
     assert candidate.first_name != person.official_first_name
     assert candidate.last_name != person.official_last_name
@@ -45,6 +54,7 @@ def test_candidate__update_from_person__is_frozen(
     assert candidate.degree_after_name != person.degree_after_name
     assert candidate.birth_date != person.birth_date
     assert candidate.official_sex != person.official_sex
+    assert candidate.permanent_address != person.permanent_address_in_line
 
 
 def test_candidate__save__update_from_person(person, candidate_factory):
@@ -55,6 +65,10 @@ def test_candidate__save__update_from_person(person, candidate_factory):
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
     person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
+    person.permanent_address_name = fake.name()
+    person.permanent_address_street = fake.street_name()
+    person.permanent_address_zip = fake.postcode()
+    person.permanent_address_city = fake.city()
     candidate.save()
     assert candidate.first_name == person.official_first_name
     assert candidate.last_name == person.official_last_name
@@ -62,6 +76,7 @@ def test_candidate__save__update_from_person(person, candidate_factory):
     assert candidate.degree_after_name == person.degree_after_name
     assert candidate.birth_date == person.birth_date
     assert candidate.official_sex == person.official_sex
+    assert candidate.permanent_address == person.permanent_address_in_line
 
 
 def test_candidate__save__update_from_person__is_frozen(
@@ -75,6 +90,10 @@ def test_candidate__save__update_from_person__is_frozen(
     person.degree_after_name = fake.suffix()
     person.birth_date = fake.date_of_birth()
     person.official_sex = random.choice((Person.Sex.MALE, Person.Sex.FEMALE))
+    person.permanent_address_name = fake.name()
+    person.permanent_address_street = fake.street_name()
+    person.permanent_address_zip = fake.postcode()
+    person.permanent_address_city = fake.city()
     candidate.save()
     assert candidate.first_name != person.official_first_name
     assert candidate.last_name != person.official_last_name
@@ -82,6 +101,7 @@ def test_candidate__save__update_from_person__is_frozen(
     assert candidate.degree_after_name != person.degree_after_name
     assert candidate.birth_date != person.birth_date
     assert candidate.official_sex != person.official_sex
+    assert candidate.permanent_address != person.permanent_address_in_line
 
 
 def test_candidate_list__save__check_extended_head_num(candidates_list_factory):

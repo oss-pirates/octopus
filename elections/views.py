@@ -1,11 +1,19 @@
+import logging
 from datetime import date
 
 from dal import autocomplete
+from django.contrib import messages
 from django.db.models import Q
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.views.generic import TemplateView
+from django_weasyprint import WeasyTemplateResponseMixin
 
 from octopus.utils import AutocompleteCheckMixin
 
 from .models import Candidate, CandidatesList, Election, ElectionParty
+
+logger = logging.getLogger()
 
 
 class ElectionAutocomplete(autocomplete.Select2QuerySetView):
@@ -51,3 +59,31 @@ class NominatedByAutocomplete(AutocompleteCheckMixin, autocomplete.Select2QueryS
 class AffiliationAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         return ElectionParty.objects.filter(can_affiliate=True)
+
+
+class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
+    template_name = "elections/candidate_declaration_pdf.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["candidate"] = self.candidate
+        return context
+
+    def get_pdf_filename(self):
+        return self.candidate.get_declaration_pdf_filename()
+
+    def get_candidate(self):
+        return Candidate.objects.select_related("person", "candidates_list").get(
+            id=self.kwargs["id"]
+        )
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.candidate = self.get_candidate()
+        except Candidate.DoesNotExist:
+            logger.exception("MembershipApplication does not exists.")
+            messages.warning(self.request, "Kandidát neexistuje.")
+            return redirect(reverse("admin:elections_candidate_changelist"))
+
+        # TODO check permission
+        return super().get(request, *args, **kwargs)

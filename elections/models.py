@@ -9,6 +9,7 @@ from django.db.models.signals import m2m_changed
 from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
+from unidecode import unidecode
 
 from comments.models import Comment
 from octopus.utils import bool_icon_alt, format_red
@@ -355,9 +356,22 @@ class Candidate(models.Model):
         "úřední pohlaví", max_length=1, choices=Sex.choices, null=True, blank=True
     )
     occupation = models.CharField("povolání", max_length=255, null=True, blank=True)
-    residence = models.CharField("bydliště", max_length=255, null=True, blank=True)
+    residence = models.CharField(
+        "bydliště",
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text="obec případně část obce trvalého, případně u občanů EU přechodného, pobytu",
+    )
     email = models.EmailField("kontaktní email", null=True, blank=True)
     phone = models.CharField("telefon", max_length=255, null=True, blank=True)
+    permanent_address = models.CharField(
+        "trvalá adresa",
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text="trvalá adresa pro tisk prohlášení kandidáta",
+    )
 
     decision_url = models.URLField(
         "odkaz na primárky/doplnění",
@@ -400,6 +414,21 @@ class Candidate(models.Model):
             self.degree_after_name = self.person.degree_after_name
             self.birth_date = self.person.birth_date
             self.official_sex = self.person.official_sex
+            self.permanent_address = self.person.permanent_address_in_line
+
+    def get_declaration_pdf_filename(self):
+        name = unidecode(self.full_name()).replace(" ", "-").replace(".", "")
+        return f"prohlaseni_{self.number}_{name}.pdf"
+
+    def get_email(self):
+        if self.person:
+            return self.person.first_available_email
+        return self.email
+
+    def get_phone(self):
+        if self.person:
+            return self.person.phone
+        return self.phone
 
     @admin.display(description="kontaktní email")
     def person_email(self):

@@ -424,6 +424,7 @@ class CandidateAdmin(
                                 "birth_date",
                                 "age",
                                 "official_sex",
+                                "permanent_address",
                             ),
                             "description": SELF_MANAGED,
                         },
@@ -450,6 +451,7 @@ class CandidateAdmin(
                                 "birth_date",
                                 "age",
                                 "official_sex",
+                                "permanent_address",
                             ),
                         },
                     ),
@@ -465,14 +467,18 @@ class CandidateAdmin(
                     {"fields": ("occupation", "residence")},
                 ),
                 (
-                    "informace o sestavení kandidátní listiny",
+                    "prohlášení kandidáta",
                     {
                         "fields": (
-                            "decision_url",
-                            "profile_url",
-                            "has_signed_declaration",
+                            # TODO
+                            # "declaration_pdf_link",
+                            "has_signed_declaration"
                         )
                     },
+                ),
+                (
+                    "informace o sestavení kandidátní listiny",
+                    {"fields": ("decision_url", "profile_url")},
                 ),
                 (
                     "volební dohled RV",
@@ -511,12 +517,16 @@ class CandidateAdmin(
                             "degree_after_name",
                             "birth_date",
                             "official_sex",
+                            "permanent_address",
                         ),
                     },
                 ),
                 (
                     "kontakty",
-                    {"classes": ("manual-person-data",), "fields": ("email", "phone")},
+                    {
+                        "classes": ("manual-person-data",),
+                        "fields": ("email", "phone"),
+                    },
                 ),
                 (
                     "doplňující údaje na kandidátní listinu",
@@ -524,16 +534,15 @@ class CandidateAdmin(
                 ),
                 (
                     "informace o sestavení kandidátní listiny",
-                    {
-                        "fields": (
-                            "decision_url",
-                            "profile_url",
-                            "has_signed_declaration",
-                        )
-                    },
+                    {"fields": ("decision_url", "profile_url")},
                 ),
             ]
 
+        gconfig = request.user.get_active_group_config()
+        restricted_fields = None
+        if obj and not self.has_change_permission(request, obj):
+            restricted_fields = ["permanent_address", "declaration_pdf_link"]
+        fieldsets = gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
         return self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
 
     def get_readonly_fields(self, request, obj=None):
@@ -547,6 +556,7 @@ class CandidateAdmin(
                 "degree_after_name",
                 "birth_date",
                 "official_sex",
+                "permanent_address",
             }
         return fields
 
@@ -685,6 +695,16 @@ class CandidateAdmin(
     @admin.display(description="č.", ordering="number")
     def number_short(self, obj):
         return obj.number
+
+    @admin.display(description="PDF pro tisk")
+    def declaration_pdf_link(self, obj):
+        if obj.candidates_list.election.type == Election.Type.MUNICIPAL:
+            return format_html(
+                '<a href="{}">{}</a>',
+                reverse("admin:candidate_declaration_pdf", args=(obj.id,)),
+                obj.get_declaration_pdf_filename(),
+            )
+        return "-"
 
 
 @admin.register(ElectionParty)
