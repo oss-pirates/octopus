@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.lookups import Unaccent
 from django.db import models
+from django.db.models.signals import m2m_changed
 from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
@@ -234,6 +235,13 @@ class CandidatesList(models.Model):
     title = models.CharField(
         "název volební strany", max_length=255, blank=True, null=True
     )
+    official_location = models.CharField(
+        "název volební obce",
+        max_length=255,
+        blank=True,
+        null=True,
+        help_text="úřední název volební obce (na kandidátní listinu a prohlášení kandidáta)",
+    )
     agent = models.ForeignKey(
         Person,
         on_delete=models.PROTECT,
@@ -285,6 +293,10 @@ class CandidatesList(models.Model):
                 raise ValueError(
                     "Zvýšený počet čelních kandidátů musí být větší než 1/7."
                 )
+
+        # There is also setup of field title hooked by signal because of M2M
+        # relation. See parties_changed function.
+
         super().save(*args, **kwargs)
 
     @property
@@ -469,3 +481,14 @@ class Candidate(models.Model):
     @admin.display(description="úřední pohlaví")
     def official_sex_alt(self):
         return self.get_official_sex_display() or format_red("?")
+
+
+def parties_changed(sender, instance, **kwargs):
+    if instance.type == CandidatesList.Type.SOLO:
+        party = instance.parties.first()
+        if party and instance.title != party.name:
+            instance.title = party.name
+            instance.save()
+
+
+m2m_changed.connect(parties_changed, sender=CandidatesList.parties.through)

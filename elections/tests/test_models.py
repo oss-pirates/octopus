@@ -82,3 +82,16 @@ def test_candidate__save__update_from_person__is_frozen(
     assert candidate.degree_after_name != person.degree_after_name
     assert candidate.birth_date != person.birth_date
     assert candidate.official_sex != person.official_sex
+
+
+def test_candidate_list__save__check_extended_head_num(candidates_list_factory):
+    with pytest.raises(ValueError):
+        candidates_list_factory(elected_num=21, extended_head_num=2)
+
+
+def test_candidate_list__solo_type_gets_title_from_party(
+    candidates_list, election_party
+):
+    assert candidates_list.title is None
+    candidates_list.parties.add(election_party)
+    assert candidates_list.title == election_party.name

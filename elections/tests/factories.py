@@ -25,7 +25,7 @@ class ElectionPartyFactory(DjangoModelFactory):
 class CandidatesListFactory(DjangoModelFactory):
     election = SubFactory(ElectionFactory)
     type = CandidatesList.Type.SOLO
-    title = Faker("city")
+    location = Faker("city")
     elected_num = Faker("random_digit_not_null")
     substitutes_num = Faker("random_digit_not_null")
     team = SubFactory(TeamFactory)

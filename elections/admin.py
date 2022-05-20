@@ -190,6 +190,12 @@ class CandidatesListAdmin(
                     },
                 ),
                 (
+                    "další údaje",
+                    {
+                        "fields": ("title", "official_location"),
+                    },
+                ),
+                (
                     "obecní úřad",
                     {
                         "fields": (
@@ -243,6 +249,8 @@ class CandidatesListAdmin(
         if obj:
             if obj.election.type in [Election.Type.SENATE, Election.Type.PRESIDENT]:
                 restricted_fields += ["substitutes_num", "extended_head_num"]
+            if obj.election.type != Election.Type.MUNICIPAL:
+                restricted_fields += ["official_location"]
 
         gconfig = request.user.get_active_group_config()
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
@@ -253,6 +261,8 @@ class CandidatesListAdmin(
             fields |= {"election", "team"}
             if obj.election.type in [Election.Type.SENATE, Election.Type.PRESIDENT]:
                 fields |= {"elected_num", "substitutes_num"}
+            if obj.type == CandidatesList.Type.SOLO:
+                fields |= {"title"}
         return fields
 
     def get_changeform_initial_data(self, request):

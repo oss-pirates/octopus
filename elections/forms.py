@@ -45,6 +45,10 @@ class CandidatesListForm(forms.ModelForm):
                 forward=(forward.Const(True, "exclude_dead"),),
             ),
         }
+        widgets = {
+            "title": forms.TextInput(attrs={"class": "wide-input"}),
+            "official_location": forms.TextInput(attrs={"class": "wide-input"}),
+        }
 
     class Media:
         js = ("admin/js/candidates_list_form_extra.js",)
