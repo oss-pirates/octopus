@@ -26,8 +26,17 @@ def dummy_people(person_factory):
     }
 
 
-def test_person(api_call, person_factory):
-    person = person_factory(status=Person.Status.MEMBER)
+@pytest.mark.parametrize(
+    "status",
+    [
+        Person.Status.MEMBER,
+        Person.Status.SUSPENDED_MEMBER,
+        Person.Status.SUPPORTER,
+        Person.Status.SUSPENDED_SUPPORTER,
+    ],
+)
+def test_person__public_by_status(api_call, person_factory, status):
+    person = person_factory(status=status)
     id = get_global_id(types.PersonType, person.id)
     response = api_call(
         """
@@ -68,7 +77,26 @@ def test_person(api_call, person_factory):
     }
 
 
-def test_person__restricted_fields(api_call, person_factory, api_token_factory):
+@pytest.mark.parametrize("status", [Person.Status.PERSON, Person.Status.DEAD])
+def test_person__hidden_by_status(api_call, person_factory, status):
+    person = person_factory(status=status)
+    id = get_global_id(types.PersonType, person.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            person (id: $id) {
+                status
+                username
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert glom(response, "data.person") is None
+
+
+def test_person__restricted_email(api_call, person_factory, api_token_factory):
     api_token = api_token_factory(scopes=[ApiToken.PERSON_EMAIL])
     headers = {"HTTP_AUTHORIZATION": f"Bearer {api_token.token}"}
     person = person_factory(status=Person.Status.MEMBER)

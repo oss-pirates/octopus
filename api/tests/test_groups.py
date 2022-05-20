@@ -3,6 +3,7 @@ from faker import Faker
 from glom import glom
 
 from organization.models import Group
+from people.models import Person
 
 from .. import types
 from .utils import get_global_id
@@ -86,6 +87,73 @@ def test_group__with_memberships(
     assert len(memberships) == 2
     assert {"isAuto": True, "person": {"username": p1.username}} in memberships
     assert {"isAuto": False, "person": {"username": p2.username}} in memberships
+
+
+def test_group__with_memberships__not_public_person(
+    api_call, group, group_membership_factory, person_factory
+):
+    p1 = person_factory(status=Person.Status.MEMBER)
+    p2 = person_factory(status=Person.Status.PERSON)
+    group_membership_factory(group=group, person=p1)
+    group_membership_factory(group=group, person=p2)
+    id = get_global_id(types.GroupType, group.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            group (id: $id) {
+                memberships {
+                    person {
+                        status
+                        username
+                        isVerified
+                        username
+                        officialName
+                        degreeBeforeName
+                        officialFirstName
+                        officialLastName
+                        degreeAfterName
+                        displayName
+                        displayFirstName
+                        displayLastName
+                        email
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    people = glom(response, ("data.group.memberships", ["person"]))
+    assert len(people) == 2
+    assert {
+        "status": p1.status,
+        "username": p1.username,
+        "isVerified": p1.is_verified,
+        "officialName": p1.official_name,
+        "degreeBeforeName": p1.degree_before_name,
+        "officialFirstName": p1.official_first_name,
+        "officialLastName": p1.official_last_name,
+        "degreeAfterName": p1.degree_after_name,
+        "displayName": p1.display_name,
+        "displayFirstName": p1.display_first_name,
+        "displayLastName": p1.display_last_name,
+        "email": None,
+    } in people
+    assert {
+        "status": p2.status,
+        "username": p2.username,
+        "isVerified": None,
+        "officialName": None,
+        "degreeBeforeName": None,
+        "officialFirstName": None,
+        "officialLastName": None,
+        "degreeAfterName": None,
+        "displayName": None,
+        "displayFirstName": None,
+        "displayLastName": None,
+        "email": None,
+    } in people
 
 
 def test_all_groups(api_call, dummy_groups):

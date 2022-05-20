@@ -32,31 +32,76 @@ class PersonFilter:
 @gql.django.type(Person, filters=PersonFilter)
 class PersonType(relay.Node):
     status: gql.auto
-    is_verified: gql.auto
     username: gql.auto
-    degree_before_name: gql.auto
-    official_first_name: gql.auto
-    official_last_name: gql.auto
-    degree_after_name: gql.auto
-    display_first_name: gql.auto
-    display_last_name: gql.auto
-    official_name: str = gql.django.field(
+
+    @gql.django.field
+    def is_verified(self, root: Person, info: Info) -> Optional[bool]:
+        if root.is_visible_in_directory:
+            return root.is_verified
+        return None
+
+    @gql.django.field
+    def official_first_name(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory:
+            return root.official_first_name
+        return None
+
+    @gql.django.field
+    def official_last_name(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory:
+            return root.official_last_name
+        return None
+
+    @gql.django.field
+    def degree_before_name(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory:
+            return root.degree_before_name
+        return None
+
+    @gql.django.field
+    def degree_after_name(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory:
+            return root.degree_after_name
+        return None
+
+    @gql.django.field
+    def display_first_name(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory:
+            return root.display_first_name
+        return None
+
+    @gql.django.field
+    def display_last_name(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory:
+            return root.display_last_name
+        return None
+
+    @gql.django.field(
         only=[
             "degree_before_name",
             "official_first_name",
             "official_last_name",
             "degree_after_name",
-        ],
+        ]
     )
-    display_name: str = gql.django.field(
+    def official_name(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory:
+            return root.official_name
+        return None
+
+    @gql.django.field(
         only=[
             "official_first_name",
             "official_last_name",
             "display_first_name",
             "display_last_name",
             "is_display_name_approved",
-        ],
+        ]
     )
+    def display_name(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory:
+            return root.display_name
+        return None
 
     @gql.django.field(
         only=["registration_email", "contact_email", "username_clean", "status"]
