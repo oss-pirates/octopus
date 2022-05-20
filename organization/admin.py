@@ -1,7 +1,10 @@
 from datetime import date
+from urllib.parse import urlencode
 
 from django.contrib import admin, messages
+from django.contrib.postgres.lookups import Unaccent
 from django.db.models import Count, Q
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -93,6 +96,8 @@ class TeamAdmin(SimpleHistoryAdmin):
     )
 
     autocomplete_fields = ("parent",)
+
+    ordering = [Unaccent("name")]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -348,6 +353,8 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     )
 
     search_fields = ("name", "team__name")
+
+    ordering = [Unaccent("name")]
 
     fieldsets = [
         (
