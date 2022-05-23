@@ -19,6 +19,7 @@ from octopus.utils import (
     RadioBooleanListFilter,
     ReadonlyAltFieldsMixin,
     format_green,
+    format_grey,
     format_orange,
     format_red,
 )
@@ -281,7 +282,10 @@ class CandidatesListAdmin(
 
     @admin.display(description="míst")
     def places(self, obj):
-        return f"{obj.elected_num} + {obj.substitutes_num}"
+        if obj.substitutes_num > 0:
+            substitutes = format_grey(f"+ {obj.substitutes_num}")
+            return mark_safe(f"{obj.elected_num} {substitutes}")
+        return obj.elected_num
 
     @admin.display(description="kandidátů")
     def candidates_count(self, obj):

@@ -213,9 +213,9 @@ class CandidatesList(models.Model):
     location = models.CharField(
         "místo", max_length=255, help_text="název kraje, obce, senátního obvodu, apod."
     )
-    elected_num = models.IntegerField("volených míst")
-    substitutes_num = models.IntegerField("náhradníků")
-    extended_head_num = models.IntegerField(
+    elected_num = models.PositiveIntegerField("volených míst")
+    substitutes_num = models.PositiveIntegerField("náhradníků", default=0)
+    extended_head_num = models.PositiveIntegerField(
         "zvýšený počet čela",
         blank=True,
         null=True,
@@ -288,6 +288,15 @@ class CandidatesList(models.Model):
         return f"{self.location} ({self.election})"
 
     def save(self, *args, **kwargs):
+        if self.substitutes_num > 0 and self.election.type == Election.Type.MUNICIPAL:
+            if self.elected_num > 7:
+                raise ValueError(
+                    "V komunálních volbách je možné mít náhradníky pouze na kandidátkách do 7 volených míst."
+                )
+
+            if self.substitutes_num > math.floor(self.elected_num / 3):
+                raise ValueError("Příliš mnoho náhradníků.")
+
         if self.extended_head_num:
             expected_head = math.ceil(self.elected_num / 7)
             if self.extended_head_num <= expected_head:

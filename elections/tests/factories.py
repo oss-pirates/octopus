@@ -27,7 +27,6 @@ class CandidatesListFactory(DjangoModelFactory):
     type = CandidatesList.Type.SOLO
     location = Faker("city")
     elected_num = Faker("random_digit_not_null")
-    substitutes_num = Faker("random_digit_not_null")
     team = SubFactory(TeamFactory)
 
     class Meta:

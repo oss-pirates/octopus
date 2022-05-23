@@ -19,10 +19,6 @@ $(document).ready(function() {
       }
     }
     else {
-      electedNum.value = null;
-      substitutesNum.value = null;
-      extendedHeadNum.value = null;
-
       for (var i = 0; i < manualFields.length; i++) {
         manualFields[i].classList.remove("hidden");
       }

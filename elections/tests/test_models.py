@@ -5,6 +5,8 @@ from faker import Faker
 
 from people.models import Person
 
+from ..models import Election
+
 pytestmark = pytest.mark.django_db
 
 fake = Faker()
@@ -107,6 +109,29 @@ def test_candidate__save__update_from_person__is_frozen(
 def test_candidate_list__save__check_extended_head_num(candidates_list_factory):
     with pytest.raises(ValueError):
         candidates_list_factory(elected_num=21, extended_head_num=2)
+
+
+def test_candidate_list__save__check_substitutes__municipal__too_many_elected(
+    election_factory, candidates_list_factory
+):
+    election = election_factory(type=Election.Type.MUNICIPAL)
+    with pytest.raises(ValueError):
+        candidates_list_factory(election=election, elected_num=8, substitutes_num=2)
+
+
+def test_candidate_list__save__check_substitutes__municipal__too_many_substitutes(
+    election_factory, candidates_list_factory
+):
+    election = election_factory(type=Election.Type.MUNICIPAL)
+    with pytest.raises(ValueError):
+        candidates_list_factory(election=election, elected_num=7, substitutes_num=3)
+
+
+def test_candidate_list__save__check_substitutes__municipal__ok(
+    election_factory, candidates_list_factory
+):
+    election = election_factory(type=Election.Type.MUNICIPAL)
+    candidates_list_factory(election=election, elected_num=7, substitutes_num=2)
 
 
 def test_candidate_list__solo_type_gets_title_from_party(

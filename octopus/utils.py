@@ -27,6 +27,7 @@ def format_color(color, value):
 format_red = partial(format_color, Color.RED)
 format_orange = partial(format_color, Color.ORANGE)
 format_green = partial(format_color, Color.GREEN)
+format_grey = partial(format_color, Color.GREY)
 
 
 def running_in_test_env():

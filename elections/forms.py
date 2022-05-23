@@ -55,6 +55,7 @@ class CandidatesListForm(forms.ModelForm):
         cleaned_data = super().clean()
 
         elected_num = cleaned_data.get("elected_num")
+        substitutes_num = cleaned_data.get("substitutes_num")
         extended_head_num = cleaned_data.get("extended_head_num")
 
         if extended_head_num:
@@ -67,6 +68,16 @@ class CandidatesListForm(forms.ModelForm):
             election = self.instance.election
         else:
             election = cleaned_data.get("election")
+
+        if election.type == Election.Type.MUNICIPAL and substitutes_num > 0:
+            if elected_num > 7:
+                msg = "V komunálních volbách je možné mít náhradníky pouze na kandidátkách do 7 volených míst."
+                self.add_error("substitutes_num", msg)
+            else:
+                max_substitutes = math.floor(elected_num / 3)
+                if substitutes_num > max_substitutes:
+                    msg = f"Počet náhradníků přesahuje povolený počet 1/3 volených míst zaokrouhlených dolů (pro {elected_num} kandidátů je to {max_substitutes})."
+                    self.add_error("substitutes_num", msg)
 
         type = cleaned_data.get("type")
         parties = cleaned_data.get("parties")
