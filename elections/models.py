@@ -439,6 +439,26 @@ class Candidate(models.Model):
 
         return has_change_permission(user, self, self.candidates_list.team)
 
+    def missing_info_for_declaration(self):
+        missing = []
+        if not self.candidates_list.official_location:
+            missing.append("název volební obce (na kandidátní listině)")
+        if not self.candidates_list.title:
+            missing.append("název volební strany (na kandidátní listině)")
+        if not self.first_name:
+            missing.append("úřední jména")
+        if not self.last_name:
+            missing.append("úřední příjmení")
+        if not self.occupation:
+            missing.append("povolání")
+        if not self.birth_date:
+            missing.append("datum narození")
+        if not self.get_email():
+            missing.append("kontaktní email")
+        if not self.get_phone():
+            missing.append("telefon")
+        return missing
+
     def get_email(self):
         if self.person:
             return self.person.first_available_email

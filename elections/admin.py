@@ -700,10 +700,30 @@ class CandidateAdmin(
     def declaration_pdf_link(self, obj):
         if obj.candidates_list.election.type == Election.Type.MUNICIPAL:
             if obj.can_print_declaration(self.request.user):
-                return format_html(
+                address_info = ""
+                if not obj.permanent_address:
+                    address_info = "Doporučujeme doplnit trvalou adresu kandidáta, nebo ji bude třeba na prohlášení vyplnit ručně."
+
+                missing = obj.missing_info_for_declaration()
+                if missing:
+                    text = format_orange(
+                        mark_safe(
+                            "<p>Pro možnost tisku prohlášení doplňte:<br> - "
+                            + "<br>- ".join(missing)
+                            + "</p>"
+                        )
+                    )
+                    if address_info:
+                        return mark_safe(f"{text}<p>{address_info}</p>")
+                    return text
+
+                link = format_html(
                     '<a href="{}">{}</a>',
                     reverse("admin:candidate_declaration_pdf", args=(obj.id,)),
                     obj.get_declaration_pdf_filename(),
+                )
+                return (
+                    mark_safe(f"<p>{address_info}</p>{link}") if address_info else link
                 )
         return "-"
 
