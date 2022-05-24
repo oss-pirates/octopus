@@ -52,7 +52,10 @@
         <tr><td>{{ item.date }}</td><td>{{ item.text_html }}</td></tr>
       {% endfor %}
     </table>
-    <p><br><a href="{% url "admin:octopus_news_changelist" %}">starší novinky</a></p>
+    <p>
+      <br><a href="{% url "admin:octopus_news_changelist" %}">starší novinky</a>
+      <a style="float: right" href="https://zulip.pirati.cz/#narrow/stream/347-Chobotnice">více v #Chobotnice na Zulipu</a>
+    </p>
   </div>
   <div style="background: #FFFFFF; height: 20px;"></div>
 
