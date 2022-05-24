@@ -474,7 +474,16 @@ class CandidateAdmin(
                 ),
                 (
                     "prohlášení kandidáta",
-                    {"fields": ("declaration_pdf_link", "has_signed_declaration")},
+                    {
+                        "fields": (
+                            "declaration_pdf_link",
+                            "has_signed_declaration",
+                            "declaration_file",
+                            "is_declaration_uploaded",
+                            "is_declaration_handed_in",
+                            "extra_file",
+                        )
+                    },
                 ),
                 (
                     "informace o sestavení kandidátní listiny",
@@ -541,7 +550,11 @@ class CandidateAdmin(
         gconfig = request.user.get_active_group_config()
         restricted_fields = None
         if obj and not self.has_change_permission(request, obj):
-            restricted_fields = ["permanent_address", "declaration_pdf_link"]
+            restricted_fields = [
+                "permanent_address",
+                "declaration_pdf_link",
+                "declaration_file",
+            ]
         fieldsets = self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
@@ -708,13 +721,15 @@ class CandidateAdmin(
                 if missing:
                     text = format_orange(
                         mark_safe(
-                            "<p>Pro možnost tisku prohlášení doplňte:<br> - "
+                            '<p><img src="/static/admin/img/icon-alert.svg"> Pro možnost tisku prohlášení doplňte:<br> - '
                             + "<br>- ".join(missing)
                             + "</p>"
                         )
                     )
                     if address_info:
-                        return mark_safe(f"{text}<p>{address_info}</p>")
+                        return mark_safe(
+                            f'<p><img src="/static/admin/img/icon-alert.svg"> {address_info}</p>{text}'
+                        )
                     return text
 
                 link = format_html(
@@ -723,9 +738,17 @@ class CandidateAdmin(
                     obj.get_declaration_pdf_filename(),
                 )
                 return (
-                    mark_safe(f"<p>{address_info}</p>{link}") if address_info else link
+                    mark_safe(
+                        f'<p><img src="/static/admin/img/icon-alert.svg"> {address_info}</p><p>{link}</p>'
+                    )
+                    if address_info
+                    else link
                 )
         return "-"
+
+    @admin.display(description="máme prohlášení", boolean=True)
+    def is_declaration_uploaded(self, obj):
+        return bool(obj.declaration_file)
 
 
 @admin.register(ElectionParty)

@@ -16,9 +16,11 @@ from octopus.utils import bool_icon_alt, format_red
 from organization.models import Team
 from people.models import Person
 from people.utils import make_name
+from shared.storage import protected_media_storage
 
 from .config import PIRATES_PARTY_SHORTCUT
 from .managers import ElectionPartyQuerySet
+from .utils import declaration_file_path, extra_file_path
 
 
 class Election(models.Model):
@@ -393,7 +395,25 @@ class Candidate(models.Model):
     is_decision_ok = models.BooleanField("primárky/doplnění", default=False)
     has_cv = models.BooleanField("veřejný profil", default=False)
     has_photo = models.BooleanField("fotografie", default=False)
-    has_signed_declaration = models.BooleanField("podepsal prohlášení", default=False)
+    has_signed_declaration = models.BooleanField("prohlášení podepsáno", default=False)
+    declaration_file = models.FileField(
+        "scan prohlášení",
+        storage=protected_media_storage,
+        upload_to=declaration_file_path,
+        null=True,
+        blank=True,
+    )
+    is_declaration_handed_in = models.BooleanField(
+        "prohlášení odevzdáno na úřad", default=False
+    )
+    extra_file = models.FileField(
+        "doplňující příloha",
+        storage=protected_media_storage,
+        upload_to=extra_file_path,
+        null=True,
+        blank=True,
+        help_text="doplňující prohlášení, kodex, závazek, či jiná příloha",
+    )
     comments = GenericRelation(Comment)
 
     history = HistoricalRecords()
