@@ -789,6 +789,32 @@ AUTH_GROUPS = {
 }
 
 
+def has_change_permission(user, obj, team):
+    if not user.is_staff:
+        return False
+
+    model = obj.__class__
+
+    gconfig = user.get_active_group_config()
+    can_change = bool(gconfig.get_editable_fields(model))
+
+    if can_change and model in MODEL_CHANGE_RESTRICTIONS:
+
+        if gconfig.limit_change_by_region(model):
+            regions = user.get_active_regions()
+            return team in regions or team.region in regions
+
+        if gconfig.limit_change_by_region_only(model):
+            regions = user.get_active_regions()
+            return team in regions
+
+        if gconfig.limit_change_by_district(model):
+            districts = user.get_active_districts()
+            return team in districts
+
+    return can_change
+
+
 class ModelPermissionsMixin:
     """
     Mixin for permissions based on rows. Must be used as first parent class
@@ -815,21 +841,9 @@ class ModelPermissionsMixin:
         gconfig = request.user.get_active_group_config()
         can_change = bool(gconfig.get_editable_fields(self.model))
 
-        if can_change and obj and self.model in MODEL_CHANGE_RESTRICTIONS:
-
+        if obj:
             team = self.get_team_for_restrictions(obj)
-
-            if gconfig.limit_change_by_region(self.model):
-                regions = request.user.get_active_regions()
-                return team in regions or team.region in regions
-
-            if gconfig.limit_change_by_region_only(self.model):
-                regions = request.user.get_active_regions()
-                return team in regions
-
-            if gconfig.limit_change_by_district(self.model):
-                districts = request.user.get_active_districts()
-                return team in districts
+            can_change = has_change_permission(request.user, obj, team)
 
         return can_change
 

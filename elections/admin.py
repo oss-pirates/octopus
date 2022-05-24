@@ -474,13 +474,7 @@ class CandidateAdmin(
                 ),
                 (
                     "prohlášení kandidáta",
-                    {
-                        "fields": (
-                            # TODO
-                            # "declaration_pdf_link",
-                            "has_signed_declaration"
-                        )
-                    },
+                    {"fields": ("declaration_pdf_link", "has_signed_declaration")},
                 ),
                 (
                     "informace o sestavení kandidátní listiny",
@@ -705,11 +699,12 @@ class CandidateAdmin(
     @admin.display(description="PDF pro tisk")
     def declaration_pdf_link(self, obj):
         if obj.candidates_list.election.type == Election.Type.MUNICIPAL:
-            return format_html(
-                '<a href="{}">{}</a>',
-                reverse("admin:candidate_declaration_pdf", args=(obj.id,)),
-                obj.get_declaration_pdf_filename(),
-            )
+            if obj.can_print_declaration(self.request.user):
+                return format_html(
+                    '<a href="{}">{}</a>',
+                    reverse("admin:candidate_declaration_pdf", args=(obj.id,)),
+                    obj.get_declaration_pdf_filename(),
+                )
         return "-"
 
 

@@ -17,6 +17,7 @@ from organization.models import Team
 from people.models import Person
 from people.utils import make_name
 
+from .config import PIRATES_PARTY_SHORTCUT
 from .managers import ElectionPartyQuerySet
 
 
@@ -415,6 +416,10 @@ class Candidate(models.Model):
     def is_frozen(self):
         return self.candidates_list.is_frozen
 
+    @property
+    def is_nominated_by_pirates(self):
+        return self.nominated_by.shortcut == PIRATES_PARTY_SHORTCUT
+
     def update_from_person(self):
         if not self.is_frozen:
             self.first_name = self.person.official_first_name
@@ -428,6 +433,11 @@ class Candidate(models.Model):
     def get_declaration_pdf_filename(self):
         name = unidecode(self.full_name()).replace(" ", "-").replace(".", "")
         return f"prohlaseni_{self.number}_{name}.pdf"
+
+    def can_print_declaration(self, user):
+        from users.config import has_change_permission  # circular import
+
+        return has_change_permission(user, self, self.candidates_list.team)
 
     def get_email(self):
         if self.person:

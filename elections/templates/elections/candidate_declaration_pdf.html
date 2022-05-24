@@ -21,6 +21,11 @@
     }
     p {
       margin-top: 2rem;
+      margin-bottom: 2rem;
+    }
+    ul {
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
     }
     table {
       border: 0;
@@ -57,7 +62,10 @@
 </head>
 <body>
 
-<img src="{% static "applications/logo-pirati.png" %}">
+{% if candidate.is_nominated_by_pirates %}
+  <img src="{% static "applications/logo-pirati.png" %}">
+{% endif %}
+
 <h1>PROHLÁŠENÍ KANDIDÁTA</h1>
 
 <table>
@@ -114,16 +122,26 @@ V souladu se zákonem o volbách do zastupitelstev obcí prohlašuji, že:
 </ul>
 </p>
 
-<p>
-Dále v souladu s volebním řádem Pirátů dále prohlašuji, že souhlasím:
-<ul>
-  <li>s Demokratickým minimem (https://wiki.pirati.cz/program/minimum),</li>
-  <li>s Kodexem zastupitele (https://wiki.pirati.cz/program/kodex_zastupitele),</li>
-  <li>se základními programovými cíli Pirátů (https://wiki.pirati.cz/rules/st#cl_2_poslani_a_programove_cile),</li>
-  <li>s Volebním programem strany pro tyto volby,</li>
-  <li>se zveřejněním své fotografie a životopisu na webu volební strany.</li>
-</ul>
-</p>
+{% if candidate.is_nominated_by_pirates %}
+  <p>
+  Dále v souladu s volebním řádem Pirátů prohlašuji, že souhlasím:
+  <ul>
+    <li>s Demokratickým minimem (https://wiki.pirati.cz/program/minimum),</li>
+    <li>s Kodexem zastupitele (https://wiki.pirati.cz/program/kodex_zastupitele),</li>
+    <li>se základními programovými cíli Pirátů (https://wiki.pirati.cz/rules/st#cl_2_poslani_a_programove_cile),</li>
+    <li>s Volebním programem strany pro tyto volby,</li>
+    <li>se zveřejněním své fotografie a životopisu na webu volební strany.</li>
+  </ul>
+  </p>
+{% else %}
+  <p>
+  Dále prohlašuji, že souhlasím:
+  <ul>
+    <li>s Volebním programem strany pro tyto volby,</li>
+    <li>se zveřejněním své fotografie a životopisu na webu volební strany.</li>
+  </ul>
+  </p>
+{% endif %}
 
 <p>
   <b>Prohlašuji, že uvedené údaje jsou pravdivé a že souhlasím se zpracováním údajů pro volby, případně činnost zastupitele.</b>

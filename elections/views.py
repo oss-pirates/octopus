@@ -73,17 +73,22 @@ class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
         return self.candidate.get_declaration_pdf_filename()
 
     def get_candidate(self):
-        return Candidate.objects.select_related("person", "candidates_list").get(
-            id=self.kwargs["id"]
-        )
+        return Candidate.objects.select_related(
+            "person", "candidates_list", "nominated_by"
+        ).get(id=self.kwargs["id"])
 
     def get(self, request, *args, **kwargs):
         try:
             self.candidate = self.get_candidate()
         except Candidate.DoesNotExist:
-            logger.exception("MembershipApplication does not exists.")
+            logger.exception("Candidate does not exists.")
             messages.warning(self.request, "Kandidát neexistuje.")
             return redirect(reverse("admin:elections_candidate_changelist"))
 
-        # TODO check permission
+        if not self.candidate.can_print_declaration(request.user):
+            messages.warning(self.request, "Nedostatečné oprávnění pro tisk.")
+            return redirect(
+                reverse("admin:elections_candidate_change", args=(self.candidate.id,))
+            )
+
         return super().get(request, *args, **kwargs)
