@@ -40,6 +40,7 @@ class Election(models.Model):
         "druh voleb", max_length=10, choices=Type.choices, db_index=True
     )
     year = models.IntegerField("rok")
+    is_actual = models.BooleanField("aktuální", default=True)
 
     announced_date = models.DateField(
         "vyhlášení voleb",

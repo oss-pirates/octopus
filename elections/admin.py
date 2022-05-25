@@ -66,15 +66,16 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
     list_display = (
         "type",
         "year",
+        "is_actual",
         "first_round_start",
         "our_candidates_deadline",
         "candidates_deadline",
         "our_ovk_deadline",
     )
-    list_filter = ("type", "year")
+    list_filter = (("is_actual", RadioBooleanListFilter), "type", "year")
 
     fieldsets = [
-        (None, {"fields": ("type", "year")}),
+        (None, {"fields": ("type", "year", "is_actual")}),
         (
             "hlasování",
             {
@@ -124,6 +125,9 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
                 restricted_fields = ["second_round_start", "second_round_end"]
         gconfig = request.user.get_active_group_config()
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
+
+    def get_team_for_restrictions(self, obj):
+        return None
 
 
 @admin.register(CandidatesList)

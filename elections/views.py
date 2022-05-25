@@ -18,7 +18,7 @@ logger = logging.getLogger()
 
 class ElectionAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        return Election.objects.filter(year__gte=date.today().year)
+        return Election.objects.filter(is_actual=True)
 
 
 class CandidatesListAutocomplete(autocomplete.Select2QuerySetView):

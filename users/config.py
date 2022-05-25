@@ -269,6 +269,7 @@ election_field_permissions = {
     "coalition_signing_deadline":   (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
     "first_round_end":              (R,  R,  W,  R,  R,  R,  R,  R,  R,  R),
     "first_round_start":            (R,  R,  W,  R,  R,  R,  R,  R,  R,  R),
+    "is_actual":                    (R,  R,  W,  R,  R,  R,  R,  R,  R,  R),
     "our_candidates_deadline":      (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
     "our_ovk_deadline":             (R,  R,  W,  R,  R,  R,  R,  R,  R,  R),
     "ovk_deadline":                 (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
