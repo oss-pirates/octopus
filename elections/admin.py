@@ -344,6 +344,7 @@ class CandidateAdmin(
         "affiliation_shortcut",
         "occupation_alt",
         "residence_alt",
+        "is_declaration_uploaded",
         "checks_ok",
     )
 
