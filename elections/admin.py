@@ -786,3 +786,6 @@ class ElectionPartyAdmin(
         gconfig = request.user.get_active_group_config()
         fields = gconfig.filter_fields(self.model, fields)
         return self.replace_readonly_alts_in_fields(request, fields, obj)
+
+    def get_team_for_restrictions(self, obj):
+        return None
