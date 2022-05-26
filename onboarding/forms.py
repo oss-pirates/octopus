@@ -77,8 +77,6 @@ class PersonalDetailsForm(forms.ModelForm):
 
             self.fields["official_first_name"].disabled = True
             self.fields["official_last_name"].disabled = True
-            self.fields["degree_before_name"].disabled = True
-            self.fields["degree_after_name"].disabled = True
             if self.initial["birth_date"]:
                 self.fields["birth_date"].disabled = True
 
@@ -241,8 +239,6 @@ class MembershipApplicationForm(forms.ModelForm):
         if is_verified:
             self.fields["official_first_name"].disabled = True
             self.fields["official_last_name"].disabled = True
-            self.fields["degree_before_name"].disabled = True
-            self.fields["degree_after_name"].disabled = True
             if self.initial["birth_date"]:
                 self.fields["birth_date"].disabled = True
 
