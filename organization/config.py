@@ -846,6 +846,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=Type.KOKS, role=Role.MEMBER),
         },
+        forum_priority=280,
     ),
     ####################################
     # místní úroveň
