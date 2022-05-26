@@ -676,6 +676,11 @@ _auto_group_configs = (
         management=Management.AUTO,
         bound_roles={
             MembershipCondition(type=Type.KOKS, role=Role.MEMBER),
+            MembershipCondition(type=Type.DEPARTMENT, shortcut="PO", role=Role.HEAD),
+            MembershipCondition(
+                type=Type.DEPARTMENT, shortcut="PO", role=Role.DEPUTY_1
+            ),
+            MembershipCondition(type=Type.DEPARTMENT, shortcut="PO", role=Role.MEMBER),
         },
     ),
     ####################################
