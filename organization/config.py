@@ -668,6 +668,16 @@ _auto_group_configs = (
             MembershipCondition(type=Type.PMS, role=Role.DEPUTY_4),
         },
     ),
+    AutoGroupConfig(
+        key="party_koks",
+        team_type=Type.PARTY,
+        name_format="Koordinátoři",
+        shortcut_part="koks",
+        management=Management.AUTO,
+        bound_roles={
+            MembershipCondition(type=Type.KOKS, role=Role.MEMBER),
+        },
+    ),
     ####################################
     # krajská úroveň
     ####################################
@@ -820,6 +830,16 @@ _auto_group_configs = (
         },
         create_when_roles={
             MembershipCondition(type=Type.PKS, role=Role.ASSISTANT),
+        },
+    ),
+    AutoGroupConfig(
+        key="ks_koks",
+        team_type=Type.KOKS,
+        name_format="{team_name}",
+        shortcut_part="",
+        management=Management.AUTO,
+        bound_roles={
+            MembershipCondition(type=Type.KOKS, role=Role.MEMBER),
         },
     ),
     ####################################

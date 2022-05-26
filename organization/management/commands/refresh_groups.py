@@ -9,7 +9,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.stdout.write("Aktualizuji stávající skupiny...")
 
-        for group in Group.objects.all():
+        for group in Group.objects.filter(management=Group.Management.AUTO):
             group.update_auto_memberships()
             self.stdout.write(f" . {group}")
 
