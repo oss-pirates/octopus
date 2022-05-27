@@ -1,12 +1,15 @@
 import json
 import logging
+import re
 from collections import defaultdict
 from functools import cached_property
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.http import HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
@@ -19,6 +22,7 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
+from elections.models import Candidate
 from organization.models import Team
 from people.models import EmailChangeRequest, Person
 from profiles.models import Profile
@@ -631,3 +635,23 @@ class SystemsView(LoginRequiredMixin, TemplateView):
                             request, "Vytvoření účtu v Zulipu se nezdařilo."
                         )
         return redirect("onboarding:systems")
+
+
+@login_required
+def protected_media_view(request):
+    file_path = request.path.replace("/protected-media/", "")
+
+    try:
+        candidate = Candidate.objects.get(declaration_file=file_path)
+    except Candidate.DoesNotExist:
+        return HttpResponseNotFound()
+
+    if candidate.person != request.user.person:
+        return HttpResponseNotFound()
+
+    response = HttpResponse(status=200)
+    response["Content-Type"] = ""
+    response["X-Accel-Redirect"] = re.sub(
+        "/protected-media/", "/media-protected/", request.path
+    )
+    return response
