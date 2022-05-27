@@ -95,6 +95,11 @@
                     <li class="navbar-menu__item">
                       <a href="{% url "onboarding:systems" %}" class="navbar-menu__link">systémy</a>
                     </li>
+                    {% if user.person.is_candidate %}
+                      <li class="navbar-menu__item">
+                        <a href="{% url "onboarding:elections" %}" class="navbar-menu__link">volby</a>
+                      </li>
+                    {% endif %}
                     {% if user.person.is_member_like %}
                       <li class="navbar-menu__item">
                         <a href="{% url "onboarding:membership" %}" class="navbar-menu__link">členství</a>

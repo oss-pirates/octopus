@@ -1,6 +1,8 @@
 from django.urls import include, path, re_path
 from django.views.generic.base import RedirectView
 
+from elections.views import CandidateDeclarationPdfView
+
 from . import views
 
 app_name = "onboarding"
@@ -54,5 +56,11 @@ urlpatterns = [
     ),
     path("clenstvi/", views.MembershipView.as_view(), name="membership"),
     path("systemy/", views.SystemsView.as_view(), name="systems"),
+    path("volby/", views.ElectionsView.as_view(), name="elections"),
+    path(
+        "volby/prohlaseni/<int:id>/",
+        CandidateDeclarationPdfView.as_view(),
+        name="candidate_declaration_pdf",
+    ),
     path("markdownx/", include("markdownx.urls")),
 ]

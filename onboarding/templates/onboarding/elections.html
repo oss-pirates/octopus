@@ -1,0 +1,113 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Volby | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Volby</h1>
+
+{% for candidate in actual_candidates %}
+  <h2 class="head-alt-sm mt-10 mb-4">{{ candidate.candidates_list.election }}</h2>
+
+  <div class="content-block">
+    <p>
+      Evidujeme vaše umístění na kandidátní listině
+      {% if candidate.candidates_list.official_location %}
+        <b>{% firstof candidate.candidates_list.title candidate.candidates_list.location %}</b>
+        ve volební obci <b>{{ candidate.candidates_list.official_location }}</b>.
+      {% else %}
+        <b>{% firstof candidate.candidates_list.title candidate.candidates_list.location %}</b>.
+      {% endif %}
+    </p>
+    <p>
+      <b>Zkontrolujte si prosím, že máte aktuální <a href="{% url "onboarding:personal_details" %}">osobní údaje</a>
+      a <a href="{% url "onboarding:contacts" %}">kontakty</a>.</b> Budou vytištěny na
+      kandidátní listině a prohlášení kandidáta. Chybné či zastaralé údaje mohou
+      znamenat neplatnost kandidatury.
+    </p>
+
+    <div class="card elevation-6 bg-grey-100 my-6">
+      <div class="card__body py-5">
+        <h3>Prohlášení kandidáta</h3>
+        <p>
+          <ol>
+            <li>vytiskněte a podepište</li>
+            <li>podepsané naskenujte (nebo kvalitně vyfoťte) a nahrejte do formuláře níže</li>
+            <li>odevzdejte podepsaný originál volebnímu zmocněnci, nebo tomu, kdo sestavuje kandidátní listinu</li>
+          </ol>
+        </p>
+
+        {% if not candidate.permanent_address %}
+          <p>
+            Doporučujeme <a href="{% url "onboarding:contacts" %}">v kontaktech</a>
+            doplnit trvalou adresu, nebo ji bude třeba na prohlášení vyplnit ručně.
+          </p>
+        {% endif %}
+
+        {% for item in candidate.missing_info_for_declaration %}
+
+          <p>
+            {% if forloop.first %}
+              <span class="alert alert--yellow-400 alert--faded">
+              Pro tisk prohlášení chybí následující údaje:<br>
+            {% endif %}
+            - {{ item }}<br>
+            {% if forloop.last %}
+              </span>
+            {% endif %}
+          </p>
+
+        {% empty %}
+
+          <a class="btn btn--blue-300 btn--hoveractive btn--to-black"
+             href="{% url "onboarding:candidate_declaration_pdf" id=candidate.id %}">
+            <span class="btn__body">stáhnout prohlášení pro tisk</span>
+          </a>
+          <hr>
+
+          {% if candidate.declaration_file %}
+            <p>
+              Uložený scan prohlášení: <a href="{{ candidate.declaration_file.url }}">zobrazit</a>
+            </p>
+            <form class="mt-6" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+              {% csrf_token %}
+              {{ candidate.declaration_form.as_p }}
+              <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-1 mb-4">
+                <div class="btn__body">nahrát nový scan prohlášení</div>
+              </button>
+            </form>
+          {% else %}
+            <form class="mt-4" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+              {% csrf_token %}
+              {{ candidate.declaration_form.as_p }}
+              <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-2 mb-4">
+                <div class="btn__body">nahrát scan prohlášení</div>
+              </button>
+            </form>
+          {% endif %}
+
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endfor %}
+
+{% if not past_candidates %}
+<h2 class="head-alt-sm mt-16 mb-4">Starší kandidatury</h2>
+
+<div class="content-block">
+  <p>
+    Za Piráty jste kandidoval/a ve volbách:
+    <ul>
+      {% for candidate in past_candidates %}
+      <li>{{ candidate.candidates_list.election }} v místě „{{ candidate.candidates_list.official_location|default:"" }}“ na kandidátní listině „{{ candidate.candidates_list.title|default:"" }}“ na {{ candidate.number }}. pozici</li>
+      {% endfor %}
+    </ul>
+  </p>
+  <p class="alert alert--grey-125 alert--faded mt-16">
+    Evidence starších kandidatur nemusí být kompletní.
+  </p>
+</div>
+{% endif %}
+
+{% endblock %}

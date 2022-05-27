@@ -30,6 +30,7 @@ from sync.process import create_zulip_user
 from sync.zulipapi import ZulipAPI
 
 from .forms import (
+    CandidateDeclarationForm,
     ContactsForm,
     CreateZulipUserForm,
     HomeTeamForm,
@@ -236,6 +237,7 @@ class PersonalDetailsView(
         kwargs["is_verified"] = self.object.is_verified
         kwargs["is_member_like"] = self.object.is_member_like
         kwargs["is_supporter_like"] = self.object.is_supporter_like
+        kwargs["is_candidate"] = self.object.is_candidate
         kwargs["has_membership_application"] = (
             self.active_membership_application is not None
         )
@@ -281,6 +283,7 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["is_member_like"] = self.object.is_member_like
+        kwargs["is_candidate"] = self.object.is_candidate
         kwargs["has_membership_application"] = (
             self.active_membership_application is not None
         )
@@ -635,6 +638,61 @@ class SystemsView(LoginRequiredMixin, TemplateView):
                             request, "Vytvoření účtu v Zulipu se nezdařilo."
                         )
         return redirect("onboarding:systems")
+
+
+class ElectionsView(LoginRequiredMixin, TemplateView):
+    template_name = "onboarding/elections.html"
+
+    def get(self, request, *args, **kwargs):
+        if not self.request.user.person.is_candidate:
+            messages.warning(
+                request,
+                "Nejste na kandidátní listině. Pokud si myslíte, že je to chyba, kontaktujte oblastní předsednictvo či koordinátora.",
+            )
+            return redirect("onboarding:home")
+        return super().get(request, *args, **kwargs)
+
+    @staticmethod
+    def get_actual_candidates(person):
+        return person.candidate_set.filter(
+            candidates_list__election__is_actual=True
+        ).select_related("candidates_list", "candidates_list__election")
+
+    @staticmethod
+    def make_form_prefix(candidate):
+        return f"candidate-{candidate.id}"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        actual_candidates = self.get_actual_candidates(self.request.user.person)
+        for candidate in actual_candidates:
+            candidate.declaration_form = CandidateDeclarationForm(
+                instance=candidate, prefix=self.make_form_prefix(candidate)
+            )
+
+        past_candidates = self.request.user.person.candidate_set.filter(
+            candidates_list__election__is_actual=False
+        ).select_related("candidates_list", "candidates_list__election")
+
+        context["actual_candidates"] = actual_candidates
+        context["past_candidates"] = past_candidates
+        return context
+
+    def post(self, request, *args, **kwargs):
+        actual_candidates = self.get_actual_candidates(request.user.person)
+        for candidate in actual_candidates:
+            form = CandidateDeclarationForm(
+                request.POST,
+                request.FILES,
+                instance=candidate,
+                prefix=self.make_form_prefix(candidate),
+            )
+            if form.is_valid():
+                if form.has_changed():
+                    form.save()
+                    messages.success(request, "Scan prohlášení byl uložen.")
+        return redirect("onboarding:elections")
 
 
 @login_required

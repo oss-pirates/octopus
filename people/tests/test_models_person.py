@@ -128,6 +128,15 @@ def test_is_member(person_factory, status, expected):
     assert person.is_member is expected
 
 
+def test_is_candidate__no(person):
+    assert person.is_candidate is False
+
+
+def test_is_candidate__yes(person, candidate_factory):
+    candidate_factory(person=person)
+    assert person.is_candidate is True
+
+
 @pytest.mark.parametrize(
     "status, expected",
     [

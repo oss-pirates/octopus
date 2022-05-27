@@ -539,6 +539,10 @@ class Person(models.Model):
         return any((self.is_member_like, self.is_supporter_like))
 
     @property
+    def is_candidate(self):
+        return self.candidate_set.exists()
+
+    @property
     def forum_profile_url(self):
         return f"{settings.FORUM_PROFILE_URL}{self.forum_id}"
 

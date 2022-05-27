@@ -2,6 +2,7 @@ from django import forms
 from django.core.validators import MaxLengthValidator
 from markdownx.fields import MarkdownxWidget
 
+from elections.models import Candidate
 from organization.models import Team
 from people.models import Person
 from profiles.forms import photo_size_validator
@@ -61,6 +62,7 @@ class PersonalDetailsForm(forms.ModelForm):
         is_verified=False,
         is_member_like=False,
         is_supporter_like=False,
+        is_candidate=False,
         has_membership_application=False,
         **kwargs
     ):
@@ -84,6 +86,12 @@ class PersonalDetailsForm(forms.ModelForm):
             self.fields["citizenship"].required = True
             if self.initial["citizenship"]:
                 self.fields["citizenship"].disabled = True
+
+        if is_candidate:
+            self.fields["official_first_name"].required = True
+            self.fields["official_last_name"].required = True
+            self.fields["birth_date"].required = True
+            self.fields["official_sex"].required = True
 
     def clean(self):
         cleaned_data = super().clean()
@@ -125,7 +133,12 @@ class ContactsForm(forms.ModelForm):
         ]
 
     def __init__(
-        self, *args, is_member_like=False, has_membership_application=False, **kwargs
+        self,
+        *args,
+        is_member_like=False,
+        is_candidate=False,
+        has_membership_application=False,
+        **kwargs
     ):
         super().__init__(*args, **kwargs)
 
@@ -134,9 +147,8 @@ class ContactsForm(forms.ModelForm):
         self.fields["username"].required = True
         self.fields["username"].disabled = True
 
-        if is_member_like or has_membership_application:
+        if is_member_like or has_membership_application or is_candidate:
             self.fields["phone"].required = True
-
             self.fields["permanent_address_street"].required = True
             self.fields["permanent_address_city"].required = True
             self.fields["permanent_address_zip"].required = True
@@ -247,3 +259,14 @@ class CreateZulipUserForm(forms.Form):
     is_confirmed = forms.BooleanField(
         label="žádám o vytvoření účtu v Zulipu", required=True
     )
+
+
+class CandidateDeclarationForm(forms.ModelForm):
+    class Meta:
+        model = Candidate
+        fields = ["declaration_file"]
+        widgets = {"declaration_file": forms.FileInput(attrs={"required": True})}
+
+    def __init__(self, *args, is_verified=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["declaration_file"].label = ""

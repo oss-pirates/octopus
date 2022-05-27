@@ -458,6 +458,9 @@ class Candidate(models.Model):
     def can_print_declaration(self, user):
         from users.config import has_change_permission  # circular import
 
+        if user.person == self.person:
+            return True
+
         return has_change_permission(user, self, self.candidates_list.team)
 
     def missing_info_for_declaration(self):

@@ -31,7 +31,7 @@ $(function () {
 <h1 class="head-alt-md md:head-alt-lg mb-4">Žádosti</h1>
 <div class="content-block">
 
-  <h2>Vaše oblastní sdružení</h2>
+  <h2 class="head-alt-sm mt-10 mb-4">Vaše oblastní sdružení</h2>
 
   <p>
   Pirátská strana se organizačně dělí na
@@ -54,7 +54,7 @@ $(function () {
       </p>
       {% if not user.person.can_change_home_team %}
         <p>
-          <em>Nemůžete si změnit oblastní sdružení. Vyplývá z vaší příslušnosti k oblastnímu sdružení, protože jste jeho
+          <em>Zde si nemůžete změnit oblastní sdružení. Vyplývá z vaší příslušnosti k oblastnímu sdružení, protože jste jeho
           {% if user.person.is_member_like %}člen{% elif user.person.is_supporter_like %}registrovaný příznivec{% endif %}.</em>
         </p>
       {% elif user.person.home_team %}
@@ -93,7 +93,7 @@ $(function () {
 
   <hr>
 
-  <h2>Registrovaný příznivec</h2>
+  <h2 class="head-alt-sm mt-10 mb-4">Registrovaný příznivec</h2>
 
   <p>Dle <a href="https://wiki.pirati.cz/rules/st">stanov České pirátské strany</a>
   se registrovaným příznivcem může stát každý, kdo podporuje ideové cíle strany.
@@ -174,7 +174,7 @@ $(function () {
 
   <hr>
 
-  <h2>Člen České pirátské strany</h2>
+  <h2 class="head-alt-sm mt-10 mb-4">Člen České pirátské strany</h2>
 
   <p>Dle <a href="https://wiki.pirati.cz/rules/st">stanov České pirátské strany</a>
   se členem může stát občan (České republiky nebo Evropské unie, který má v České
@@ -264,7 +264,7 @@ $(function () {
 
   <hr>
 
-  <h2>Ověření totožnosti</h2>
+  <h2 class="head-alt-sm mt-10 mb-4">Ověření totožnosti</h2>
 
   <p>
   Ověření totožnosti se provádí proti průkazu totožnosti u zájemců o členství,
