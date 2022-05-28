@@ -35,6 +35,7 @@ from .filters import (
     CandidateRegionListFilter,
     CandidatesListAutocompleteFilter,
     ChecksOkListFilter,
+    DeclarationFileExistsListFilter,
 )
 from .forms import CandidateForm, CandidatesListForm, ElectionPartyForm
 from .models import Candidate, CandidatesList, Election, ElectionParty
@@ -360,6 +361,10 @@ class CandidateAdmin(
         ("candidates_list__election", DropdownRelatedListFilter),
         ("candidates_list__election__type", DropdownListFilter),
         ("candidates_list__election__year", DropdownValuesListFilter),
+        ("has_signed_declaration", RadioBooleanListFilter),
+        DeclarationFileExistsListFilter,
+        ("is_declaration_file_ok", RadioBooleanListFilter),
+        ("is_declaration_handed_in", RadioBooleanListFilter),
         ChecksOkListFilter,
         CandidateRegionListFilter,
         CandidateDistrictListFilter,

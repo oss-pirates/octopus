@@ -78,3 +78,21 @@ class ChecksOkListFilter(RadioListFilter):
         if self.value() == "no":
             return queryset.filter(checks_ok=False)
         return queryset
+
+
+class DeclarationFileExistsListFilter(RadioListFilter):
+    title = "scan prohlášení nahrán"
+    parameter_name = "declaration_file_exists"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Ano"),
+            ("no", "Ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.exclude(declaration_file=None).exclude(declaration_file="")
+        if self.value() == "no":
+            return queryset.filter(Q(declaration_file=None) | Q(declaration_file=""))
+        return queryset
