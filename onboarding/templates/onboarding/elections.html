@@ -46,16 +46,14 @@
 
         {% for item in candidate.missing_info_for_declaration %}
 
-          <p>
-            {% if forloop.first %}
-              <span class="alert alert--yellow-400 alert--faded">
-              Pro tisk prohlášení chybí následující údaje:<br>
-            {% endif %}
-            - {{ item }}<br>
-            {% if forloop.last %}
-              </span>
-            {% endif %}
-          </p>
+          {% if forloop.first %}
+            <p class="alert alert--yellow-400 alert--faded">
+            Pro tisk prohlášení chybí následující údaje:<br>
+          {% endif %}
+          - {{ item }}<br>
+          {% if forloop.last %}
+            </p>
+          {% endif %}
 
         {% empty %}
 
