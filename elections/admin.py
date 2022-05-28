@@ -18,6 +18,7 @@ from octopus.utils import (
     PersonExtrasMixin,
     RadioBooleanListFilter,
     ReadonlyAltFieldsMixin,
+    bool_icon,
     format_green,
     format_grey,
     format_orange,
@@ -348,7 +349,7 @@ class CandidateAdmin(
         "affiliation_shortcut",
         "occupation_alt",
         "residence_alt",
-        "is_declaration_uploaded",
+        "declaration_checks",
         "checks_ok",
     )
 
@@ -484,7 +485,7 @@ class CandidateAdmin(
                             "declaration_pdf_link",
                             "has_signed_declaration",
                             "declaration_file",
-                            "is_declaration_uploaded",
+                            "is_declaration_file_ok",
                             "is_declaration_handed_in",
                             "extra_file",
                         )
@@ -565,17 +566,22 @@ class CandidateAdmin(
 
     def get_readonly_fields(self, request, obj=None):
         fields = super().get_readonly_fields(request, obj)
-        if obj and obj.person:
-            fields |= {
-                "person_link",
-                "first_name",
-                "last_name",
-                "degree_before_name",
-                "degree_after_name",
-                "birth_date",
-                "official_sex",
-                "permanent_address",
-            }
+        if obj:
+            if obj.person:
+                fields |= {
+                    "person_link",
+                    "first_name",
+                    "last_name",
+                    "degree_before_name",
+                    "degree_after_name",
+                    "birth_date",
+                    "official_sex",
+                    "permanent_address",
+                }
+            if not obj.declaration_file:
+                fields |= {"is_declaration_file_ok"}
+            if obj.is_declaration_file_ok:
+                fields |= {"declaration_file"}
         return fields
 
     def get_team_for_restrictions(self, obj):
@@ -751,9 +757,21 @@ class CandidateAdmin(
                 )
         return "-"
 
-    @admin.display(description="máme prohlášení", boolean=True)
-    def is_declaration_uploaded(self, obj):
-        return bool(obj.declaration_file)
+    @admin.display(
+        description=mark_safe(
+            '<abbr title="(podepsáno) (nahráto) (v pořádku) (odevzdáno na úřad)">prohlášení</abbr>'
+        )
+    )
+    def declaration_checks(self, obj):
+        if obj:
+            icons = [
+                bool_icon(obj.has_signed_declaration, "podepsáno"),
+                bool_icon(bool(obj.declaration_file), "nahráto"),
+                bool_icon(obj.is_declaration_file_ok, "v pořádku"),
+                bool_icon(obj.is_declaration_handed_in, "odevzdáno na úřad"),
+            ]
+            return mark_safe(" ".join(icons))
+        return "-"
 
 
 @admin.register(ElectionParty)

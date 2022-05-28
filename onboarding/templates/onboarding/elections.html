@@ -59,23 +59,37 @@
 
         {% empty %}
 
-          <a class="btn btn--blue-300 btn--hoveractive btn--to-black"
-             href="{% url "onboarding:candidate_declaration_pdf" id=candidate.id %}">
-            <span class="btn__body">stáhnout prohlášení pro tisk</span>
-          </a>
+          {% if candidate.is_declaration_file_ok %}
+            <a href="{% url "onboarding:candidate_declaration_pdf" id=candidate.id %}">
+              stáhnout prohlášení pro tisk
+            </a>
+          {% else %}
+            <a class="btn btn--blue-300 btn--hoveractive btn--to-black"
+               href="{% url "onboarding:candidate_declaration_pdf" id=candidate.id %}">
+              <span class="btn__body">stáhnout prohlášení pro tisk</span>
+            </a>
+          {% endif %}
           <hr>
 
           {% if candidate.declaration_file %}
             <p>
+              <i class="ico--file-picture"></i>
               Uložený scan prohlášení: <a href="{{ candidate.declaration_file.url }}">zobrazit</a>
             </p>
-            <form class="mt-6" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
-              {% csrf_token %}
-              {{ candidate.declaration_form.as_p }}
-              <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-1 mb-4">
-                <div class="btn__body">nahrát nový scan prohlášení</div>
-              </button>
-            </form>
+            {% if candidate.is_declaration_file_ok %}
+              <p>
+                <span class="text-green-400"><i class="ico--checkmark"></i></span>
+                <em>Organizátor voleb potvrdil, že scan prohlášení je v pořádku.</em>
+              </p>
+            {% else %}
+              <form class="mt-6" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+                {% csrf_token %}
+                {{ candidate.declaration_form.as_p }}
+                <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-1 mb-4">
+                  <div class="btn__body">nahrát nový scan prohlášení</div>
+                </button>
+              </form>
+            {% endif %}
           {% else %}
             <form class="mt-4" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
               {% csrf_token %}

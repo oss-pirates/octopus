@@ -690,8 +690,11 @@ class ElectionsView(LoginRequiredMixin, TemplateView):
             )
             if form.is_valid():
                 if form.has_changed():
-                    form.save()
-                    messages.success(request, "Scan prohlášení byl uložen.")
+                    if candidate.is_declaration_file_ok:
+                        messages.warning(request, "Již máme potvrzený scan prohlášení.")
+                    else:
+                        form.save()
+                        messages.success(request, "Scan prohlášení byl uložen.")
         return redirect("onboarding:elections")
 
 

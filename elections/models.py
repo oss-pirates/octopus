@@ -404,6 +404,9 @@ class Candidate(models.Model):
         null=True,
         blank=True,
     )
+    is_declaration_file_ok = models.BooleanField(
+        "scan prohlášení je v pořádku", default=False
+    )
     is_declaration_handed_in = models.BooleanField(
         "prohlášení odevzdáno na úřad", default=False
     )
