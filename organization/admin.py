@@ -426,14 +426,19 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     def team_link(self, obj):
         return super().team_link(obj)
 
-    @admin.display(description="sync F S M")
+    @admin.display(
+        description=mark_safe('<abbr title="(do Fóra) (do SSO) (do Mraku)">sync</abbr>')
+    )
     def sync_status(self, obj):
         if obj:
             if obj.management == Group.Management.FORUM:
-                icons = [bool_icon_alt(False)]
+                icons = [bool_icon_alt(False, "do Fóra")]
             else:
-                icons = [bool_icon(obj.sync_to_forum)]
-            icons += [bool_icon(obj.sync_to_keycloak), bool_icon(obj.sync_to_nextcloud)]
+                icons = [bool_icon(obj.sync_to_forum, "do Fóra")]
+            icons += [
+                bool_icon(obj.sync_to_keycloak, "do SSO"),
+                bool_icon(obj.sync_to_nextcloud, "do Mraku"),
+            ]
             return mark_safe(" ".join(icons))
         return "-"
 
