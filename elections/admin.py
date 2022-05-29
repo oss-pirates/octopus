@@ -149,6 +149,8 @@ class CandidatesListAdmin(
         "candidates_count",
         "team_name",
         "type_short",
+        "title_info",
+        "official_location_info",
     )
 
     list_display_links = ("location",)
@@ -163,7 +165,7 @@ class CandidatesListAdmin(
         CandidateListDistrictListFilter,
     )
 
-    search_fields = ["location"]
+    search_fields = ["location", "title", "official_location"]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -314,15 +316,23 @@ class CandidatesListAdmin(
 
     @admin.display(description="údaje zmocněnce")
     def agent_info(self, obj):
-        if obj.agent:
-            return person_details(obj.agent)
-        return format_red("?")
+        return person_details(obj.agent) if obj.agent else format_red("?")
 
     @admin.display(description="údaje náhradníka zmocněnce")
     def agent_substitute_info(self, obj):
-        if obj.agent_substitute:
-            return person_details(obj.agent_substitute)
-        return format_red("?")
+        return (
+            person_details(obj.agent_substitute)
+            if obj.agent_substitute
+            else format_red("?")
+        )
+
+    @admin.display(description="název volební strany")
+    def title_info(self, obj):
+        return obj.title if obj.title else format_red("?")
+
+    @admin.display(description="název volební obce")
+    def official_location_info(self, obj):
+        return obj.official_location if obj.official_location else format_red("?")
 
 
 @admin.register(Candidate)
