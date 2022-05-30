@@ -42,6 +42,11 @@ TEMPLATES[0]["OPTIONS"]["loaders"] = [
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
+# FILE UPLOADS
+# ------------------------------------------------------------------------------
+FILE_UPLOAD_HANDLERS = ["django.core.files.uploadhandler.TemporaryFileUploadHandler"]
+FILE_UPLOAD_TEMP_DIR = str(ROOT_DIR / "media_files" / "tmp")
+
 # LOGGING
 # ------------------------------------------------------------------------------
 LOGGING["filters"] = {
