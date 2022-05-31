@@ -229,7 +229,7 @@ def test_display_name__no_name(person_factory):
 @pytest.mark.parametrize(
     "degree_before_name, official_first_name, official_last_name, degree_after_name, expected",
     [
-        ("Ing.", "Howell", "Davis", "Ph.D.", "Ing. Howell Davis Ph.D."),
+        ("Ing.", "Howell", "Davis", "Ph.D.", "Ing. Howell Davis, Ph.D."),
         (None, "Anny", None, None, "Anny"),
         ("JUDr.", None, "Bonney", None, "JUDr. Bonney"),
     ],

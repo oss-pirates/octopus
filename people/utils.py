@@ -1,11 +1,12 @@
 from simple_history.models import HistoricalRecords
 
 
-def make_name(parts):
+def make_name(parts, degree_after_name=None):
     """
     S částí jména vytvoří string. Pokud část chybí, vynechá ji.
     """
-    return " ".join(name for name in parts if name)
+    name = " ".join(part for part in parts if part)
+    return f"{name}, {degree_after_name}" if degree_after_name else name
 
 
 class ProxyAwareHistoricalRecords(HistoricalRecords):

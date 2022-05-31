@@ -506,13 +506,8 @@ class Candidate(models.Model):
 
     @admin.display(description="jméno")
     def full_name(self):
-        parts = [
-            self.degree_before_name,
-            self.first_name,
-            self.last_name,
-            self.degree_after_name,
-        ]
-        return make_name(parts) or f"bezejmenný {self.id}"
+        parts = [self.degree_before_name, self.first_name, self.last_name]
+        return make_name(parts, self.degree_after_name) or f"bezejmenný {self.id}"
 
     @admin.display(description="věk")
     def age(self):

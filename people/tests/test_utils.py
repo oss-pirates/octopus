@@ -14,3 +14,7 @@ from ..utils import make_name
 )
 def test_make_name(parts, expected):
     assert make_name(parts) == expected
+
+
+def test_make_name__with_degree_after_name():
+    assert make_name(["Teddy", "Bear"], "CSc.") == "Teddy Bear, CSc."

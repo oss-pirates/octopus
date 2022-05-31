@@ -463,9 +463,8 @@ class Person(models.Model):
             self.degree_before_name,
             self.official_first_name,
             self.official_last_name,
-            self.degree_after_name,
         ]
-        return make_name(parts) or f"bezejmenný {self.id}"
+        return make_name(parts, self.degree_after_name) or f"bezejmenný {self.id}"
 
     @property
     def has_pseudonym(self):
