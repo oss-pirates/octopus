@@ -4,13 +4,11 @@
 #
 #    pip-compile dev.in
 #
-appdirs==1.4.4
-    # via pytest-factoryboy
 asgiref==3.5.2
     # via django
 attrs==21.4.0
     # via pytest
-coverage[toml]==6.3.3
+coverage[toml]==6.4
     # via pytest-cov
 django==4.0.4
     # via
@@ -22,7 +20,7 @@ execnet==1.9.0
     # via pytest-xdist
 factory-boy==3.2.1
     # via pytest-factoryboy
-faker==13.11.1
+faker==13.12.0
     # via factory-boy
 fastdiff==0.3.0
     # via snapshottest
@@ -32,10 +30,6 @@ inflection==0.5.1
     # via pytest-factoryboy
 iniconfig==1.1.1
     # via pytest
-mako==1.2.0
-    # via pytest-factoryboy
-markupsafe==2.1.1
-    # via mako
 packaging==21.3
     # via
     #   pytest
@@ -63,7 +57,7 @@ pytest-cov==3.0.0
     # via -r dev.in
 pytest-django==4.5.2
     # via -r dev.in
-pytest-factoryboy==2.3.0
+pytest-factoryboy==2.4.0
     # via -r dev.in
 pytest-forked==1.4.0
     # via pytest-xdist

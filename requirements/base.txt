@@ -133,7 +133,7 @@ html5lib==1.1
     # via weasyprint
 idna==3.3
     # via requests
-ipython==8.3.0
+ipython==8.4.0
     # via -r base.in
 jedi==0.18.1
     # via ipython
@@ -189,7 +189,7 @@ pyasn1-modules==0.2.8
     # via python-ldap
 pycparser==2.21
     # via cffi
-pydyf==0.1.2
+pydyf==0.2.0
     # via weasyprint
 pygments==2.12.0
     # via
@@ -205,7 +205,7 @@ python-dateutil==2.8.2
     #   strawberry-graphql
 python-jose==3.3.0
     # via python-keycloak
-python-keycloak==0.28.2
+python-keycloak==1.3.0
     # via -r base.in
 python-ldap==3.4.0
     # via -r base.in
@@ -239,20 +239,20 @@ sorl-thumbnail==12.8.0
     # via -r base.in
 soupsieve==2.3.2.post1
     # via beautifulsoup4
-sqlalchemy==1.4.36
+sqlalchemy==1.4.37
     # via -r base.in
 sqlparse==0.4.2
     # via django
 stack-data==0.2.0
     # via ipython
-strawberry-django-plus==1.11.2
+strawberry-django-plus==1.14
     # via -r base.in
-strawberry-graphql==0.113.0
+strawberry-graphql==0.114.0
     # via
     #   -r base.in
     #   strawberry-django-plus
     #   strawberry-graphql-django
-strawberry-graphql-django==0.2.5
+strawberry-graphql-django==0.3
     # via strawberry-django-plus
 tablib[html,ods,xls,xlsx,yaml]==3.2.1
     # via django-import-export
@@ -260,7 +260,7 @@ tinycss2==1.1.1
     # via
     #   cssselect2
     #   weasyprint
-traitlets==5.2.1.post0
+traitlets==5.2.2.post1
     # via
     #   ipython
     #   matplotlib-inline
