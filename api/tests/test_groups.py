@@ -6,6 +6,7 @@ from organization.models import Group
 from people.models import Person
 
 from .. import types
+from ..models import ApiToken
 from .utils import get_global_id
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.urls("pj_api.urls")]
@@ -45,6 +46,7 @@ def test_group(api_call, group):
                 shortcut
                 management
                 voting
+                rejmanCode
             }
         }
         """,
@@ -56,6 +58,30 @@ def test_group(api_call, group):
         "shortcut": group.shortcut,
         "management": group.management,
         "voting": group.voting,
+        "rejmanCode": None,
+    }
+
+
+def test_group__restricted_rejman_code(api_call, group, api_token_factory):
+    api_token = api_token_factory(scopes=[ApiToken.GROUP_REJMAN_CODE])
+    headers = {"HTTP_AUTHORIZATION": f"Bearer {api_token.token}"}
+    id = get_global_id(types.GroupType, group.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            group (id: $id) {
+                name
+                rejmanCode
+            }
+        }
+        """,
+        variables={"id": id},
+        headers=headers,
+    )
+    assert "errors" not in response
+    assert glom(response, "data.group") == {
+        "name": group.name,
+        "rejmanCode": group.rejman_code,
     }
 
 

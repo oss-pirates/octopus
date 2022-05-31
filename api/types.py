@@ -122,3 +122,9 @@ class GroupType(relay.Node):
     management: gql.auto
     voting: gql.auto
     memberships: Optional[List[GroupMembershipType]]
+
+    @gql.django.field(only=["rejman_code"])
+    def rejman_code(self, root: Group, info: Info) -> Optional[str]:
+        if ApiToken.GROUP_REJMAN_CODE in info.context.request.auth_scopes:
+            return root.rejman_code
+        return None

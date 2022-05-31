@@ -13,8 +13,9 @@ class ApiToken(models.Model):
     """
 
     PERSON_EMAIL = "person.email"
+    GROUP_REJMAN_CODE = "group.rejman_code"
 
-    SCOPE_CHOICES = (PERSON_EMAIL,)
+    SCOPE_CHOICES = (PERSON_EMAIL, GROUP_REJMAN_CODE)
 
     token = models.CharField(
         max_length=70, unique=True, db_index=True, default=generate_token

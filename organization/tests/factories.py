@@ -27,6 +27,7 @@ class TeamMembershipFactory(DjangoModelFactory):
 class GroupFactory(DjangoModelFactory):
     name = Faker("company")
     team = SubFactory(TeamFactory)
+    rejman_code = Faker("pystr", min_chars=6, max_chars=6)
 
     class Meta:
         model = Group
