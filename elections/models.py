@@ -315,7 +315,7 @@ class CandidatesList(models.Model):
 
     @property
     def head_num(self):
-        return self.extended_head_num or math.ceil(self.elected_num / 7)
+        return self.extended_head_num or (math.ceil(self.elected_num / 7) + 1)
 
     @admin.display(description="název")
     def change_link(self):
@@ -491,6 +491,19 @@ class Candidate(models.Model):
             missing.append("telefon")
         return missing
 
+    @property
+    def is_photo_and_profile_mandatory(self):
+        if not self.is_nominated_by_pirates:
+            return False
+
+        if (
+            self.candidates_list.election.type == Election.Type.MUNICIPAL
+            and self.number > self.candidates_list.head_num
+        ):
+            return False
+
+        return True
+
     def get_email(self):
         if self.person:
             return self.person.first_available_email
@@ -535,7 +548,7 @@ class Candidate(models.Model):
             return "lídr"
         if self.number > self.candidates_list.elected_num:
             return "náhradník"
-        if self.number <= self.candidates_list.head_num + 1:
+        if self.number <= self.candidates_list.head_num:
             return "čelo"
         if self.number <= math.ceil(self.candidates_list.elected_num / 7 * 3):
             return "3/7"
