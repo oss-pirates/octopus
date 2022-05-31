@@ -12,8 +12,10 @@ fake = Faker()
 
 
 @pytest.fixture
-def team_to(team_factory):
-    return team_factory(type=Team.Type.DEPARTMENT, shortcut_part="TO")
+def team_to(team_factory, teams_set):
+    return team_factory(
+        type=Team.Type.DEPARTMENT, shortcut_part="TO", parent=teams_set["cen"]
+    )
 
 
 @pytest.fixture
