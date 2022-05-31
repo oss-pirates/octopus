@@ -34,6 +34,18 @@ které plní roli od knihovny až po webové rozhraní. Ideálně jsou znovupou�
 Projekty jsou sada instalačních konfigurací pro sadu aplikací. A zde tedy máme
 tři projekty, pro tři webová rozhraní, které sdílejí stejné aplikace.*
 
+### GraphQL API
+
+API je postaveno na standardu [GraphQL](https://graphql.org). Pro stránkování
+je implementována specifikace [Relay](https://relay.dev/docs/guides/graphql-server-specification/).
+
+#### Authorizace
+
+Pro přístup k neveřejným informacím v API je třeba spolu s požadavkem poslat
+v HTTP hlavičce authorizační token. Jako např.:
+
+    Authorization: Bearer 5aMOd4a455JHJKhda4789dsapqPOj
+
 ## Deployment
 
 ### Konfigurace
@@ -235,6 +247,10 @@ Obdobně lze spustit web nalodění (onborading) na portu `8009`:
 Nebo web adresáře (directory) na portu `8010`:
 
     $ make dirun
+
+Nebo API na portu `8011`:
+
+    $ make apirun
 
 #### Django shell
 
