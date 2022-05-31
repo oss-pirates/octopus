@@ -455,7 +455,12 @@ class Candidate(models.Model):
             self.permanent_address = self.person.permanent_address_in_line
 
     def get_declaration_pdf_filename(self):
-        name = unidecode(self.full_name()).replace(" ", "-").replace(".", "")
+        name = (
+            unidecode(self.full_name())
+            .replace(" ", "-")
+            .replace(".", "")
+            .replace(",", "")
+        )
         return f"prohlaseni_{self.number}_{name}.pdf"
 
     def can_print_declaration(self, user):
