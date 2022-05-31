@@ -20,7 +20,7 @@ def pirates(election_party_factory):
     )
 
 
-def test_candidate__update_from_person(person, candidate_factory):
+def test_update_from_person(person, candidate_factory):
     candidate = candidate_factory(person=person)
     person.official_first_name = fake.first_name()
     person.official_last_name = fake.last_name()
@@ -42,7 +42,7 @@ def test_candidate__update_from_person(person, candidate_factory):
     assert candidate.permanent_address == person.permanent_address_in_line
 
 
-def test_candidate__update_from_person__is_frozen(
+def test_update_from_person__is_frozen(
     person, candidate_factory, candidates_list_factory
 ):
     candidates_list = candidates_list_factory(is_frozen=True)
@@ -67,7 +67,7 @@ def test_candidate__update_from_person__is_frozen(
     assert candidate.permanent_address != person.permanent_address_in_line
 
 
-def test_candidate__save__update_from_person(person, candidate_factory):
+def test_save__update_from_person(person, candidate_factory):
     candidate = candidate_factory(person=person)
     person.official_first_name = fake.first_name()
     person.official_last_name = fake.last_name()
@@ -89,7 +89,7 @@ def test_candidate__save__update_from_person(person, candidate_factory):
     assert candidate.permanent_address == person.permanent_address_in_line
 
 
-def test_candidate__save__update_from_person__is_frozen(
+def test_save__update_from_person__is_frozen(
     person, candidate_factory, candidates_list_factory
 ):
     candidates_list = candidates_list_factory(is_frozen=True)
@@ -114,12 +114,12 @@ def test_candidate__save__update_from_person__is_frozen(
     assert candidate.permanent_address != person.permanent_address_in_line
 
 
-def test_candidate__is_nominated_by_pirates__yes(pirates, candidate_factory):
+def test_is_nominated_by_pirates__yes(pirates, candidate_factory):
     candidate = candidate_factory(nominated_by=pirates)
     assert candidate.is_nominated_by_pirates is True
 
 
-def test_candidate__is_nominated_by_pirates__no(candidate_factory):
+def test_is_nominated_by_pirates__no(candidate_factory):
     candidate = candidate_factory(nominated_by__shortcut="Ni")
     assert candidate.is_nominated_by_pirates is False
 
@@ -139,7 +139,7 @@ def test_candidate__is_nominated_by_pirates__no(candidate_factory):
         (Election.Type.MUNICIPAL, 21, 15, False),
     ],
 )
-def test_candidate__is_photo_and_profile_mandatory__nominated_by_pirates(
+def test_is_photo_and_profile_mandatory__nominated_by_pirates(
     candidate_factory, pirates, election_type, elected_num, number, expected
 ):
     candidate = candidate_factory(
@@ -162,7 +162,7 @@ def test_candidate__is_photo_and_profile_mandatory__nominated_by_pirates(
         (Election.Type.MUNICIPAL, 21, 3, False),
     ],
 )
-def test_candidate__is_photo_and_profile_mandatory__nominated_by_other(
+def test_is_photo_and_profile_mandatory__nominated_by_other(
     candidate_factory, election_type, elected_num, number, expected
 ):
     candidate = candidate_factory(
@@ -174,40 +174,19 @@ def test_candidate__is_photo_and_profile_mandatory__nominated_by_other(
     assert candidate.is_photo_and_profile_mandatory is expected
 
 
-def test_candidate_list__save__check_extended_head_num(candidates_list_factory):
-    with pytest.raises(ValueError):
-        candidates_list_factory(elected_num=21, extended_head_num=2)
-
-
-def test_candidate_list__save__check_substitutes__municipal__too_many_elected(
-    election_factory, candidates_list_factory
-):
-    election = election_factory(type=Election.Type.MUNICIPAL)
-    with pytest.raises(ValueError):
-        candidates_list_factory(election=election, elected_num=8, substitutes_num=2)
-
-
-def test_candidate_list__save__check_substitutes__municipal__too_many_substitutes(
-    election_factory, candidates_list_factory
-):
-    election = election_factory(type=Election.Type.MUNICIPAL)
-    with pytest.raises(ValueError):
-        candidates_list_factory(election=election, elected_num=7, substitutes_num=3)
-
-
-def test_candidate_list__save__check_substitutes__municipal__ok(
-    election_factory, candidates_list_factory
-):
-    election = election_factory(type=Election.Type.MUNICIPAL)
-    try:
-        candidates_list_factory(election=election, elected_num=7, substitutes_num=2)
-    except ValueError:
-        pytest.fail()
-
-
-def test_candidate_list__solo_type_gets_title_from_party(
-    candidates_list, election_party
-):
-    assert candidates_list.title is None
-    candidates_list.parties.add(election_party)
-    assert candidates_list.title == election_party.name
+@pytest.mark.parametrize(
+    "number,expected",
+    [
+        (1, "lídr"),
+        (2, "čelo"),
+        (3, "čelo"),
+        (4, "3/7"),
+        (6, "3/7"),
+        (7, "ostatní"),
+        (14, "ostatní"),
+        (15, "náhradník"),
+    ],
+)
+def test_position(candidate_factory, number, expected):
+    candidate = candidate_factory(candidates_list__elected_num=14, number=number)
+    assert candidate.position() == expected
