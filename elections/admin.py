@@ -42,6 +42,7 @@ from .models import Candidate, CandidatesList, Election, ElectionParty
 
 CANDIDATE_LIST_TYPE_DESCRIPTION = "Pro vytvoření „Sdružení politických stran nebo politických hnutí a nezávislých kandidátů“ v komunálních volbách vyberte „koaliční kandidátní listinu“ a jako jednu ze stran koalice „NK - Nezávislý kandidát“."
 SELF_MANAGED = "Údaje si osoba spravuje sama na profil.pirati.cz"
+CANDIDATES_NUM_DESCRIPTION = "V Chobotnici lze na kandidátku zadat libovolný počet kandidátů, jako rezerva, kdyby někdo odstoupil. Exportuje a podává se ale jen zákonem stanovený počet „volených míst“ případně zvýšený o „kandidáty navíc“."
 
 
 def person_details(person):
@@ -196,6 +197,7 @@ class CandidatesListAdmin(
                             "substitutes_num",
                             "extended_head_num",
                         ),
+                        "description": CANDIDATES_NUM_DESCRIPTION,
                     },
                 ),
                 (
@@ -250,6 +252,7 @@ class CandidatesListAdmin(
                             "extended_head_num",
                         ),
                         "classes": ("manual-candidates-nums",),
+                        "description": CANDIDATES_NUM_DESCRIPTION,
                     },
                 ),
             ]

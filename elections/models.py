@@ -218,7 +218,11 @@ class CandidatesList(models.Model):
         "místo", max_length=255, help_text="název kraje, obce, senátního obvodu, apod."
     )
     elected_num = models.PositiveIntegerField("volených míst")
-    substitutes_num = models.PositiveIntegerField("náhradníků", default=0)
+    substitutes_num = models.PositiveIntegerField(
+        "kandidáti navíc",
+        default=0,
+        help_text="Zákon v některých volbách umožňuje úvést na kandidátní listinu více kandidátů, než je počet volených míst.",
+    )
     extended_head_num = models.PositiveIntegerField(
         "zvýšený počet čela",
         blank=True,
