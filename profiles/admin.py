@@ -91,6 +91,9 @@ class ProfileAdmin(
     def delete_model(self, request, obj):
         obj.soft_delete()
 
+    def get_team_for_restrictions(self, obj):
+        return obj.person.home_team
+
     @admin.display(description="veřejný odkaz")
     def directory_url_link(self, obj=None):
         if obj:
