@@ -91,7 +91,7 @@
   </tr>
   <tr>
     <td class="label">Jméno a příjmení, tituly:</td>
-    <td class="value" colspan="3">{{ candidate.full_name|default:"" }}</td>
+    <td class="value" colspan="3">{% if candidate.last_name %}{{ candidate.full_name|default:"" }}{% endif %}</td>
   </tr>
   <tr>
     <td class="label">Datum narození:</td>
@@ -130,11 +130,11 @@
     <li>s Kodexem zastupitele (https://wiki.pirati.cz/program/kodex_zastupitele),</li>
     <li>se základními programovými cíli Pirátů (https://wiki.pirati.cz/rules/st#cl_2_poslani_a_programove_cile),</li>
   {% if candidate.is_photo_and_profile_mandatory %}
-    <li>s Volebním programem strany pro tyto volby,</li>
+    <li>s Volebním programem strany a/nebo koalice pro tyto volby,</li>
     <li>se zveřejněním své fotografie a životopisu na webu volební strany.</li>
   </ul>
   {% else %}
-    <li>s Volebním programem strany pro tyto volby.</li>
+    <li>s Volebním programem strany a/nebo koalice pro tyto volby.</li>
   </ul>
 
   <p>Volitelně souhlasím se zveřejněním: <em>(nehodící se škrtněte)</em></p>
@@ -145,7 +145,7 @@
 
   {% endif %}
 {% else %}
-  <p>Dále prohlašuji, že souhlasím s Volebním programem strany pro tyto volby.</p>
+  <p>Dále prohlašuji, že souhlasím s Volebním programem strany a/nebo koalice pro tyto volby.</p>
 
   <p>Volitelně souhlasím se zveřejněním: <em>(nehodící se škrtněte)</em></p>
   <ul>

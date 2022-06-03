@@ -1,5 +1,6 @@
 import logging
 from datetime import date
+from types import SimpleNamespace
 
 from dal import autocomplete
 from django.contrib import messages
@@ -78,6 +79,32 @@ class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
         ).get(id=self.kwargs["id"])
 
     def get(self, request, *args, **kwargs):
+        if "empty" in kwargs:
+            param = request.GET.get("type", "pirate")
+            if param == "pirate":
+                self.candidate = SimpleNamespace(
+                    is_nominated_by_pirates=True,
+                    is_photo_and_profile_mandatory=True,
+                    get_declaration_pdf_filename=lambda: "prohlaseni_pirati.pdf",
+                )
+            elif param == "pirate_down":
+                self.candidate = SimpleNamespace(
+                    is_nominated_by_pirates=True,
+                    is_photo_and_profile_mandatory=False,
+                    get_declaration_pdf_filename=lambda: "prohlaseni_pirati_dole.pdf",
+                )
+            elif param == "others":
+                self.candidate = SimpleNamespace(
+                    is_nominated_by_pirates=False,
+                    is_photo_and_profile_mandatory=False,
+                    get_declaration_pdf_filename=lambda: "prohlaseni_ostatni.pdf",
+                )
+            else:
+                messages.warning(self.request, "Chybný parametr.")
+                return redirect(reverse("admin:index"))
+
+            return super().get(request, *args, **kwargs)
+
         try:
             self.candidate = self.get_candidate()
         except Candidate.DoesNotExist:

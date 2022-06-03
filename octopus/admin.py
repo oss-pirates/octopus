@@ -84,10 +84,12 @@ class OctopusAdminSite(AdminSite):
 
         return super().index(request, extra_context)
 
-    def make_url(self, url, view_class, name):
-        return path(
-            url, self.admin_view(view_class.as_view()), {"admin_site": self}, name=name
-        )
+    def make_url(self, url, view_class, name, params=None):
+        if params:
+            params["admin_site"] = self
+        else:
+            params = {"admin_site": self}
+        return path(url, self.admin_view(view_class.as_view()), params, name=name)
 
     def get_urls(self):
         urls = [
@@ -139,6 +141,12 @@ class OctopusAdminSite(AdminSite):
             ),
             self.make_url(
                 "payment_ignore/<int:id>/", PaymentIgnoreView, "payment_ignore"
+            ),
+            self.make_url(
+                "candidate_declaration_pdf/empty/",
+                CandidateDeclarationPdfView,
+                "candidate_declaration_pdf",
+                {"empty": True},
             ),
             self.make_url(
                 "candidate_declaration_pdf/<int:id>/",
