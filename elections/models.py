@@ -249,7 +249,10 @@ class CandidatesList(models.Model):
     )
     is_frozen = models.BooleanField("dokončená", default=False)
     parties = models.ManyToManyField(
-        ElectionParty, verbose_name="navrhující strany a hnutí", blank=True
+        ElectionParty,
+        verbose_name="navrhující strany a hnutí",
+        blank=True,
+        through="CandidatesListParty",
     )
     contract_file = models.FileField(
         "koaliční smlouva",
@@ -377,6 +380,15 @@ class CandidatesList(models.Model):
                 self.contract_ratification_url,
             )
         return "-"
+
+
+class CandidatesListParty(models.Model):
+    candidates_list = models.ForeignKey(CandidatesList, on_delete=models.CASCADE)
+    election_party = models.ForeignKey(ElectionParty, on_delete=models.PROTECT)
+    order = models.IntegerField(default=0)
+
+    class Meta:
+        ordering = ["order"]
 
 
 class Candidate(models.Model):
