@@ -239,6 +239,7 @@ candidates_list_field_permissions = {
     "agent_substitute":             (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
     "agent_substitute_info":        (R,  R,  R,  _,  _,  R,  R,  R,  _,  _),
     "candidates_count":             (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "coalition_contract_file":      (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
     "comments":                     (R,  R,  W,  R,  R,  W,  W,  W,  W,  R),
     "elected_num":                  (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
     "election":                     (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),

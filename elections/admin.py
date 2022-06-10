@@ -181,6 +181,12 @@ class CandidatesListAdmin(
                     {"fields": ("election", "location", "team", "candidates_count")},
                 ),
                 (
+                    "oficiální údaje",
+                    {
+                        "fields": ("title", "official_location"),
+                    },
+                ),
+                (
                     "typ listiny a volební strany",
                     {
                         "classes": ("collapse",),
@@ -201,13 +207,13 @@ class CandidatesListAdmin(
                     },
                 ),
                 (
-                    "další údaje",
+                    "informace o koaliční spolupráci",
                     {
-                        "fields": ("title", "official_location"),
+                        "fields": ("coalition_contract_file",),
                     },
                 ),
                 (
-                    "obecní úřad",
+                    "obecní úřad kam se listina podává",
                     {
                         "fields": (
                             "municipality_address_name",
@@ -265,6 +271,8 @@ class CandidatesListAdmin(
                 restricted_fields += ["official_location"]
             if not self.has_change_permission(request, obj):
                 restricted_fields += ["agent_info", "agent_substitute_info"]
+            if not obj.type == CandidatesList.Type.COALITION:
+                restricted_fields += ["coalition_contract_file"]
 
         gconfig = request.user.get_active_group_config()
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)

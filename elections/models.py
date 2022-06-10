@@ -20,7 +20,7 @@ from shared.storage import protected_media_storage
 
 from .config import PIRATES_PARTY_SHORTCUT
 from .managers import ElectionPartyQuerySet
-from .utils import declaration_file_path, extra_file_path
+from .utils import coalition_contract_file_path, declaration_file_path, extra_file_path
 
 
 class Election(models.Model):
@@ -238,6 +238,14 @@ class CandidatesList(models.Model):
     is_frozen = models.BooleanField("dokončená", default=False)
     parties = models.ManyToManyField(
         ElectionParty, verbose_name="navrhující strany a hnutí", blank=True
+    )
+    coalition_contract_file = models.FileField(
+        "koaliční smlouva",
+        storage=protected_media_storage,
+        upload_to=coalition_contract_file_path,
+        null=True,
+        blank=True,
+        help_text="scan řádně schválené a podepsané smlouvy o volební spolupráci",
     )
 
     # info for printing
