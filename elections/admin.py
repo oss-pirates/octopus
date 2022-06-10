@@ -62,7 +62,7 @@ def person_details(person):
 
 
 @admin.register(Election)
-class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
+class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
     actions = None
     preserve_filters = True
 
@@ -113,7 +113,15 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
                 )
             },
         ),
+        (
+            "další informace",
+            {
+                "fields": ("common_program_url",),
+            },
+        ),
     ]
+
+    readonly_fields_alts = (("common_program_url", "common_program_url_link"),)
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
@@ -127,6 +135,7 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
             ]:
                 restricted_fields = ["second_round_start", "second_round_end"]
         gconfig = request.user.get_active_group_config()
+        fieldsets = self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_team_for_restrictions(self, obj):
@@ -135,7 +144,10 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin):
 
 @admin.register(CandidatesList)
 class CandidatesListAdmin(
-    ModelPermissionsMixin, CommentsAdminMixin, SimpleHistoryAdmin
+    ModelPermissionsMixin,
+    CommentsAdminMixin,
+    SimpleHistoryAdmin,
+    ReadonlyAltFieldsMixin,
 ):
     change_form_template = "admin/candidate_list_change_form.html"
     form = CandidatesListForm
@@ -167,6 +179,8 @@ class CandidatesListAdmin(
     )
 
     search_fields = ["location", "title", "official_location"]
+
+    readonly_fields_alts = (("program_url", "program_url_link"),)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -235,6 +249,12 @@ class CandidatesListAdmin(
                         "description": f"Zmocněnec i náhradník <strong>musí mít datovou schránku na fyzickou osobu</strong>. {SELF_MANAGED}",
                     },
                 ),
+                (
+                    "další informace",
+                    {
+                        "fields": ("program_url",),
+                    },
+                ),
             ]
         else:
             fieldsets = [
@@ -275,6 +295,7 @@ class CandidatesListAdmin(
                 restricted_fields += ["coalition_contract_file"]
 
         gconfig = request.user.get_active_group_config()
+        fieldsets = self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):

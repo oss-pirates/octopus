@@ -107,6 +107,10 @@ class Election(models.Model):
         "konec hlasování 2. kola", null=True, blank=True
     )
 
+    common_program_url = models.URLField(
+        "odkaz na společný volební program", null=True, blank=True
+    )
+
     history = HistoricalRecords()
 
     class Meta:
@@ -146,6 +150,14 @@ class Election(models.Model):
     def change_link(self):
         url = reverse("admin:elections_election_change", args=(self.id,))
         return format_html('<a href="{}">{}</a>', url, self)
+
+    @admin.display(description="odkaz na společný volební program")
+    def common_program_url_link(self):
+        if self.common_program_url:
+            return format_html(
+                '<a href="{}">{}</a>', self.common_program_url, self.common_program_url
+            )
+        return "-"
 
 
 class ElectionParty(models.Model):
@@ -247,6 +259,7 @@ class CandidatesList(models.Model):
         blank=True,
         help_text="scan řádně schválené a podepsané smlouvy o volební spolupráci",
     )
+    program_url = models.URLField("odkaz na volební program", null=True, blank=True)
 
     # info for printing
     title = models.CharField(
@@ -337,6 +350,14 @@ class CandidatesList(models.Model):
     @admin.display(description="typ")
     def type_short(self):
         return CandidatesList.TYPE_DISPLAY_SHORT[self.type]
+
+    @admin.display(description="odkaz na volební program")
+    def program_url_link(self):
+        if self.program_url:
+            return format_html(
+                '<a href="{}">{}</a>', self.program_url, self.program_url
+            )
+        return "-"
 
 
 class Candidate(models.Model):
