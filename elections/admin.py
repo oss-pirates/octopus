@@ -187,7 +187,7 @@ class CandidatesListAdmin(
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        qs = qs.annotate(candidates_count=Count("candidate"))
+        qs = qs.annotate(_candidates_count=Count("candidate"))
         return qs.select_related("election", "team", "team__region")
 
     def get_fieldsets(self, request, obj=None):

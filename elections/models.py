@@ -342,6 +342,12 @@ class CandidatesList(models.Model):
         super().save(*args, **kwargs)
 
     @property
+    def candidates_count(self):
+        if not hasattr(self, "_candidates_count"):
+            self._candidates_count = self.candidate_set.count()
+        return self._candidates_count
+
+    @property
     def head_num(self):
         return self.extended_head_num or (math.ceil(self.elected_num / 7) + 1)
 

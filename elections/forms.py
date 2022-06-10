@@ -69,7 +69,11 @@ class CandidatesListForm(forms.ModelForm):
         else:
             election = cleaned_data.get("election")
 
-        if election.type == Election.Type.MUNICIPAL and substitutes_num > 0:
+        if (
+            election
+            and election.type == Election.Type.MUNICIPAL
+            and substitutes_num > 0
+        ):
             if elected_num > 7:
                 msg = "V komunálních volbách je možné mít náhradníky pouze na kandidátkách do 7 volených míst."
                 self.add_error("substitutes_num", msg)
@@ -82,7 +86,7 @@ class CandidatesListForm(forms.ModelForm):
         type = cleaned_data.get("type")
         parties = cleaned_data.get("parties")
 
-        if election.type != Election.Type.MUNICIPAL and parties:
+        if election and election.type != Election.Type.MUNICIPAL and parties:
             for party in parties:
                 if party.shortcut == INDEPENDENT_PARTY_SHORTCUT:
                     msg = f"„{party}“ lze zvolit pouze v komunálních volbách."
