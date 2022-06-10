@@ -180,7 +180,10 @@ class CandidatesListAdmin(
 
     search_fields = ["location", "title", "official_location"]
 
-    readonly_fields_alts = (("program_url", "program_url_link"),)
+    readonly_fields_alts = (
+        ("program_url", "program_url_link"),
+        ("contract_ratification_url", "contract_ratification_url_link"),
+    )
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -223,7 +226,7 @@ class CandidatesListAdmin(
                 (
                     "informace o koaliční spolupráci",
                     {
-                        "fields": ("coalition_contract_file",),
+                        "fields": ("contract_file", "contract_ratification_url"),
                     },
                 ),
                 (
@@ -292,7 +295,11 @@ class CandidatesListAdmin(
             if not self.has_change_permission(request, obj):
                 restricted_fields += ["agent_info", "agent_substitute_info"]
             if not obj.type == CandidatesList.Type.COALITION:
-                restricted_fields += ["coalition_contract_file"]
+                restricted_fields += [
+                    "contract_file",
+                    "contract_ratification_url",
+                    "contract_ratification_url_link",
+                ]
 
         gconfig = request.user.get_active_group_config()
         fieldsets = self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)

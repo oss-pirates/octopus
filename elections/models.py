@@ -251,13 +251,16 @@ class CandidatesList(models.Model):
     parties = models.ManyToManyField(
         ElectionParty, verbose_name="navrhující strany a hnutí", blank=True
     )
-    coalition_contract_file = models.FileField(
+    contract_file = models.FileField(
         "koaliční smlouva",
         storage=protected_media_storage,
         upload_to=coalition_contract_file_path,
         null=True,
         blank=True,
         help_text="scan řádně schválené a podepsané smlouvy o volební spolupráci",
+    )
+    contract_ratification_url = models.URLField(
+        "odkaz na schválení koaliční smlouvy", null=True, blank=True
     )
     program_url = models.URLField("odkaz na volební program", null=True, blank=True)
 
@@ -356,6 +359,16 @@ class CandidatesList(models.Model):
         if self.program_url:
             return format_html(
                 '<a href="{}">{}</a>', self.program_url, self.program_url
+            )
+        return "-"
+
+    @admin.display(description="odkaz na schválení koaliční smlouvy")
+    def contract_ratification_url_link(self):
+        if self.contract_ratification_url:
+            return format_html(
+                '<a href="{}">{}</a>',
+                self.contract_ratification_url,
+                self.contract_ratification_url,
             )
         return "-"
 
