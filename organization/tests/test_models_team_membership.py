@@ -233,7 +233,10 @@ def test_save__reset_user_auth_groups__no_user(person, mocker, team_membership_f
             TeamMembership.Role.MEMBER,
             False,
             MembershipCondition(
-                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
+                type=Team.Type.KF,
+                shortcut="KSA-KF",
+                role=TeamMembership.Role.MEMBER,
+                is_suspended=False,
             ),
         ),
         (
@@ -242,6 +245,7 @@ def test_save__reset_user_auth_groups__no_user(person, mocker, team_membership_f
             True,
             MembershipCondition(
                 type=Team.Type.MF,
+                shortcut="KSB-MSB-MF",
                 role=TeamMembership.Role.GUEST_MEMBER,
                 is_suspended=True,
             ),
@@ -250,13 +254,21 @@ def test_save__reset_user_auth_groups__no_user(person, mocker, team_membership_f
             "pks_a",
             TeamMembership.Role.DEPUTY_1,
             False,
-            MembershipCondition(type=Team.Type.PKS, role=TeamMembership.Role.DEPUTY_1),
+            MembershipCondition(
+                type=Team.Type.PKS,
+                shortcut="KSA-PKS",
+                role=TeamMembership.Role.DEPUTY_1,
+            ),
         ),
         (
             "pms_b",
             TeamMembership.Role.HEAD,
             True,
-            MembershipCondition(type=Team.Type.PMS, role=TeamMembership.Role.HEAD),
+            MembershipCondition(
+                type=Team.Type.PMS,
+                shortcut="KSB-MSB-PMS",
+                role=TeamMembership.Role.HEAD,
+            ),
         ),
     ],
 )

@@ -330,9 +330,14 @@ class TeamMembership(models.Model):
     def membership_condition(self):
         if self.team.type_config.suspendable:
             return MembershipCondition(
-                type=self.team.type, role=self.role, is_suspended=self.is_suspended
+                type=self.team.type,
+                shortcut=self.team.shortcut,
+                role=self.role,
+                is_suspended=self.is_suspended,
             )
-        return MembershipCondition(type=self.team.type, role=self.role)
+        return MembershipCondition(
+            type=self.team.type, shortcut=self.team.shortcut, role=self.role
+        )
 
     def create_auto_groups(self):
         result = []
