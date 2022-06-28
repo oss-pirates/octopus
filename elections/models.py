@@ -471,6 +471,7 @@ class Candidate(models.Model):
     is_declaration_file_ok = models.BooleanField(
         "scan prohlášení je v pořádku", default=False
     )
+    we_have_declaration = models.BooleanField("máme originál prohlášení", default=False)
     is_declaration_handed_in = models.BooleanField(
         "prohlášení odevzdáno na úřad", default=False
     )

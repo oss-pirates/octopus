@@ -413,6 +413,7 @@ class CandidateAdmin(
         ("has_signed_declaration", RadioBooleanListFilter),
         DeclarationFileExistsListFilter,
         ("is_declaration_file_ok", RadioBooleanListFilter),
+        ("we_have_declaration", RadioBooleanListFilter),
         ("is_declaration_handed_in", RadioBooleanListFilter),
         ChecksOkListFilter,
         CandidateRegionListFilter,
@@ -540,6 +541,7 @@ class CandidateAdmin(
                             "has_signed_declaration",
                             "declaration_file",
                             "is_declaration_file_ok",
+                            "we_have_declaration",
                             "is_declaration_handed_in",
                             "extra_file",
                         )
@@ -813,7 +815,7 @@ class CandidateAdmin(
 
     @admin.display(
         description=mark_safe(
-            '<abbr title="(podepsáno) (nahráto) (v pořádku) (odevzdáno na úřad)">prohlášení</abbr>'
+            '<abbr title="(podepsáno) (nahráto) (v pořádku) (máme originál) (odevzdáno na úřad)">prohlášení</abbr>'
         )
     )
     def declaration_checks(self, obj):
@@ -822,9 +824,10 @@ class CandidateAdmin(
                 bool_icon(obj.has_signed_declaration, "podepsáno"),
                 bool_icon(bool(obj.declaration_file), "nahráto"),
                 bool_icon(obj.is_declaration_file_ok, "v pořádku"),
+                bool_icon(obj.we_have_declaration, "máme originál"),
                 bool_icon(obj.is_declaration_handed_in, "odevzdáno na úřad"),
             ]
-            return mark_safe(" ".join(icons))
+            return mark_safe("".join(icons))
         return "-"
 
 

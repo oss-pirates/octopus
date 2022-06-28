@@ -230,6 +230,7 @@ candidate_field_permissions = {
     "residence":                    (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
     "residence_alt":                (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
     "status":                       (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "we_have_declaration":          (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
 }
 
 candidates_list_field_permissions = {
