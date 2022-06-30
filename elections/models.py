@@ -12,7 +12,7 @@ from simple_history.models import HistoricalRecords
 from unidecode import unidecode
 
 from comments.models import Comment
-from octopus.utils import bool_icon_alt, format_red
+from octopus.utils import bool_icon, bool_icon_alt, bool_icon_optional, format_red
 from organization.models import Team
 from people.models import Person
 from people.utils import make_name
@@ -460,6 +460,9 @@ class Candidate(models.Model):
     is_decision_ok = models.BooleanField("primárky/doplnění", default=False)
     has_cv = models.BooleanField("veřejný profil", default=False)
     has_photo = models.BooleanField("fotografie", default=False)
+    meets_the_conditions = models.BooleanField(
+        "splňuje podmínky kandidatury", default=False
+    )
     has_signed_declaration = models.BooleanField("prohlášení podepsáno", default=False)
     declaration_file = models.FileField(
         "scan prohlášení",
@@ -557,7 +560,7 @@ class Candidate(models.Model):
         return missing
 
     @property
-    def is_photo_and_profile_mandatory(self):
+    def must_be_member_or_supporter(self):
         if not self.is_nominated_by_pirates:
             return False
 
@@ -568,6 +571,10 @@ class Candidate(models.Model):
             return False
 
         return True
+
+    @property
+    def is_photo_and_profile_mandatory(self):
+        return self.must_be_member_or_supporter
 
     def get_email(self):
         if self.person:
@@ -654,6 +661,31 @@ class Candidate(models.Model):
     @admin.display(description="úřední pohlaví")
     def official_sex_alt(self):
         return self.get_official_sex_display() or format_red("?")
+
+    @admin.display(description="veřejný profil")
+    def has_cv_icon(self):
+        if self.is_photo_and_profile_mandatory:
+            return bool_icon(self.has_cv, "veřejný profil")
+        return bool_icon_optional(self.has_cv, "veřejný profil")
+
+    @admin.display(description="fotografie")
+    def has_photo_icon(self):
+        if self.is_photo_and_profile_mandatory:
+            return bool_icon(self.has_photo, "fotografie")
+        return bool_icon_optional(self.has_photo, "fotografie")
+
+    @property
+    def is_member_or_supporter(self):
+        if self.person:
+            if self.person.is_member_like or self.person.is_supporter_like:
+                return True
+        return False
+
+    @admin.display(description="člen/RegP")
+    def is_member_or_supporter_icon(self):
+        if self.must_be_member_or_supporter:
+            return bool_icon(self.is_member_or_supporter, "člen/RegP")
+        return bool_icon_optional(self.is_member_or_supporter, "člen/RegP")
 
 
 def parties_changed(sender, instance, **kwargs):

@@ -210,3 +210,11 @@ fieldset.module {
     white-space: nowrap;
     vertical-align: top !important;
 }
+
+
+/****************************************************************************/
+/* Elections                                                                */
+
+.field-declaration_checks, .field-conditions_checks {
+    white-space: nowrap;
+}

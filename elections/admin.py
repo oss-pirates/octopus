@@ -1,7 +1,7 @@
 from urllib.parse import urlencode
 
 from django.contrib import admin, messages
-from django.db.models import Case, Count, Max, Q, When
+from django.db.models import Count, Max
 from django.db.utils import IntegrityError
 from django.shortcuts import redirect
 from django.templatetags.static import static
@@ -19,6 +19,7 @@ from octopus.utils import (
     RadioBooleanListFilter,
     ReadonlyAltFieldsMixin,
     bool_icon,
+    bool_icon_optional,
     format_green,
     format_grey,
     format_orange,
@@ -34,7 +35,6 @@ from .filters import (
     CandidateListRegionListFilter,
     CandidateRegionListFilter,
     CandidatesListAutocompleteFilter,
-    ChecksOkListFilter,
     DeclarationFileExistsListFilter,
 )
 from .forms import CandidateForm, CandidatesListForm, ElectionPartyForm
@@ -249,7 +249,6 @@ class CandidatesListAdmin(
                             "agent_substitute",
                             "agent_substitute_info",
                         ),
-                        "description": f"Zmocněnec i náhradník <strong>musí mít datovou schránku na fyzickou osobu</strong>. {SELF_MANAGED}",
                     },
                 ),
                 (
@@ -400,7 +399,7 @@ class CandidateAdmin(
         "occupation_alt",
         "residence_alt",
         "declaration_checks",
-        "checks_ok",
+        "conditions_checks",
     )
 
     list_display_links = ("full_name",)
@@ -414,8 +413,7 @@ class CandidateAdmin(
         DeclarationFileExistsListFilter,
         ("is_declaration_file_ok", RadioBooleanListFilter),
         ("we_have_declaration", RadioBooleanListFilter),
-        ("is_declaration_handed_in", RadioBooleanListFilter),
-        ChecksOkListFilter,
+        ("meets_the_conditions", RadioBooleanListFilter),
         CandidateRegionListFilter,
         CandidateDistrictListFilter,
     )
@@ -430,6 +428,8 @@ class CandidateAdmin(
         ("official_sex", "official_sex_alt"),
         ("profile_url", "profile_url_link"),
         ("decision_url", "decision_url_link"),
+        ("has_cv", "has_cv_icon"),
+        ("has_photo", "has_photo_icon"),
     )
 
     def get_search_results(self, request, queryset, search_term):
@@ -442,15 +442,6 @@ class CandidateAdmin(
         # save request for building filtering urls
         self.request = request
         qs = super().get_queryset(request)
-        qs = qs.annotate(
-            checks_ok=Case(
-                When(
-                    Q(has_cv=True, has_photo=True, is_decision_ok=True),
-                    then=True,
-                ),
-                default=False,
-            )
-        )
         qs = qs.select_related(
             "person",
             "candidates_list",
@@ -551,11 +542,31 @@ class CandidateAdmin(
                     "informace o sestavení kandidátní listiny",
                     {"fields": ("decision_url", "profile_url")},
                 ),
-                (
-                    "volební dohled RV",
-                    {"fields": ("is_decision_ok", "has_cv", "has_photo")},
-                ),
             ]
+
+            if obj.is_nominated_by_pirates:
+                fieldsets += [
+                    (
+                        "volební dohled RV",
+                        {
+                            "fields": (
+                                "conditions_info",
+                                "is_member_or_supporter_icon",
+                                "is_decision_ok",
+                                "has_cv",
+                                "has_photo",
+                                "meets_the_conditions",
+                            )
+                        },
+                    )
+                ]
+            else:
+                fieldsets += [
+                    (
+                        "volební dohled RV",
+                        {"fields": ("conditions_info",)},
+                    )
+                ]
 
         else:
             fieldsets = [
@@ -638,6 +649,8 @@ class CandidateAdmin(
                 fields |= {"is_declaration_file_ok"}
             if obj.is_declaration_file_ok:
                 fields |= {"declaration_file"}
+            if obj.must_be_member_or_supporter and not obj.is_member_or_supporter:
+                fields |= {"meets_the_conditions"}
         return fields
 
     def get_team_for_restrictions(self, obj):
@@ -768,10 +781,6 @@ class CandidateAdmin(
     def affiliation_shortcut(self, obj):
         return obj.affiliation.shortcut
 
-    @admin.display(description="dohled", boolean=True)
-    def checks_ok(self, obj):
-        return obj.checks_ok
-
     @admin.display(description="č.", ordering="number")
     def number_short(self, obj):
         return obj.number
@@ -825,10 +834,47 @@ class CandidateAdmin(
                 bool_icon(bool(obj.declaration_file), "nahráto"),
                 bool_icon(obj.is_declaration_file_ok, "v pořádku"),
                 bool_icon(obj.we_have_declaration, "máme originál"),
-                bool_icon(obj.is_declaration_handed_in, "odevzdáno na úřad"),
+                bool_icon_optional(obj.is_declaration_handed_in, "odevzdáno na úřad"),
             ]
             return mark_safe("".join(icons))
-        return "-"
+        return ""
+
+    @admin.display(
+        description=mark_safe(
+            '<abbr title="(člen/RegP) (primárky/doplnění) (veřejný profil) (fotografie) (podmínky kandidatury)">dohled</abbr>'
+        )
+    )
+    def conditions_checks(self, obj):
+        if obj and obj.is_nominated_by_pirates:
+            icons = [
+                obj.is_member_or_supporter_icon(),
+                bool_icon(obj.is_decision_ok, "primárky/doplnění"),
+                obj.has_cv_icon(),
+                obj.has_photo_icon(),
+                bool_icon(obj.meets_the_conditions, "podmínky kandidatury"),
+            ]
+            return mark_safe("".join(icons))
+        return ""
+
+    @admin.display(description="podmínky kandidatury")
+    def conditions_info(self, obj):
+        if not obj.is_nominated_by_pirates:
+            return "Volební dohled se týká pouze kandidátů navržených Piráty."
+
+        info = (
+            '<p><a href="https://wiki.pirati.cz/rules/vr#podminky_kandidatury">VŘ § 10 Podmínky kandidatury</a>:</p>'
+            "<p>(1) Ve volbách za Českou pirátskou stranu smí kandidovat pouze její člen nebo registrovaný příznivec, který ke dni podání kandidátní listiny<br>"
+            "&nbsp;&nbsp;&nbsp;a) <b>podepsal čestné prohlášení, které obsahuje</b> náležitosti podle volebního zákona a <b>souhlas kandidáta s demokratickým minimem, kodexem pro danou veřejnou funkci</b>, pokud byl schválen <b>a programem pro dané volby</b>, a<br>"
+            "&nbsp;&nbsp;&nbsp;b) vystavil ve vyhrazené části webu strany svou prezentaci s fotografií, životopisem, případně osobními prioritami ve stanoveném formátu; prezentaci kandidáta může s jeho souhlasem vystavit i jiný člen nebo registrovaný příznivec, a<br>"
+            "&nbsp;&nbsp;&nbsp;c) nekandiduje souběžně do více funkcí, jejichž neslučitelnost stanoví zákon nebo program strany.</p>"
+        )
+        if not obj.is_photo_and_profile_mandatory:
+            info += (
+                '<p><a href="https://wiki.pirati.cz/rules/vr#a_komunalni_volby">VŘ § 20a Komunální volby</a>:</p>'
+                "<p>(5) V případě, že nemá jít o lídra ani čelního kandidáta, nemusí být kandidát členem ani registrovaným příznivcem České pirátské strany a nevztahuje se na něj ustanovení § 10 odst. (2) písm. b)."
+            )
+
+        return mark_safe(info)
 
 
 @admin.register(ElectionParty)

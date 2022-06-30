@@ -139,6 +139,56 @@ def test_is_nominated_by_pirates__no(candidate_factory):
         (Election.Type.MUNICIPAL, 21, 15, False),
     ],
 )
+def test_must_be_member_or_supporter__nominated_by_pirates(
+    candidate_factory, pirates, election_type, elected_num, number, expected
+):
+    candidate = candidate_factory(
+        candidates_list__election__type=election_type,
+        candidates_list__elected_num=elected_num,
+        nominated_by=pirates,
+        number=number,
+    )
+    assert candidate.must_be_member_or_supporter is expected
+
+
+@pytest.mark.parametrize(
+    "election_type,elected_num,number,expected",
+    [
+        (Election.Type.SENATE, 1, 1, False),
+        (Election.Type.PRESIDENT, 1, 1, False),
+        (Election.Type.PARLIMENT, 21, 3, False),
+        (Election.Type.EUROPEAN, 21, 3, False),
+        (Election.Type.REGIONAL, 21, 3, False),
+        (Election.Type.MUNICIPAL, 21, 3, False),
+    ],
+)
+def test_must_be_member_or_supporter__nominated_by_other(
+    candidate_factory, election_type, elected_num, number, expected
+):
+    candidate = candidate_factory(
+        candidates_list__election__type=election_type,
+        candidates_list__elected_num=elected_num,
+        nominated_by__shortcut="Potato",
+        number=number,
+    )
+    assert candidate.must_be_member_or_supporter is expected
+
+
+@pytest.mark.parametrize(
+    "election_type,elected_num,number,expected",
+    [
+        (Election.Type.SENATE, 1, 1, True),
+        (Election.Type.PRESIDENT, 1, 1, True),
+        (Election.Type.PARLIMENT, 21, 3, True),
+        (Election.Type.PARLIMENT, 21, 15, True),
+        (Election.Type.EUROPEAN, 21, 3, True),
+        (Election.Type.EUROPEAN, 21, 15, True),
+        (Election.Type.REGIONAL, 21, 3, True),
+        (Election.Type.REGIONAL, 21, 15, True),
+        (Election.Type.MUNICIPAL, 21, 3, True),
+        (Election.Type.MUNICIPAL, 21, 15, False),
+    ],
+)
 def test_is_photo_and_profile_mandatory__nominated_by_pirates(
     candidate_factory, pirates, election_type, elected_num, number, expected
 ):
