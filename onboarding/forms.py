@@ -146,6 +146,9 @@ class ContactsForm(forms.ModelForm):
         self.fields["registration_email"].disabled = True
         self.fields["username"].required = True
         self.fields["username"].disabled = True
+        self.fields[
+            "permanent_address_name"
+        ].help_text = "Nezadávejte své jméno, ale jméno instituce, radnice, apod., pokud tam máte trvalý pobyt."
 
         if is_member_like or has_membership_application or is_candidate:
             self.fields["phone"].required = True
