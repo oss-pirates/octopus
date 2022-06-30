@@ -30,6 +30,19 @@
 
       <div class="card elevation-6 bg-grey-100 my-6">
         <div class="card__body py-5">
+          <h3>Doplňující údaje na kandidátní listinu</h3>
+          <form class="mt-4" method="post">
+            {% csrf_token %}
+            {% include "onboarding/_form_field.html" with field=candidate.occupation_form.occupation %}
+            <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+              <div class="btn__body">uložit údaje</div>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card elevation-6 bg-grey-100 my-6">
+        <div class="card__body py-5">
           <h3>Prohlášení kandidáta</h3>
           <p>
             <ol>

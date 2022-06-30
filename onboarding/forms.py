@@ -270,3 +270,10 @@ class CandidateDeclarationForm(forms.ModelForm):
     def __init__(self, *args, is_verified=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["declaration_file"].label = ""
+
+
+class CandidateOccupationForm(forms.ModelForm):
+    class Meta:
+        model = Candidate
+        fields = ["occupation"]
+        widgets = {"occupation": forms.TextInput(attrs={"required": True})}

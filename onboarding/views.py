@@ -31,6 +31,7 @@ from sync.zulipapi import ZulipAPI
 
 from .forms import (
     CandidateDeclarationForm,
+    CandidateOccupationForm,
     ContactsForm,
     CreateZulipUserForm,
     HomeTeamForm,
@@ -659,8 +660,8 @@ class ElectionsView(LoginRequiredMixin, TemplateView):
         ).select_related("candidates_list", "candidates_list__election")
 
     @staticmethod
-    def make_form_prefix(candidate):
-        return f"candidate-{candidate.id}"
+    def make_form_prefix(kind, candidate):
+        return f"{kind}-candidate-{candidate.id}"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -668,7 +669,10 @@ class ElectionsView(LoginRequiredMixin, TemplateView):
         actual_candidates = self.get_actual_candidates(self.request.user.person)
         for candidate in actual_candidates:
             candidate.declaration_form = CandidateDeclarationForm(
-                instance=candidate, prefix=self.make_form_prefix(candidate)
+                instance=candidate, prefix=self.make_form_prefix("D", candidate)
+            )
+            candidate.occupation_form = CandidateOccupationForm(
+                instance=candidate, prefix=self.make_form_prefix("O", candidate)
             )
 
         past_candidates = self.request.user.person.candidate_set.filter(
@@ -686,7 +690,7 @@ class ElectionsView(LoginRequiredMixin, TemplateView):
                 request.POST,
                 request.FILES,
                 instance=candidate,
-                prefix=self.make_form_prefix(candidate),
+                prefix=self.make_form_prefix("D", candidate),
             )
             if form.is_valid():
                 if form.has_changed():
@@ -695,6 +699,17 @@ class ElectionsView(LoginRequiredMixin, TemplateView):
                     else:
                         form.save()
                         messages.success(request, "Scan prohlášení byl uložen.")
+
+            form = CandidateOccupationForm(
+                request.POST,
+                instance=candidate,
+                prefix=self.make_form_prefix("O", candidate),
+            )
+            if form.is_valid():
+                if form.has_changed():
+                    form.save()
+                    messages.success(request, "Povolání bylo uloženo.")
+
         return redirect("onboarding:elections")
 
 
