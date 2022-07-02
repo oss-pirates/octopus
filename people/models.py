@@ -612,12 +612,10 @@ class Person(models.Model):
 
     @property
     def permanent_address_in_line(self):
-        parts = [
-            self.permanent_address_name,
-            self.permanent_address_street,
-            self.permanent_address_zip,
-            self.permanent_address_city,
-        ]
+        zip_city = " ".join(
+            p for p in (self.permanent_address_zip, self.permanent_address_city) if p
+        )
+        parts = [self.permanent_address_name, self.permanent_address_street, zip_city]
         return ", ".join(p for p in parts if p)
 
     # pomocné funkce pro admin

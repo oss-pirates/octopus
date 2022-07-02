@@ -284,9 +284,9 @@ def test_display_name__same_as_official(person_factory):
             "Tovární 1",
             "Praha",
             "77900",
-            "Půdní byt, Tovární 1, 77900, Praha",
+            "Půdní byt, Tovární 1, 77900 Praha",
         ),
-        (None, "U splavu 8/94", "Neplavov", "12789", "U splavu 8/94, 12789, Neplavov"),
+        (None, "U splavu 8/94", "Neplavov", "12789", "U splavu 8/94, 12789 Neplavov"),
     ],
 )
 def test_permanent_address_in_line(
