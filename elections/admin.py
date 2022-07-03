@@ -38,6 +38,7 @@ from .filters import (
     DeclarationFileExistsListFilter,
 )
 from .forms import CandidateForm, CandidatesListForm, ElectionPartyForm
+from .inlines import CandidatesListPartyInline
 from .models import Candidate, CandidatesList, Election, ElectionParty
 
 CANDIDATE_LIST_TYPE_DESCRIPTION = "Pro vytvoření „Sdružení politických stran nebo politických hnutí a nezávislých kandidátů“ v komunálních volbách vyberte „koaliční kandidátní listinu“ a jako jednu ze stran koalice „NK - Nezávislý kandidát“."
@@ -48,8 +49,7 @@ CANDIDATES_NUM_DESCRIPTION = "V Chobotnici lze na kandidátku zadat libovolný p
 def person_details(person):
     lines = [
         ("jméno", person.official_name),
-        ("datum narození", person.birth_date),
-        ("trvalé bydliště", person.permanent_address_in_line),
+        ("trvalý pobyt", person.permanent_address_in_line),
         ("email", person.first_available_email),
         ("mobil", person.phone),
         ("datová schránka", person.databox_id),
@@ -177,6 +177,8 @@ class CandidatesListAdmin(
         CandidateListRegionListFilter,
         CandidateListDistrictListFilter,
     )
+
+    inlines = [CandidatesListPartyInline]
 
     search_fields = ["location", "title", "official_location"]
 
@@ -409,6 +411,7 @@ class CandidateAdmin(
         ("candidates_list__election", DropdownRelatedListFilter),
         ("candidates_list__election__type", DropdownListFilter),
         ("candidates_list__election__year", DropdownValuesListFilter),
+        ("nominated_by", DropdownRelatedListFilter),
         ("has_signed_declaration", RadioBooleanListFilter),
         DeclarationFileExistsListFilter,
         ("is_declaration_file_ok", RadioBooleanListFilter),

@@ -1,0 +1,8 @@
+{% load i18n %}
+<div class="breadcrumbs">
+  <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
+  &rsaquo; <a href="{% url "admin:app_list" "people" %}">volby</a>
+  &rsaquo; <a href="{% url "admin:elections_candidateslist_changelist" %}">Kandidátní listiny</a>
+  &rsaquo; <a href="{% url "admin:elections_candidateslist_change" object_id=candidates_list.id %}">{{ candidates_list }}</a>
+  &rsaquo; {{ title }}
+</div>

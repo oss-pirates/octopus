@@ -1,6 +1,7 @@
 import pytest
 
-from ..models import Election
+from ..config import INDEPENDENT_PARTY_SHORTCUT, PIRATES_PARTY_SHORTCUT
+from ..models import CandidatesList, Election
 
 pytestmark = pytest.mark.django_db
 
@@ -40,3 +41,27 @@ def test_solo_type_gets_title_from_party(candidates_list, election_party):
     assert candidates_list.title is None
     candidates_list.parties.add(election_party)
     assert candidates_list.title == election_party.name
+
+
+@pytest.mark.parametrize(
+    "shortcuts, expected",
+    [
+        ([PIRATES_PARTY_SHORTCUT, "LEST"], False),
+        ([PIRATES_PARTY_SHORTCUT, INDEPENDENT_PARTY_SHORTCUT], True),
+    ],
+)
+def test_is_municipal_coalition_with_independent(
+    candidates_list_factory, election_party_factory, shortcuts, expected
+):
+    candidates_list = candidates_list_factory(type=CandidatesList.Type.COALITION)
+    for shortcut in shortcuts:
+        candidates_list.parties.add(election_party_factory(shortcut=shortcut))
+    assert candidates_list.is_municipal_coalition_with_independent == expected
+
+
+def test_is_municipal_coalition_with_independent__not_a_coalition(
+    candidates_list_factory, election_party_factory
+):
+    candidates_list = candidates_list_factory(type=CandidatesList.Type.SOLO)
+    candidates_list.parties.add(election_party_factory(shortcut=PIRATES_PARTY_SHORTCUT))
+    assert candidates_list.is_municipal_coalition_with_independent is False

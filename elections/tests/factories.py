@@ -3,7 +3,13 @@ from factory.django import DjangoModelFactory
 
 from organization.tests.factories import TeamFactory
 
-from ..models import Candidate, CandidatesList, Election, ElectionParty
+from ..models import (
+    Candidate,
+    CandidatesList,
+    CandidatesListParty,
+    Election,
+    ElectionParty,
+)
 
 
 class ElectionFactory(DjangoModelFactory):
@@ -31,6 +37,14 @@ class CandidatesListFactory(DjangoModelFactory):
 
     class Meta:
         model = CandidatesList
+
+
+class CandidatesListPartyFactory(DjangoModelFactory):
+    candidates_list = SubFactory(CandidatesListFactory)
+    election_party = SubFactory(ElectionPartyFactory)
+
+    class Meta:
+        model = CandidatesListParty
 
 
 class CandidateFactory(DjangoModelFactory):

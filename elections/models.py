@@ -1,4 +1,5 @@
 import math
+from operator import attrgetter
 
 from dateutil.relativedelta import relativedelta
 from django.contrib import admin
@@ -13,12 +14,12 @@ from unidecode import unidecode
 
 from comments.models import Comment
 from octopus.utils import bool_icon, bool_icon_alt, bool_icon_optional, format_red
-from organization.models import Team
+from organization.models import Team, TeamMembership
 from people.models import Person
 from people.utils import make_name
 from shared.storage import protected_media_storage
 
-from .config import PIRATES_PARTY_SHORTCUT
+from .config import INDEPENDENT_PARTY_SHORTCUT, PIRATES_PARTY_SHORTCUT
 from .managers import ElectionPartyQuerySet
 from .utils import coalition_contract_file_path, declaration_file_path, extra_file_path
 
@@ -381,14 +382,177 @@ class CandidatesList(models.Model):
             )
         return "-"
 
+    def get_pdf_filename(self):
+        name = (
+            unidecode(self.official_location or "")
+            .replace(" ", "-")
+            .replace(".", "")
+            .replace(",", "")
+        )
+        return f"kandidatni_listina_{self.id}_{name}.pdf"
+
+    @property
+    def is_municipal_coalition_with_independent(self):
+        if self.type == CandidatesList.Type.COALITION:
+            if self.parties.filter(shortcut=INDEPENDENT_PARTY_SHORTCUT).exists():
+                return True
+        return False
+
+    def parties_print(self):
+        parties = self.parties.exclude(shortcut=INDEPENDENT_PARTY_SHORTCUT).order_by(
+            "order"
+        )
+        return ", ".join(map(attrgetter("name"), parties))
+
+    def _agent_print(self, person):
+        databox = None
+        if person.databox_id:
+            databox = f"datová schránka: {person.databox_id}"
+
+        info = [
+            person.official_name,
+            person.permanent_address_in_line,
+            person.phone,
+            person.first_available_email,
+            databox,
+        ]
+        return ", ".join(p for p in info if p)
+
+    def agent_print(self):
+        if self.agent:
+            return self._agent_print(self.agent)
+        return ""
+
+    def agent_substitute_print(self):
+        if self.agent_substitute:
+            return self._agent_print(self.agent_substitute)
+        return ""
+
+    def get_candidates_for_print(self):
+        return self.candidate_set.filter(
+            number__lte=(self.elected_num + self.substitutes_num)
+        ).order_by("number")
+
+    def get_signatures_for_print(self):
+        signatures_data = self.candidateslistparty_set.exclude(
+            election_party__shortcut=INDEPENDENT_PARTY_SHORTCUT
+        ).values_list(
+            "eligible_person_name", "eligible_person_job", "election_party__name"
+        )
+        items = ["podpis zmocněnce"] + [", ".join(i) for i in signatures_data]
+        if len(items) % 2 == 1:
+            items += [""]
+        return [items[i : i + 2] for i in range(0, len(items), 2)]
+
+    def missing_info_for_print(self):
+        missing = []
+
+        if not self.title:
+            missing.append("název volební strany")
+
+        if not self.official_location:
+            missing.append("název volební obce")
+
+        if self.agent:
+            if not self.agent.official_first_name:
+                missing.append("jméno zmocněnce")
+            if not self.agent.official_last_name:
+                missing.append("příjmení zmocněnce")
+            if not all(
+                (
+                    self.agent.permanent_address_street,
+                    self.agent.permanent_address_city,
+                    self.agent.permanent_address_zip,
+                )
+            ):
+                missing.append("trvalý pobyt zmocněnce")
+        else:
+            missing.append("zmocněnec")
+
+        if self.agent_substitute:
+            if not self.agent_substitute.official_first_name:
+                missing.append("jméno náhradníka zmocněnce")
+            if not self.agent_substitute.official_last_name:
+                missing.append("příjmení náhradníka zmocněnce")
+            if not all(
+                (
+                    self.agent_substitute.permanent_address_street,
+                    self.agent_substitute.permanent_address_city,
+                    self.agent_substitute.permanent_address_zip,
+                )
+            ):
+                missing.append("trvalý pobyt náhradníka zmocněnce")
+        else:
+            missing.append("náhradník zmocněnce")
+
+        if not all(
+            (
+                self.municipality_address_name,
+                self.municipality_address_street,
+                self.municipality_address_city,
+                self.municipality_address_zip,
+            )
+        ):
+            missing.append("název a adresa obecnho úřadu")
+
+        for party in self.candidateslistparty_set.exclude(
+            election_party__shortcut=INDEPENDENT_PARTY_SHORTCUT
+        ):
+            if not party.eligible_person_name:
+                missing.append(f"{party} - jméno oprávněné osoby")
+            if not party.eligible_person_job:
+                missing.append(f"{party} - funkce oprávněné osoby")
+
+        return missing
+
 
 class CandidatesListParty(models.Model):
-    candidates_list = models.ForeignKey(CandidatesList, on_delete=models.CASCADE)
-    election_party = models.ForeignKey(ElectionParty, on_delete=models.PROTECT)
-    order = models.IntegerField(default=0)
+    candidates_list = models.ForeignKey(
+        CandidatesList, verbose_name="kandidátní listina", on_delete=models.CASCADE
+    )
+    election_party = models.ForeignKey(
+        ElectionParty, verbose_name="volební strana", on_delete=models.PROTECT
+    )
+    order = models.IntegerField("pořadí tisku", default=0)
+    eligible_person_name = models.CharField(
+        "jméno oprávněné osoby", max_length=255, blank=True
+    )
+    eligible_person_job = models.CharField(
+        "funkce oprávněné osoby", max_length=255, blank=True
+    )
 
     class Meta:
+        verbose_name = "informace volební strana"
+        verbose_name_plural = "informace volebních stran"
         ordering = ["order"]
+
+    def save(self, *args, **kwargs):
+        if (
+            not self.eligible_person_name
+            and not self.eligible_person_job
+            and self.election_party.shortcut == PIRATES_PARTY_SHORTCUT
+        ):
+            if self.candidates_list.election.type == Election.Type.MUNICIPAL:
+                if self.candidates_list.team.type == Team.Type.KS:
+                    region = self.candidates_list.team
+                else:
+                    region = self.candidates_list.team.region
+                tm = TeamMembership.objects.active().get(
+                    team__region=region,
+                    team__type=Team.Type.PKS,
+                    role=TeamMembership.Role.HEAD,
+                )
+                self.eligible_person_name = tm.person.official_name
+                self.eligible_person_job = (
+                    f"předseda krajského sdružení - {region.name}"
+                )
+            else:
+                tm = TeamMembership.objects.active().get(
+                    team__type=Team.Type.RP, role=TeamMembership.Role.HEAD
+                )
+                self.eligible_person_name = tm.person.official_name
+                self.eligible_person_job = "předseda strany"
+        super().save(*args, **kwargs)
 
 
 class Candidate(models.Model):
@@ -686,6 +850,22 @@ class Candidate(models.Model):
         if self.must_be_member_or_supporter:
             return bool_icon(self.is_member_or_supporter, "člen/RegP")
         return bool_icon_optional(self.is_member_or_supporter, "člen/RegP")
+
+    def missing_info_for_print(self):
+        missing = []
+        if not self.first_name:
+            missing.append("úřední jméno")
+        if not self.last_name:
+            missing.append("úřední příjmení")
+        if not self.birth_date:
+            missing.append("datum narození")
+        if not self.official_sex:
+            missing.append("úřední pohlaví")
+        if not self.occupation:
+            missing.append("povolání")
+        if not self.residence:
+            missing.append("bydliště")
+        return missing
 
 
 def parties_changed(sender, instance, **kwargs):

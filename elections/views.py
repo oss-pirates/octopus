@@ -8,6 +8,7 @@ from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import TemplateView
+from django.views.generic.detail import SingleObjectMixin
 from django_weasyprint import WeasyTemplateResponseMixin
 
 from octopus.utils import AutocompleteCheckMixin
@@ -63,7 +64,7 @@ class AffiliationAutocomplete(autocomplete.Select2QuerySetView):
 
 
 class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
-    template_name = "elections/candidate_declaration_pdf.html"
+    template_name = "admin/candidate_declaration_pdf.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -118,4 +119,64 @@ class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
                 reverse("admin:elections_candidate_change", args=(self.candidate.id,))
             )
 
+        return super().get(request, *args, **kwargs)
+
+
+class CandidatesListPrintView(SingleObjectMixin, TemplateView):
+    template_name = "admin/candidates_list_print.html"
+    model = CandidatesList
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if not self.object.election.type == Election.Type.MUNICIPAL:
+            messages.warning(
+                self.request,
+                "Zatím lze tisknout pouze kandidátní listiny do komunálních voleb.",
+            )
+            return redirect(
+                reverse("admin:elections_candidateslist_change", args=(self.object.id,))
+            )
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["candidates_list"] = self.object
+        context["list_missing"] = self.object.missing_info_for_print()
+
+        candidates = self.object.get_candidates_for_print()
+        context["candidates"] = candidates
+        context["candidates_missing"] = []
+        for candidate in candidates:
+            missing = candidate.missing_info_for_print()
+            if missing:
+                context["candidates_missing"].append((candidate, missing))
+
+        return context
+
+
+class CandidatesListPdfView(
+    WeasyTemplateResponseMixin, SingleObjectMixin, TemplateView
+):
+    template_name = "admin/candidates_list_pdf.html"
+    model = CandidatesList
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["candidates_list"] = self.object
+        return context
+
+    def get_pdf_filename(self):
+        return self.object.get_pdf_filename()
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        if not self.object.election.type == Election.Type.MUNICIPAL:
+            messages.warning(
+                self.request,
+                "Zatím lze tisknout pouze kandidátní listiny do komunálních voleb.",
+            )
+            return redirect(
+                reverse("admin:elections_candidateslist_change", args=(self.object.id,))
+            )
         return super().get(request, *args, **kwargs)

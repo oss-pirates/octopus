@@ -15,6 +15,8 @@ from elections.views import (
     AffiliationAutocomplete,
     CandidateDeclarationPdfView,
     CandidatesListAutocomplete,
+    CandidatesListPdfView,
+    CandidatesListPrintView,
     ElectionAutocomplete,
     NominatedByAutocomplete,
 )
@@ -206,6 +208,16 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/candidates_list/",
                 CandidatesListAutocomplete,
                 "candidates_list_autocomplete",
+            ),
+            self.make_url(
+                "elections/candidateslist/<int:pk>/print/",
+                CandidatesListPrintView,
+                "candidates_list_print",
+            ),
+            self.make_url(
+                "elections/candidateslist/<int:pk>/pdf/",
+                CandidatesListPdfView,
+                "candidates_list_pdf",
             ),
             self.make_url(
                 "_autocomplete/nominated_by/",

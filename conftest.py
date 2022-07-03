@@ -16,6 +16,7 @@ from comments.tests.factories import CommentFactory
 from elections.tests.factories import (
     CandidateFactory,
     CandidatesListFactory,
+    CandidatesListPartyFactory,
     ElectionFactory,
     ElectionPartyFactory,
 )
@@ -39,6 +40,7 @@ from users.tests.factories import UserFactory
 register(ApiTokenFactory)
 register(CandidateFactory)
 register(CandidatesListFactory)
+register(CandidatesListPartyFactory)
 register(CommentFactory)
 register(ElectionFactory)
 register(ElectionPartyFactory)

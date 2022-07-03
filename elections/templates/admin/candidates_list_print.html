@@ -1,0 +1,74 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+{% endblock %}
+
+{% block extrahead %}
+  <script src="{% static "admin/js/core.js" %}"></script>
+  <script src="/jsi18n/"></script>
+  {{ block.super }}
+{% endblock %}
+
+{% block breadcrumbs %}
+  {% include "admin/_candidates_list_breadcrumbs.html" with candidates_list=candidates_list title="Tisk" %}
+{% endblock %}
+
+{% block content %}
+
+<h1>kandidátní listina: tisk</h1>
+<div id="content-main">
+
+  <h2>Kontrola údajů na kandidátní listinu</h2>
+  {% if list_missing %}
+    <p style="color: #EE8800;">
+      <img src="/static/admin/img/icon-alert.svg"> Chybí povinné údaje:<br>
+      <ul>
+        {% for item in list_missing %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </p>
+  {% else %}
+    <p><img src="/static/admin/img/icon-yes.svg"> Povinné údaje nechybí.</p>
+  {% endif %}
+  <hr>
+
+  <br>
+  <h2>Kontrola údajů kandidátů</h2>
+  {% if candidates_missing %}
+    <p style="color: #EE8800;">
+      <img src="/static/admin/img/icon-alert.svg"> Chybí povinné údaje:<br>
+      <ul>
+        {% for candidate, missing in candidates_missing %}
+          <li>
+            č. {{ candidate.number }}: {{ candidate.full_name }}<br>
+            <ul>
+              {% for item in missing %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </li>
+        {% endfor %}
+      </ul>
+    </p>
+  {% else %}
+    <p><img src="/static/admin/img/icon-yes.svg"> Povinné údaje nechybí.</p>
+  {% endif %}
+  <hr>
+
+  <br>
+  <h2>PDF pro tisk</h2>
+  {% if list_missing or candidates_missing %}
+    <p>Export bude možný až po doplnění chybějících údajů.</p>
+  {% else %}
+    <ul class="messagelist">
+      <li class="warning">To že údaje nechybí ještě neznamená, že jsou správné. Pečlivě si zkontrolujte všechny údaje na výsledné kandidátní listině!</li>
+    </ul>
+    <p>Kandidátní listina ke stažení: <a href="{% url "admin:candidates_list_pdf" pk=candidates_list.id %}">{{ candidates_list.get_pdf_filename }}</a></p>
+  {% endif %}
+</div>
+
+{% endblock %}
