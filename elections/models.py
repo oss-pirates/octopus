@@ -570,9 +570,9 @@ class CandidatesList(models.Model):
             election_party__shortcut=INDEPENDENT_PARTY_SHORTCUT
         ):
             if not party.eligible_person_name:
-                missing.append(f"{party} - jméno oprávněné osoby")
+                missing.append(f"{party.election_party.name} - jméno oprávněné osoby")
             if not party.eligible_person_job:
-                missing.append(f"{party} - funkce oprávněné osoby")
+                missing.append(f"{party.election_party.name} - funkce oprávněné osoby")
 
         return missing
 
