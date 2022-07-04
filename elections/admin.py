@@ -52,12 +52,12 @@ def person_details(person):
         ("trvalý pobyt", person.permanent_address_in_line),
         ("email", person.first_available_email),
         ("mobil", person.phone),
-        ("datová schránka", person.databox_id),
     ]
     out = []
     for name, value in lines:
         value = value or format_red("?")
         out.append(f"{name}: {value}")
+    out.append(f"datová schránka: {person.databox_id or ''}")
     return mark_safe("<p>" + "<br>".join(out) + "</p>")
 
 
@@ -178,8 +178,6 @@ class CandidatesListAdmin(
         CandidateListDistrictListFilter,
     )
 
-    inlines = [CandidatesListPartyInline]
-
     search_fields = ["location", "title", "official_location"]
 
     readonly_fields_alts = (
@@ -232,6 +230,12 @@ class CandidatesListAdmin(
                     },
                 ),
                 (
+                    "další informace",
+                    {
+                        "fields": ("program_url",),
+                    },
+                ),
+                (
                     "obecní úřad kam se listina podává",
                     {
                         "fields": (
@@ -245,18 +249,33 @@ class CandidatesListAdmin(
                 (
                     "volební zmocněnec",
                     {
+                        "description": "vyber registrovanou osobu nebo zadej údaje o zmocněnci ručně",
                         "fields": (
                             "agent",
                             "agent_info",
-                            "agent_substitute",
-                            "agent_substitute_info",
+                            "agent_first_name",
+                            "agent_last_name",
+                            "agent_address",
+                            "agent_email",
+                            "agent_phone",
+                            "agent_databox_id",
                         ),
                     },
                 ),
                 (
-                    "další informace",
+                    "náhradník volebního zmocněnce",
                     {
-                        "fields": ("program_url",),
+                        "description": "vyber registrovanou osobu nebo zadej údaje o náhradníkovi zmocněnce ručně",
+                        "fields": (
+                            "agent_substitute",
+                            "agent_substitute_info",
+                            "agent_substitute_first_name",
+                            "agent_substitute_last_name",
+                            "agent_substitute_address",
+                            "agent_substitute_email",
+                            "agent_substitute_phone",
+                            "agent_substitute_databox_id",
+                        ),
                     },
                 ),
             ]
@@ -301,6 +320,10 @@ class CandidatesListAdmin(
                     "contract_ratification_url",
                     "contract_ratification_url_link",
                 ]
+            if not obj.agent:
+                restricted_fields += ["agent_info"]
+            if not obj.agent_substitute:
+                restricted_fields += ["agent_substitute_info"]
 
         gconfig = request.user.get_active_group_config()
         fieldsets = self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
@@ -323,6 +346,12 @@ class CandidatesListAdmin(
         if obj and obj.candidates_count > 0:
             return False
         return self.has_change_permission(request, obj)
+
+    def get_inlines(self, request, obj=None):
+        if obj:
+            return [CandidatesListPartyInline]
+        else:
+            return []
 
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):

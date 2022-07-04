@@ -407,6 +407,7 @@ class Person(models.Model):
         super().save(*args, **kwargs)
 
         self._update_related_candidates()
+        self._update_related_agents()
         self._update_related_user()
 
     def save_without_historical_record(self, *args, **kwargs):
@@ -439,6 +440,12 @@ class Person(models.Model):
     def _update_related_candidates(self):
         for candidate in self.candidate_set.filter(candidates_list__is_frozen=False):
             candidate.save()
+
+    def _update_related_agents(self):
+        for candidates_list in self.agents.filter(is_frozen=False):
+            candidates_list.save()
+        for candidates_list in self.agent_substitutes.filter(is_frozen=False):
+            candidates_list.save()
 
     def get_user(self):
         return self.user_set.first()

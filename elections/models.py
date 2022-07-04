@@ -285,7 +285,36 @@ class CandidatesList(models.Model):
         verbose_name="zmocněnec",
         null=True,
         blank=True,
-        related_name="+",
+        related_name="agents",
+    )
+    agent_first_name = models.CharField(
+        "jméno zmocněnce", max_length=255, null=True, blank=True
+    )
+    agent_last_name = models.CharField(
+        "příjmení zmocněnce", max_length=255, null=True, blank=True
+    )
+    agent_address = models.CharField(
+        "adresa trvalého pobytu zmocněnce", max_length=255, null=True, blank=True
+    )
+    agent_email = models.EmailField(
+        "email zmocněnce",
+        null=True,
+        blank=True,
+        help_text="nepovinné, slouží pro efektivnější komunikaci",
+    )
+    agent_phone = models.CharField(
+        "telefon zmocněnce",
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text="nepovinné, slouží pro efektivnější komunikaci",
+    )
+    agent_databox_id = models.CharField(
+        "ID datové schránky zmocněnce",
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text="nepovinné, slouží pro efektivnější komunikaci",
     )
     agent_substitute = models.ForeignKey(
         Person,
@@ -293,7 +322,39 @@ class CandidatesList(models.Model):
         verbose_name="náhradník zmocněnce",
         null=True,
         blank=True,
-        related_name="+",
+        related_name="agent_substitutes",
+    )
+    agent_substitute_first_name = models.CharField(
+        "jméno náhradníka zmocněnce", max_length=255, null=True, blank=True
+    )
+    agent_substitute_last_name = models.CharField(
+        "příjmení náhradníka zmocněnce", max_length=255, null=True, blank=True
+    )
+    agent_substitute_address = models.CharField(
+        "adresa trvalého pobytu náhradníka zmocněnce",
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    agent_substitute_email = models.EmailField(
+        "email náhradníka zmocněnce",
+        null=True,
+        blank=True,
+        help_text="nepovinné, slouží pro efektivnější komunikaci",
+    )
+    agent_substitute_phone = models.CharField(
+        "telefon náhradníka zmocněnce",
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text="nepovinné, slouží pro efektivnější komunikaci",
+    )
+    agent_substitute_databox_id = models.CharField(
+        "ID datové schránky náhradníka zmocněnce",
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text="nepovinné, slouží pro efektivnější komunikaci",
     )
     municipality_address_name = models.CharField(
         "název obecního úřadu", max_length=255, null=True, blank=True
@@ -340,10 +401,36 @@ class CandidatesList(models.Model):
                     "Zvýšený počet čelních kandidátů musí být větší než 1/7."
                 )
 
+        if self.agent:
+            self.update_agent_from_person()
+
+        if self.agent_substitute:
+            self.update_agent_substitute_from_person()
+
         # There is also setup of field title hooked by signal because of M2M
         # relation. See parties_changed function.
 
         super().save(*args, **kwargs)
+
+    def update_agent_from_person(self):
+        if not self.is_frozen:
+            self.agent_first_name = self.agent.official_first_name
+            self.agent_last_name = self.agent.official_last_name
+            self.agent_address = self.agent.permanent_address_in_line
+            self.agent_email = self.agent.first_available_email
+            self.agent_phone = self.agent.phone
+            self.agent_databox_id = self.agent.databox_id
+
+    def update_agent_substitute_from_person(self):
+        if not self.is_frozen:
+            self.agent_substitute_first_name = self.agent_substitute.official_first_name
+            self.agent_substitute_last_name = self.agent_substitute.official_last_name
+            self.agent_substitute_address = (
+                self.agent_substitute.permanent_address_in_line
+            )
+            self.agent_substitute_email = self.agent_substitute.first_available_email
+            self.agent_substitute_phone = self.agent_substitute.phone
+            self.agent_substitute_databox_id = self.agent_substitute.databox_id
 
     @property
     def candidates_count(self):
@@ -404,29 +491,27 @@ class CandidatesList(models.Model):
         )
         return ", ".join(map(attrgetter("name"), parties))
 
-    def _agent_print(self, person):
-        databox = None
-        if person.databox_id:
-            databox = f"datová schránka: {person.databox_id}"
-
+    def agent_print(self):
         info = [
-            person.official_name,
-            person.permanent_address_in_line,
-            person.phone,
-            person.first_available_email,
-            databox,
+            f"{self.agent_first_name} {self.agent_last_name}",
+            self.agent_address,
+            self.agent_phone,
+            self.agent_email,
         ]
+        if self.agent_databox_id:
+            info.append(f"datová schránka: {self.agent_databox_id}")
         return ", ".join(p for p in info if p)
 
-    def agent_print(self):
-        if self.agent:
-            return self._agent_print(self.agent)
-        return ""
-
     def agent_substitute_print(self):
-        if self.agent_substitute:
-            return self._agent_print(self.agent_substitute)
-        return ""
+        info = [
+            f"{self.agent_substitute_first_name} {self.agent_substitute_last_name}",
+            self.agent_substitute_address,
+            self.agent_substitute_phone,
+            self.agent_substitute_email,
+        ]
+        if self.agent_substitute_databox_id:
+            info.append(f"datová schránka: {self.agent_substitute_databox_id}")
+        return ", ".join(p for p in info if p)
 
     def get_candidates_for_print(self):
         return self.candidate_set.filter(
@@ -453,37 +538,23 @@ class CandidatesList(models.Model):
         if not self.official_location:
             missing.append("název volební obce")
 
-        if self.agent:
-            if not self.agent.official_first_name:
-                missing.append("jméno zmocněnce")
-            if not self.agent.official_last_name:
-                missing.append("příjmení zmocněnce")
-            if not all(
-                (
-                    self.agent.permanent_address_street,
-                    self.agent.permanent_address_city,
-                    self.agent.permanent_address_zip,
-                )
-            ):
-                missing.append("trvalý pobyt zmocněnce")
-        else:
-            missing.append("zmocněnec")
+        if not self.agent_first_name:
+            missing.append("jméno zmocněnce")
 
-        if self.agent_substitute:
-            if not self.agent_substitute.official_first_name:
-                missing.append("jméno náhradníka zmocněnce")
-            if not self.agent_substitute.official_last_name:
-                missing.append("příjmení náhradníka zmocněnce")
-            if not all(
-                (
-                    self.agent_substitute.permanent_address_street,
-                    self.agent_substitute.permanent_address_city,
-                    self.agent_substitute.permanent_address_zip,
-                )
-            ):
-                missing.append("trvalý pobyt náhradníka zmocněnce")
-        else:
-            missing.append("náhradník zmocněnce")
+        if not self.agent_last_name:
+            missing.append("příjmení zmocněnce")
+
+        if not self.agent_address:
+            missing.append("trvalý pobyt zmocněnce")
+
+        if not self.agent_substitute_first_name:
+            missing.append("jméno náhradníka zmocněnce")
+
+        if not self.agent_substitute_last_name:
+            missing.append("příjmení náhradníka zmocněnce")
+
+        if not self.agent_substitute_address:
+            missing.append("trvalý pobyt náhradníka zmocněnce")
 
         if not all(
             (
