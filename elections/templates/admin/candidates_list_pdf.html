@@ -16,7 +16,7 @@
       line-height: 1.2;
     }
     h1 {
-      font-size: 130%;
+      font-size: 120%;
       margin-top: 2rem;
       margin-bottom: 2rem;
     }
@@ -103,6 +103,11 @@
       border-top: 1px solid #CCCCCC;
       margin-bottom: 0.3rem;
     }
+    .bottom-line {
+      border-bottom: 1px solid #CCCCCC;
+      width: 10rem;
+      display: inline-block;
+    }
   </style>
 </head>
 <body>
@@ -188,13 +193,21 @@
       {% if candidates_list.type == candidates_list.Type.COALITION %}
         <td>{{ candidate.nominated_by.shortcut }}</td>
       {% endif %}
-      <td>{{ candidate.affiliation.shortcut }}</td>
+      <td>
+        {% if candidate.affiliation.shortcut == "BEZPP" %}
+          bez politické příslušnosti
+        {% else %}
+          {{ candidate.affiliation.shortcut }}
+        {% endif %}
+      </td>
     </tr>
   {% endfor %}
 </table>
 
 <p>Zmocněnec volební strany: {{ candidates_list.agent_print }}</p>
 <p>Náhradník zmocněnce: {{ candidates_list.agent_substitute_print }}</p>
+
+<p><br><br>V <span class="bottom-line">&nbsp;</span><span class="bottom-line">&nbsp;</span> dne <span class="bottom-line">&nbsp;</span></p>
 
 <table class="signatures">
   {% for signatures in candidates_list.get_signatures_for_print %}
@@ -209,7 +222,7 @@
       {% endfor %}
     </tr>
   {% endfor %}
-</div>
+</table>
 
 </body>
 </html>
