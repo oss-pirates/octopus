@@ -93,7 +93,8 @@ person_field_permissions = {
     "occupation":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
     "official_first_name":          (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
     "official_last_name":           (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
-    "official_sex":                 (R,  R,  W,  R,  _,  _,  _,  _,  _,  _),
+    # TODO remove KoKs permission on 1.8.2022
+    "official_sex":                 (R,  R,  W,  R,  _,  W,  _,  _,  _,  _),
     "past_political_membership":    (R,  R,  R,  _,  _,  _,  R,  R,  _,  _),
     "people_db_id":                 (R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "permanent_address_city":       (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
