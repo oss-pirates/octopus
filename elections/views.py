@@ -144,10 +144,8 @@ class CandidatesListPrintView(SingleObjectMixin, TemplateView):
         context["candidates_list"] = self.object
         context["list_missing"] = self.object.missing_info_for_print()
 
-        candidates = self.object.get_candidates_for_print()
-        context["candidates"] = candidates
         context["candidates_missing"] = []
-        for candidate in candidates:
+        for candidate in self.object.get_candidates_for_print():
             missing = candidate.missing_info_for_print()
             if missing:
                 context["candidates_missing"].append((candidate, missing))

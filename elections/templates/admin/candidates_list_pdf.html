@@ -177,7 +177,7 @@
     {% endif %}
     <th>politická<br>příslušnost</th>
   </tr>
-  {% for candidate in candidates %}
+  {% for candidate in candidates_list.get_candidates_for_print %}
     <tr>
       <td>{{ candidate.number }}</td>
       <td>{{ candidate.full_name }}</td>
