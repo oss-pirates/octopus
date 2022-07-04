@@ -16,7 +16,7 @@
       line-height: 1.2;
     }
     h1 {
-      font-size: 120%;
+      font-size: 1.1rem;
       margin-top: 2rem;
       margin-bottom: 2rem;
     }
@@ -38,6 +38,9 @@
       text-align: left;
       padding: 0.4rem;
       vertical-align: top;
+    }
+    tbody {
+      break-inside: avoid;
     }
     td.label {
       white-space: nowrap;
@@ -107,6 +110,9 @@
       border-bottom: 1px solid #CCCCCC;
       width: 10rem;
       display: inline-block;
+    }
+    .nobreak {
+      break-inside: avoid;
     }
   </style>
 </head>
@@ -183,6 +189,7 @@
     <th>politická<br>příslušnost</th>
   </tr>
   {% for candidate in candidates_list.get_candidates_for_print %}
+    <tbody>
     <tr>
       <td>{{ candidate.number }}</td>
       <td>{{ candidate.full_name }}</td>
@@ -201,28 +208,31 @@
         {% endif %}
       </td>
     </tr>
+    </tbody>
   {% endfor %}
 </table>
 
-<p>Zmocněnec volební strany: {{ candidates_list.agent_print }}</p>
-<p>Náhradník zmocněnce: {{ candidates_list.agent_substitute_print }}</p>
+<div class="nobreak">
+  <p>Zmocněnec volební strany: {{ candidates_list.agent_print }}</p>
+  <p>Náhradník zmocněnce: {{ candidates_list.agent_substitute_print }}</p>
 
-<p><br><br>V <span class="bottom-line">&nbsp;</span><span class="bottom-line">&nbsp;</span> dne <span class="bottom-line">&nbsp;</span></p>
+  <p><br><br>V <span class="bottom-line">&nbsp;</span><span class="bottom-line">&nbsp;</span> dne <span class="bottom-line">&nbsp;</span></p>
 
-<table class="signatures">
-  {% for signatures in candidates_list.get_signatures_for_print %}
-    <tr>
-      {% for sig in signatures %}
-        <td>
-          {% if sig %}
-            <div class="line"></div>
-            {{ sig }}
-          {% endif %}
-        </td>
-      {% endfor %}
-    </tr>
-  {% endfor %}
-</table>
+  <table class="signatures">
+    {% for signatures in candidates_list.get_signatures_for_print %}
+      <tr>
+        {% for sig in signatures %}
+          <td>
+            {% if sig %}
+              <div class="line"></div>
+              {{ sig }}
+            {% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </table>
+</div>
 
 </body>
 </html>
