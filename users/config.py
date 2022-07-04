@@ -222,7 +222,7 @@ candidate_field_permissions = {
     "occupation":                   (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
     "occupation_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
     "official_sex":                 (R,  R,  W,  _,  _,  W,  W,  W,  R,  _),
-    "official_sex_alt":             (R,  R,  R,  _,  _,  _,  _,  _,  R,  _),
+    "official_sex_alt":             (R,  R,  R,  _,  _,  R,  R,  R,  R,  _),
     "permanent_address":            (R,  R,  W,  _,  _,  W,  W,  W,  _,  _),
     "person":                       (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
     "person_email":                 (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),

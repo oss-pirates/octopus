@@ -656,6 +656,7 @@ class CandidateAdmin(
         restricted_fields = None
         if obj and not self.has_change_permission(request, obj):
             restricted_fields = [
+                "official_sex_alt",
                 "permanent_address",
                 "declaration_pdf_link",
                 "declaration_file",
