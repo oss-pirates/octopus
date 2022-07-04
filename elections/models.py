@@ -37,6 +37,15 @@ class Election(models.Model):
         MUNICIPAL = "municipal", "Zastupitelstva obcí"
         PRESIDENT = "president", "Prezident republiky"
 
+    TYPE_DISPLAY_SHORT = {
+        Type.SENATE: "Senát",
+        Type.PARLIMENT: "PSP",
+        Type.EUROPEAN: "EP",
+        Type.REGIONAL: "Kraj",
+        Type.MUNICIPAL: "Obec",
+        Type.PRESIDENT: "Prezident",
+    }
+
     type = models.CharField(
         "druh voleb", max_length=10, choices=Type.choices, db_index=True
     )
@@ -122,6 +131,10 @@ class Election(models.Model):
 
     def __str__(self):
         return f"{self.get_type_display()} {self.year}"
+
+    @property
+    def short_name(self):
+        return f"{self.TYPE_DISPLAY_SHORT[self.type]}&nbsp;{self.year}"
 
     def save(self, *args, **kwargs):
         if self.first_round_start:

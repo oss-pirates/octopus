@@ -418,7 +418,7 @@ class CandidateAdmin(
     preserve_filters = True
 
     list_display = (
-        "candidates_list",
+        "candidates_list_link",
         "candidates_list_search_icon",
         "number_short",
         "position",
@@ -804,6 +804,12 @@ class CandidateAdmin(
             '<a href="?{}"><img src="{}"></a>',
             qs.urlencode(),
             static("admin/img/search.svg"),
+        )
+
+    @admin.display(description="kandidátní listina")
+    def candidates_list_link(self, obj):
+        return mark_safe(
+            f"{obj.candidates_list.change_link()} ({obj.candidates_list.election.short_name})"
         )
 
     @admin.display(description="navrhucící strana")
