@@ -1,3 +1,4 @@
+import functools
 from urllib.parse import urlencode
 
 from django.contrib import admin, messages
@@ -414,7 +415,19 @@ class CandidateAdmin(
 ):
     form = CandidateForm
 
-    actions = ["move_candidates_up", "move_candidates_down"]
+    actions = [
+        "move_candidates_up",
+        "move_candidates_down",
+        "check_has_signed_declaration",
+        "uncheck_has_signed_declaration",
+        "check_we_have_declaration",
+        "uncheck_we_have_declaration",
+        "check_is_declaration_handed_in",
+        "uncheck_is_declaration_handed_in",
+        "check_is_decision_ok",
+        "uncheck_is_decision_ok",
+    ]
+
     preserve_filters = True
 
     list_display = (
@@ -721,19 +734,36 @@ class CandidateAdmin(
             return self._another_redirect(obj)
         return response
 
-    @admin.action(permissions=["change"], description="posunout kandidáty nahoru")
-    def move_candidates_up(self, request, queryset):
-        candidates = queryset.order_by("number")
-
-        for candidate in candidates:
-            if not self.has_change_permission(request, candidate):
+    def actions_precheck(func):
+        @functools.wraps(func)
+        def wrapper(self, request, queryset):
+            if len(set(queryset.values_list("candidates_list_id", flat=True))) > 1:
                 self.message_user(
                     request,
-                    f"Nemáte oprávnění upravovat kandidáta {candidate}.",
+                    "Hromadné akce nelze provádět nad kandidáty z různých kandidátních listin.",
                     level=messages.WARNING,
                 )
                 return
 
+            for candidate in queryset:
+                if not self.has_change_permission(request, candidate):
+                    self.message_user(
+                        request,
+                        f"Nemáte oprávnění upravovat kandidáta {candidate}",
+                        level=messages.WARNING,
+                    )
+                    return
+
+            return func(self, request, queryset)
+
+        return wrapper
+
+    @admin.action(permissions=["change"], description="posunout kandidáty nahoru")
+    @actions_precheck
+    def move_candidates_up(self, request, queryset):
+        candidates = queryset.order_by("number")
+
+        for candidate in candidates:
             if candidate.number == 1:
                 self.message_user(
                     request,
@@ -756,17 +786,9 @@ class CandidateAdmin(
                 return
 
     @admin.action(permissions=["change"], description="posunout kandidáty dolů")
+    @actions_precheck
     def move_candidates_down(self, request, queryset):
         candidates = queryset.order_by("-number")
-
-        for candidate in candidates:
-            if not self.has_change_permission(request, candidate):
-                self.message_user(
-                    request,
-                    f"Nemáte oprávnění upravovat kandidáta {candidate}",
-                    level=messages.WARNING,
-                )
-                return
 
         for candidate in candidates:
             candidate.number += 1
@@ -781,18 +803,140 @@ class CandidateAdmin(
                 )
                 return
 
+    @admin.action(permissions=["change"], description="označit - prohlášení podepsáno")
+    @actions_precheck
+    def check_has_signed_declaration(self, request, queryset):
+        for candidate in queryset:
+            candidate.has_signed_declaration = True
+            candidate.save()
+            self.message_user(
+                request, f"Kandidát {candidate} byl označen: „prohlášení podepsáno“."
+            )
+
+    @admin.action(permissions=["change"], description="zrušit - prohlášení podepsáno")
+    @actions_precheck
+    def uncheck_has_signed_declaration(self, request, queryset):
+        for candidate in queryset:
+            candidate.has_signed_declaration = False
+            candidate.save()
+            self.message_user(
+                request,
+                f"Kandidátovi {candidate} bylo zrušeno označení: „prohlášení podepsáno“.",
+            )
+
+    @admin.action(
+        permissions=["change"], description="označit - máme originál prohlášení"
+    )
+    @actions_precheck
+    def check_we_have_declaration(self, request, queryset):
+        for candidate in queryset:
+            candidate.we_have_declaration = True
+            candidate.save()
+            self.message_user(
+                request,
+                f"Kandidát {candidate} byl označen: „máme originál prohlášení“.",
+            )
+
+    @admin.action(
+        permissions=["change"], description="zrušit - máme originál prohlášení"
+    )
+    @actions_precheck
+    def uncheck_we_have_declaration(self, request, queryset):
+        for candidate in queryset:
+            candidate.we_have_declaration = False
+            candidate.save()
+            self.message_user(
+                request,
+                f"Kandidátovi {candidate} bylo zrušeno označení: „máme originál prohlášení“.",
+            )
+
+    @admin.action(
+        permissions=["change"], description="označit - prohlášení odevzdáno na úřad"
+    )
+    @actions_precheck
+    def check_is_declaration_handed_in(self, request, queryset):
+        for candidate in queryset:
+            candidate.is_declaration_handed_in = True
+            candidate.save()
+            self.message_user(
+                request,
+                f"Kandidát {candidate} byl označen: „prohlášení odevzdáno na úřad“.",
+            )
+
+    @admin.action(
+        permissions=["change"], description="zrušit - prohlášení odevzdáno na úřad"
+    )
+    @actions_precheck
+    def uncheck_is_declaration_handed_in(self, request, queryset):
+        for candidate in queryset:
+            candidate.is_declaration_handed_in = False
+            candidate.save()
+            self.message_user(
+                request,
+                f"Kandidátovi {candidate} bylo zrušeno označení: „prohlášení odevzdáno na úřad“.",
+            )
+
+    @admin.action(permissions=["change"], description="označit - primárky/doplnění")
+    @actions_precheck
+    def check_is_decision_ok(self, request, queryset):
+        for candidate in queryset:
+            if candidate.is_nominated_by_pirates:
+                candidate.is_decision_ok = True
+                candidate.save()
+                self.message_user(
+                    request,
+                    f"Kandidát {candidate} byl označen: „primárky/doplnění“.",
+                )
+
+    @admin.action(permissions=["change"], description="zrušit - primárky/doplnění")
+    @actions_precheck
+    def uncheck_is_decision_ok(self, request, queryset):
+        for candidate in queryset:
+            if candidate.is_nominated_by_pirates:
+                candidate.is_decision_ok = False
+                candidate.save()
+                self.message_user(
+                    request,
+                    f"Kandidátovi {candidate} bylo zrušeno označení: „primárky/doplnění“.",
+                )
+
     def get_actions(self, request):
         actions = super().get_actions(request)
+        gconfig = request.user.get_active_group_config()
+        editable_fields = gconfig.get_editable_fields(self.model)
 
         if "delete_selected" in actions:
             del actions["delete_selected"]
 
-        gconfig = request.user.get_active_group_config()
-        if "number" not in gconfig.get_editable_fields(self.model):
+        if "number" not in editable_fields:
             if "move_candidates_up" in actions:
                 del actions["move_candidates_up"]
             if "move_candidates_down" in actions:
                 del actions["move_candidates_down"]
+
+        if "has_signed_declaration" not in editable_fields:
+            if "check_has_signed_declaration" in actions:
+                del actions["check_has_signed_declaration"]
+            if "uncheck_has_signed_declaration" in actions:
+                del actions["uncheck_has_signed_declaration"]
+
+        if "we_have_declaration" not in editable_fields:
+            if "check_we_have_declaration" in actions:
+                del actions["check_we_have_declaration"]
+            if "uncheck_we_have_declaration" in actions:
+                del actions["uncheck_we_have_declaration"]
+
+        if "is_declaration_handed_in" not in editable_fields:
+            if "check_is_declaration_handed_in" in actions:
+                del actions["check_is_declaration_handed_in"]
+            if "uncheck_is_declaration_handed_in" in actions:
+                del actions["uncheck_is_declaration_handed_in"]
+
+        if "is_decision_ok" not in editable_fields:
+            if "check_is_decision_ok" in actions:
+                del actions["check_is_decision_ok"]
+            if "uncheck_is_decision_ok" in actions:
+                del actions["uncheck_is_decision_ok"]
 
         return actions
 
@@ -872,7 +1016,7 @@ class CandidateAdmin(
                 bool_icon(obj.has_signed_declaration, "podepsáno"),
                 bool_icon(bool(obj.declaration_file), "nahráto"),
                 bool_icon(obj.is_declaration_file_ok, "v pořádku"),
-                bool_icon(obj.we_have_declaration, "máme originál"),
+                bool_icon_optional(obj.we_have_declaration, "máme originál"),
                 bool_icon_optional(obj.is_declaration_handed_in, "odevzdáno na úřad"),
             ]
             return mark_safe("".join(icons))
