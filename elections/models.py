@@ -657,13 +657,13 @@ class Candidate(models.Model):
         ElectionParty,
         on_delete=models.PROTECT,
         verbose_name="navrhující strana",
-        related_name="+",
+        related_name="nominated_candidates",
     )
     affiliation = models.ForeignKey(
         ElectionParty,
         on_delete=models.PROTECT,
         verbose_name="politická příslušnost",
-        related_name="+",
+        related_name="affiliated_candidates",
     )
 
     person = models.ForeignKey(

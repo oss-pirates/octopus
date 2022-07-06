@@ -175,6 +175,7 @@ class CandidatesListAdmin(
         ("election__type", DropdownListFilter),
         ("election__year", DropdownValuesListFilter),
         "type",
+        ("parties", DropdownRelatedListFilter),
         ("is_frozen", RadioBooleanListFilter),
         CandidateListRegionListFilter,
         CandidateListDistrictListFilter,
@@ -1069,7 +1070,15 @@ class ElectionPartyAdmin(
     preserve_filters = True
     form = ElectionPartyForm
 
-    list_display = ("shortcut", "name", "is_terminated_alt", "is_blocked_alt")
+    list_display = (
+        "shortcut",
+        "name",
+        "mvcr_id",
+        "is_terminated_alt",
+        "is_blocked_alt",
+        "candidates_list_count",
+        "candidates_count",
+    )
     list_filter = ("is_terminated", "is_blocked")
 
     fields = (
@@ -1078,6 +1087,8 @@ class ElectionPartyAdmin(
         "mvcr_id",
         "is_terminated",
         "is_blocked",
+        "candidates_list_count",
+        "candidates_count",
     )
 
     search_fields = ("name", "shortcut")
@@ -1086,6 +1097,13 @@ class ElectionPartyAdmin(
         ("is_terminated", "is_terminated_alt"),
         ("is_blocked", "is_blocked_alt"),
     )
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        qs = qs.annotate(candidates_list_count=Count("candidateslist", distinct=True))
+        return qs.annotate(
+            candidates_count=Count("nominated_candidates", distinct=True)
+        )
 
     def get_fields(self, request, obj=None):
         fields = super().get_fields(request, obj)
@@ -1101,3 +1119,21 @@ class ElectionPartyAdmin(
 
     def get_team_for_restrictions(self, obj):
         return None
+
+    @admin.display(description="kandidátní listiny")
+    def candidates_list_count(self, obj):
+        link = format_html(
+            '<a href="{}?parties__id__exact={}">→</a>',
+            reverse("admin:elections_candidateslist_changelist"),
+            obj.id,
+        )
+        return mark_safe(f"{obj.candidates_list_count} &nbsp; {link}")
+
+    @admin.display(description="kandidáti")
+    def candidates_count(self, obj):
+        link = format_html(
+            '<a href="{}?nominated_by__id__exact={}">→</a>',
+            reverse("admin:elections_candidate_changelist"),
+            obj.id,
+        )
+        return mark_safe(f"{obj.candidates_count} &nbsp; {link}")
