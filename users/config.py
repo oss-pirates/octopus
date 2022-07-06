@@ -312,6 +312,7 @@ election_party_field_permissions = {
     "is_blocked_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
     "is_terminated":                (R,  R,  W,  R,  R,  R,  R,  R,  R,  R),
     "is_terminated_alt":            (R,  R,  R,  R,  R,  R,  R,  R,  R,  R),
+    "mvcr_id":                      (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
     "name":                         (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
     "shortcut":                     (R,  R,  W,  R,  R,  W,  W,  W,  R,  R),
 }

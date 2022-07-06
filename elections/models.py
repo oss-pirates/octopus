@@ -181,6 +181,7 @@ class ElectionParty(models.Model):
 
     name = models.CharField("název", max_length=255)
     shortcut = models.CharField("zkratka", max_length=255)
+    mvcr_id = models.CharField("registrační číslo MVČR", max_length=255, null=True)
     can_nominate = models.BooleanField("je navrhující strana či hnutí", default=True)
     can_affiliate = models.BooleanField("je politická příslušnost", default=True)
     order = models.IntegerField("pořadí", default=100)

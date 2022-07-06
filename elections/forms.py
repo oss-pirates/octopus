@@ -3,6 +3,7 @@ import math
 from dal import autocomplete, forward
 from django import forms
 from django.contrib.admin.widgets import FilteredSelectMultiple
+from django.utils.safestring import mark_safe
 
 from .config import INDEPENDENT_PARTY_SHORTCUT
 from .models import Candidate, CandidatesList, Election, ElectionParty
@@ -191,6 +192,13 @@ class ElectionPartyForm(forms.ModelForm):
     class Meta:
         model = ElectionParty
         fields = "__all__"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "mvcr_id" in self.fields:
+            self.fields["mvcr_id"].help_text = mark_safe(
+                'najdete v <a href="https://aplikace.mvcr.cz/seznam-politickych-stran/">Rejstříku politických stran a politických hnutí</a>'
+            )
 
     def clean(self):
         cleaned_data = super().clean()

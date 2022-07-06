@@ -30,6 +30,7 @@ from people.models import Person
 from people.search import person_search
 from users.config import ModelPermissionsMixin
 
+from .config import INDEPENDENT_PARTY_SHORTCUT, NO_PARTY_AFFILIATION_SHORTCUT
 from .filters import (
     CandidateDistrictListFilter,
     CandidateListDistrictListFilter,
@@ -1074,6 +1075,7 @@ class ElectionPartyAdmin(
     fields = (
         "shortcut",
         "name",
+        "mvcr_id",
         "is_terminated",
         "is_blocked",
     )
@@ -1087,8 +1089,14 @@ class ElectionPartyAdmin(
 
     def get_fields(self, request, obj=None):
         fields = super().get_fields(request, obj)
+        restricted_fields = None
+        if obj and obj.shortcut in [
+            INDEPENDENT_PARTY_SHORTCUT,
+            NO_PARTY_AFFILIATION_SHORTCUT,
+        ]:
+            restricted_fields = ["mvcr_id", "is_terminated", "is_blocked"]
         gconfig = request.user.get_active_group_config()
-        fields = gconfig.filter_fields(self.model, fields)
+        fields = gconfig.filter_fields(self.model, fields, restricted_fields)
         return self.replace_readonly_alts_in_fields(request, fields, obj)
 
     def get_team_for_restrictions(self, obj):
