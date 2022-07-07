@@ -198,15 +198,9 @@
       <td>{{ candidate.occupation|default:"" }}</td>
       <td>{{ candidate.residence|default:"" }}</td>
       {% if candidates_list.type == candidates_list.Type.COALITION %}
-        <td>{{ candidate.nominated_by.shortcut }}</td>
+        <td>{{ candidate.nominated_by.name }}</td>
       {% endif %}
-      <td>
-        {% if candidate.affiliation.shortcut == "BEZPP" %}
-          bez politické příslušnosti
-        {% else %}
-          {{ candidate.affiliation.shortcut }}
-        {% endif %}
-      </td>
+      <td>{{ candidate.affiliation.name }}</td>
     </tr>
     </tbody>
   {% endfor %}
