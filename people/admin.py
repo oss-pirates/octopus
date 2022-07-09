@@ -247,7 +247,16 @@ class PeopleAdmin(SimpleHistoryAdmin):
         # TODO remove KoKs permission on 1.8.2022
         if obj and gconfig.name == "KoKs":
             if not obj.candidate_set.exists():
-                restricted_fields = ["official_sex"]
+                restricted_fields = [
+                    "official_sex",
+                    "degree_before_name",
+                    "degree_after_name",
+                    "birth_date",
+                    "permanent_address_city",
+                    "permanent_address_name",
+                    "permanent_address_street",
+                    "permanent_address_zip",
+                ]
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):
