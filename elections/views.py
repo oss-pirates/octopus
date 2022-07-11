@@ -60,7 +60,10 @@ class NominatedByAutocomplete(AutocompleteCheckMixin, autocomplete.Select2QueryS
 
 class AffiliationAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        return ElectionParty.objects.filter(can_affiliate=True)
+        qs = ElectionParty.objects.filter(can_affiliate=True)
+        if self.q:
+            qs = qs.filter(Q(name__icontains=self.q) | Q(shortcut__icontains=self.q))
+        return qs
 
 
 class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
