@@ -256,6 +256,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "permanent_address_name",
                     "permanent_address_street",
                     "permanent_address_zip",
+                    "phone",
                 ]
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 

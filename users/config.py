@@ -92,7 +92,6 @@ person_field_permissions = {
     "official_last_name":           (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
     "past_political_membership":    (R,  R,  R,  _,  _,  _,  R,  R,  _,  _),
     "people_db_id":                 (R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
-    "phone":                        (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
     "phone_visibility":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
     "problem_tags":                 (R,  W,  W,  W,  W,  W,  W,  W,  _,  _),
     "system_tags":                  (_,  W,  _,  _,  _,  _,  _,  _,  _,  _),
@@ -110,6 +109,7 @@ person_field_permissions = {
     "permanent_address_name":       (R,  R,  W,  R,  _,  W,  R,  R,  _,  _),
     "permanent_address_street":     (R,  R,  W,  R,  _,  W,  R,  R,  _,  _),
     "permanent_address_zip":        (R,  R,  W,  R,  _,  W,  R,  R,  _,  _),
+    "phone":                        (R,  R,  W,  R,  R,  W,  R,  R,  _,  _),
 }
 
 person_event_field_persmissions = {
