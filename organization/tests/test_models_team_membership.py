@@ -18,6 +18,106 @@ fake = Faker()
 D = partial(date, 2000, 1)
 
 
+@pytest.fixture
+def group_configs(group_config_factory):
+    group_config_factory(
+        team_type=Team.Type.KF,
+        shortcut_part="clenove",
+        bound_roles_json=[
+            MembershipCondition(
+                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
+            ).to_dict(),
+            MembershipCondition(
+                type=Team.Type.KF,
+                role=TeamMembership.Role.GUEST_MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+        ],
+    )
+    group_config_factory(
+        team_type=Team.Type.KF,
+        shortcut_part="hostujici",
+        name_format="{team_name} hostující",
+        bound_roles_json=[
+            MembershipCondition(
+                type=Team.Type.KF,
+                role=TeamMembership.Role.GUEST_MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+        ],
+        precondition_roles_json=[
+            MembershipCondition(
+                type=Team.Type.KF,
+                role=TeamMembership.Role.GUEST_MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+        ],
+    )
+    group_config_factory(
+        team_type=Team.Type.KF,
+        shortcut_part="bez-hostujicich",
+        name_format="{team_name} bez hostujících",
+        bound_roles_json=[
+            MembershipCondition(
+                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
+            ).to_dict(),
+        ],
+        precondition_roles_json=[
+            MembershipCondition(
+                type=Team.Type.KF,
+                role=TeamMembership.Role.GUEST_MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+        ],
+    )
+    group_config_factory(
+        team_type=Team.Type.KS_REGP,
+        shortcut_part="",
+        bound_roles_json=[
+            MembershipCondition(
+                type=Team.Type.KS_REGP,
+                role=TeamMembership.Role.MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+        ],
+        precondition_roles_json=[
+            MembershipCondition(
+                type=Team.Type.KS_REGP,
+                role=TeamMembership.Role.MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+            MembershipCondition(
+                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
+            ).to_dict(),
+            MembershipCondition(
+                type=Team.Type.KF,
+                role=TeamMembership.Role.GUEST_MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+        ],
+    )
+    group_config_factory(
+        team_type=Team.Type.KS,
+        shortcut_part="clenove-regp",
+        name_format="{team_name} členové a RegP",
+        bound_roles_json=[
+            MembershipCondition(
+                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
+            ).to_dict(),
+            MembershipCondition(
+                type=Team.Type.KF,
+                role=TeamMembership.Role.GUEST_MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+            MembershipCondition(
+                type=Team.Type.KS_REGP,
+                role=TeamMembership.Role.MEMBER,
+                is_suspended=False,
+            ).to_dict(),
+        ],
+    )
+
+
 @pytest.mark.parametrize(
     "team, role",
     [
@@ -280,8 +380,8 @@ def test_membership_condition(
     assert tm.membership_condition() == expected
 
 
-def test_save__create_auto_groups__conditional__match(
-    teams_set, team_membership_factory
+def test_save__create_auto_groups__precondition__match(
+    teams_set, team_membership_factory, group_configs
 ):
     team_membership_factory(
         team=teams_set["kf_a"], role=TeamMembership.Role.GUEST_MEMBER
@@ -290,29 +390,31 @@ def test_save__create_auto_groups__conditional__match(
     assert Group.objects.filter(shortcut="ksa_kf_bez-hostujicich").exists()
 
 
-def test_save__create_auto_groups__conditional__no_match(
-    teams_set, team_membership_factory
+def test_save__create_auto_groups__precondition__no_match(
+    teams_set, team_membership_factory, group_configs
 ):
     team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER)
     assert not Group.objects.filter(shortcut="ksa_kf_hostujici").exists()
     assert not Group.objects.filter(shortcut="ksa_kf_bez-hostujicich").exists()
 
 
-def test_save__create_auto_groups__bound(teams_set, team_membership_factory):
+def test_save__create_auto_groups__bound(
+    teams_set, team_membership_factory, group_configs
+):
     team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER)
     assert Group.objects.filter(shortcut="ksa_kf_clenove").exists()
     assert Group.objects.filter(shortcut="ksa_clenove-regp").exists()
 
 
-def test_save__create_auto_groups__sibling_conditional_match(
-    teams_set, team_membership_factory
+def test_save__create_auto_groups__sibling_precondition_match(
+    teams_set, team_membership_factory, group_configs
 ):
     team_membership_factory(team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER)
     assert Group.objects.filter(shortcut="ksa_regp").exists()
 
 
 def test_save__update_auto_group_memberships__create(
-    person, teams_set, team_membership_factory
+    person, teams_set, team_membership_factory, group_configs
 ):
     tm = team_membership_factory(
         person=person, team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER
@@ -335,7 +437,7 @@ def test_save__update_auto_group_memberships__create(
 
 
 def test_save__update_auto_group_memberships__remove(
-    person, teams_set, team_membership_factory
+    person, teams_set, team_membership_factory, group_configs
 ):
     tm = team_membership_factory(
         person=person, team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER
@@ -346,8 +448,26 @@ def test_save__update_auto_group_memberships__remove(
 
 
 def test_save__update_auto_group_memberships__colliding_conditions(
-    person, teams_set, team_membership_factory
+    person, teams_set, team_membership_factory, group_config_factory
 ):
+    group_config_factory(
+        team_type=Team.Type.PARTY,
+        shortcut_part="clenove-pos",
+        bound_roles_json=[
+            MembershipCondition(
+                type=Team.Type.PKS, role=TeamMembership.Role.HEAD
+            ).to_dict(),
+            MembershipCondition(
+                type=Team.Type.PKS, role=TeamMembership.Role.DEPUTY_1
+            ).to_dict(),
+            MembershipCondition(
+                type=Team.Type.PMS, role=TeamMembership.Role.HEAD
+            ).to_dict(),
+            MembershipCondition(
+                type=Team.Type.PMS, role=TeamMembership.Role.DEPUTY_1
+            ).to_dict(),
+        ],
+    )
     tm1 = team_membership_factory(
         person=person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
@@ -389,7 +509,7 @@ def test_save__update_auto_group_memberships__colliding_conditions(
 
 
 def test_save__update_auto_group_memberships__suspension(
-    person, teams_set, team_membership_factory
+    person, teams_set, team_membership_factory, group_configs
 ):
     tm = team_membership_factory(
         person=person, team=teams_set["kf_a"], role=TeamMembership.Role.MEMBER

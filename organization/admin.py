@@ -370,10 +370,20 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
                 "fields": (
                     "name",
                     "shortcut",
-                    "management",
                     "members_count",
                     "voting",
                     "team_link",
+                )
+            },
+        ),
+        (
+            "konfigurace",
+            {
+                "fields": (
+                    "management",
+                    "config",
+                    "config_link",
+                    "config_key",
                 )
             },
         ),
@@ -447,6 +457,15 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
                 bool_icon(obj.sync_to_nextcloud, "do Mraku"),
             ]
             return mark_safe(" ".join(icons))
+        return "-"
+
+    @admin.display(description="konfigurace")
+    def config_link(self, obj):
+        if obj and obj.config:
+            url = reverse(
+                "admin:organization_groupconfig_change", args=(obj.config.id,)
+            )
+            return format_html('<a href="{}">{}</a>', url, obj.config)
         return "-"
 
 

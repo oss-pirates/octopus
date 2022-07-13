@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from ...models import Group, TeamMembership
+from ...models import Group, GroupConfig, TeamMembership
 
 
 class Command(BaseCommand):
@@ -15,6 +15,7 @@ class Command(BaseCommand):
 
         self.stdout.write("\nVytvářím nové skupiny...")
 
+        group_configs = GroupConfig.objects.all()
         created_groups = []
 
         tms = (
@@ -25,7 +26,7 @@ class Command(BaseCommand):
         count = tms.count()
         for num, tm in enumerate(tms):
             self.stdout.write(f"{num+1}/{count}")
-            for group, created in tm.create_auto_groups():
+            for group, created in tm.create_auto_groups(group_configs):
                 if created:
                     created_groups.append(group)
                     self.stdout.write(f" + {group}")

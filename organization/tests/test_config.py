@@ -236,3 +236,43 @@ def test_membership_condition__from_dict(data, expected):
     assert condition.type == expected.type
     assert condition.shortcut == expected.shortcut
     assert condition.is_suspended == expected.is_suspended
+
+
+@pytest.mark.parametrize(
+    "condition, expected",
+    [
+        (
+            MembershipCondition(role="R", type="T", shortcut="S", is_suspended=False),
+            {"role": "R", "type": "T", "shortcut": "S", "is_suspended": JSON_NO},
+        ),
+        (
+            MembershipCondition(role=ANY, type="T", shortcut="S", is_suspended=True),
+            {
+                "role": JSON_ANY,
+                "type": "T",
+                "shortcut": "S",
+                "is_suspended": JSON_YES,
+            },
+        ),
+        (
+            MembershipCondition(role="R", type=ANY, shortcut="S", is_suspended=ANY),
+            {
+                "role": "R",
+                "type": JSON_ANY,
+                "shortcut": "S",
+                "is_suspended": JSON_ANY,
+            },
+        ),
+        (
+            MembershipCondition(role="R", type="T", shortcut=ANY, is_suspended=ANY),
+            {
+                "role": "R",
+                "type": "T",
+                "shortcut": JSON_ANY,
+                "is_suspended": JSON_ANY,
+            },
+        ),
+    ],
+)
+def test_membership_condition__to_dict(condition, expected):
+    assert condition.to_dict() == expected

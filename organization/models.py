@@ -263,8 +263,9 @@ class TeamMembership(models.Model):
 
         super().save(*args, **kwargs)
 
-        self.create_auto_groups()
-        self.update_auto_group_memberships()
+        group_configs = GroupConfig.objects.all()
+        self.create_auto_groups(group_configs)
+        self.update_auto_group_memberships(group_configs)
 
         # reset user groups for roles and persmissions
         user = self.person.get_user()
@@ -340,15 +341,15 @@ class TeamMembership(models.Model):
             type=self.team.type, shortcut=self.team.shortcut, role=self.role
         )
 
-    def create_auto_groups(self):
+    def create_auto_groups(self, group_configs):
         result = []
         condition = self.membership_condition()
-        for group_config in config.AUTO_GROUP_CONFIGS.values():
+        for group_config in group_configs:
 
             # if group has conditional roles for creating, we don't create it
             # when just bound roles match
-            if group_config.create_when_roles:
-                group_roles = group_config.create_when_roles
+            if group_config.precondition_roles:
+                group_roles = group_config.precondition_roles
             else:
                 group_roles = group_config.bound_roles
 
@@ -366,7 +367,7 @@ class TeamMembership(models.Model):
                     result.append((group, created))
         return result
 
-    def update_auto_group_memberships(self):
+    def update_auto_group_memberships(self, group_configs):
         if self.is_active():
             condition = self.membership_condition()
 
@@ -380,7 +381,7 @@ class TeamMembership(models.Model):
 
             # create new group memberships
             team_ancestors = self.team.ancestors(include_self=True).only("id", "type")
-            for group_config in config.AUTO_GROUP_CONFIGS.values():
+            for group_config in group_configs:
                 for group_role in group_config.bound_roles:
                     if condition == group_role:
 
@@ -388,7 +389,7 @@ class TeamMembership(models.Model):
 
                         try:
                             group = Group.objects.only("id").get(
-                                config_key=group_config.key, team=team
+                                config=group_config, team=team
                             )
                         except Group.DoesNotExist:
                             continue
@@ -407,7 +408,7 @@ class TeamMembership(models.Model):
             # there may be team memberships with colliding group membership
             # condition, so trigger update
             for tm in self.person.teammembership_set.active():
-                tm.update_auto_group_memberships()
+                tm.update_auto_group_memberships(group_configs)
 
 
 # Tohle se bude plést s django.contrib.auth.models.Group Ale prostě není dobrá
@@ -419,6 +420,13 @@ class Group(models.Model):
 
     Management = config.Management
 
+    config = models.ForeignKey(
+        "GroupConfig",
+        verbose_name="konfigurace",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
     config_key = models.CharField(
         "identifikátor konfigurace", max_length=50, null=True, blank=True
     )
@@ -468,11 +476,11 @@ class Group(models.Model):
             )
 
         try:
-            group = cls.objects.get(config_key=config.key, team=team)
+            group = cls.objects.get(config=config, team=team)
             created = False
         except cls.DoesNotExist:
             group = cls.objects.create(
-                config_key=config.key,
+                config=config,
                 team=team,
                 management=config.management,
                 shortcut=cls.make_shortcut(config, team),
@@ -522,12 +530,10 @@ class Group(models.Model):
         return "_".join(parts).lower()
 
     def update_auto_memberships(self):
-        auto_config = config.AUTO_GROUP_CONFIGS[self.config_key]
-
-        if not auto_config.bound_roles:
+        if not self.config.bound_roles:
             return
 
-        cond = reduce(or_, (r.as_q() for r in auto_config.bound_roles))
+        cond = reduce(or_, (r.as_q() for r in self.config.bound_roles))
         team_memberships = (
             TeamMembership.objects.active()
             .filter(team__id__in=self.team.descendants(include_self=True))
@@ -552,12 +558,6 @@ class Group(models.Model):
                 is_auto=True,
                 defaults={"team_membership_id": tm.id},
             )
-
-    @property
-    def config(self):
-        if self.config_key:
-            return config.AUTO_GROUP_CONFIGS[self.config_key]
-        return None
 
     # pomocné funkce pro admin
 

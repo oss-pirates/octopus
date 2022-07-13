@@ -19,14 +19,14 @@ def test_bound_roles(group_config_factory):
     group_config = group_config_factory(
         bound_roles_json=[
             {
-                "role": TeamMembership.Role.MEMBER,
                 "type": Team.Type.CF,
+                "role": TeamMembership.Role.MEMBER,
                 "shortcut": JSON_ANY,
                 "is_suspended": JSON_NO,
             },
             {
-                "role": TeamMembership.Role.HEAD,
                 "type": Team.Type.DEPARTMENT,
+                "role": TeamMembership.Role.HEAD,
                 "shortcut": "AO",
                 "is_suspended": JSON_ANY,
             },
@@ -57,14 +57,14 @@ def test_precondition_roles(group_config_factory):
     group_config = group_config_factory(
         precondition_roles_json=[
             {
-                "role": TeamMembership.Role.DEPUTY_1,
                 "type": Team.Type.DEPARTMENT,
+                "role": TeamMembership.Role.DEPUTY_1,
                 "shortcut": "XO",
                 "is_suspended": JSON_ANY,
             },
             {
-                "role": TeamMembership.Role.MEMBER,
                 "type": Team.Type.KF,
+                "role": TeamMembership.Role.MEMBER,
                 "shortcut": JSON_ANY,
                 "is_suspended": JSON_NO,
             },

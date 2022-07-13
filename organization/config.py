@@ -539,8 +539,8 @@ class MembershipCondition:
 
     @classmethod
     def from_dict(cls, data):
-        role = cls.ANY if data["role"] == JSON_ANY else data["role"]
         type = cls.ANY if data["type"] == JSON_ANY else data["type"]
+        role = cls.ANY if data["role"] == JSON_ANY else data["role"]
         shortcut = cls.ANY if data["shortcut"] == JSON_ANY else data["shortcut"]
         if data["is_suspended"] == JSON_ANY:
             is_suspended = MembershipCondition.ANY
@@ -553,6 +553,21 @@ class MembershipCondition:
                 "Wrong value of 'is_suspended' in membership condition dict."
             )
         return cls(role=role, type=type, shortcut=shortcut, is_suspended=is_suspended)
+
+    def to_dict(self):
+        data = {}
+        data["type"] = JSON_ANY if self.type == self.ANY else self.type
+        data["role"] = JSON_ANY if self.role == self.ANY else self.role
+        data["shortcut"] = JSON_ANY if self.shortcut == self.ANY else self.shortcut
+        if self.is_suspended == self.ANY:
+            data["is_suspended"] = JSON_ANY
+        elif self.is_suspended is True:
+            data["is_suspended"] = JSON_YES
+        elif self.is_suspended is False:
+            data["is_suspended"] = JSON_NO
+        else:
+            raise ValueError("Wrong value of 'is_suspended' in membership condition.")
+        return data
 
 
 def choices_for_schema(text_choices):
@@ -569,17 +584,17 @@ MEMBERSHIP_CONDITIONS_SCHEMA = {
         "type": "dict",
         "title": "podmínka členství v týmu",
         "keys": {
-            "role": {
-                "type": "string",
-                "title": "role",
-                "default": JSON_ANY,
-                "choices": choices_for_schema(Role),
-            },
             "type": {
                 "type": "string",
                 "title": "typ týmu",
                 "default": JSON_ANY,
                 "choices": choices_for_schema(Type),
+            },
+            "role": {
+                "type": "string",
+                "title": "role",
+                "default": JSON_ANY,
+                "choices": choices_for_schema(Role),
             },
             "shortcut": {
                 "type": "string",
@@ -613,7 +628,7 @@ class AutoGroupConfig:
     management: str  # Group.management
     bound_roles: set  # {MembershipCondition(), ...}
     name_format: str = "{team_name}"  # Group.name format string
-    create_when_roles: set = None  # vytvořit až když jsou osoby v roli
+    precondition_roles: set = None  # vytvořit až když jsou osoby v roli
     forum_priority: int = 9999  # priorita skupiny ve fóru jako výchozí uživatele
     voting: bool = False  # hlasovací skupina
 
@@ -778,7 +793,7 @@ _auto_group_configs = (
                 type=Type.KF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(
                 type=Type.KF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
@@ -794,7 +809,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=Type.KF, role=Role.MEMBER, is_suspended=False),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(
                 type=Type.KF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
@@ -812,7 +827,7 @@ _auto_group_configs = (
                 type=Type.KS_REGP, role=Role.MEMBER, is_suspended=False
             ),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(
                 type=Type.KS_REGP, role=Role.MEMBER, is_suspended=False
             ),
@@ -852,7 +867,7 @@ _auto_group_configs = (
                 type=Type.KS_REGP, role=Role.MEMBER, is_suspended=False
             ),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(
                 type=Type.KF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
@@ -882,7 +897,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=Type.PKS, role=Role.ASSISTANT),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(type=Type.PKS, role=Role.ASSISTANT),
         },
     ),
@@ -900,7 +915,7 @@ _auto_group_configs = (
             MembershipCondition(type=Type.PKS, role=Role.DEPUTY_4),
             MembershipCondition(type=Type.PKS, role=Role.ASSISTANT),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(type=Type.PKS, role=Role.ASSISTANT),
         },
     ),
@@ -943,7 +958,7 @@ _auto_group_configs = (
                 type=Type.MF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(
                 type=Type.MF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
@@ -959,7 +974,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=Type.MF, role=Role.MEMBER, is_suspended=False),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(
                 type=Type.MF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
@@ -977,7 +992,7 @@ _auto_group_configs = (
                 type=Type.MS_REGP, role=Role.MEMBER, is_suspended=False
             ),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(
                 type=Type.MS_REGP, role=Role.MEMBER, is_suspended=False
             ),
@@ -1017,7 +1032,7 @@ _auto_group_configs = (
                 type=Type.MS_REGP, role=Role.MEMBER, is_suspended=False
             ),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(
                 type=Type.MF, role=Role.GUEST_MEMBER, is_suspended=False
             ),
@@ -1047,7 +1062,7 @@ _auto_group_configs = (
         bound_roles={
             MembershipCondition(type=Type.PMS, role=Role.ASSISTANT),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(type=Type.PMS, role=Role.ASSISTANT),
         },
     ),
@@ -1065,7 +1080,7 @@ _auto_group_configs = (
             MembershipCondition(type=Type.PMS, role=Role.DEPUTY_4),
             MembershipCondition(type=Type.PMS, role=Role.ASSISTANT),
         },
-        create_when_roles={
+        precondition_roles={
             MembershipCondition(type=Type.PMS, role=Role.ASSISTANT),
         },
     ),
