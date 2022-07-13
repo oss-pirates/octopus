@@ -1,7 +1,7 @@
 import pytest
 from django.db.models import Q
 
-from ..config import MembershipCondition
+from ..config import JSON_ANY, JSON_NO, JSON_YES, MembershipCondition
 
 pytestmark = pytest.mark.django_db
 
@@ -191,3 +191,48 @@ def test_membership_condition__mismatch():
 )
 def test_membership_condition__as_q(condition, expected):
     assert condition.as_q() == expected
+
+
+@pytest.mark.parametrize(
+    "data, expected",
+    [
+        (
+            {"role": "R", "type": "T", "shortcut": "S", "is_suspended": JSON_NO},
+            MembershipCondition(role="R", type="T", shortcut="S", is_suspended=False),
+        ),
+        (
+            {
+                "role": JSON_ANY,
+                "type": "T",
+                "shortcut": "S",
+                "is_suspended": JSON_YES,
+            },
+            MembershipCondition(role=ANY, type="T", shortcut="S", is_suspended=True),
+        ),
+        (
+            {
+                "role": "R",
+                "type": JSON_ANY,
+                "shortcut": "S",
+                "is_suspended": JSON_ANY,
+            },
+            MembershipCondition(role="R", type=ANY, shortcut="S", is_suspended=ANY),
+        ),
+        (
+            {
+                "role": "R",
+                "type": "T",
+                "shortcut": JSON_ANY,
+                "is_suspended": JSON_ANY,
+            },
+            MembershipCondition(role="R", type="T", shortcut=ANY, is_suspended=ANY),
+        ),
+    ],
+)
+def test_membership_condition__from_dict(data, expected):
+    condition = MembershipCondition.from_dict(data)
+    assert condition == expected
+    assert condition.role == expected.role
+    assert condition.type == expected.type
+    assert condition.shortcut == expected.shortcut
+    assert condition.is_suspended == expected.is_suspended

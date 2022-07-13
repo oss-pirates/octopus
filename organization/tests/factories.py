@@ -3,7 +3,7 @@ from factory.django import DjangoModelFactory
 
 from people.tests.factories import PersonFactory
 
-from ..models import Group, GroupMembership, Team, TeamMembership
+from ..models import Group, GroupConfig, GroupMembership, Team, TeamMembership
 
 
 class TeamFactory(DjangoModelFactory):
@@ -39,3 +39,11 @@ class GroupMembershipFactory(DjangoModelFactory):
 
     class Meta:
         model = GroupMembership
+
+
+class GroupConfigFactory(DjangoModelFactory):
+    name = Faker("company")
+    team_type = Team.Type.TEAM
+
+    class Meta:
+        model = GroupConfig

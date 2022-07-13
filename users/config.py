@@ -413,6 +413,9 @@ teams_persmissions = [
 groups_persmissions = [
     "change_group",
     "delete_groupmembership",
+    "add_groupconfig",
+    "view_groupconfig",
+    "change_groupconfig",
 ]
 
 email_template_permissions = [

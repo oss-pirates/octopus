@@ -57,16 +57,16 @@ class Type(TextChoices):
 
 # role v týmu
 class Role(TextChoices):
-    MEMBER = "member"
-    GUEST_MEMBER = "guest_member"
-    HEAD = "head"
-    DEPUTY_1 = "deputy_1"
-    DEPUTY_2 = "deputy_2"
-    DEPUTY_3 = "deputy_3"
-    DEPUTY_4 = "deputy_4"
-    ASSISTANT = "assistant"
-    CF_REPRESENTATIVE = "cf_representative"
-    KF_REPRESENTATIVE = "kf_representative"
+    MEMBER = "member", "člen"
+    GUEST_MEMBER = "guest_member", "hostující člen"
+    HEAD = "head", "předseda / vedoucí"
+    DEPUTY_1 = "deputy_1", "1. místopředseda / zástupce vedoucího"
+    DEPUTY_2 = "deputy_2", "2. místopředseda"
+    DEPUTY_3 = "deputy_3", "3. místopředseda"
+    DEPUTY_4 = "deputy_4", "4. místopředseda"
+    ASSISTANT = "assistant", "asistent"
+    CF_REPRESENTATIVE = "cf_representative", "zástupce CF"
+    KF_REPRESENTATIVE = "kf_representative", "zástupce KF"
 
 
 # role s tituly do konfigurace týmů
@@ -476,6 +476,10 @@ for conf in TYPE_CONFIGS.values():
 ###############################################################################
 # Konfigurace Skupin
 
+JSON_ANY = "*"
+JSON_YES = "yes"
+JSON_NO = "no"
+
 # správa skupiny
 class Management(TextChoices):
     AUTO = "auto", "automatická"
@@ -532,6 +536,69 @@ class MembershipCondition:
         if self.is_suspended is not self.ANY:
             params["is_suspended"] = self.is_suspended
         return Q(**params)
+
+    @classmethod
+    def from_dict(cls, data):
+        role = cls.ANY if data["role"] == JSON_ANY else data["role"]
+        type = cls.ANY if data["type"] == JSON_ANY else data["type"]
+        shortcut = cls.ANY if data["shortcut"] == JSON_ANY else data["shortcut"]
+        if data["is_suspended"] == JSON_ANY:
+            is_suspended = MembershipCondition.ANY
+        elif data["is_suspended"] == JSON_YES:
+            is_suspended = True
+        elif data["is_suspended"] == JSON_NO:
+            is_suspended = False
+        else:
+            raise ValueError(
+                "Wrong value of 'is_suspended' in membership condition dict."
+            )
+        return cls(role=role, type=type, shortcut=shortcut, is_suspended=is_suspended)
+
+
+def choices_for_schema(text_choices):
+    choices = [{"label": JSON_ANY, "value": JSON_ANY}]
+    for value, label in text_choices.choices:
+        choices.append({"label": label, "value": value})
+    return choices
+
+
+MEMBERSHIP_CONDITIONS_SCHEMA = {
+    "type": "list",
+    "default": [],
+    "items": {
+        "type": "dict",
+        "title": "podmínka členství v týmu",
+        "keys": {
+            "role": {
+                "type": "string",
+                "title": "role",
+                "default": JSON_ANY,
+                "choices": choices_for_schema(Role),
+            },
+            "type": {
+                "type": "string",
+                "title": "typ týmu",
+                "default": JSON_ANY,
+                "choices": choices_for_schema(Type),
+            },
+            "shortcut": {
+                "type": "string",
+                "title": "zkratka týmu",
+                "default": JSON_ANY,
+            },
+            "is_suspended": {
+                "type": "string",
+                "title": "pozastaveno",
+                "choices": [
+                    {"label": JSON_ANY, "value": JSON_ANY},
+                    {"label": "ne", "value": JSON_NO},
+                    {"label": "ano", "value": JSON_YES},
+                ],
+                "default": JSON_ANY,
+            },
+        },
+    },
+}
 
 
 @dataclass(frozen=True)

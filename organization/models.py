@@ -9,6 +9,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.text import slugify
+from django_jsonform.models.fields import JSONField
 from simple_history.models import HistoricalRecords
 from tree_queries.models import TreeNode, TreeNodeForeignKey
 
@@ -679,3 +680,64 @@ class GroupMembershipLog(models.Model):
 
     def __str__(self):
         return f"{self.person} ~~ {self.get_event_display()} ~~ {self.group}"
+
+
+class GroupConfig(models.Model):
+    """
+    Konfigurace automaticky vytvářených skupin.
+    """
+
+    name = models.CharField("název konfigurace", unique=True, max_length=255)
+    team_type = models.CharField("typ týmu", max_length=20, choices=Team.Type.choices)
+    shortcut_part = models.CharField(
+        "specifická část zkratky", max_length=20, null=True, blank=True
+    )
+    management = models.CharField(
+        "správa",
+        max_length=10,
+        choices=Group.Management.choices,
+        default=Group.Management.AUTO,
+    )
+    name_format = models.CharField(
+        "formát názvu",
+        max_length=255,
+        default="{team_name}",
+        help_text="může obsahovat placeholder „{team_name}“, za který se při generování doplní název týmu",
+    )
+    voting = models.BooleanField("hlasovací", default=False)
+    forum_priority = models.IntegerField("priorita ve fóru", default=100000)
+    bound_roles_json = JSONField(
+        "podmínky pro členství ve skupině",
+        blank=True,
+        null=True,
+        schema=config.MEMBERSHIP_CONDITIONS_SCHEMA,
+    )
+    precondition_roles_json = JSONField(
+        "vytvořit skupinu jen když existují",
+        blank=True,
+        null=True,
+        schema=config.MEMBERSHIP_CONDITIONS_SCHEMA,
+    )
+
+    class Meta:
+        verbose_name = "konfigurace skupiny"
+        verbose_name_plural = "konfigurace skupin"
+        unique_together = (("team_type", "shortcut_part"),)
+        ordering = ("forum_priority",)
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def bound_roles(self):
+        if self.bound_roles_json:
+            return [MembershipCondition.from_dict(d) for d in self.bound_roles_json]
+        return []
+
+    @property
+    def precondition_roles(self):
+        if self.precondition_roles_json:
+            return [
+                MembershipCondition.from_dict(d) for d in self.precondition_roles_json
+            ]
+        return []

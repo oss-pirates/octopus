@@ -23,6 +23,7 @@ from elections.tests.factories import (
 from notifications.tests.factories import EmailTemplateFactory, NotificationFactory
 from organization.models import Team
 from organization.tests.factories import (
+    GroupConfigFactory,
     GroupFactory,
     GroupMembershipFactory,
     TeamFactory,
@@ -46,6 +47,7 @@ register(ElectionFactory)
 register(ElectionPartyFactory)
 register(EmailChangeRequestFactory)
 register(EmailTemplateFactory)
+register(GroupConfigFactory)
 register(GroupFactory)
 register(GroupMembershipFactory)
 register(MembershipApplicationFactory)

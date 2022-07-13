@@ -40,7 +40,14 @@ from .inlines import (
     GroupMembershipReadInline,
     TeamMembershipReadInline,
 )
-from .models import Group, GroupMembership, GroupMembershipLog, Team, TeamMembership
+from .models import (
+    Group,
+    GroupConfig,
+    GroupMembership,
+    GroupMembershipLog,
+    Team,
+    TeamMembership,
+)
 from .utils import create_default_district_teams
 
 
@@ -557,3 +564,39 @@ class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMi
             self.EVENT_COLORS[obj.event],
             obj.get_event_display(),
         )
+
+
+@admin.register(GroupConfig)
+class GroupConfigAdmin(admin.ModelAdmin):
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "name",
+        "team_type",
+        "shortcut_part",
+        "name_format",
+        "voting",
+        "forum_priority",
+        "management",
+    )
+
+    list_filter = (
+        ("management", DropdownListFilter),
+        ("team_type", DropdownListFilter),
+        ("voting", RadioBooleanListFilter),
+    )
+
+    search_fields = ("shortcut_part", "name_format")
+
+    fields = (
+        "name",
+        "team_type",
+        "shortcut_part",
+        "name_format",
+        "voting",
+        "forum_priority",
+        "management",
+        "bound_roles_json",
+        "precondition_roles_json",
+    )
