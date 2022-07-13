@@ -35,7 +35,12 @@ from .filters import (
     TeamDistrictListFilter,
     TeamRegionListFilter,
 )
-from .forms import HistoryGroupForm, HistoryTeamForm, TeamMembershipForm
+from .forms import (
+    GroupConfigForm,
+    HistoryGroupForm,
+    HistoryTeamForm,
+    TeamMembershipForm,
+)
 from .inlines import (
     ChildTeamsInline,
     GroupMembershipReadInline,
@@ -593,11 +598,13 @@ class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMi
 
 @admin.register(GroupConfig)
 class GroupConfigAdmin(admin.ModelAdmin):
+    form = GroupConfigForm
     actions = None
     preserve_filters = True
 
     list_display = (
         "name",
+        "groups_count",
         "team_type",
         "shortcut_part",
         "name_format",
@@ -625,3 +632,14 @@ class GroupConfigAdmin(admin.ModelAdmin):
         "bound_roles_json",
         "precondition_roles_json",
     )
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(groups_count=Count("group", distinct=True))
+
+    @admin.display(description="skupin", ordering="groups_count")
+    def groups_count(self, obj):
+        url = reverse("admin:organization_group_changelist")
+        return format_html(
+            '<a href="{}?config__id__exact={}">{}</a>', url, obj.id, obj.groups_count
+        )

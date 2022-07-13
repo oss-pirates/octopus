@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from octopus.forms import HistoryForm
 
 from . import config
-from .models import Group, Team, TeamMembership
+from .models import Group, GroupConfig, Team, TeamMembership
 
 
 class HistoryTeamForm(HistoryForm):
@@ -149,3 +149,30 @@ class HistoryGroupForm(HistoryForm):
         if sync_to_keycloak and not rejman_code:
             msg = "Nelze do SSO synchronizovat skupinu bez Rejmanova kódu."
             self.add_error("sync_to_keycloak", msg)
+
+
+class GroupConfigForm(forms.ModelForm):
+    class Meta:
+        model = GroupConfig
+        fields = "__all__"
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        bound_roles_json = cleaned_data.get("bound_roles_json")
+        for r in bound_roles_json:
+            team_config = config.TYPE_CONFIGS[r["type"]]
+            if r["role"] not in team_config.roles:
+                self.add_error(
+                    "bound_roles_json",
+                    f"Tým typu „{team_config.name}“ nemá roli „{r['role']}“.",
+                )
+
+        precondition_roles_json = cleaned_data.get("precondition_roles_json")
+        for r in precondition_roles_json:
+            team_config = config.TYPE_CONFIGS[r["type"]]
+            if r["role"] not in team_config.roles:
+                self.add_error(
+                    "precondition_roles_json",
+                    f"Tým typu „{team_config.name}“ nemá roli „{r['role']}“.",
+                )
