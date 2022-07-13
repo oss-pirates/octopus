@@ -5,7 +5,7 @@ from django.utils.html import format_html
 from elections.models import CandidatesList
 from octopus.utils import AutocompleteCheckMixin
 
-from .models import Group, Team
+from .models import Group, GroupConfig, Team
 
 
 class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
@@ -88,6 +88,14 @@ class TeamSubtypesAutocomplete(AutocompleteCheckMixin, autocomplete.Select2ListV
 class GroupAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = Group.objects.all()
+        if self.q:
+            qs = qs.filter(name__icontains=self.q)
+        return qs
+
+
+class GroupConfigAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = GroupConfig.objects.all()
         if self.q:
             qs = qs.filter(name__icontains=self.q)
         return qs

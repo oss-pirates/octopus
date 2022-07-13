@@ -30,6 +30,7 @@ from people.search import related_person_search
 from .filters import (
     ActiveMembershipFilter,
     GroupAutocompleteFilter,
+    GroupConfigAutocompleteFilter,
     TeamAutocompleteFilter,
     TeamDistrictListFilter,
     TeamRegionListFilter,
@@ -348,17 +349,6 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
 
     list_select_related = ("team",)
 
-    list_filter = (
-        "management",
-        ("voting", RadioBooleanListFilter),
-        TeamAutocompleteFilter,
-        TeamRegionListFilter,
-        TeamDistrictListFilter,
-        ("sync_to_forum", RadioBooleanListFilter),
-        ("sync_to_keycloak", RadioBooleanListFilter),
-        ("sync_to_nextcloud", RadioBooleanListFilter),
-    )
-
     search_fields = ("name", "team__name")
 
     ordering = [Unaccent("name")]
@@ -409,6 +399,22 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         self.request = request
         qs = super().get_queryset(request)
         return qs.annotate(members_count=Count("membership", distinct=True))
+
+    def get_list_filter(self, request):
+        list_filter = [
+            "management",
+            ("voting", RadioBooleanListFilter),
+            TeamAutocompleteFilter,
+            TeamRegionListFilter,
+            TeamDistrictListFilter,
+            ("sync_to_forum", RadioBooleanListFilter),
+            ("sync_to_keycloak", RadioBooleanListFilter),
+            ("sync_to_nextcloud", RadioBooleanListFilter),
+        ]
+        gconfig = request.user.get_active_group_config()
+        if "config_link" in gconfig.get_fields(self.model):
+            list_filter.append(GroupConfigAutocompleteFilter)
+        return list_filter
 
     def get_inlines(self, request, obj=None):
         inlines = []

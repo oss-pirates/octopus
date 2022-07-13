@@ -42,3 +42,9 @@ class GroupAutocompleteFilter(AutocompleteFilter):
     field_name = "group"
     autocomplete_url = "admin:group_autocomplete"
     widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
+
+
+class GroupConfigAutocompleteFilter(AutocompleteFilter):
+    title = "konfigurace"
+    field_name = "config"
+    autocomplete_url = "admin:group_config_autocomplete"

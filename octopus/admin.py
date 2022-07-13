@@ -22,6 +22,7 @@ from elections.views import (
 )
 from organization.views import (
     GroupAutocomplete,
+    GroupConfigAutocomplete,
     RegionsAndDistrictsAutocomplete,
     TeamHasEditableMembersAutocomplete,
     TeamMembershipRoleAutocomplete,
@@ -200,6 +201,11 @@ class OctopusAdminSite(AdminSite):
             ),
             self.make_url(
                 "_autocomplete/group/", GroupAutocomplete, "group_autocomplete"
+            ),
+            self.make_url(
+                "_autocomplete/group_config/",
+                GroupConfigAutocomplete,
+                "group_config_autocomplete",
             ),
             self.make_url(
                 "_autocomplete/election/", ElectionAutocomplete, "election_autocomplete"
