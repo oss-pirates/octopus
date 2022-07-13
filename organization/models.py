@@ -690,7 +690,7 @@ class GroupConfig(models.Model):
     name = models.CharField("název konfigurace", unique=True, max_length=255)
     team_type = models.CharField("typ týmu", max_length=20, choices=Team.Type.choices)
     shortcut_part = models.CharField(
-        "specifická část zkratky", max_length=20, null=True, blank=True
+        "specifická část zkratky", max_length=50, null=True, blank=True
     )
     management = models.CharField(
         "správa",

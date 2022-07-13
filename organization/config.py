@@ -629,7 +629,7 @@ class AutoGroupConfig:
     bound_roles: set  # {MembershipCondition(), ...}
     name_format: str = "{team_name}"  # Group.name format string
     precondition_roles: set = None  # vytvořit až když jsou osoby v roli
-    forum_priority: int = 9999  # priorita skupiny ve fóru jako výchozí uživatele
+    forum_priority: int = 100000  # priorita skupiny ve fóru jako výchozí uživatele
     voting: bool = False  # hlasovací skupina
 
 
