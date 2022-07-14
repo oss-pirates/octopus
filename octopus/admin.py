@@ -11,6 +11,7 @@ from applications.views import (
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
 )
+from comments.views import CommentAuthorAutocomplete
 from elections.views import (
     AffiliationAutocomplete,
     CandidateDeclarationPdfView,
@@ -234,6 +235,11 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/affiliation/",
                 AffiliationAutocomplete,
                 "affiliation_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/comment_author/",
+                CommentAuthorAutocomplete,
+                "comment_author_autocomplete",
             ),
         ]
         return urls + super().get_urls()

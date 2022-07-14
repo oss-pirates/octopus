@@ -1,3 +1,5 @@
+import textwrap
+
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
@@ -12,6 +14,7 @@ from markdownx.models import MarkdownxField
 from markdownx.utils import markdownify
 
 from octopus.utils import Color
+from organization.models import Team
 
 
 class Comment(models.Model):
@@ -33,6 +36,13 @@ class Comment(models.Model):
     )
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     changed_at = models.DateTimeField("změněno", auto_now=True)
+    team = models.ForeignKey(
+        Team,
+        verbose_name="oblastní sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
 
     class Meta:
         verbose_name = "komentář"
@@ -59,8 +69,7 @@ class Comment(models.Model):
 
     @admin.display(description="náhled komentáře")
     def text_preview(self):
-        text = self.text.replace("\r", " ").replace("\n", " ")
-        return text[:30] if len(text) > 30 else text
+        return textwrap.shorten(self.text, width=50, placeholder=" ...")
 
     @admin.display(description="autor")
     def author_info(self):

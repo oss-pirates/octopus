@@ -351,10 +351,13 @@ class CandidatesListAdmin(
         return self.has_change_permission(request, obj)
 
     def get_inlines(self, request, obj=None):
+        inlines = super().get_inlines(request, obj)
         if obj:
-            return [CandidatesListPartyInline]
-        else:
-            return []
+            return [CandidatesListPartyInline] + inlines
+        return inlines
+
+    def get_team_for_comment(self, obj):
+        return obj.team
 
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):
@@ -700,6 +703,9 @@ class CandidateAdmin(
             if obj.must_be_member_or_supporter and not obj.is_member_or_supporter:
                 fields |= {"meets_the_conditions"}
         return fields
+
+    def get_team_for_comment(self, obj):
+        return obj.candidates_list.team
 
     def get_team_for_restrictions(self, obj):
         return obj.candidates_list.team

@@ -20,6 +20,9 @@ class CommentInline(GenericTabularInline):
     def has_change_permission(self, request, obj=None):
         return False
 
+    def has_delete_permission(self, request, obj=None):
+        return False
+
     def get_queryset(self, request):
         # save request for creating change_link
         self.request = request
@@ -59,4 +62,7 @@ class CommentAddInline(GenericStackedInline):
         return False
 
     def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
         return False

@@ -3,6 +3,12 @@ from django.shortcuts import redirect
 
 from octopus.utils import ReadonlyAltFieldsMixin
 
+from .filters import (
+    AuthorFilter,
+    CommentDistrictListFilter,
+    CommentRegionListFilter,
+    ContentTypeFilter,
+)
 from .forms import CommentForm
 from .models import Comment
 
@@ -18,6 +24,13 @@ class CommentAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin):
         "author_info",
         "content_object_change_link",
         "text_preview",
+    )
+
+    list_filter = (
+        ContentTypeFilter,
+        AuthorFilter,
+        CommentRegionListFilter,
+        CommentDistrictListFilter,
     )
 
     fields = (
@@ -45,6 +58,9 @@ class CommentAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin):
 
     def has_change_permission(self, request, obj=None):
         return bool(obj and obj.can_change(request.user))
+
+    def has_delete_permission(self, request, obj=None):
+        return self.has_change_permission(request, obj)
 
     def get_fields(self, request, obj=None):
         fields = list(super().get_fields(request, obj))

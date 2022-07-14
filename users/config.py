@@ -10,6 +10,7 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
+from comments.models import Comment
 from elections.models import Candidate, CandidatesList, Election, ElectionParty
 from notifications.models import Notification
 from organization.config import MembershipCondition
@@ -403,6 +404,7 @@ default_permissions = [
     "view_groupmembership",
     "view_groupmembershiplog",
     "view_comment",
+    "delete_comment",
 ]
 
 teams_persmissions = [
@@ -457,6 +459,7 @@ MODEL_VIEW_RESTRICTIONS = {
     # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS
     Candidate:                      (A,  A,  A,  A,  A,  A,  A,  A,  A,  A),
     CandidatesList:                 (A,  A,  A,  A,  A,  A,  A,  A,  A,  A),
+    Comment:                        (A,  A,  A,  A,  A,  A,  A,  A,  A,  A),
     Group:                          (A,  A,  A,  A,  A,  A,  A,  A,  _,  _),
     GroupMembership:                (A,  A,  A,  A,  A,  A,  A,  A,  _,  _),
     MembershipApplication:          (A,  A,  A,  A,  A,  A,  RA, RA, _,  _),
