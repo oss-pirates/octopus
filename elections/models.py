@@ -864,14 +864,14 @@ class Candidate(models.Model):
         parts = [self.degree_before_name, self.first_name, self.last_name]
         return make_name(parts, self.degree_after_name) or f"bezejmenný {self.id}"
 
-    @admin.display(description="věk")
+    @admin.display(description="věk", empty_value=format_red("?"))
     def age(self):
         if self.candidates_list.election.first_round_end and self.birth_date:
             delta = relativedelta(
                 self.candidates_list.election.first_round_end.date(), self.birth_date
             )
             return delta.years
-        return format_red("?")
+        return None
 
     @admin.display(description="status")
     def status(self):
