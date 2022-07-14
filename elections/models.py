@@ -21,7 +21,12 @@ from shared.storage import protected_media_storage
 
 from .config import INDEPENDENT_PARTY_SHORTCUT, PIRATES_PARTY_SHORTCUT
 from .managers import ElectionPartyQuerySet
-from .utils import coalition_contract_file_path, declaration_file_path, extra_file_path
+from .utils import (
+    coalition_contract_file_path,
+    declaration_file_path,
+    extra_file_path,
+    municipality_verification_file_path,
+)
 
 
 class Election(models.Model):
@@ -281,6 +286,17 @@ class CandidatesList(models.Model):
         "odkaz na schválení koaliční smlouvy", null=True, blank=True
     )
     program_url = models.URLField("odkaz na volební program", null=True, blank=True)
+
+    is_handed_in = models.BooleanField(
+        "podána", default=False, help_text="úspěšně podána na úřad"
+    )
+    municipality_verification_file = models.FileField(
+        "doklad z úřadu o podání",
+        storage=protected_media_storage,
+        upload_to=municipality_verification_file_path,
+        null=True,
+        blank=True,
+    )
 
     # info for printing
     title = models.CharField(

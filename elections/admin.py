@@ -166,6 +166,7 @@ class CandidatesListAdmin(
         "type_short",
         "title_info",
         "official_location_info",
+        "is_handed_in",
     )
 
     list_display_links = ("location",)
@@ -176,6 +177,7 @@ class CandidatesListAdmin(
         ("election__year", DropdownValuesListFilter),
         "type",
         ("parties", DropdownRelatedListFilter),
+        ("is_handed_in", RadioBooleanListFilter),
         ("is_frozen", RadioBooleanListFilter),
         CandidateListRegionListFilter,
         CandidateListDistrictListFilter,
@@ -278,6 +280,15 @@ class CandidatesListAdmin(
                             "agent_substitute_email",
                             "agent_substitute_phone",
                             "agent_substitute_databox_id",
+                        ),
+                    },
+                ),
+                (
+                    "podání kandidátky",
+                    {
+                        "fields": (
+                            "is_handed_in",
+                            "municipality_verification_file",
                         ),
                     },
                 ),
@@ -1128,18 +1139,18 @@ class ElectionPartyAdmin(
 
     @admin.display(description="kandidátní listiny")
     def candidates_list_count(self, obj):
-        link = format_html(
-            '<a href="{}?parties__id__exact={}">→</a>',
+        return format_html(
+            '<a href="{}?parties__id__exact={}">{}</a>',
             reverse("admin:elections_candidateslist_changelist"),
             obj.id,
+            obj.candidates_list_count,
         )
-        return mark_safe(f"{obj.candidates_list_count} &nbsp; {link}")
 
-    @admin.display(description="kandidáti")
+    @admin.display(description="nominanti")
     def candidates_count(self, obj):
-        link = format_html(
-            '<a href="{}?nominated_by__id__exact={}">→</a>',
+        return format_html(
+            '<a href="{}?nominated_by__id__exact={}">{}</a>',
             reverse("admin:elections_candidate_changelist"),
             obj.id,
+            obj.candidates_count,
         )
-        return mark_safe(f"{obj.candidates_count} &nbsp; {link}")
