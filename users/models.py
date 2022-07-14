@@ -35,6 +35,9 @@ class User(AbstractUser):
     # Person se stejným sso_id
     person = models.ForeignKey(Person, on_delete=models.CASCADE, blank=True, null=True)
 
+    class Meta(AbstractUser.Meta):
+        ordering = ("last_name", "first_name")
+
     # for admin interface
     def get_username(self):
         return str(self)
