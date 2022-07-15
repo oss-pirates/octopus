@@ -641,9 +641,11 @@ AUTH_GROUPS = {
                     "delete_personevent",
                     "view_archived_paper_applications",
                     "add_apitoken",
-                    "wiew_apitoken",
+                    "view_apitoken",
                     "change_apitoken",
                     "delete_apitoken",
+                    "view_taskresult",
+                    "view_groupresult",
                 ]
             ),
             table_column=COL_TO,

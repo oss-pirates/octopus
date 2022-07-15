@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "dal_admin_filters",
     "import_export",
     "django_jsonform",
+    "django_celery_results",
     "pirates",
     "pj_octopus.apps.OctopusAdminConfig",
     "shared",
@@ -211,6 +212,11 @@ if SENTRY_DSN:
         ],
         send_default_pii=True,
     )
+
+# CELERY
+# ------------------------------------------------------------------------------
+CELERY_BROKER_URL = env("CELERY_BROKER_URL")
+CELERY_RESULT_BACKEND = "django-db"
 
 # 3RD PARTY APPS SETTINGS
 # ------------------------------------------------------------------------------

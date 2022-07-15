@@ -20,6 +20,7 @@ help:
 	@echo "  onrun          Run the onboarding web on port ${PORT_ONB}"
 	@echo "  dirun          Run the directory web on port ${PORT_DIR}"
 	@echo "  apirun         Run GraphQl API on port ${PORT_API}"
+	@echo "  worker         Run Celery worker"
 	@echo "  shell          Run Django shell"
 	@echo ""
 	@echo "Database:"
@@ -55,6 +56,9 @@ dirun: venv
 
 apirun: venv
 	DJANGO_SETTINGS_MODULE=pj_api.settings.dev ${VENV}/bin/uvicorn --port ${PORT_API} --reload pj_api.asgi:application
+
+worker: venv
+	${VENV}/bin/celery -A pj_octopus worker --loglevel=INFO
 
 shell: venv
 	${VENV}/bin/python manage.py shell_plus

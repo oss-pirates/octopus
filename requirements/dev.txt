@@ -8,7 +8,7 @@ asgiref==3.5.2
     # via django
 attrs==21.4.0
     # via pytest
-coverage[toml]==6.4.1
+coverage[toml]==6.4.2
     # via pytest-cov
 django==4.0.6
     # via
@@ -20,7 +20,7 @@ execnet==1.9.0
     # via pytest-xdist
 factory-boy==3.2.1
     # via pytest-factoryboy
-faker==13.14.0
+faker==13.15.0
     # via factory-boy
 fastdiff==0.3.0
     # via snapshottest
@@ -65,7 +65,7 @@ pytest-freezegun==0.4.2
     # via -r dev.in
 pytest-mock==3.8.2
     # via -r dev.in
-pytest-sugar==0.9.4
+pytest-sugar==0.9.5
     # via -r dev.in
 pytest-xdist==2.5.0
     # via -r dev.in

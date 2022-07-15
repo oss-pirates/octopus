@@ -65,6 +65,7 @@ Je třeba nastavit environment proměnné:
 | `OIDC_RP_REALM_URL` | | OpenID server realm URL (např. `http://localhost:8080/auth/realms/master/`) |
 | `OIDC_RP_CLIENT_ID` | | OpenID Client ID |
 | `OIDC_RP_CLIENT_SECRET` | | OpenID Client Secret |
+| `CELERY_BROKER_URL` | | Celery Broker (např. `redis://localhost`) |
 
 V produkci musí být navíc nastaveno:
 
