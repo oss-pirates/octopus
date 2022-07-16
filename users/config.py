@@ -344,7 +344,6 @@ profile_field_permissions = {
 group_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS
     "config":                       (_,  W,  _,  _,  _,  _,  _,  _,  _,  _),
-    "config_key":                   (_,  R,  _,  _,  _,  _,  _,  _,  _,  _),
     "config_link":                  (_,  R,  R,  _,  _,  _,  _,  _,  _,  _),
     "forum_id":                     (_,  W,  W,  _,  _,  _,  _,  _,  _,  _),
     "forum_link":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _),

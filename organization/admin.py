@@ -378,7 +378,6 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
                     "management",
                     "config",
                     "config_link",
-                    "config_key",
                 )
             },
         ),

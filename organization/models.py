@@ -427,9 +427,6 @@ class Group(models.Model):
         null=True,
         blank=True,
     )
-    config_key = models.CharField(
-        "identifikátor konfigurace", max_length=50, null=True, blank=True
-    )
     management = models.CharField(
         "správa", max_length=10, choices=Management.choices, db_index=True
     )
