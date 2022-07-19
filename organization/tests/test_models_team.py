@@ -7,7 +7,8 @@ from faker import Faker
 
 from people.models import Person
 
-from ..models import Team, TeamMembership
+from ..config import TEAM_NAME_PLACEHOLDER
+from ..models import Group, Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
 
@@ -269,3 +270,15 @@ def test_save__shortcut__root_level__predefined(
         type=type, parent=teams_set[parent], shortcut_part=shortcut_part
     )
     assert team.shortcut == expected
+
+
+def test_save__update_related_groups_names(team_factory, group_config_factory):
+    team = team_factory(name="Apples")
+    group_config = group_config_factory(
+        name_format=f"{TEAM_NAME_PLACEHOLDER} are healthy"
+    )
+    group, _ = Group.get_or_create(group_config, team)
+    team.name = "Pears"
+    team.save()
+    group.refresh_from_db(fields=["name"])
+    assert group.name == "Pears are healthy"

@@ -1,6 +1,6 @@
 SQLAlchemy
 bleach
-celery
+celery[redis]
 dal_admin_filters
 django
 django-admin-interface
@@ -12,7 +12,7 @@ django-environ
 django-extensions
 django-filter
 django-import-export
-django-jsonform
+django-jsonform==2.9.0
 django-markdownx>=4.0.0b1
 django-settings-export
 django-simple-history

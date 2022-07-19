@@ -4,7 +4,7 @@ Tests of model organization.GroupConfig
 
 import pytest
 
-from ..config import JSON_ANY, JSON_NO, MembershipCondition
+from ..config import JSON_ANY, JSON_NO, TEAM_NAME_PLACEHOLDER, MembershipCondition
 from ..models import Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
@@ -84,3 +84,19 @@ def test_precondition_roles(group_config_factory):
             is_suspended=False,
         ),
     ]
+
+
+def test_save__calls_refresh_groups_task(group_config_factory, mocker):
+    m_task = mocker.patch("organization.tasks.refresh_groups")
+    group_config_factory()
+    m_task.delay.assert_called_once()
+
+
+def test_make_name__with_team_name(group_config_factory):
+    group_config = group_config_factory(name_format=f"Cool {TEAM_NAME_PLACEHOLDER} Bro")
+    assert group_config.make_name("Story") == "Cool Story Bro"
+
+
+def test_make_name__constant(group_config_factory):
+    group_config = group_config_factory(name_format="Champions")
+    assert group_config.make_name("Potatoes") == "Champions"

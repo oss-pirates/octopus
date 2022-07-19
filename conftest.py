@@ -21,7 +21,8 @@ from elections.tests.factories import (
     ElectionPartyFactory,
 )
 from notifications.tests.factories import EmailTemplateFactory, NotificationFactory
-from organization.models import Team
+from organization.config import MembershipCondition
+from organization.models import Team, TeamMembership
 from organization.tests.factories import (
     GroupConfigFactory,
     GroupFactory,
@@ -196,3 +197,15 @@ def person_wht(person_factory, team_factory):
 @pytest.fixture
 def guest_team(team_factory):
     return team_factory(type=Team.Type.KS)
+
+
+@pytest.fixture
+def group_config_cf(group_config_factory):
+    return group_config_factory(
+        team_type=Team.Type.CF,
+        bound_roles_json=[
+            MembershipCondition(
+                type=Team.Type.CF, role=TeamMembership.Role.MEMBER, is_suspended=False
+            ).to_dict()
+        ],
+    )

@@ -5,24 +5,12 @@ Tests of model organization.Group
 import pytest
 from faker import Faker
 
-from ..config import MembershipCondition
+from ..config import TEAM_NAME_PLACEHOLDER
 from ..models import Group, GroupMembership, Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
 
 fake = Faker()
-
-
-@pytest.fixture
-def config_cf(group_config_factory):
-    return group_config_factory(
-        team_type=Team.Type.CF,
-        bound_roles_json=[
-            MembershipCondition(
-                type=Team.Type.CF, role=TeamMembership.Role.MEMBER, is_suspended=False
-            ).to_dict()
-        ],
-    )
 
 
 def test_make_shortcut__under_party(teams_set, group_config_factory):
@@ -129,13 +117,13 @@ def test_get_or_create__already_exists(teams_set, group_config_factory):
 
 
 def test_get_or_create__created__creates_memberships(
-    teams_set, config_cf, team_membership_factory
+    teams_set, group_config_cf, team_membership_factory
 ):
     team = teams_set["cf"]
     tm = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
     Group.objects.all().delete()
 
-    group, created = Group.get_or_create(config_cf, teams_set["cf"])
+    group, created = Group.get_or_create(group_config_cf, teams_set["cf"])
 
     assert created
     assert GroupMembership.objects.filter(
@@ -147,10 +135,10 @@ def test_get_or_create__created__creates_memberships(
 
 
 def test_update_auto_memberships__create_memberships(
-    teams_set, config_cf, team_membership_factory
+    teams_set, group_config_cf, team_membership_factory
 ):
     team = teams_set["cf"]
-    group, _ = Group.get_or_create(config_cf, teams_set["cf"])
+    group, _ = Group.get_or_create(group_config_cf, teams_set["cf"])
     tm1 = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
     tm2 = team_membership_factory(
         team=team,
@@ -190,10 +178,10 @@ def test_update_auto_memberships__create_memberships(
 
 
 def test_update_auto_memberships__clean_memberships(
-    teams_set, config_cf, team_membership_factory
+    teams_set, group_config_cf, team_membership_factory
 ):
     team = teams_set["cf"]
-    group, _ = Group.get_or_create(config_cf, teams_set["cf"])
+    group, _ = Group.get_or_create(group_config_cf, teams_set["cf"])
     tm1 = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
     tm2 = team_membership_factory(
         team=team, role=TeamMembership.Role.MEMBER, started_at=fake.future_date()
@@ -225,3 +213,47 @@ def test_update_auto_memberships__clean_memberships(
     assert not GroupMembership.objects.filter(person=tm2.person, group=group).exists()
     assert not GroupMembership.objects.filter(person=tm3.person, group=group).exists()
     assert not GroupMembership.objects.filter(person=tm4.person, group=group).exists()
+
+
+def test_update_name__team_name_change(group_config_factory, team_factory, mocker):
+    team = team_factory(name="Potatoes")
+    group_config = group_config_factory(name_format=f"Smart {TEAM_NAME_PLACEHOLDER}")
+    group, _ = Group.get_or_create(group_config, team)
+    team.name = "Oranges"
+    with mocker.patch.object(team, "_update_related_groups_names"):
+        team.save()
+    assert group.name == "Smart Potatoes"
+    group.update_name()
+    group.refresh_from_db(fields=["name"])
+    assert group.name == "Smart Oranges"
+
+
+def test_update_name__name_format_change(group_config_factory, team_factory):
+    team = team_factory(name="Potatoes")
+    group_config = group_config_factory(name_format=f"Smart {TEAM_NAME_PLACEHOLDER}")
+    group, _ = Group.get_or_create(group_config, team)
+    group_config.name_format = f"{TEAM_NAME_PLACEHOLDER} are good"
+    group_config.save()
+    assert group.name == "Smart Potatoes"
+    group.update_name()
+    group.refresh_from_db(fields=["name"])
+    assert group.name == "Potatoes are good"
+
+
+def test_update_name__no_change(group_config_factory, team_factory, mocker):
+    team = team_factory(name="Potatoes")
+    group_config = group_config_factory(name_format=f"Smart {TEAM_NAME_PLACEHOLDER}")
+    group, _ = Group.get_or_create(group_config, team)
+    with mocker.patch.object(group, "save", side_effect=pytest.fail):
+        group.update_name()
+    assert group.name == "Smart Potatoes"
+
+
+def test_update_name__no_config(group_factory, team_factory, mocker):
+    team = team_factory(name="Potatoes")
+    group = group_factory(team=team, config=None, name="Strawberries")
+    team.name = "Oranges"
+    team.save()
+    with mocker.patch.object(group, "save", side_effect=pytest.fail):
+        group.update_name()
+    assert group.name == "Strawberries"

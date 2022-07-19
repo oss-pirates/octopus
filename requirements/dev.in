@@ -1,11 +1,12 @@
 django
 django-debug-toolbar
 pytest
-pytest-sugar
-pytest-factoryboy
+pytest-celery
 pytest-cov
 pytest-django
-pytest-mock
+pytest-factoryboy
 pytest-freezegun
+pytest-mock
+pytest-sugar
 pytest-xdist
 snapshottest

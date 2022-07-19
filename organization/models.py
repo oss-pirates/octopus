@@ -129,6 +129,8 @@ class Team(TreeNode):
 
         super().save(*args, **kwargs)
 
+        self._update_related_groups_names()
+
     @property
     def type_config(self):
         return config.TYPE_CONFIGS[self.type]
@@ -180,6 +182,12 @@ class Team(TreeNode):
     def members_emails(self):
         tms = self.memberships.active().not_suspended().prefetch_related("person")
         return {tm.person.first_available_email for tm in tms}
+
+    def _update_related_groups_names(self):
+        for group in self.group_set.exclude(config=None).select_related(
+            "config", "team"
+        ):
+            group.update_name()
 
     # pomocné funkce pro admin
 
@@ -361,7 +369,7 @@ class TeamMembership(models.Model):
                         )
                     except Team.DoesNotExist:
                         team = Team.objects.get(
-                            parent=self.team.parent, type=group_config.team_type
+                            parent_id=self.team.parent_id, type=group_config.team_type
                         )
                     group, created = Group.get_or_create(group_config, team)
                     result.append((group, created))
@@ -481,7 +489,7 @@ class Group(models.Model):
                 team=team,
                 management=config.management,
                 shortcut=cls.make_shortcut(config, team),
-                name=config.name_format.format(team_name=team.name),
+                name=config.make_name(team.name),
                 voting=config.voting,
             )
             created = True
@@ -555,6 +563,15 @@ class Group(models.Model):
                 is_auto=True,
                 defaults={"team_membership_id": tm.id},
             )
+
+    def update_name(self):
+        if not self.config:
+            return
+
+        name = self.config.make_name(self.team.name)
+        if name != self.name:
+            self.name = name
+            self.save()
 
     # pomocné funkce pro admin
 
@@ -698,8 +715,8 @@ class GroupConfig(models.Model):
     name_format = models.CharField(
         "formát názvu",
         max_length=255,
-        default="{team_name}",
-        help_text="může obsahovat placeholder „{team_name}“, za který se při generování doplní název týmu",
+        default=config.TEAM_NAME_PLACEHOLDER,
+        help_text=f"může obsahovat placeholder „{config.TEAM_NAME_PLACEHOLDER}“, za který se při generování doplní název týmu",
     )
     voting = models.BooleanField("hlasovací", default=False)
     forum_priority = models.IntegerField("priorita ve fóru", default=100000)
@@ -725,6 +742,13 @@ class GroupConfig(models.Model):
     def __str__(self):
         return self.name
 
+    def save(self, *args, **kwargs):
+        from .tasks import refresh_groups  # circular import
+
+        refresh_groups.delay()
+
+        super().save(*args, **kwargs)
+
     @property
     def bound_roles(self):
         if self.bound_roles_json:
@@ -738,3 +762,6 @@ class GroupConfig(models.Model):
                 MembershipCondition.from_dict(d) for d in self.precondition_roles_json
             ]
         return []
+
+    def make_name(self, team_name):
+        return self.name_format.format(team_name=team_name)

@@ -476,6 +476,8 @@ for conf in TYPE_CONFIGS.values():
 ###############################################################################
 # Konfigurace Skupin
 
+TEAM_NAME_PLACEHOLDER = "{team_name}"
+
 JSON_ANY = "*"
 JSON_YES = "yes"
 JSON_NO = "no"

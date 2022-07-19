@@ -32,7 +32,7 @@ boltons==21.0.0
     #   glom
 brotli==1.0.9
     # via fonttools
-celery==5.2.7
+celery[redis]==5.2.7
     # via
     #   -r base.in
     #   django-celery-results
@@ -105,7 +105,7 @@ django-autocomplete-light==3.9.4
     #   dal-admin-filters
 django-celery-results==2.4.0
     # via -r base.in
-django-colorfield==0.7.1
+django-colorfield==0.7.2
     # via django-admin-interface
 django-environ==0.9.0
     # via -r base.in
@@ -165,7 +165,7 @@ josepy==1.13.0
     # via mozilla-django-oidc
 kombu==5.2.4
     # via celery
-markdown==3.3.7
+markdown==3.4.1
     # via django-markdownx
 markdownify==0.11.2
     # via -r base.in
@@ -237,7 +237,7 @@ python-dateutil==2.8.2
     #   strawberry-graphql
 python-jose==3.3.0
     # via python-keycloak
-python-keycloak==1.9.1
+python-keycloak==2.1.0
     # via -r base.in
 python-ldap==3.4.2
     # via -r base.in
@@ -248,17 +248,22 @@ pytz==2022.1
 pyyaml==6.0
     # via tablib
 redis==4.3.4
-    # via -r base.in
+    # via
+    #   -r base.in
+    #   celery
 requests[security]==2.28.1
     # via
     #   fiobank
     #   matrix-client
     #   mozilla-django-oidc
     #   python-keycloak
+    #   requests-toolbelt
     #   zulip
+requests-toolbelt==0.9.1
+    # via python-keycloak
 rsa==4.8
     # via python-jose
-sentry-sdk==1.7.1
+sentry-sdk==1.7.2
     # via -r base.in
 six==1.16.0
     # via
@@ -282,9 +287,9 @@ sqlparse==0.4.2
     # via django
 stack-data==0.3.0
     # via ipython
-strawberry-django-plus==1.19.0
+strawberry-django-plus==1.20.0
     # via -r base.in
-strawberry-graphql==0.119.0
+strawberry-graphql==0.119.1
     # via
     #   -r base.in
     #   strawberry-django-plus
