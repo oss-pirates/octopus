@@ -129,5 +129,7 @@ wasmer==1.1.0
     # via fastdiff
 wasmer-compiler-cranelift==1.1.0
     # via fastdiff
+watchdog==2.1.9
+    # via -r dev.in
 wcwidth==0.2.5
     # via prompt-toolkit
