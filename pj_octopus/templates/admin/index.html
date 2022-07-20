@@ -20,6 +20,28 @@
 {% block sidebar %}
 <div id="content-middle">
 
+  {% if perms.payments.can_pair_payments %}
+    <div class="module">
+      <h2>Platby k řešení</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>datum</th>
+            <th>status</th>
+            <th>osoba</th>
+          </tr>
+        </thead>
+        {% for payment in payments_to_process %}
+          <tr>
+            <td><a href="{% url "admin:payments_payment_change" object_id=payment.id %}">{{ payment.date }}</a></td>
+            <td>{{ payment.colored_status }}</td>
+            <td>{% if payment.person %}{{ payment.person.change_link }}{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% endif %}
+
   {% if perms.people.approve_display_name %}
     <div class="module">
       <h2>Zobrazovaná jména ke schválení</h2>

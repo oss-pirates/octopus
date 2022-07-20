@@ -5,6 +5,7 @@ from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
 from django.db import models
+from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
 from octopus.utils import Color, ColoredStatusMixin
@@ -226,6 +227,14 @@ class Payment(models.Model, ColoredStatusMixin):
     @admin.display(description="částka")
     def amount_with_currency(self):
         return f"{self.amount} {self.currency}"
+
+    @admin.display(description="status", ordering="status")
+    def colored_status(self):
+        return format_html(
+            '<span style="color: #{};">{}</span>',
+            self.STATUS_COLORS[self.status],
+            self.get_status_display(),
+        )
 
 
 class TeamPaymentsSummaryProxy(Team):

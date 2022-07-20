@@ -30,6 +30,7 @@ from organization.views import (
     TeamSubtypesAutocomplete,
     TeamWithParentAutocomplete,
 )
+from payments.models import Payment
 from payments.views import PaymentIgnoreView, PaymentPairingView, PaymentReturnView
 from people.models import Person
 from people.views import (
@@ -80,6 +81,15 @@ class OctopusAdminSite(AdminSite):
         extra_context = extra_context or {}
 
         extra_context["news"] = News.objects.filter(show_on_dashboard=True)
+
+        if request.user.has_perm("payments.can_pair_payments"):
+            extra_context["payments_to_process"] = Payment.objects.filter(
+                status__in=[
+                    Payment.Status.NEW,
+                    Payment.Status.REPEATED,
+                    Payment.Status.INSUFFICIENT,
+                ]
+            ).select_related("person")
 
         if request.user.has_perm("people.approve_display_name"):
             extra_context["display_names_for_approval"] = Person.objects.filter(

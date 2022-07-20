@@ -4,8 +4,6 @@ from django.contrib import admin
 from django.db import models
 from django.db.models import F
 from django.forms import TextInput
-from django.templatetags.static import static
-from django.utils.html import format_html
 from import_export import resources
 from import_export.admin import ExportMixin
 from rangefilter.filters import DateRangeFilter

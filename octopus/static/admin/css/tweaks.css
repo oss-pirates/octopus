@@ -94,6 +94,9 @@ fieldset.module {
 .dashboard #content-middle .module table th {
     width: auto;
 }
+.dashboard #content-middle .module table td a {
+    display: inline;
+}
 .dashboard-news tr {
     background: inherit;
 }
