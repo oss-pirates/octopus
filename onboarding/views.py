@@ -1,9 +1,11 @@
+import io
 import json
 import logging
 import re
 from collections import defaultdict
 from functools import cached_property
 
+import qrcode
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -16,6 +18,7 @@ from django.views import View
 from django.views.generic import TemplateView
 from django.views.generic.edit import CreateView, UpdateView
 from django_weasyprint import WeasyTemplateResponseMixin
+from qrplatba import QRPlatbaGenerator
 
 from applications.models import (
     MembershipApplication,
@@ -731,3 +734,18 @@ def protected_media_view(request):
         "/protected-media/", "/media-protected/", request.path
     )
     return response
+
+
+@login_required
+def payment_image_view(request):
+    instructions = request.user.person.payment_instructions()
+    generator = QRPlatbaGenerator(
+        settings.PAYMENTS_ACCOUNT_NUMBER,
+        x_vs=instructions["variable_symbol"],
+        x_ss=instructions["specific_symbol"],
+        message=instructions["note"],
+    )
+    img = qrcode.make(generator.get_text(), border=3, box_size=3)
+    buffer = io.BytesIO()
+    img.save(buffer, "png")
+    return HttpResponse(buffer.getvalue(), content_type="image/png")
