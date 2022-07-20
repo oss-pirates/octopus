@@ -8,6 +8,7 @@ from django.db import models
 from django.utils.html import format_html
 from simple_history.models import HistoricalRecords
 
+from notifications.process import send_payment_repeated_email
 from octopus.utils import Color, ColoredStatusMixin
 from organization.models import Team
 from people.models import Person, PersonEvent
@@ -196,6 +197,8 @@ class Payment(models.Model, ColoredStatusMixin):
         self.status = Payment.Status.REPEATED
         self.is_paired_automatically = auto
         self.save()
+
+        send_payment_repeated_email(self.person, self)
 
     def find_person(self):
         """

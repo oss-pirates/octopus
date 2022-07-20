@@ -174,7 +174,10 @@ def test_payment__pair_with_person__historical_payment(person_factory, payment_f
     ).exists()
 
 
-def test_payment__pair_with_person__repeated_payment(person_factory, payment_factory):
+def test_payment__pair_with_person__repeated_payment(
+    person_factory, payment_factory, mocker
+):
+    m_send_mail = mocker.patch("payments.models.send_payment_repeated_email")
     person = person_factory(
         last_payment=date(2000, 1, 1), next_payment=date(2001, 2, 1)
     )
@@ -193,6 +196,7 @@ def test_payment__pair_with_person__repeated_payment(person_factory, payment_fac
     assert not PersonEvent.objects.filter(
         event=PersonEvent.Event.PAYMENT_PAIRED
     ).exists()
+    m_send_mail.assert_called_once_with(person, payment)
 
 
 def test_payment__pair_with_person__set_auto(person, payment):

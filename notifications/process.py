@@ -81,6 +81,15 @@ def send_payment_reminder_email(person):
     _send_email(person, template, context)
 
 
+def send_payment_repeated_email(person, payment):
+    template = EmailTemplate.objects.get(type=EmailTemplate.Type.PAYMENT_REPEATED)
+    context = person.payment_instructions()
+    context["gender"] = person.gender
+    context["payment_date"] = payment.date
+    context["payment_account"] = payment.account_number_full
+    _send_email(person, template, context)
+
+
 def send_person_event_notifications(event):
     """
     Pošle notifikace na základě PersonEvent.

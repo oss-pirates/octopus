@@ -16,6 +16,10 @@ class EmailTemplate(models.Model):
             "notifikace blížící se splatnosti příspěvku pro člena",
         )
         PAYMENT_REMINDER = "payment_reminder", "upomínka platby příspěvku pro člena"
+        PAYMENT_REPEATED = (
+            "payment_repeated",
+            "oznámení opakované platby příspěvku pro člena",
+        )
         OVERDUE_PAYMENTS_TO_AO = (
             "overdue_payments_to_ao",
             "upozornění na členy s příspěvkem po splatnosti pro AO",

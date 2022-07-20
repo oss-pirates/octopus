@@ -12,6 +12,7 @@ from ..process import (
     send_membership_begin_email,
     send_payment_notification_email,
     send_payment_reminder_email,
+    send_payment_repeated_email,
     send_person_event_notifications,
     send_supporter_begin_email,
     send_suspension_payment_email,
@@ -97,6 +98,17 @@ def payment_reminder_email_template(email_template_factory):
     deadline: {{ deadline|date:"d.m.Y" }}
     """
     return email_template_factory(type=EmailTemplate.Type.PAYMENT_REMINDER, body=body)
+
+
+@pytest.fixture
+def payment_repeated_email_template(email_template_factory):
+    body = """
+    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
+    next: {{ next_payment|date:"d.m.Y" }}
+    date: {{ payment_date|date:"d.m.Y" }}
+    acccount: {{ payment_account }}
+    """
+    return email_template_factory(type=EmailTemplate.Type.PAYMENT_REPEATED, body=body)
 
 
 def assert_email(person, template, mailoutbox, snapshot):
@@ -240,6 +252,29 @@ def test_send_payment_reminder_email(
     send_payment_reminder_email(person)
 
     assert_email(person, payment_reminder_email_template, mailoutbox, snapshot)
+
+
+def test_send_payment_repeated_email(
+    person_factory,
+    person_event_factory,
+    date_gen,
+    teams_set,
+    payment_repeated_email_template,
+    payment_factory,
+    mailoutbox,
+    snapshot,
+):
+    person = person_factory(home_team=teams_set["ks_a"])
+    create_member(person, person_event_factory, date_gen)
+    person.next_payment = date(2020, 8, 1)
+    person.save()
+    payment = payment_factory(
+        person=person, date=date(2020, 2, 4), account_number_full="123456789/2010"
+    )
+
+    send_payment_repeated_email(person, payment)
+
+    assert_email(person, payment_repeated_email_template, mailoutbox, snapshot)
 
 
 def test_send_person_event_notifications__missing_template(

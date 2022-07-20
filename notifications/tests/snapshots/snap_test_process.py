@@ -30,6 +30,13 @@ snapshots['test_send_payment_reminder_email 1'] = '''
     deadline: 01.09.2020
     '''
 
+snapshots['test_send_payment_repeated_email 1'] = '''
+    Milý/á Piráte/tko
+    next: 01.08.2020
+    date: 04.02.2020
+    acccount: 123456789/2010
+    '''
+
 snapshots['test_send_person_event_notifications__membership_begin 1'] = '''
     Milý/á Piráte/tko
     '''
