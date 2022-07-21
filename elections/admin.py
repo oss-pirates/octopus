@@ -708,7 +708,7 @@ class CandidateAdmin(
                     "permanent_address",
                 }
             if not obj.declaration_file:
-                fields |= {"is_declaration_file_ok"}
+                fields |= {"is_declaration_file_ok", "meets_the_conditions"}
             if obj.is_declaration_file_ok:
                 fields |= {"declaration_file"}
             if obj.must_be_member_or_supporter and not obj.is_member_or_supporter:
