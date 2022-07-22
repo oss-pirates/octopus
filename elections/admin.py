@@ -1034,7 +1034,7 @@ class CandidateAdmin(
             icons = [
                 bool_icon(obj.has_signed_declaration, "podepsáno"),
                 bool_icon(bool(obj.declaration_file), "nahráto"),
-                bool_icon(obj.is_declaration_file_ok, "v pořádku"),
+                bool_icon_optional(obj.is_declaration_file_ok, "v pořádku"),
                 bool_icon_optional(obj.we_have_declaration, "máme originál"),
                 bool_icon_optional(obj.is_declaration_handed_in, "odevzdáno na úřad"),
             ]
