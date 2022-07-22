@@ -8,6 +8,8 @@ from functools import partial
 import pytest
 from faker import Faker
 
+from people.models import Person
+
 from ..config import MembershipCondition
 from ..models import Group, GroupMembership, Team, TeamMembership
 
@@ -547,3 +549,17 @@ def test_save__update_auto_group_memberships__suspension(
         is_auto=True,
         team_membership=tm,
     ).exists()
+
+
+@pytest.mark.parametrize(
+    "gender, expected",
+    [
+        (Person.Gender.MALE, "člen"),
+        (Person.Gender.FEMALE, "členka"),
+        (Person.Gender.NONBINARY, "člen/ka"),
+        (None, "člen/ka"),
+    ],
+)
+def test_get_role_display(gender, expected, team_membership_factory):
+    tm = team_membership_factory(person__gender=gender)
+    assert tm.get_role_display() == expected

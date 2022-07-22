@@ -72,7 +72,7 @@ class TeamMembershipRoleAutocomplete(
         team_id = self.forwarded.get("team", None)
         if team_id:
             team = Team.objects.get(id=team_id)
-            return team.available_roles.items()
+            return team.available_roles_choices
         return []
 
 

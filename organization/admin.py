@@ -499,6 +499,7 @@ class GroupMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMixin
         "group",
         "team_membership",
         "team_membership__team",
+        "team_membership__person",
     )
 
     list_filter = (

@@ -70,35 +70,89 @@ class Role(TextChoices):
 
 
 # role s tituly do konfigurace týmů
-roles_member_only = {Role.MEMBER: "člen/ka"}
+roles_member_only = {Role.MEMBER: ("člen/ka", "člen", "členka")}
 roles_team = {
-    Role.MEMBER: "člen/ka",
-    Role.HEAD: "vedoucí",
-    Role.ASSISTANT: "asistent/ka",
+    Role.MEMBER: ("člen/ka", "člen", "členka"),
+    Role.HEAD: ("vedoucí", "vedoucí", "vedoucí"),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
 }
-roles_forum = {Role.MEMBER: "člen/ka", Role.GUEST_MEMBER: "hostující člen/ka"}
+roles_forum = {
+    Role.MEMBER: ("člen/ka", "člen", "členka"),
+    Role.GUEST_MEMBER: ("hostující člen/ka", "hostující člen", "hostující členka"),
+}
 roles_presidium = {
-    Role.HEAD: "předseda/kyně",
-    Role.DEPUTY_1: "1. místopředseda/kyně",
-    Role.DEPUTY_2: "2. místopředseda/kyně",
-    Role.DEPUTY_3: "3. místopředseda/kyně",
-    Role.DEPUTY_4: "4. místopředseda/kyně",
-    Role.ASSISTANT: "asistent/ka",
+    Role.HEAD: ("předseda/kyně", "předseda", "předsedkyně"),
+    Role.DEPUTY_1: (
+        "1. místopředseda/kyně",
+        "1. místopředseda",
+        "1. místopředsedkyně",
+    ),
+    Role.DEPUTY_2: (
+        "2. místopředseda/kyně",
+        "2. místopředseda",
+        "2. místopředsedkyně",
+    ),
+    Role.DEPUTY_3: (
+        "3. místopředseda/kyně",
+        "3. místopředseda",
+        "3. místopředsedkyně",
+    ),
+    Role.DEPUTY_4: (
+        "4. místopředseda/kyně",
+        "4. místopředseda",
+        "4. místopředsedkyně",
+    ),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
 }
 roles_commission = {
-    Role.MEMBER: "člen/ka",
-    Role.HEAD: "předseda/kyně",
-    Role.DEPUTY_1: "místopředseda/kyně",
-    Role.ASSISTANT: "asistent/ka",
+    Role.MEMBER: ("člen/ka", "člen", "členka"),
+    Role.HEAD: ("předseda/kyně", "předseda", "předsedkyně"),
+    Role.DEPUTY_1: ("místopředseda/kyně", "místopředseda", "místopředsedkyně"),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
 }
 roles_head = {
-    Role.MEMBER: "člen/ka",
-    Role.HEAD: "vedoucí",
-    Role.DEPUTY_1: "zástupce/kyně vedoucí/ho",
-    Role.ASSISTANT: "asistent/ka",
+    Role.MEMBER: ("člen/ka", "člen", "členka"),
+    Role.HEAD: ("vedoucí", "vedoucí", "vedoucí"),
+    Role.DEPUTY_1: (
+        "zástupce/kyně vedoucího",
+        "zástupce vedoucího",
+        "zástupkyně vedoucího",
+    ),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
 }
-roles_regp = {Role.MEMBER: "příznivec/kyně"}
-roles_vs = {Role.MEMBER: "člen/ka", Role.HEAD: "volební manažer/ka"}
+roles_department = {
+    Role.MEMBER: ("člen/ka", "člen", "členka"),
+    Role.HEAD: ("vedoucí", "vedoucí", "vedoucí"),
+    Role.DEPUTY_1: (
+        "zástupce/kyně vedoucího",
+        "zástupce vedoucího",
+        "zástupkyně vedoucího",
+    ),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
+}
+roles_regp = {Role.MEMBER: ("příznivec/kyně", "příznivec", "příznivkyně")}
+roles_vs = {
+    Role.MEMBER: ("člen/ka", "člen", "členka"),
+    Role.HEAD: ("volební manažer/ka", "volební manažer", "volební manažerka"),
+}
+roles_rv = {
+    Role.CF_REPRESENTATIVE: (
+        "zástupce/kyně celostátního fóra",
+        "zástupce celostátního fóra",
+        "zástupkyně celostátního fóra",
+    ),
+    Role.KF_REPRESENTATIVE: (
+        "zástupce/kyně krajského fóra",
+        "zástupce krajského fóra",
+        "zástupkyně krajského fóra",
+    ),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
+}
+roles_jrv = {
+    Role.MEMBER: ("jednatel/ka", "jednatel", "jednatelka"),
+    Role.HEAD: ("vedoucí jednatel/ka", "vedoucí jednatel", "vedoucí jednatelka"),
+}
+roles_koks = {Role.MEMBER: ("koordinátor/ka", "koordinátor", "koordinátorka")}
 
 
 @dataclass(frozen=True)
@@ -185,11 +239,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="RV",
             expected_end=True,
-            roles={
-                Role.CF_REPRESENTATIVE: "zástupce/kyně celostátního fóra",
-                Role.KF_REPRESENTATIVE: "zástupce/kyně krajského fóra",
-                Role.ASSISTANT: "asistent/ka",
-            },
+            roles=roles_rv,
         ),
         TeamTypeConfig(
             type=Type.JRV,
@@ -198,7 +248,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="JRV",
             expected_end=True,
-            roles={Role.MEMBER: "jednatel/ka", Role.HEAD: "vedoucí jednatel/ka"},
+            roles=roles_jrv,
         ),
         TeamTypeConfig(
             type=Type.KK,
@@ -226,7 +276,7 @@ TYPE_CONFIGS = {
             level=Level.ROOT,
             subtypes=(Type.TEAM,),
             expected_end=True,
-            roles=roles_head,
+            roles=roles_department,
         ),
         TeamTypeConfig(
             type=Type.COMMISSION,
@@ -332,7 +382,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.KS_TEAM,),
             is_singleton=True,
             shortcut_part="KoKs",
-            roles={Role.MEMBER: "koordinátor/ka"},
+            roles=roles_koks,
             name_prefix="KoKs ",
         ),
         TeamTypeConfig(

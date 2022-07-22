@@ -140,6 +140,10 @@ class Team(TreeNode):
         return self.type_config.roles or {}
 
     @property
+    def available_roles_choices(self):
+        return [(k, v[0]) for k, v in self.available_roles.items()]
+
+    @property
     def has_editable_members(self):
         return bool(self.available_roles and not self.type_config.auto_members)
 
@@ -284,7 +288,11 @@ class TeamMembership(models.Model):
 
     @admin.display(description="role", ordering="role")
     def get_role_display(self):
-        return self.team.available_roles[self.role]
+        if self.person.gender == self.person.Gender.MALE:
+            return self.team.available_roles[self.role][1]
+        if self.person.gender == self.person.Gender.FEMALE:
+            return self.team.available_roles[self.role][2]
+        return self.team.available_roles[self.role][0]
 
     @admin.display(description="aktivní", boolean=True)
     def is_active(self):

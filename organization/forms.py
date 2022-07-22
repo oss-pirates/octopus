@@ -78,7 +78,7 @@ class TeamMembershipForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if "role" in self.initial:
             team = Team.objects.get(id=self.initial["team"])
-            self.fields["role"].choices = team.available_roles.items()
+            self.fields["role"].choices = team.available_roles_choices
         if "expected_end_at" in self.fields:
             self.fields[
                 "expected_end_at"
@@ -113,7 +113,7 @@ class TeamMembershipForm(forms.ModelForm):
         if TeamMembership.has_collision(
             team, person, role, started_at, ended_at, exclude_id
         ):
-            role_name = team.available_roles[role]
+            role_name = team.available_roles[role][0]
             start = started_at.strftime("%d.%m.%Y") if started_at else "-∞"
             end = ended_at.strftime("%d.%m.%Y") if ended_at else "+∞"
             msg = (

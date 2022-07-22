@@ -95,6 +95,7 @@ class GroupMembershipReadInline(admin.TabularInline, PersonExtrasMixin):
             "group",
             "team_membership",
             "team_membership__team",
+            "team_membership__person",
         )
 
     @admin.display(description="detail")

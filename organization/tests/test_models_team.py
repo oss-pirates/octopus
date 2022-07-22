@@ -45,6 +45,14 @@ def test_available_roles(team_factory, type, expected):
     assert set(team.available_roles.keys()) == expected
 
 
+def test_available_roles_choices(team):
+    assert team.available_roles_choices == [
+        (TeamMembership.Role.MEMBER, "člen/ka"),
+        (TeamMembership.Role.HEAD, "vedoucí"),
+        (TeamMembership.Role.ASSISTANT, "asistent/ka"),
+    ]
+
+
 @pytest.mark.parametrize(
     "type, expected",
     [
