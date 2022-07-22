@@ -221,12 +221,14 @@ class PeopleAdmin(SimpleHistoryAdmin):
 
     inlines = (PersonEventInline,)
 
-    # to show search box
-    search_fields = ["id"]
+    search_fields = ["phone"]
 
     def get_search_results(self, request, queryset, search_term):
-        queryset = queryset.search(search_term)
-        return queryset, False
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
+        )
+        qs |= queryset.search(search_term)
+        return qs, may_have_duplicates
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
