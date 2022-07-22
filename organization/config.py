@@ -26,6 +26,7 @@ class Type(TextChoices):
     RK = "rk", "(ce) RK"
     DEPARTMENT = "department", "(ce) odbor"
     COMMISSION = "commission", "(ce) komise"
+    KAS = "kas", "(ce) kancelář"
     VS = "vs", "(ce) volební štáb"
     VV = "vv", "(ce) volební výbor"
     REGP = "regp", "(ce) registrovaní příznivci"
@@ -67,6 +68,8 @@ class Role(TextChoices):
     ASSISTANT = "assistant", "asistent"
     CF_REPRESENTATIVE = "cf_representative", "zástupce CF"
     KF_REPRESENTATIVE = "kf_representative", "zástupce KF"
+    CONTRACTOR = "contractor", "dodavatel"
+    EMPLOYEE = "employee", "zaměstnanec"
 
 
 # role s tituly do konfigurace týmů
@@ -129,7 +132,10 @@ roles_department = {
         "zástupkyně vedoucího",
     ),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
+    Role.CONTRACTOR: ("dodavatel/ka", "dodavatel", "dodavatelka"),
+    Role.EMPLOYEE: ("zaměstnanec/kyně", "zaměstnanec", "zaměstnankyně"),
 }
+roles_kas = roles_department
 roles_regp = {Role.MEMBER: ("příznivec/kyně", "příznivec", "příznivkyně")}
 roles_vs = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
@@ -204,6 +210,7 @@ TYPE_CONFIGS = {
                 Type.RK,
                 Type.DEPARTMENT,
                 Type.COMMISSION,
+                Type.KAS,
                 Type.TEAM,
             ),
             is_singleton=True,
@@ -285,6 +292,15 @@ TYPE_CONFIGS = {
             subtypes=(Type.TEAM,),
             expected_end=True,
             roles=roles_commission,
+        ),
+        TeamTypeConfig(
+            type=Type.KAS,
+            name=Type.KAS.label,
+            level=Level.ROOT,
+            subtypes=(Type.TEAM,),
+            is_singleton=True,
+            shortcut_part="KaS",
+            roles=roles_kas,
         ),
         TeamTypeConfig(
             type=Type.VS,

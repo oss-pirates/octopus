@@ -690,8 +690,10 @@ AUTH_GROUPS = {
         AuthGroupConfig(
             name="Správce KaS",
             bound_roles={
-                MembershipCondition(shortcut="KaS", role=TeamMembership.Role.HEAD),
-                MembershipCondition(shortcut="KaS", role=TeamMembership.Role.MEMBER),
+                MembershipCondition(type=Team.Type.KAS, role=TeamMembership.Role.HEAD),
+                MembershipCondition(
+                    type=Team.Type.KAS, role=TeamMembership.Role.MEMBER
+                ),
             },
             permissions=default_permissions
             + [
