@@ -98,4 +98,4 @@ class GroupConfigAutocomplete(autocomplete.Select2QuerySetView):
         qs = GroupConfig.objects.all()
         if self.q:
             qs = qs.filter(name__icontains=self.q)
-        return qs
+        return qs.order_by("name")
