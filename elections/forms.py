@@ -70,19 +70,20 @@ class CandidatesListForm(forms.ModelForm):
         else:
             election = cleaned_data.get("election")
 
-        if (
-            election
-            and election.type == Election.Type.MUNICIPAL
-            and substitutes_num > 0
-        ):
-            if elected_num > 7:
-                msg = "V komunálních volbách je možné mít náhradníky pouze na kandidátkách do 7 volených míst."
-                self.add_error("substitutes_num", msg)
-            else:
-                max_substitutes = math.floor(elected_num / 3)
-                if substitutes_num > max_substitutes:
-                    msg = f"Počet náhradníků přesahuje povolený počet 1/3 volených míst zaokrouhlených dolů (pro {elected_num} kandidátů je to {max_substitutes})."
+        if "substitutes_num" in self.fields:
+            if (
+                election
+                and election.type == Election.Type.MUNICIPAL
+                and substitutes_num > 0
+            ):
+                if elected_num > 7:
+                    msg = "V komunálních volbách je možné mít náhradníky pouze na kandidátkách do 7 volených míst."
                     self.add_error("substitutes_num", msg)
+                else:
+                    max_substitutes = math.floor(elected_num / 3)
+                    if substitutes_num > max_substitutes:
+                        msg = f"Počet náhradníků přesahuje povolený počet 1/3 volených míst zaokrouhlených dolů (pro {elected_num} kandidátů je to {max_substitutes})."
+                        self.add_error("substitutes_num", msg)
 
         type = cleaned_data.get("type")
         parties = cleaned_data.get("parties")
@@ -114,15 +115,16 @@ class CandidatesListForm(forms.ModelForm):
                 msg = "Na koaliční kandidátní listinu vyberte alespoň dvě navrhující strany či hnutí."
                 self.add_error("parties", msg)
 
-        if self.instance.id:
-            used_parties = ElectionParty.objects.filter(
-                id__in=self.instance.candidate_set.values_list(
-                    "nominated_by_id", flat=True
+        if "parties" in self.fields:
+            if self.instance.id:
+                used_parties = ElectionParty.objects.filter(
+                    id__in=self.instance.candidate_set.values_list(
+                        "nominated_by_id", flat=True
+                    )
                 )
-            )
-            for party in set(used_parties) - set(parties):
-                msg = f"Stranu či hnutí „{party}“ nelze odebrat, protože již navrhuje kandidáty na listině."
-                self.add_error("parties", msg)
+                for party in set(used_parties) - set(parties):
+                    msg = f"Stranu či hnutí „{party}“ nelze odebrat, protože již navrhuje kandidáty na listině."
+                    self.add_error("parties", msg)
 
         agent = cleaned_data.get("agent")
         agent_substitute = cleaned_data.get("agent_substitute")
