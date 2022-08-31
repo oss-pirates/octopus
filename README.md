@@ -105,6 +105,7 @@ Různé:
 | `ZULIP_API_KEY` | | API klíč k Zulipu |
 | `ZULIP_API_EMAIL` | | email bota či uživatele s API klíčem |
 | `ZULIP_API_SITE` | https://zulip.pirati.cz | adresa kde běží Zulip |
+| `ZULIP_REALM_ID` | 2 | ID Zulip Realmu |
 | `ZULIP_DEFAULT_STREAMS` | | výchozí Zulip kanály pro nové uživatele (ID oddělené čárkou) |
 | `ZULIP_DEFAULT_STREAMS_MEMBER` | | výchozí Zulip kanály pro členy (ID oddělené čárkou) |
 | `ZULIP_DEFAULT_STREAMS_SUPPORTER` | | výchozí Zulip kanály pro RegP (ID oddělené čárkou) |

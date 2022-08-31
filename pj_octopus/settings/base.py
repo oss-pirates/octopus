@@ -328,6 +328,7 @@ KEYCLOAK_API_USER_REALM = env.str("KEYCLOAK_API_USER_REALM", default=None)
 ZULIP_API_KEY = env.str("ZULIP_API_KEY", default="")
 ZULIP_API_EMAIL = env.str("ZULIP_API_EMAIL", default="")
 ZULIP_API_SITE = env.str("ZULIP_API_SITE", default="https://zulip.pirati.cz")
+ZULIP_REALM_ID = env.int("ZULIP_REALM_ID", default=2)
 
 ZULIP_DEFAULT_STREAMS = tuple(map(int, env.list("ZULIP_DEFAULT_STREAMS", default="")))
 ZULIP_DEFAULT_STREAMS_MEMBER = tuple(

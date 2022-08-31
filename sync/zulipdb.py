@@ -14,6 +14,7 @@ class ZulipDB(ExecuteMixin):
 
     def __init__(self):
         self.engine = create_engine(settings.ZULIP_DB_DSN)
+        self.realm_id = settings.ZULIP_REALM_ID
         self.metadata = MetaData()
         self.metadata.reflect(
             bind=self.engine,
@@ -64,24 +65,31 @@ class ZulipDB(ExecuteMixin):
                     self.userprofile.c.last_login,
                     func.count(self.message.c.id).label("message_count"),
                 )
+                .where(self.userprofile.c.realm_id == self.realm_id)
                 .where(self.userprofile.c.is_bot == False)
                 .outerjoin(self.message)
                 .group_by(self.userprofile.c.id)
             )
         else:
-            statement = select(
-                self.userprofile.c.id,
-                self.userprofile.c.is_active,
-                self.userprofile.c.full_name,
-                self.userprofile.c.delivery_email,
-                self.userprofile.c.role,
-                self.userprofile.c.last_login,
-            ).where(self.userprofile.c.is_bot == False)
+            statement = (
+                select(
+                    self.userprofile.c.id,
+                    self.userprofile.c.is_active,
+                    self.userprofile.c.full_name,
+                    self.userprofile.c.delivery_email,
+                    self.userprofile.c.role,
+                    self.userprofile.c.last_login,
+                )
+                .where(self.userprofile.c.realm_id == self.realm_id)
+                .where(self.userprofile.c.is_bot == False)
+            )
         return [self.to_namespace(u) for u in self.fetchall(statement)]
 
     def select_invites(self, email):
-        statement = select(self.preregistration.c.referred_by_id).where(
-            self.preregistration.c.email.ilike(email)
+        statement = (
+            select(self.preregistration.c.referred_by_id)
+            .where(self.preregistration.c.email.ilike(email))
+            .where(self.userprofile.c.realm_id == self.realm_id)
         )
         return [inv[0] for inv in self.fetchall(statement)]
 
