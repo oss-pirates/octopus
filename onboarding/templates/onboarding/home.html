@@ -1,4 +1,5 @@
 {% extends "onboarding/base.html" %}
+{% load shared_extras %}
 
 {% block content %}
 
@@ -8,7 +9,7 @@
   {% if user.is_authenticated %}
 
     {% if user.person.is_member_like %}
-      <p>Jako člen/ka zde můžete:</p>
+      <p>Jako {% gender_title user.person "člen/ka" "člen" "členka" %} zde můžete:</p>
       <ul>
         <li>
           Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a> a <a href="{% url "onboarding:contacts" %}">kontakty</a>.
@@ -27,7 +28,7 @@
         </li>
       </ul>
     {% elif user.person.is_supporter_like %}
-      <p>Jako registrovaný/á příznivec/kyně zde můžete:</p>
+      <p>Jako {% gender_title user.person "registrovaný/á příznivec/kyně" "registrovaný příznivec" "registrovaná příznivkyně" %} zde můžete:</p>
       <ul>
         <li>
           Podat <a href="{% url "onboarding:applications" %}">žádost</a> stát se členem Pirátské strany.

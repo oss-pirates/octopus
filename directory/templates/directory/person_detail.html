@@ -1,4 +1,5 @@
 {% extends "directory/base.html" %}
+{% load shared_extras %}
 
 {% block title %}{{ object.display_name }} | {{ block.super }}{% endblock %}
 
@@ -9,11 +10,11 @@
 <div class="content-block">
   {% if object.is_member_like %}
     <p>
-      Člen/ka České pirátské strany
+      {% gender_title object "Člen/ka" "Člen" "Členka" %} České pirátské strany
     </p>
   {% elif object.is_supporter_like %}
     <p>
-      Registrovaný/á příznivec/kyně České pirátské strany
+      {% gender_title user.person "Registrovaný/á příznivec/kyně" "Registrovaný příznivec" "Registrovaná příznivkyně" %} České pirátské strany
     </p>
   {% endif %}
 </div>
@@ -40,7 +41,7 @@
       {% endif %}
       {% if object.is_guest_member %}
         <tr>
-          <td>Hostující člen/ka</td>
+          <td>Hostující {% gender_title object "člen/ka" "člen" "členka" %}</td>
           <td>
             <a href="{% url "directory:area_detail" object.guest_team.id %}">{{ object.guest_team.name }}</a>
           </td>
