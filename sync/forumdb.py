@@ -9,6 +9,8 @@ NEW_MEMBERS_GROUP = 97  # Noví členové fóra
 
 DEFAULT_GROUPS = [DEFAULT_GROUP, NEW_MEMBERS_GROUP]
 
+OAUTH_PROVIDER = "pirati"
+
 
 def get_default_user_data():
     return {
@@ -197,6 +199,7 @@ class ForumDB(ExecuteMixin):
                 "phpbb_groups",
                 "phpbb_user_group",
                 "phpbb_profile_fields_data",
+                "phpbb_oauth_accounts",
             ],
         )
         self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
@@ -216,6 +219,10 @@ class ForumDB(ExecuteMixin):
     @property
     def phpbb_profile_fields_data(self):
         return self.metadata.tables["phpbb_profile_fields_data"]
+
+    @property
+    def phpbb_oauth_accounts(self):
+        return self.metadata.tables["phpbb_oauth_accounts"]
 
     def select_user_by_id(self, user_id):
         statement = select(self.phpbb_users).where(
@@ -360,11 +367,12 @@ class ForumDB(ExecuteMixin):
             self.insert_user_group(user_id, group_id)
 
     @skip_on_dry_run
-    def create_user(self, username, email, password, reg_date):
+    def create_user(self, username, email, password, reg_date, keycloak_id):
         self.insert_user(username, email, password, reg_date)
         user = self.select_user_by_username(username)
         self.insert_default_profile(user.user_id)
         self.insert_default_groups(user.user_id)
+        self.insert_oauth_account(user.user_id, keycloak_id)
         return user
 
     @skip_on_dry_run
@@ -373,4 +381,14 @@ class ForumDB(ExecuteMixin):
             self.phpbb_user_group.c.user_id == user_id,
             self.phpbb_user_group.c.group_id == group_id,
         )
+        self.execute(statement)
+
+    @skip_on_dry_run
+    def insert_oauth_account(self, user_id, keycloak_id):
+        data = {
+            "user_id": user_id,
+            "oauth_provider_id": keycloak_id,
+            "provider": OAUTH_PROVIDER,
+        }
+        statement = insert(self.phpbb_oauth_accounts).values(**data)
         self.execute(statement)

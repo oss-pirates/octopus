@@ -218,7 +218,9 @@ def import_person(keydb, keyapi, forum, ldapdb, keycloak_id):
             ldap_user = ldapdb.find_user_by_username(username)
             password = make_compatible_password(ldapdb.get_password(ldap_user))
             reg_date = math.floor(key_user.created_timestamp / 1000)
-            forum_user = forum.create_user(username, key_user.email, password, reg_date)
+            forum_user = forum.create_user(
+                username, key_user.email, password, reg_date, keycloak_id
+            )
             # HACK: protože je zabugovanej sync Keycloak -> LDAP tak to tady
             # hodíme do LDAP a budem doufat, že se to syncne do Keycloaku
             # keyapi.update_forum_id(keycloak_id, forum_user.user_id)
