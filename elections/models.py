@@ -1,4 +1,5 @@
 import math
+from functools import cached_property
 from operator import attrgetter
 
 from dateutil.relativedelta import relativedelta
@@ -462,11 +463,9 @@ class CandidatesList(models.Model):
             self.agent_substitute_phone = self.agent_substitute.phone
             self.agent_substitute_databox_id = self.agent_substitute.databox_id
 
-    @property
+    @cached_property
     def candidates_count(self):
-        if not hasattr(self, "_candidates_count"):
-            self._candidates_count = self.candidate_set.count()
-        return self._candidates_count
+        return self.candidate_set.count()
 
     @property
     def head_num(self):
