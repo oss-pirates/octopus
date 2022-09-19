@@ -1,5 +1,5 @@
 {% extends "directory/base.html" %}
-{% load widget_tweaks %}
+{% load widget_tweaks shared_extras static thumbnail %}
 
 {% block title %}Hledání | {{ block.super }}{% endblock %}
 
@@ -24,15 +24,59 @@
   </div>
 </form>
 
-{% if people %}
-  <h2 class="head-alt-sm mt-10 mb-4">Nalezené osoby</h2>
+{% if teams %}
+  <h2 class="head-alt-sm mt-10 mb-4">Nalezená oblastní sdružení</h2>
   <div class="content-block">
     <ul>
-      {% for person in people %}
-        <li><a href="{% url "directory:person_detail" person.id %}">{{ person.display_name }}</a></li>
+      {% for team in teams %}
+        <li><a href="{% url "directory:area_detail" team.id %}">{{ team.name }}</a></li>
       {% endfor %}
     </ul>
   </div>
+{% endif %}
+
+{% if people %}
+  <h2 class="head-alt-sm mt-10 mb-4">Nalezené osoby</h2>
+  {% for person in people %}
+    <div class="badge badge--condensed my-10">
+      <div class="avatar avatar--sm badge__avatar">
+        <a href="{% url "directory:person_detail" person.id %}">
+          {% if person.profile_photo %}
+            {% thumbnail person.profile_photo "80x80" crop="80% top" as im %}
+              <img src="{{ im.url }}" width="{{ im.width }}" height="{{ im.height }}">
+            {% endthumbnail %}
+          {% else %}
+            <img src="{% static "shared/img/person.png" %}" width="80" height="80">
+          {% endif %}
+        </a>
+      </div>
+
+      <div class="badge__body">
+        <a href="{% url "directory:person_detail" person.id %}" class="head-heavy-2xs badge__title">{{ person.display_name }}</a>
+        <p class="badge__occupation">
+          {% if person.is_member_like %}
+            {% gender_title person "člen/ka" "člen" "členka" %} České pirátské strany
+          {% elif person.is_supporter_like %}
+            {% gender_title person "registrovaný/á příznivec/kyně" "registrovaný příznivec" "registrovaná příznivkyně" %} České pirátské strany
+          {% endif %}
+        </p>
+
+        {% if person.phone and person.phone_visibility == person.Visibility.SHOW_TO_ANYONE %}
+          <a href="tel:{{ person.phone }}" class="contact-line contact-line--responsive icon-link badge__link">
+            <i class="ico--phone"></i>
+            <span>{{ person.phone }}</span>
+          </a>
+        {% endif %}
+
+        {% if person.contact_email and person.contact_email_visibility == person.Visibility.SHOW_TO_ANYONE %}
+          <a href="mailto:{{ person.contact_email }}" class="contact-line contact-line--responsive icon-link badge__link">
+            <i class="ico--envelope"></i>
+            <span>{{ person.contact_email }}</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
 
   {% if people.has_other_pages %}
     <div class="pagination-container">
@@ -74,6 +118,12 @@
     </div>
   {% endif %}
 
+{% endif %}
+
+{% if query and not teams and not people %}
+  <div class="content-block">
+    <p class="mt-10"><em>nic nenalezeno</em></p>
+  </div>
 {% endif %}
 
 {% endblock %}

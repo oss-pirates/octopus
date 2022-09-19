@@ -1,8 +1,24 @@
 {% extends "directory/base.html" %}
+{% load widget_tweaks %}
 
 {% block content %}
 
 <h1 class="head-alt-md md:head-alt-lg mb-4">Lidé a týmy v České pirátské straně</h1>
+
+<form method="get" action="{% url "directory:search" %}" class="mt-10 mb-20">
+  <div class="flex flex-wrap gap-4 items-center w-full sm:w-2/3 md:w-1/2">
+    <div class="form-field flex-grow">
+      <div class="form-field__wrapper form-field__wrapper--shadowed">
+        {{ search_form.q|add_class:"text-input form-field__control"|attr:"autofocus" }}
+      </div>
+    </div>
+    <div>
+      <button class="btn btn--blue-300 btn--hoveractive btn--to-black text-lg">
+        <div class="btn__body">najít</div>
+      </button>
+    </div>
+  </div>
+</form>
 
 <div class="content-block">
   <p>Vítejte v adresáři lidí, orgánů a týmů působících v <a href="https://www.pirati.cz">České pirátské straně</a>.</p>

@@ -7,6 +7,7 @@ from django.contrib import admin
 from django.contrib.postgres.lookups import Unaccent
 from django.core.mail import EmailMessage
 from django.db import models
+from django.db.models import Q
 from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils.html import format_html
@@ -624,6 +625,17 @@ class Person(models.Model):
         )
         parts = [self.permanent_address_name, self.permanent_address_street, zip_city]
         return ", ".join(p for p in parts if p)
+
+    @cached_property
+    def profile_photo(self):
+        profile = (
+            self.profile_set.live()
+            .exclude(Q(photo="") | Q(photo=None))
+            .only("photo")
+            .order_by("kind")
+            .first()
+        )
+        return profile.photo if profile else None
 
     # pomocné funkce pro admin
 

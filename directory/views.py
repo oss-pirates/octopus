@@ -18,6 +18,7 @@ class HomeView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["members_count"] = Person.objects.members().count()
+        context["search_form"] = SearchForm()
         return context
 
 
@@ -175,10 +176,10 @@ class ProfileDetailView(DetailView):
 
 class SearchView(TemplateView):
     template_name = "directory/search.html"
-    paginate_by = 25
+    paginate_by = 10
     orphans = 3
 
-    SEARCH_FIELDS = (
+    PERSON_SEARCH_FIELDS = (
         "official_last_name",
         "official_first_name",
         "display_last_name",
@@ -195,23 +196,31 @@ class SearchView(TemplateView):
         else:
             form = SearchForm()
 
-        if form.is_valid():
-            people = Person.objects.filter(
-                status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER]
-            ).search(form.cleaned_data["q"], self.SEARCH_FIELDS)
-        else:
-            people = Person.objects.none()
-
         try:
             page_num = int(self.request.GET.get("p", 1))
         except ValueError:
             page_num = 1
+
+        people = Person.objects.none()
+        teams = Team.objects.none()
+
+        if form.is_valid():
+            people = Person.objects.filter(
+                status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER]
+            ).search(form.cleaned_data["q"], self.PERSON_SEARCH_FIELDS)
+
+            if page_num == 1:
+                teams = Team.objects.live().filter(
+                    type__in=[Team.Type.KS, Team.Type.MS],
+                    name__icontains=form.cleaned_data["q"],
+                )
 
         paginator = Paginator(people, self.paginate_by, orphans=self.orphans)
 
         context["form"] = form
         context["query"] = query
         context["people"] = paginator.get_page(page_num)
+        context["teams"] = teams
         return context
 
 
