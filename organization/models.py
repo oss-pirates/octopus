@@ -606,7 +606,11 @@ class GroupMembership(models.Model):
     """
 
     person = models.ForeignKey(
-        "people.Person", verbose_name="osoba", on_delete=models.CASCADE
+        "people.Person",
+        verbose_name="osoba",
+        on_delete=models.CASCADE,
+        related_name="group_memberships",
+        related_query_name="group_membership",
     )
     group = models.ForeignKey(
         Group,

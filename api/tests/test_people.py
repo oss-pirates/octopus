@@ -231,3 +231,37 @@ def test_all_people__search(api_call, dummy_people):
     assert {"username": "sheep", "status": Person.Status.MEMBER} in glom(
         response, ("data.allPeople.edges", ["node"])
     )
+
+
+def test_person__with_group_membeships(
+    api_call, person_factory, group_factory, group_membership_factory
+):
+    p1 = person_factory(status=Person.Status.MEMBER)
+    g1 = group_factory()
+    g2 = group_factory()
+    group_membership_factory(group=g1, person=p1, is_auto=True)
+    group_membership_factory(group=g2, person=p1, is_auto=False)
+    p2 = person_factory(status=Person.Status.MEMBER)
+    g3 = group_factory()
+    group_membership_factory(group=g3, person=p2, is_auto=True)
+    id = get_global_id(types.PersonType, p1.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            person (id: $id) {
+                groupMemberships {
+                    isAuto
+                    group {
+                        name
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    memberships = glom(response, "data.person.groupMemberships")
+    assert len(memberships) == 2
+    assert {"isAuto": True, "group": {"name": g1.name}} in memberships
+    assert {"isAuto": False, "group": {"name": g2.name}} in memberships

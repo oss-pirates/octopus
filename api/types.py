@@ -33,6 +33,7 @@ class PersonFilter:
 class PersonType(relay.Node):
     status: gql.auto
     username: gql.auto
+    group_memberships: Optional[List["GroupMembershipType"]]
 
     @gql.django.field(only=["status", "is_verified"])
     def is_verified(self, root: Person, info: Info) -> Optional[bool]:
