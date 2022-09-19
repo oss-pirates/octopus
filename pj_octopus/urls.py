@@ -4,10 +4,12 @@ from django.urls import include, path, re_path
 from pirates.urls import urlpatterns as pirates_urlpatterns
 
 from shared.views import protected_media_view
+from sync.views import ImportPersonView
 
 urlpatterns = [
     path("", admin.site.urls),
     path("markdownx/", include("markdownx.urls")),
+    path("import-person/<str:keycloak_id>/", ImportPersonView.as_view()),
 ] + pirates_urlpatterns
 
 
