@@ -209,6 +209,9 @@ class MembershipForm(forms.ModelForm):
         self.fields[
             "sms_notifications"
         ].label = "Chci dostávat SMS upozornění na hlasování"
+        self.fields[
+            "sms_notifications"
+        ].help_text = "Odesílá se s prodlevou až v průběhu hlasování. A pouze těm voličům, kteří zatím nehlasovali."
 
 
 class MembershipApplicationForm(forms.ModelForm):
