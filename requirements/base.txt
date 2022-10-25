@@ -10,16 +10,14 @@ appnope==0.1.3
     # via ipython
 asgiref==3.5.2
     # via django
-asttokens==2.0.5
+asttokens==2.0.8
     # via stack-data
 async-timeout==4.0.2
     # via redis
-attrs==21.4.0
+attrs==22.1.0
     # via glom
 backcall==0.2.0
     # via ipython
-backports-cached-property==1.0.2
-    # via strawberry-graphql
 beautifulsoup4==4.11.1
     # via markdownify
 billiard==3.6.4.0
@@ -36,7 +34,7 @@ celery[redis]==5.2.7
     # via
     #   -r base.in
     #   django-celery-results
-certifi==2022.6.15
+certifi==2022.9.24
     # via
     #   requests
     #   sentry-sdk
@@ -44,7 +42,7 @@ cffi==1.15.1
     # via
     #   cryptography
     #   weasyprint
-charset-normalizer==2.1.0
+charset-normalizer==2.1.1
     # via requests
 click==8.1.3
     # via
@@ -52,7 +50,6 @@ click==8.1.3
     #   click-didyoumean
     #   click-plugins
     #   click-repl
-    #   strawberry-graphql
     #   zulip
 click-didyoumean==0.3.0
     # via celery
@@ -60,12 +57,12 @@ click-plugins==1.1.1
     # via celery
 click-repl==0.2.0
     # via celery
-cryptography==37.0.4
+cryptography==38.0.1
     # via
     #   josepy
     #   mozilla-django-oidc
     #   pyopenssl
-cssselect2==0.6.0
+cssselect2==0.7.0
     # via weasyprint
 dal-admin-filters==1.1.0
     # via -r base.in
@@ -77,9 +74,9 @@ deprecated==1.2.13
     # via redis
 diff-match-patch==20200713
     # via django-import-export
-distro==1.7.0
+distro==1.8.0
     # via zulip
-django==4.0.6
+django==4.1.2
     # via
     #   -r base.in
     #   django-extensions
@@ -93,9 +90,9 @@ django==4.0.6
     #   mozilla-django-oidc
     #   strawberry-django-plus
     #   strawberry-graphql-django
-django-admin-interface==0.19.1
+django-admin-interface==0.22.1
     # via -r base.in
-django-admin-rangefilter==0.8.5
+django-admin-rangefilter==0.9.0
     # via -r base.in
 django-apptemplates==1.5
     # via -r base.in
@@ -109,7 +106,7 @@ django-colorfield==0.7.2
     # via django-admin-interface
 django-environ==0.9.0
     # via -r base.in
-django-extensions==3.2.0
+django-extensions==3.2.1
     # via -r base.in
 django-filter==22.1
     # via -r base.in
@@ -117,7 +114,7 @@ django-flat-responsive==2.0
     # via django-admin-interface
 django-flat-theme==1.1.4
     # via django-admin-interface
-django-import-export==2.8.0
+django-import-export==3.0.1
     # via -r base.in
 django-jsonform==2.9.0
     # via -r base.in
@@ -131,7 +128,7 @@ django-taggit==3.0.0
     # via -r base.in
 django-tree-queries==0.11.0
     # via -r base.in
-django-weasyprint==2.1.0
+django-weasyprint==2.2.0
     # via -r base.in
 django-widget-tweaks==1.4.12
     # via -r base.in
@@ -139,25 +136,25 @@ ecdsa==0.18.0
     # via python-jose
 et-xmlfile==1.1.0
     # via openpyxl
-executing==0.8.3
+executing==1.1.1
     # via stack-data
-face==20.1.1
+face==22.0.0
     # via glom
 fiobank==3.0.0
     # via -r base.in
-fonttools[woff]==4.34.4
+fonttools[woff]==4.38.0
     # via weasyprint
 glom==22.1.0
     # via -r base.in
-graphql-core==3.2.1
+graphql-core==3.2.3
     # via strawberry-graphql
-greenlet==1.1.2
+greenlet==1.1.3.post0
     # via sqlalchemy
 html5lib==1.1
     # via weasyprint
-idna==3.3
+idna==3.4
     # via requests
-ipython==8.4.0
+ipython==8.5.0
     # via -r base.in
 jedi==0.18.1
     # via ipython
@@ -167,11 +164,11 @@ kombu==5.2.4
     # via celery
 markdown==3.4.1
     # via django-markdownx
-markdownify==0.11.2
+markdownify==0.11.6
     # via -r base.in
 markuppy==1.14
     # via tablib
-matplotlib-inline==0.1.3
+matplotlib-inline==0.1.6
     # via ipython
 matrix-client==0.4.0
     # via zulip
@@ -199,11 +196,11 @@ pillow==9.2.0
     #   weasyprint
 pirates==0.6.0
     # via -r base.in
-prompt-toolkit==3.0.30
+prompt-toolkit==3.0.31
     # via
     #   click-repl
     #   ipython
-psycopg2-binary==2.9.3
+psycopg2-binary==2.9.5
     # via -r base.in
 ptyprocess==0.7.0
     # via pexpect
@@ -219,17 +216,15 @@ pyasn1-modules==0.2.8
     # via python-ldap
 pycparser==2.21
     # via cffi
-pydyf==0.2.0
+pydyf==0.5.0
     # via weasyprint
-pygments==2.12.0
-    # via
-    #   ipython
-    #   strawberry-graphql
-pyopenssl==22.0.0
+pygments==2.13.0
+    # via ipython
+pyopenssl==22.1.0
     # via josepy
 pyparsing==3.0.9
     # via packaging
-pyphen==0.12.0
+pyphen==0.13.0
     # via weasyprint
 python-dateutil==2.8.2
     # via
@@ -237,13 +232,11 @@ python-dateutil==2.8.2
     #   strawberry-graphql
 python-jose==3.3.0
     # via python-keycloak
-python-keycloak==2.1.1
+python-keycloak==2.6.0
     # via -r base.in
-python-ldap==3.4.2
+python-ldap==3.4.3
     # via -r base.in
-python-multipart==0.0.5
-    # via strawberry-graphql
-pytz==2022.1
+pytz==2022.5
     # via celery
 pyyaml==6.0
     # via tablib
@@ -267,7 +260,7 @@ requests-toolbelt==0.9.1
     # via python-keycloak
 rsa==4.9
     # via python-jose
-sentry-sdk==1.7.2
+sentry-sdk==1.10.1
     # via -r base.in
 six==1.16.0
     # via
@@ -280,44 +273,43 @@ six==1.16.0
     #   html5lib
     #   markdownify
     #   python-dateutil
-    #   python-multipart
-sorl-thumbnail==12.8.0
+sorl-thumbnail==12.9.0
     # via -r base.in
 soupsieve==2.3.2.post1
     # via beautifulsoup4
-sqlalchemy==1.4.39
+sqlalchemy==1.4.42
     # via -r base.in
-sqlparse==0.4.2
+sqlparse==0.4.3
     # via django
-stack-data==0.3.0
+stack-data==0.5.1
     # via ipython
-strawberry-django-plus==1.20.2
+strawberry-django-plus==1.28.5
     # via -r base.in
-strawberry-graphql==0.119.1
+strawberry-graphql==0.137.1
     # via
     #   -r base.in
     #   strawberry-django-plus
     #   strawberry-graphql-django
-strawberry-graphql-django==0.4.0
+strawberry-graphql-django==0.7
     # via strawberry-django-plus
 tablib[html,ods,xls,xlsx,yaml]==3.2.1
     # via django-import-export
-tinycss2==1.1.1
+tinycss2==1.2.1
     # via
     #   cssselect2
     #   weasyprint
-traitlets==5.3.0
+traitlets==5.5.0
     # via
     #   ipython
     #   matplotlib-inline
-typing-extensions==4.3.0
+typing-extensions==4.4.0
     # via
     #   strawberry-django-plus
     #   strawberry-graphql
     #   zulip
-unidecode==1.3.4
+unidecode==1.3.6
     # via -r base.in
-urllib3==1.26.10
+urllib3==1.26.12
     # via
     #   matrix-client
     #   python-keycloak
@@ -330,7 +322,7 @@ vine==5.0.0
     #   kombu
 wcwidth==0.2.5
     # via prompt-toolkit
-weasyprint==56.0
+weasyprint==57.0
     # via django-weasyprint
 webencodings==0.5.1
     # via
