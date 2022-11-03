@@ -110,11 +110,11 @@ class Command(BaseCommand):
         emails = []
 
         today = date.today()
-        _, week, weekday = today.isocalendar()
+        year, week, weekday = today.isocalendar()
 
         # pro AO
         if weekday in settings.PAYMENT_EMAIL_AO_WEEKDAYS:
-            mark = f"overdue_payments_ao_d-{weekday}_w-{week}"
+            mark = f"overdue_payments_ao_y-{year}_w-{week}_d-{weekday}"
             if not Notification.objects.filter(mark=mark).exists():
                 emails.append(create_summary_email_to_ao(mark))
 
@@ -123,7 +123,7 @@ class Command(BaseCommand):
             all_people = people_with_overdue_payment()
 
             for team in {p.region for p in all_people if p.region}:
-                mark = f"overdue_payments_koks_team-{team.id}_d-{weekday}_w-{week}"
+                mark = f"overdue_payments_koks_team-{team.id}_y-{year}_w-{week}_d-{weekday}"
                 if not Notification.objects.filter(mark=mark).exists():
                     people = [p for p in all_people if p.region == team]
                     emails.append(create_summary_email_to_koks(mark, people, team))
@@ -133,13 +133,17 @@ class Command(BaseCommand):
             all_people = people_with_overdue_payment()
 
             for team in {p.region for p in all_people if p.region}:
-                mark = f"overdue_payments_pos_team-{team.id}_d-{weekday}_w-{week}"
+                mark = (
+                    f"overdue_payments_pos_team-{team.id}_y-{year}_w-{week}_d-{weekday}"
+                )
                 if not Notification.objects.filter(mark=mark).exists():
                     people = [p for p in all_people if p.region == team]
                     emails.append(create_summary_email_to_pos(mark, people, team))
 
             for team in {p.district for p in all_people if p.district}:
-                mark = f"overdue_payments_pos_team-{team.id}_d-{weekday}_w-{week}"
+                mark = (
+                    f"overdue_payments_pos_team-{team.id}_y-{year}_w-{week}_d-{weekday}"
+                )
                 if not Notification.objects.filter(mark=mark).exists():
                     people = [p for p in all_people if p.district == team]
                     emails.append(create_summary_email_to_pos(mark, people, team))
