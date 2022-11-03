@@ -147,7 +147,7 @@ class Command(BaseCommand):
         emails = []
 
         today = date.today()
-        _, week, weekday = today.isocalendar()
+        year, week, weekday = today.isocalendar()
 
         midnight = timezone.now().replace(hour=0, minute=0, second=0)
         week_ago = midnight - relativedelta(days=7)
@@ -192,9 +192,7 @@ class Command(BaseCommand):
         # pro KoKs
         if weekday in settings.APPLICATIONS_EMAIL_KOKS_WEEKDAYS:
             for region in regions:
-                mark = (
-                    f"applications-summary_koks_team-{region.id}_d-{weekday}_w-{week}"
-                )
+                mark = f"applications-summary_koks_team-{region.id}_y-{year}_w-{week}_d-{weekday}"
                 if not Notification.objects.filter(mark=mark).exists():
                     region_teams = filter_region_teams(region, teams)
                     emails.append(
@@ -204,7 +202,7 @@ class Command(BaseCommand):
         # pro POS
         if weekday in settings.APPLICATIONS_EMAIL_POS_WEEKDAYS:
             for team in teams:
-                mark = f"applications-summary_pos_team-{team.id}_d-{weekday}_w-{week}"
+                mark = f"applications-summary_pos_team-{team.id}_y-{year}_w-{week}_d-{weekday}"
                 if not Notification.objects.filter(mark=mark).exists():
                     if team.type == Team.Type.KS:
                         selected_teams = filter_region_teams(team, teams)
