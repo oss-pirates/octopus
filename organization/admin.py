@@ -335,7 +335,6 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     MAX_INLINE_MEMBERS = 200
 
     change_form_template = "admin/group_change_form.html"
-    actions = None
     preserve_filters = True
     form = HistoryGroupForm
 
@@ -397,6 +396,44 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     ]
 
     inlines = (GroupMembershipReadInline,)
+
+    actions = ["merge_groups"]
+
+    @admin.action(permissions=["merge_groups"], description="Sloučit skupiny")
+    def merge_groups(self, request, queryset):
+        if queryset.count() != 2:
+            messages.error(request, "Pro sloučení vyber právě dvě skupiny")
+            return
+
+        group = queryset.exclude(management=Group.Management.FORUM).first()
+        forum_group = queryset.filter(management=Group.Management.FORUM).first()
+        if not group or not forum_group:
+            messages.error(
+                request, "Jedna ze skupin musí mít správu „fórum“ a druhá nikoliv"
+            )
+            return
+
+        if group.forum_id:
+            messages.error(
+                request,
+                "Skupina již má nastaveno ID ve fóru a tak do ní nelze sloučit jinou skupinu z fóra",
+            )
+
+        group.forum_id = forum_group.forum_id
+        group.rejman_code = group.rejman_code or forum_group.rejman_code
+        group.sync_to_forum = True
+        group.sync_to_keycloak = group.sync_to_keycloak or forum_group.sync_to_keycloak
+        group.sync_to_nextcloud = (
+            group.sync_to_nextcloud or forum_group.sync_to_nextcloud
+        )
+        group.voting = group.voting or forum_group.voting
+
+        forum_group.delete()
+        group.save()
+        messages.success(request, "Skupiny byly sloučeny")
+
+    def has_merge_groups_permission(self, request):
+        return request.user.has_perm("organization.merge_groups")
 
     def get_queryset(self, request):
         # save request for building filtering urls

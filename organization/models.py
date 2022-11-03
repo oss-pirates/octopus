@@ -468,6 +468,7 @@ class Group(models.Model):
         verbose_name = "skupina"
         verbose_name_plural = "skupiny"
         ordering = ("name",)
+        permissions = [("merge_groups", "Může slučovat skupiny")]
 
     def __str__(self):
         return self.name

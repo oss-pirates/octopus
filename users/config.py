@@ -420,6 +420,7 @@ groups_persmissions = [
     "add_groupconfig",
     "view_groupconfig",
     "change_groupconfig",
+    "merge_groups",
 ]
 
 email_template_permissions = [
