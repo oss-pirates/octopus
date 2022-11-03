@@ -96,6 +96,7 @@ class TeamAdmin(SimpleHistoryAdmin):
         "level",
         "is_managed_manually_alt",
         "is_terminated_alt",
+        "note",
     )
 
     readonly_fields = (
@@ -367,6 +368,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
                     "members_count",
                     "voting",
                     "team_link",
+                    "note",
                 )
             },
         ),

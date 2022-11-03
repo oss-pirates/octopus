@@ -60,6 +60,7 @@ class Team(TreeNode):
         "ID v databázi Lidé", unique=True, null=True, blank=True
     )
     is_managed_manually = models.BooleanField("ručně spravovaný", default=False)
+    note = models.TextField("poznámka", null=True, blank=True)
     # denormalizované KS a MS pro efektivní filtrování
     region = models.ForeignKey(
         "self",
@@ -461,6 +462,7 @@ class Group(models.Model):
     sync_to_keycloak = models.BooleanField("sync do SSO", default=False)
     sync_to_nextcloud = models.BooleanField("sync do Mraku", default=False)
     voting = models.BooleanField("hlasovací", default=False)
+    note = models.TextField("poznámka", null=True, blank=True)
 
     history = HistoricalRecords()
 

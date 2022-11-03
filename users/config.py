@@ -349,6 +349,7 @@ group_field_permissions = {
     "management":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "members_count":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "name":                         (R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
+    "note":                         (R,  W,  W,  R,  R,  R,  R,  R,  _,  _),
     "rejman_code":                  (R,  W,  R,  R,  R,  R,  R,  R,  _,  _),
     "shortcut":                     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "sync_to_forum":                (R,  W,  W,  R,  R,  R,  R,  R,  _,  _),
