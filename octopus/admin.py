@@ -67,8 +67,8 @@ class OctopusAdminSite(AdminSite):
     index_title = "Vítejte v chobotnici"
     final_catch_all_view = False
 
-    def get_app_list(self, request):
-        app_list = super().get_app_list(request)
+    def get_app_list(self, request, app_label=None):
+        app_list = super().get_app_list(request, app_label)
         # jen trochu přehážeme pořadí aplikací a modelů na úvodní stránce adminu
         app_list.sort(key=partial(apps_sort, settings.OCTOPUS_APPS_ORDER))
         for app in app_list:
