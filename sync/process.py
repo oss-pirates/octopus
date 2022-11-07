@@ -403,6 +403,7 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
         if not dry_run:
             forum.insert_user_group(user_id, forum_group.group_id)
             refresh_user_chosen_group(forum, forum_user, default_group)
+            forum.clear_user_permissions_cache(user_id)
 
     # orphaned members
     for user_id in forum_members - members:
@@ -419,6 +420,7 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
                 )
                 forum_user = forum.select_user_by_id(forum_user.user_id)
             refresh_user_chosen_group(forum, forum_user, default_group)
+            forum.clear_user_permissions_cache(user_id)
 
 
 def clean_new_memebrs_group(forum, *, dry_run=False, printer=print):

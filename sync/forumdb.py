@@ -290,28 +290,6 @@ class ForumDB(ExecuteMixin):
         return self.select_user_by_username(username.lower()) is None
 
     @skip_on_dry_run
-    def update_username(self, user_id, username):
-        statement = (
-            update(self.phpbb_users)
-            .where(self.phpbb_users.c.user_id == user_id)
-            .values(username=username, username_clean=username.lower())
-        )
-        self.execute(statement)
-
-    def select_registration_emails(self):
-        statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_email)
-        return self.fetchall(statement)
-
-    @skip_on_dry_run
-    def update_email(self, user_id, email):
-        statement = (
-            update(self.phpbb_users)
-            .where(self.phpbb_users.c.user_id == user_id)
-            .values(user_email=email)
-        )
-        self.execute(statement)
-
-    @skip_on_dry_run
     def update_user(self, user_id, **values):
         statement = (
             update(self.phpbb_users)
@@ -320,18 +298,25 @@ class ForumDB(ExecuteMixin):
         )
         self.execute(statement)
 
+    @skip_on_dry_run
+    def update_username(self, user_id, username):
+        self.update_user(user_id, username=username, username_clean=username.lower())
+
+    def select_registration_emails(self):
+        statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_email)
+        return self.fetchall(statement)
+
+    @skip_on_dry_run
+    def update_email(self, user_id, email):
+        self.update_user(user_id, user_email=email)
+
     def select_passwords(self):
         statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_password)
         return self.fetchall(statement)
 
     @skip_on_dry_run
     def update_password(self, user_id, password):
-        statement = (
-            update(self.phpbb_users)
-            .where(self.phpbb_users.c.user_id == user_id)
-            .values(user_password=password)
-        )
-        self.execute(statement)
+        self.update_user(user_id, user_password=password)
 
     @skip_on_dry_run
     def insert_user(self, username, email, password, reg_date):
@@ -392,3 +377,7 @@ class ForumDB(ExecuteMixin):
         }
         statement = insert(self.phpbb_oauth_accounts).values(**data)
         self.execute(statement)
+
+    @skip_on_dry_run
+    def clear_user_permissions_cache(self, user_id):
+        self.update_user(user_id, user_permissions="")
