@@ -45,12 +45,16 @@ class ProblemTag(TagBase):
 
 
 class PersonSystemTags(ItemBase):
-    tag = models.ForeignKey(SystemTag, on_delete=models.CASCADE)
+    tag = models.ForeignKey(
+        SystemTag, on_delete=models.CASCADE, related_name="%(app_label)s_%(class)ss"
+    )
     content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
 
 
 class PersonProblemTags(ItemBase):
-    tag = models.ForeignKey(ProblemTag, on_delete=models.CASCADE)
+    tag = models.ForeignKey(
+        ProblemTag, on_delete=models.CASCADE, related_name="%(app_label)s_%(class)ss"
+    )
     content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
 
 
