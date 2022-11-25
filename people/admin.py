@@ -202,7 +202,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
             {
                 "fields": (
                     "people_db_id",
-                    "application_exists",
                     "knowledge",
                 ),
             },

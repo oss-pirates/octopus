@@ -258,12 +258,6 @@ class Person(models.Model):
 
     # info týkající členství
 
-    application_exists = models.CharField(
-        "existuje přihláška",
-        max_length=10,
-        choices=Application.choices,
-        default=Application.NO,
-    )
     last_payment = models.DateField("datum platby", null=True, blank=True)
     next_payment = models.DateField("příští platba", null=True, blank=True)
 

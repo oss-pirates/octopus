@@ -50,7 +50,6 @@ COL_CVS = 9
 
 person_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS
-    "application_exists":           (R,  R,  R,  R,  _,  _,  _,  _,  _,  _),
     "applying_first_time":          (R,  R,  R,  _,  _,  _,  R,  R,  _,  _),
     "birth_date":                   (R,  R,  W,  R,  R,  R,  _,  _,  _,  _),
     "can_be_contacted":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
