@@ -18,6 +18,7 @@ GroupManagement = strawberry.enum(Group.Management)
 @gql.django.filter(Person, lookups=True)
 class PersonFilter:
     username: gql.auto
+    keycloak_id: gql.auto
     status: Optional[PersonStatus]
     status_in: Optional[List[PersonStatus]]
     search: Optional[str]
@@ -33,6 +34,7 @@ class PersonFilter:
 class PersonType(relay.Node):
     status: gql.auto
     username: gql.auto
+    keycloak_id: gql.auto
     group_memberships: Optional[List["GroupMembershipType"]]
 
     @gql.django.field(only=["status", "is_verified"])

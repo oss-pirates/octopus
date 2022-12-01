@@ -55,6 +55,7 @@ def test_person__public_by_status(api_call, person_factory, status):
                 displayFirstName
                 displayLastName
                 email
+                keycloakId
             }
         }
         """,
@@ -74,6 +75,7 @@ def test_person__public_by_status(api_call, person_factory, status):
         "displayFirstName": person.display_first_name,
         "displayLastName": person.display_last_name,
         "email": None,
+        "keycloakId": person.keycloak_id,
     }
 
 
@@ -159,6 +161,28 @@ def test_all_people__filter_by_username(api_call, dummy_people):
         }
         """,
         variables={"username": "sheep"},
+    )
+    assert "errors" not in response
+    assert glom(response, ("data.allPeople.edges", ["node"])) == [
+        {"username": "sheep", "status": Person.Status.MEMBER}
+    ]
+
+
+def test_all_people__filter_by_keycloak_id(api_call, dummy_people):
+    response = api_call(
+        """
+        query data ($keycloakId: String) {
+            allPeople (filters: {keycloakId: {exact: $keycloakId}}) {
+                edges {
+                    node {
+                        status
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"keycloakId": dummy_people["member"].keycloak_id},
     )
     assert "errors" not in response
     assert glom(response, ("data.allPeople.edges", ["node"])) == [
