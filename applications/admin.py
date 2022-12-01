@@ -1,7 +1,7 @@
 import re
 from datetime import date, timedelta
 
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils.html import format_html
@@ -48,8 +48,9 @@ class ExtraFieldsMixin:
 class VerificationApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
-    actions = None
     preserve_filters = True
+
+    actions = ["new_to_inactive", "inactive_to_new"]
 
     history_list_display = ("colored_status",)
 
@@ -93,6 +94,53 @@ class VerificationApplicationAdmin(
 
     # to show search box
     search_fields = ["id"]
+
+    @admin.action(
+        permissions=["process_verification"], description="změnit z nové na neaktivní"
+    )
+    def new_to_inactive(self, request, queryset):
+        for application in queryset.all():
+            if not application.can_process(request.user):
+                messages.error(
+                    request,
+                    f"Nemáte oprávnění měnit {application}.",
+                )
+                continue
+
+            if application.status == VerificationApplication.Status.NEW:
+                application.status = VerificationApplication.Status.INACTIVE
+                application.save()
+                messages.success(request, f"{application} byla změněna na neaktivní.")
+            else:
+                messages.error(
+                    request,
+                    f"{application} není nová. Na neaktivní lze změnit pouze nové žádosti.",
+                )
+
+    @admin.action(
+        permissions=["process_verification"], description="změnit z neaktivní na novou"
+    )
+    def inactive_to_new(self, request, queryset):
+        for application in queryset.all():
+            if not application.can_process(request.user):
+                messages.error(
+                    request,
+                    f"Nemáte oprávnění měnit {application}.",
+                )
+                continue
+
+            if application.status == VerificationApplication.Status.INACTIVE:
+                application.status = VerificationApplication.Status.NEW
+                application.save()
+                messages.success(request, f"{application} byla změněna na novou.")
+            else:
+                messages.error(
+                    request,
+                    f"{application} není neaktivní. Na novou lze změnit pouze neaktivní žádosti.",
+                )
+
+    def has_process_verification_permission(self, request):
+        return request.user.has_perm("applications.process_verification")
 
     def get_search_results(self, request, queryset, search_term):
         queryset = related_person_search(queryset, search_term)
@@ -197,8 +245,9 @@ class VerificationApplicationAdmin(
 class SupporterApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
-    actions = None
     preserve_filters = True
+
+    actions = ["new_to_inactive", "inactive_to_new"]
 
     history_list_display = ("colored_status",)
 
@@ -241,6 +290,53 @@ class SupporterApplicationAdmin(
 
     # to show search box
     search_fields = ["id"]
+
+    @admin.action(
+        permissions=["process_supporter"], description="změnit z nové na neaktivní"
+    )
+    def new_to_inactive(self, request, queryset):
+        for application in queryset.all():
+            if not application.can_process(request.user):
+                messages.error(
+                    request,
+                    f"Nemáte oprávnění měnit {application}.",
+                )
+                continue
+
+            if application.status == SupporterApplication.Status.NEW:
+                application.status = SupporterApplication.Status.INACTIVE
+                application.save()
+                messages.success(request, f"{application} byla změněna na neaktivní.")
+            else:
+                messages.error(
+                    request,
+                    f"{application} není nová. Na neaktivní lze změnit pouze nové žádosti.",
+                )
+
+    @admin.action(
+        permissions=["process_supporter"], description="změnit z neaktivní na novou"
+    )
+    def inactive_to_new(self, request, queryset):
+        for application in queryset.all():
+            if not application.can_process(request.user):
+                messages.error(
+                    request,
+                    f"Nemáte oprávnění měnit {application}.",
+                )
+                continue
+
+            if application.status == SupporterApplication.Status.INACTIVE:
+                application.status = SupporterApplication.Status.NEW
+                application.save()
+                messages.success(request, f"{application} byla změněna na novou.")
+            else:
+                messages.error(
+                    request,
+                    f"{application} není neaktivní. Na novou lze změnit pouze neaktivní žádosti.",
+                )
+
+    def has_process_supporter_permission(self, request):
+        return request.user.has_perm("applications.process_supporter")
 
     def get_search_results(self, request, queryset, search_term):
         queryset = related_person_search(queryset, search_term)
@@ -297,8 +393,9 @@ class SupporterApplicationAdmin(
 class MembershipApplicationAdmin(
     SimpleHistoryAdmin, ExtraFieldsMixin, PersonExtrasMixin
 ):
-    actions = None
     preserve_filters = True
+
+    actions = ["new_to_inactive", "inactive_to_new"]
 
     history_list_display = ("colored_status",)
 
@@ -382,6 +479,53 @@ class MembershipApplicationAdmin(
 
     # to show search box
     search_fields = ["id"]
+
+    @admin.action(
+        permissions=["process_membership"], description="změnit z nové na neaktivní"
+    )
+    def new_to_inactive(self, request, queryset):
+        for application in queryset.all():
+            if not application.can_process(request.user):
+                messages.error(
+                    request,
+                    f"Nemáte oprávnění měnit {application}.",
+                )
+                continue
+
+            if application.status == MembershipApplication.Status.NEW:
+                application.status = MembershipApplication.Status.INACTIVE
+                application.save()
+                messages.success(request, f"{application} byla změněna na neaktivní.")
+            else:
+                messages.error(
+                    request,
+                    f"{application} není nová. Na neaktivní lze změnit pouze nové žádosti.",
+                )
+
+    @admin.action(
+        permissions=["process_membership"], description="změnit z neaktivní na novou"
+    )
+    def inactive_to_new(self, request, queryset):
+        for application in queryset.all():
+            if not application.can_process(request.user):
+                messages.error(
+                    request,
+                    f"Nemáte oprávnění měnit {application}.",
+                )
+                continue
+
+            if application.status == MembershipApplication.Status.INACTIVE:
+                application.status = MembershipApplication.Status.NEW
+                application.save()
+                messages.success(request, f"{application} byla změněna na novou.")
+            else:
+                messages.error(
+                    request,
+                    f"{application} není neaktivní. Na novou lze změnit pouze neaktivní žádosti.",
+                )
+
+    def has_process_membership_permission(self, request):
+        return request.user.has_perm("applications.process_membership")
 
     def get_search_results(self, request, queryset, search_term):
         queryset = related_person_search(queryset, search_term)

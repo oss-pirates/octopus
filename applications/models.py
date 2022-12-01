@@ -24,11 +24,13 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         NEW = "new", "nová"
         APPROVED = "approved", "schválená"
         CANCELLED = "cancelled", "zrušená"
+        INACTIVE = "inactive", "neaktivní"
 
     STATUS_COLORS = {
         Status.NEW: Color.ORANGE,
         Status.APPROVED: Color.GREEN,
         Status.CANCELLED: Color.GREY,
+        Status.INACTIVE: Color.PURPLE,
     }
 
     status = models.CharField(
@@ -89,7 +91,11 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         """
         # storno starých žádostí
         if cls.objects.filter(
-            person=person, status=VerificationApplication.Status.NEW
+            person=person,
+            status__in=[
+                VerificationApplication.Status.NEW,
+                VerificationApplication.Status.INACTIVE,
+            ],
         ).exists():
             raise ValueError("Žádost ověření totožnosti pro danou osobu již existuje.")
 
@@ -118,8 +124,11 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         """
         Zruší žádost ověření totožnosti.
         """
-        if self.status != VerificationApplication.Status.NEW:
-            raise ValueError("Zrušit lze pouze nová žádost.")
+        if self.status not in [
+            VerificationApplication.Status.NEW,
+            VerificationApplication.Status.INACTIVE,
+        ]:
+            raise ValueError("Zrušit lze pouze nová nebo neaktivní žádost.")
 
         self.status = VerificationApplication.Status.CANCELLED
         self._history_user = user
@@ -203,11 +212,13 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         NEW = "new", "nová"
         APPROVED = "approved", "schválená"
         CANCELLED = "cancelled", "zrušená"
+        INACTIVE = "inactive", "neaktivní"
 
     STATUS_COLORS = {
         Status.NEW: Color.ORANGE,
         Status.APPROVED: Color.GREEN,
         Status.CANCELLED: Color.GREY,
+        Status.INACTIVE: Color.PURPLE,
     }
 
     status = models.CharField(
@@ -271,7 +282,11 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
             )
 
         if cls.objects.filter(
-            person=person, status=SupporterApplication.Status.NEW
+            person=person,
+            status__in=[
+                SupporterApplication.Status.NEW,
+                SupporterApplication.Status.INACTIVE,
+            ],
         ).exists():
             raise ValueError("Žádost stát se RegP pro danou osobu již existuje.")
 
@@ -300,8 +315,11 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         """
         Zruší žádost stát se RegP.
         """
-        if self.status != SupporterApplication.Status.NEW:
-            raise ValueError("Zrušit lze pouze nová žádost.")
+        if self.status not in [
+            SupporterApplication.Status.NEW,
+            SupporterApplication.Status.INACTIVE,
+        ]:
+            raise ValueError("Zrušit lze pouze nová nebo neaktivní žádost.")
 
         self.status = SupporterApplication.Status.CANCELLED
         self._history_user = user
@@ -371,12 +389,14 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         APPROVED = "approved", "schválená"
         DONE = "done", "dokončená"
         CANCELLED = "cancelled", "zrušená"
+        INACTIVE = "inactive", "neaktivní"
 
     STATUS_COLORS = {
         Status.NEW: Color.ORANGE,
         Status.APPROVED: Color.BLUE,
         Status.DONE: Color.GREEN,
         Status.CANCELLED: Color.GREY,
+        Status.INACTIVE: Color.PURPLE,
     }
 
     status = models.CharField(
@@ -466,6 +486,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
             person=person,
             status__in=[
                 MembershipApplication.Status.NEW,
+                MembershipApplication.Status.INACTIVE,
                 MembershipApplication.Status.APPROVED,
             ],
         ).exists():
@@ -498,7 +519,10 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         """
         Zruší žádost stát se členem.
         """
-        if self.status != MembershipApplication.Status.NEW:
+        if self.status not in [
+            MembershipApplication.Status.NEW,
+            MembershipApplication.Status.INACTIVE,
+        ]:
             raise ValueError("Zrušit lze pouze nová žádost.")
 
         self.status = MembershipApplication.Status.CANCELLED

@@ -66,6 +66,17 @@ def test_verification_application__create__has_new_application(person_wht, user)
     )
 
 
+def test_verification_application__create__has_inactive_application(person_wht, user):
+    application = VerificationApplication.create(person_wht, user)
+    application.status = VerificationApplication.Status.INACTIVE
+    application.save()
+    with pytest.raises(ValueError) as excinfo:
+        VerificationApplication.create(person_wht, user)
+    assert (
+        str(excinfo.value) == "Žádost ověření totožnosti pro danou osobu již existuje."
+    )
+
+
 @pytest.mark.parametrize(
     "old_status",
     [VerificationApplication.Status.APPROVED, VerificationApplication.Status.CANCELLED],
@@ -124,7 +135,15 @@ def test_verification_application__approve__no_self_approvals(
         verification_application.approve(user)
 
 
-def test_verification_application__cancel(verification_application, user):
+def test_verification_application__cancel__new(verification_application, user):
+    verification_application.cancel(user)
+    verification_application.refresh_from_db(fields=["status"])
+    assert verification_application.status == VerificationApplication.Status.CANCELLED
+
+
+def test_verification_application__cancel__inactive(verification_application, user):
+    verification_application.status = VerificationApplication.Status.INACTIVE
+    verification_application.save()
     verification_application.cancel(user)
     verification_application.refresh_from_db(fields=["status"])
     assert verification_application.status == VerificationApplication.Status.CANCELLED
@@ -288,6 +307,15 @@ def test_supporter_application__create__has_new_application(person_wht, user):
     assert str(excinfo.value) == "Žádost stát se RegP pro danou osobu již existuje."
 
 
+def test_supporter_application__create__has_inactive_application(person_wht, user):
+    application = SupporterApplication.create(person_wht, user)
+    application.status = SupporterApplication.Status.INACTIVE
+    application.save()
+    with pytest.raises(ValueError) as excinfo:
+        SupporterApplication.create(person_wht, user)
+    assert str(excinfo.value) == "Žádost stát se RegP pro danou osobu již existuje."
+
+
 @pytest.mark.parametrize(
     "old_status",
     [SupporterApplication.Status.APPROVED, SupporterApplication.Status.CANCELLED],
@@ -326,7 +354,15 @@ def test_supporter_application__create__wrong_person_status(
     )
 
 
-def test_supporter_application__cancel(supporter_application, user):
+def test_supporter_application__cancel__new(supporter_application, user):
+    supporter_application.cancel(user)
+    supporter_application.refresh_from_db(fields=["status"])
+    assert supporter_application.status == SupporterApplication.Status.CANCELLED
+
+
+def test_supporter_application__cancel__inactive(supporter_application, user):
+    supporter_application.status = SupporterApplication.Status.INACTIVE
+    supporter_application.save()
     supporter_application.cancel(user)
     supporter_application.refresh_from_db(fields=["status"])
     assert supporter_application.status == SupporterApplication.Status.CANCELLED
@@ -490,6 +526,7 @@ def test_membership_application__create__with_note(person_wht, user):
     "old_status",
     [
         MembershipApplication.Status.NEW,
+        MembershipApplication.Status.INACTIVE,
         MembershipApplication.Status.APPROVED,
     ],
 )
@@ -544,7 +581,15 @@ def test_membership_application__create__wrong_person_status(
     )
 
 
-def test_membership_application__cancel(membership_application, user):
+def test_membership_application__cancel__new(membership_application, user):
+    membership_application.cancel(user)
+    membership_application.refresh_from_db(fields=["status"])
+    assert membership_application.status == MembershipApplication.Status.CANCELLED
+
+
+def test_membership_application__cancel__inactive(membership_application, user):
+    membership_application.status = MembershipApplication.Status.INACTIVE
+    membership_application.save()
     membership_application.cancel(user)
     membership_application.refresh_from_db(fields=["status"])
     assert membership_application.status == MembershipApplication.Status.CANCELLED
