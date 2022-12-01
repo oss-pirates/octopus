@@ -87,21 +87,6 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     search_fields = ("name",)
 
-    # fields = (
-    #     "parent",
-    #     "type",
-    #     "name",
-    #     "shortcut",
-    #     "shortcut_part",
-    #     "level",
-    #     "is_managed_manually_alt",
-    #     "is_terminated_alt",
-    #     "note",
-    #     "established",
-    #     "jurisdiction",
-    #     "documents_json",
-    # )
-
     readonly_fields = (
         "members_count",
         "level",
@@ -163,7 +148,7 @@ class TeamAdmin(SimpleHistoryAdmin):
             "is_managed_manually_alt",
             "is_terminated_alt",
         ]
-        evi_fields = ["established", "documents_json_alt"]
+        evi_fields = ["established", "documents_json_alt", "jurisdiction"]
         other_fields = ["note"]
 
         if self.has_change_permission(request) or self.has_add_permission(request):
@@ -178,8 +163,6 @@ class TeamAdmin(SimpleHistoryAdmin):
             org_fields[org_fields.index("parent")] = "parent_link"
             if obj.type == Team.Type.PARTY:
                 org_fields.remove("parent_link")
-            if obj.type == Team.Type.MS:
-                evi_fields += ["jurisdiction"]
             if obj.available_roles:
                 other_fields = ["members_count"] + other_fields
         else:
