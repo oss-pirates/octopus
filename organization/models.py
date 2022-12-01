@@ -61,6 +61,15 @@ class Team(TreeNode):
     )
     is_managed_manually = models.BooleanField("ručně spravovaný", default=False)
     note = models.TextField("poznámka", null=True, blank=True)
+    established = models.DateField("založeno", null=True, blank=True)
+    jurisdiction = models.TextField("územní působnost", null=True, blank=True)
+    documents_json = JSONField(
+        "zakládací listiny apod.",
+        blank=True,
+        null=True,
+        help_text="odkazy na usnesení o založení týmu, ustavující schůze, změny, zrušení, apod.",
+        schema=config.DOCUMENTS_SCHEMA,
+    )
     # denormalizované KS a MS pro efektivní filtrování
     region = models.ForeignKey(
         "self",

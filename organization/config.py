@@ -539,6 +539,27 @@ for conf in TYPE_CONFIGS.values():
             VALID_PARENT_TYPES[subtype].add(conf.type)
 
 
+# schema pro zakládací listiny týmu apod.
+DOCUMENTS_SCHEMA = {
+    "type": "list",
+    "default": [],
+    "items": {
+        "type": "dict",
+        "title": "odkaz",
+        "keys": {
+            "name": {
+                "type": "string",
+                "title": "název",
+            },
+            "url": {
+                "type": "string",
+                "title": "URL",
+            },
+        },
+    },
+}
+
+
 ###############################################################################
 # Konfigurace Skupin
 

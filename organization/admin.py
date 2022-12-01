@@ -87,17 +87,20 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     search_fields = ("name",)
 
-    fields = (
-        "parent",
-        "type",
-        "name",
-        "shortcut",
-        "shortcut_part",
-        "level",
-        "is_managed_manually_alt",
-        "is_terminated_alt",
-        "note",
-    )
+    # fields = (
+    #     "parent",
+    #     "type",
+    #     "name",
+    #     "shortcut",
+    #     "shortcut_part",
+    #     "level",
+    #     "is_managed_manually_alt",
+    #     "is_terminated_alt",
+    #     "note",
+    #     "established",
+    #     "jurisdiction",
+    #     "documents_json",
+    # )
 
     readonly_fields = (
         "members_count",
@@ -152,25 +155,47 @@ class TeamAdmin(SimpleHistoryAdmin):
                 inlines.append(TeamMembershipReadInline)
         return inlines
 
-    def get_fields(self, request, obj=None):
-        fields = list(super().get_fields(request, obj))
+    def get_fieldsets(self, request, obj=None):
+        org_fields = [
+            "parent",
+            "type",
+            "level",
+            "is_managed_manually_alt",
+            "is_terminated_alt",
+        ]
+        evi_fields = ["established", "documents_json_alt"]
+        other_fields = ["note"]
 
         if self.has_change_permission(request) or self.has_add_permission(request):
-            fields[fields.index("is_managed_manually_alt")] = "is_managed_manually"
-            fields[fields.index("is_terminated_alt")] = "is_terminated"
+            org_fields[
+                org_fields.index("is_managed_manually_alt")
+            ] = "is_managed_manually"
+            org_fields[org_fields.index("is_terminated_alt")] = "is_terminated"
+            evi_fields[evi_fields.index("documents_json_alt")] = "documents_json"
+            other_fields += ["history_change_reason"]
 
         if obj:
-            fields[fields.index("parent")] = "parent_link"
+            org_fields[org_fields.index("parent")] = "parent_link"
             if obj.type == Team.Type.PARTY:
-                fields.remove("parent_link")
-            if obj.type in [Team.Type.KS, Team.Type.MS]:
-                fields += ["people_db_id"]
+                org_fields.remove("parent_link")
+            if obj.type == Team.Type.MS:
+                evi_fields += ["jurisdiction"]
             if obj.available_roles:
-                fields += ["members_count"]
+                other_fields = ["members_count"] + other_fields
         else:
-            fields.remove("level")
+            org_fields.remove("level")
 
-        return fields + ["history_change_reason"]
+        return [
+            (
+                None,
+                {
+                    "fields": ("name", "shortcut_part", "shortcut"),
+                },
+            ),
+            ("organizační informace", {"fields": org_fields}),
+            ("evidenční údaje", {"fields": evi_fields}),
+            ("jiné", {"fields": other_fields}),
+        ]
 
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))
@@ -194,6 +219,16 @@ class TeamAdmin(SimpleHistoryAdmin):
             if obj.suspended_count > 0:
                 return f"{obj.members_count} (+{obj.suspended_count} poz.)"
             return obj.members_count
+        return "-"
+
+    @admin.display(description="zakládací listiny apod.")
+    def documents_json_alt(self, obj):
+        if obj and obj.documents_json:
+            links = [
+                format_html('<a href="{}" target="_blank">{}</a>', i["url"], i["name"])
+                for i in obj.documents_json
+            ]
+            return mark_safe("<p>" + "<br>".join(links) + "</p>")
         return "-"
 
 
