@@ -6,6 +6,7 @@ from onboarding.views import protected_media_view
 
 urlpatterns = [
     path("", include("onboarding.urls")),
+    path("captcha/", include("captcha.urls")),
 ] + pirates_urlpatterns
 
 

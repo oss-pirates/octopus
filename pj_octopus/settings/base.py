@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "import_export",
     "django_jsonform",
     "django_celery_results",
+    "captcha",
     "pirates",
     "pj_octopus.apps.OctopusAdminConfig",
     "shared",
@@ -226,6 +227,12 @@ SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
 SIMPLE_HISTORY_REVERT_DISABLED = True
 
 MARKDOWNX_MARKDOWN_EXTENSIONS = ["profiles.markdown", "nl2br"]
+
+CAPTCHA_BACKGROUND_COLOR = "#fafafa"
+CAPTCHA_FOREGROUND_COLOR = "#303132"
+CAPTCHA_LETTER_ROTATION = (-20, 20)
+CAPTCHA_FONT_SIZE = 30
+CAPTCHA_IMAGE_SIZE = (120, 47)
 
 # CUSTOM SETTINGS
 # ------------------------------------------------------------------------------
