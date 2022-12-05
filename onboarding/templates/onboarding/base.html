@@ -13,7 +13,7 @@
   {% include "shared/favicon_snippet.html" %}
 
   <!-- Styles -->
-  <link href="https://styleguide.pirati.cz/2.7.x/css/styles.css" rel="stylesheet" media="all" />
+  <link href="https://styleguide.pirati.cz/2.9.x/css/styles.css" rel="stylesheet" media="all" />
 
   <style type="text/css">
     .head-alt-md, .head-alt-lg {
@@ -80,11 +80,17 @@
               <div class="flex-grow">
                 <ul class="navbar-menu text-white">
                   {% if user.is_authenticated %}
+
                     <li class="navbar-menu__item">
-                      <a href="{% url "onboarding:personal_details" %}" class="navbar-menu__link">osobní údaje</a>
-                    </li>
-                    <li class="navbar-menu__item">
-                      <a href="{% url "onboarding:contacts" %}" class="navbar-menu__link">kontakty</a>
+                      <ui-navbar-subitem-replacing label="osobní" items="[[&quot;osobní údaje&quot;, &quot;{% url "onboarding:personal_details" %}&quot;],[&quot;kontakty&quot;, &quot;{% url "onboarding:contacts" %}&quot;]]">
+                        <span class="navbar-menu__link navbar-menu__submenu-toggle">osobní</span>
+                        <div class="navbar-menu__submenu-wrap">
+                          <ul class="navbar-menu__submenu">
+                            <li><a href="{% url "onboarding:personal_details" %}" class="navbar-menu__link">osobní údaje</a></li>
+                            <li><a href="{% url "onboarding:contacts" %}" class="navbar-menu__link">kontakty</a></li>
+                          </ul>
+                        </div>
+                      </ui-navbar-subitem-replacing>
                     </li>
                     <li class="navbar-menu__item">
                       <a href="{% url "onboarding:profiles" %}" class="navbar-menu__link">medailonky</a>
@@ -210,7 +216,7 @@
   </footer>
 
   <script src="{% static "shared/vendor/vue/vue.2.6.11.js" %}"></script>
-  <script src="https://styleguide.pirati.cz/2.7.x/js/main.bundle.js"></script>
+  <script src="https://styleguide.pirati.cz/2.9.x/js/main.bundle.js"></script>
   <script src="{% static "shared/vendor/jquery/jquery-3.4.1.min.js" %}"></script>
   <script src="{% static "onboarding/js/onboarding.js" %}"></script>
   {% block extra_js %}{% endblock %}
