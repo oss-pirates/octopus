@@ -186,7 +186,11 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
     def get_active(cls, person):
         try:
             return cls.objects.get(
-                status=VerificationApplication.Status.NEW, person=person
+                status__in=[
+                    VerificationApplication.Status.NEW,
+                    VerificationApplication.Status.INACTIVE,
+                ],
+                person=person,
             )
         except cls.DoesNotExist:
             return None

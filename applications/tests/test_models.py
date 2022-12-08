@@ -254,6 +254,15 @@ def test_verification_application__get_active__new(verification_application):
     )
 
 
+def test_verification_application__get_active__inactive(verification_application):
+    verification_application.status = VerificationApplication.Status.INACTIVE
+    verification_application.save()
+    assert (
+        VerificationApplication.get_active(verification_application.person)
+        == verification_application
+    )
+
+
 def test_verification_application__get_active__approved(
     verification_application, approver
 ):
