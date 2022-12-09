@@ -25,6 +25,7 @@ glom
 ipython
 markdownify
 mysqlclient
+passlib
 pillow
 pirates<=0.7
 psycopg2-binary

@@ -194,6 +194,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "keycloak_id_link",
                     "zulip_id",
                     "system_tags",
+                    "can_use_smtp",
                 ),
             },
         ),

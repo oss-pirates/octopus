@@ -7,8 +7,9 @@ import random
 import pytest
 from django.db.utils import IntegrityError
 from faker import Faker
+from passlib.hash import sha512_crypt
 
-from ..models import Person, PersonEvent
+from ..models import SMTP_PASS_BYTES, Person, PersonEvent
 from .utils import create_member, create_suspended_member_by_payment
 
 pytestmark = pytest.mark.django_db
@@ -755,3 +756,10 @@ def test_update_related_candidates__is_frozen(
     assert candidate.degree_after_name != person.degree_after_name
     assert candidate.birth_date != person.birth_date
     assert candidate.official_sex != person.official_sex
+
+
+def test_reset_smtp_password(person):
+    password = person.reset_smtp_password()
+    person.refresh_from_db(fields=["smtp_password"])
+    assert len(password) >= SMTP_PASS_BYTES
+    assert sha512_crypt.verify(password, person.smtp_password)

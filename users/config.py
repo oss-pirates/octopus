@@ -53,6 +53,7 @@ person_field_permissions = {
     "applying_first_time":          (R,  R,  R,  _,  _,  _,  R,  R,  _,  _),
     "birth_date":                   (R,  R,  W,  R,  R,  R,  _,  _,  _,  _),
     "can_be_contacted":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),
+    "can_use_smtp":                 (R,  W,  W,  _,  _,  _,  _,  _,  _,  _),
     "citizenship":                  (R,  R,  W,  R,  _,  _,  _,  _,  _,  _),
     "colored_status":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "contact_address_city":         (R,  R,  W,  R,  R,  R,  R,  R,  _,  _),

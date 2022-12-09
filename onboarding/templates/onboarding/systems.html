@@ -4,6 +4,17 @@
 
 {% block content %}
 
+{% if smtp_password %}
+<div class="content-block">
+  <div class="card elevation-6 bg-yellow-100 mb-8">
+    <div class="card__body py-5">
+      <p>Vaše nové heslo pro odesílání pošty přes pirátský SMTP server je: <b><tt>{{ smtp_password }}</tt></b></p>
+      <p>Zkopírujte či opište ho do nastavení emailové aplikace. Již se zde znovu nezobrazí!</p>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <h1 class="head-alt-md md:head-alt-lg mb-4">Systémy a aplikace</h1>
 
 <div class="content-block">
@@ -13,7 +24,6 @@
 <h2 class="head-alt-sm mt-10 mb-4">Fórum</h2>
 <div class="content-block">
   <p><a href="https://forum.pirati.cz">Fórum</a> je obecná diskuzní platforma, která slouží členské základně k volné i řízené diskuzi a některým druhům jednání. <b>Většina fóra je otevřená</b> široké veřejnosti minimálně pro čtení.</p>
-  <p>Členové, registrovaní příznivci a další bytosti se na <a href="https://forum.pirati.cz">fórum</a> přihlašují stejným uživatelským jménem a heslem jako do <a href="#piratska-identita">Pirátské identity</a>.</p>
 </div>
 
 <h2 class="head-alt-sm mt-10 mb-4">Zulip</h2>
@@ -60,5 +70,31 @@
 <div class="content-block">
   <p><a href="https://auth.pirati.cz">Pirátská identita</a>, někdy taky <i>Keycloak</i> nebo <i>SSO</i>, je centrální přihlašovací systém pro ostatní pirátské aplikace. Každá bytost tam má svůj uživatelský účet.<p>
 </div>
+
+{% if user.person.can_use_smtp %}
+  <h2 class="head-alt-sm mt-10 mb-4">Pirátský email</h2>
+  <div class="content-block">
+    <p>Pro možnost odesílání pošty přes Pirátský SMTP server si nastavte v emailové aplikaci:<p>
+  </div>
+  <table class="table table--bordered table--condensed my-3 content-block">
+    <tr><td>adresa serveru</td><td>smtp.pirati.cz</td></tr>
+    <tr><td>port</td><td>587</td></tr>
+    <tr><td>zabezpečení</td><td>SSL</td></tr>
+    <tr><td>uživatel</td><td>{{ user.person.pirate_email }}</td></tr>
+  </table>
+  <div class="content-block">
+    <p>Heslo pro odesílání pošty přes Pirátský SMTP server si vygenerujete tlačítkem:<p>
+  </div>
+  <form class="mt-6" method="post">
+    {% csrf_token %}
+    <div class="grid grid-cols-3 gap-4 row-gap-6 my-4 md:w-3/5">
+      <div>
+        <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none text-sm" name="generate_smtp_password">
+          <div class="btn__body">vygenerovat nové heslo</div>
+        </button>
+      </div>
+    </div>
+  </form>
+{% endif %}
 
 {% endblock %}

@@ -643,6 +643,13 @@ class SystemsView(LoginRequiredMixin, TemplateView):
                         messages.warning(
                             request, "Vytvoření účtu v Zulipu se nezdařilo."
                         )
+
+        if "generate_smtp_password" in request.POST:
+            password = request.user.person.reset_smtp_password()
+            context = self.get_context_data(**kwargs)
+            context["smtp_password"] = password
+            return self.render_to_response(context)
+
         return redirect("onboarding:systems")
 
 

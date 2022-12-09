@@ -12,6 +12,7 @@ from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.timezone import now
+from passlib.hash import sha512_crypt
 from taggit.managers import TaggableManager
 from taggit.models import ItemBase, TagBase
 
@@ -30,6 +31,9 @@ NOTE_SUPPORTER_END_UNVERIFIED = (
 NOTE_MEMBERSHIP_BEGIN = "Splněny podmínky členství (přijetí, přihláška a platba)."
 NOTE_MEMBERSHIP_EXPULSED = "Na základě vyloučení člena."
 NOTE_SUSPENSION_PAYMENT_END = "Obnova členství po zaplacení příspěvku."
+
+SMTP_SALT_BYTES = 8
+SMTP_PASS_BYTES = 12
 
 
 class SystemTag(TagBase):
@@ -255,6 +259,10 @@ class Person(models.Model):
         "ID v databázi Lidé", unique=True, null=True, blank=True
     )
     zulip_id = models.IntegerField("Zulip ID", unique=True, null=True, blank=True)
+    can_use_smtp = models.BooleanField("SMTP povoleno", default=False)
+    smtp_password = models.CharField(
+        "SMTP heslo", max_length=255, null=True, blank=True
+    )
 
     # info týkající členství
 
@@ -634,6 +642,14 @@ class Person(models.Model):
             .first()
         )
         return profile.photo if profile else None
+
+    def reset_smtp_password(self):
+        salt = secrets.token_hex(SMTP_SALT_BYTES)
+        password = secrets.token_urlsafe(SMTP_PASS_BYTES)
+        self.smtp_password = sha512_crypt.using(salt=salt).hash(password)
+        self._change_reason = "reset hesla na SMTP"
+        self.save()
+        return password
 
     # pomocné funkce pro admin
 
