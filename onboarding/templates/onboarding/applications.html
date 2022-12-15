@@ -248,7 +248,7 @@ $(function () {
             {% if not user.person.is_verified and not verification_application %}
               <p>Nemáte ověřenou totožnost (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
             {% endif %}
-            <p>Chcete-li podat žádost stát se členem, <a href="{% url "onboarding:membership_application"%}"><b>vyplňte tento formulář</b></a>.</p>
+            <p>Chcete-li podat žádost stát se členem, <a href="{% url "onboarding:membership_application"%}"><b>vyplňte elektronickou přihlášku</b></a>.</p>
           {% else %}
             <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
           {% endif %}
