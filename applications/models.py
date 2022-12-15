@@ -648,7 +648,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
             )
 
         return format_html(
-            '<img src="/static/admin/img/icon-no.svg"> <a href="{}?person={}">nahrát</a>',
+            '<img src="/static/admin/img/icon-no-grey.svg"> <a href="{}?person={}">nahrát</a>',
             reverse("admin:applications_paperapplication_add"),
             self.person.id,
         )
