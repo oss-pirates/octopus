@@ -202,7 +202,7 @@ class ProfileDeleteForm(forms.ModelForm):
 class MembershipForm(forms.ModelForm):
     class Meta:
         model = Person
-        fields = ["sms_notifications"]
+        fields = ["sms_notifications", "sms_informations"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -212,6 +212,23 @@ class MembershipForm(forms.ModelForm):
         self.fields[
             "sms_notifications"
         ].help_text = "Odesílá se s prodlevou až v průběhu hlasování. A pouze těm voličům, kteří zatím nehlasovali."
+        self.fields["sms_informations"].label = "Chci dostávat informační SMS"
+
+
+class SupporterForm(forms.ModelForm):
+    class Meta:
+        model = Person
+        fields = ["sms_notifications", "sms_informations"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields[
+            "sms_notifications"
+        ].label = "Chci dostávat SMS upozornění na hlasování"
+        self.fields[
+            "sms_notifications"
+        ].help_text = "Odesílá se s prodlevou až v průběhu hlasování. A pouze těm voličům, kteří zatím nehlasovali."
+        self.fields["sms_informations"].label = "Chci dostávat informační SMS"
 
 
 class MembershipApplicationForm(forms.ModelForm):

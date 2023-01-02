@@ -1,0 +1,41 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Příznivec | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Příznivec</h1>
+
+<div class="content-block">
+  <p>Tato sekce slouží pro informace a nastavení pro registrované příznivce.</p>
+</div>
+
+<h2 class="head-alt-sm mt-10 mb-4">Nastavení upozornění</h2>
+<form method="post">
+  {% csrf_token %}
+
+  {% for hidden_field in form.hidden_fields %}
+    {{ hidden_field.errors }}
+    {{ hidden_field }}
+  {% endfor %}
+
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+      <p>Registrovaní příznivci mohou hlasovat v primárních volbách pokud tak rozhodne předsednictvo oblastního sdružení.</p>
+      {% if not user.person.phone %}
+        <p>Telefonní číslo si nastavte v <a href="{% url "onboarding:contacts" %}">kontaktech</a>.</p>
+      {% endif %}
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field.html" with field=form.sms_notifications %}
+      {% include "onboarding/_form_field.html" with field=form.sms_informations %}
+    </div>
+  </div>
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+    <div class="btn__body">uložit</div>
+  </button>
+
+</form>
+
+{% endblock %}

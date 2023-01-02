@@ -56,6 +56,7 @@ urlpatterns = [
     ),
     path("clenstvi/", views.MembershipView.as_view(), name="membership"),
     path("clenstvi/platba.png", views.payment_image_view, name="payment_image"),
+    path("priznivec/", views.SupporterView.as_view(), name="supporter"),
     path("systemy/", views.SystemsView.as_view(), name="systems"),
     path("volby/", views.ElectionsView.as_view(), name="elections"),
     path(

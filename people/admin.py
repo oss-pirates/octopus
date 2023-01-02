@@ -95,6 +95,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "has_nda",
                     "can_be_contacted",
                     "sms_notifications",
+                    "sms_informations",
                 ),
             },
         ),

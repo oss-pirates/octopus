@@ -111,6 +111,11 @@
                         <a href="{% url "onboarding:membership" %}" class="navbar-menu__link">členství</a>
                       </li>
                     {% endif %}
+                    {% if user.person.is_supporter_like %}
+                      <li class="navbar-menu__item">
+                        <a href="{% url "onboarding:supporter" %}" class="navbar-menu__link">příznivec</a>
+                      </li>
+                    {% endif %}
                   {% endif %}
                 </ul>
               </div>

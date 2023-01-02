@@ -43,6 +43,7 @@ from .forms import (
     PersonalDetailsForm,
     ProfileDeleteForm,
     ProfileForm,
+    SupporterForm,
 )
 
 logger = logging.getLogger()
@@ -545,6 +546,24 @@ class MembershipView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
     def test_func(self):
         return self.request.user.person.is_member_like
+
+    def get_object(self):
+        return self.request.user.person
+
+    def form_valid(self, form):
+        result = super().form_valid(form)
+        messages.success(self.request, "Nastavení byla uložena.")
+        return result
+
+
+class SupporterView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    template_name = "onboarding/supporter.html"
+    model = Person
+    form_class = SupporterForm
+    success_url = reverse_lazy("onboarding:supporter")
+
+    def test_func(self):
+        return self.request.user.person.is_supporter_like
 
     def get_object(self):
         return self.request.user.person

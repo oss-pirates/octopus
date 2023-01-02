@@ -107,6 +107,7 @@ person_field_permissions = {
     "problem_tags":                 (R,  W,  W,  W,  W,  W,  W,  W,  _,  _,  _),
     "registration_email":           (R,  W,  W,  R,  _,  _,  _,  _,  _,  _,  _),
     "registration_email_link":      (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "sms_informations":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "sms_notifications":            (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "system_tags":                  (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "username":                     (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  _),

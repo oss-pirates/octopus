@@ -138,7 +138,8 @@ class Person(models.Model):
     )
     has_nda = models.BooleanField("má podepsanou NDA", default=False)
     can_be_contacted = models.BooleanField("možno kontaktovat", default=True)
-    sms_notifications = models.BooleanField("dostávat SMS upozornění", default=True)
+    sms_notifications = models.BooleanField("SMS upozornění na hlasování", default=True)
+    sms_informations = models.BooleanField("dostávat informační SMS", default=False)
 
     # osobní údaje
 
