@@ -21,6 +21,7 @@ from elections.views import (
     ElectionAutocomplete,
     NominatedByAutocomplete,
 )
+from notifications.views import ResetEmailAccountSmtpPasswordView
 from organization.views import (
     GroupAutocomplete,
     GroupConfigAutocomplete,
@@ -250,6 +251,11 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/comment_author/",
                 CommentAuthorAutocomplete,
                 "comment_author_autocomplete",
+            ),
+            self.make_url(
+                "notifications/emailaccount/<int:id>/smtp_reset/",
+                ResetEmailAccountSmtpPasswordView,
+                "email_account_smtp_reset",
             ),
         ]
         return urls + super().get_urls()

@@ -1,8 +1,12 @@
+import secrets
+
 from django.core.mail import EmailMessage
 from django.db import models
 from django.template import engines
 from django.utils.timezone import now
 from simple_history.models import HistoricalRecords
+
+from shared.utils import make_smtp_password
 
 
 class EmailTemplate(models.Model):
@@ -149,3 +153,24 @@ class Notification(models.Model):
             msg.content_subtype = "html"
         status = msg.send()
         return status == 1
+
+
+class EmailAccount(models.Model):
+    email = models.CharField("emailová adresa", max_length=255, unique=True)
+    smtp_password = models.CharField(
+        "SMTP heslo", max_length=255, default=secrets.token_urlsafe
+    )
+
+    class Meta:
+        verbose_name = "emailový účet"
+        verbose_name_plural = "emailové účty"
+        ordering = ("email",)
+
+    def __str__(self):
+        return self.email
+
+    def reset_smtp_password(self):
+        password, hash = make_smtp_password()
+        self.smtp_password = hash
+        self.save()
+        return password

@@ -648,6 +648,10 @@ AUTH_GROUPS = {
                     "delete_apitoken",
                     "view_taskresult",
                     "view_groupresult",
+                    "add_emailaccount",
+                    "view_emailaccount",
+                    "change_emailaccount",
+                    "delete_emailaccount",
                 ]
             ),
             table_column=COL_TO,

@@ -3,6 +3,8 @@ from datetime import date, timedelta
 import bleach
 from django.contrib import admin
 from django.db.models import Q
+from django.urls import reverse
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
@@ -14,7 +16,7 @@ from .filters import (
     NotificationRegionListFilter,
     TargetListFilter,
 )
-from .models import EmailTemplate, Notification
+from .models import EmailAccount, EmailTemplate, Notification
 
 BODY_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
     "br",
@@ -115,3 +117,26 @@ class NotificationAdmin(admin.ModelAdmin):
                 )
             )
         return obj.body
+
+
+@admin.register(EmailAccount)
+class EmailAccountAdmin(admin.ModelAdmin):
+    actions = None
+    list_display = ("email",)
+    readonly_fields = ("reset_password_link", "create_password_info")
+
+    def get_fields(self, request, obj=None):
+        if obj:
+            return ["email", "reset_password_link"]
+        return ["email", "create_password_info"]
+
+    @admin.display(description="SMTP heslo")
+    def create_password_info(self, obj):
+        return "Bude vygenerováno nefunkční heslo. Funkční lze vygenerovat po uložení."
+
+    @admin.display(description="SMTP heslo")
+    def reset_password_link(self, obj):
+        return format_html(
+            '<a href="{}">vygenerovat nové heslo</a>',
+            reverse("admin:email_account_smtp_reset", args=(obj.id,)),
+        )
