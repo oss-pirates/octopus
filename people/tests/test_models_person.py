@@ -9,7 +9,9 @@ from django.db.utils import IntegrityError
 from faker import Faker
 from passlib.hash import sha512_crypt
 
-from ..models import SMTP_PASS_BYTES, Person, PersonEvent
+from shared.utils import SMTP_PASS_BYTES
+
+from ..models import Person, PersonEvent
 from .utils import create_member, create_suspended_member_by_payment
 
 pytestmark = pytest.mark.django_db

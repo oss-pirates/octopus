@@ -12,7 +12,6 @@ from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.timezone import now
-from passlib.hash import sha512_crypt
 from taggit.managers import TaggableManager
 from taggit.models import ItemBase, TagBase
 
@@ -20,6 +19,7 @@ from notifications.models import EmailTemplate
 from notifications.process import send_person_event_notifications
 from octopus.utils import Color, bool_icon_alt
 from organization.automation import process_team_membership
+from shared.utils import make_smtp_password
 
 from .managers import PersonQuerySet
 from .utils import ProxyAwareHistoricalRecords, make_name
@@ -31,9 +31,6 @@ NOTE_SUPPORTER_END_UNVERIFIED = (
 NOTE_MEMBERSHIP_BEGIN = "Splněny podmínky členství (přijetí, přihláška a platba)."
 NOTE_MEMBERSHIP_EXPULSED = "Na základě vyloučení člena."
 NOTE_SUSPENSION_PAYMENT_END = "Obnova členství po zaplacení příspěvku."
-
-SMTP_SALT_BYTES = 8
-SMTP_PASS_BYTES = 12
 
 
 class SystemTag(TagBase):
@@ -645,9 +642,8 @@ class Person(models.Model):
         return profile.photo if profile else None
 
     def reset_smtp_password(self):
-        salt = secrets.token_hex(SMTP_SALT_BYTES)
-        password = secrets.token_urlsafe(SMTP_PASS_BYTES)
-        self.smtp_password = sha512_crypt.using(salt=salt).hash(password)
+        password, hash = make_smtp_password()
+        self.smtp_password = hash
         self._change_reason = "reset hesla na SMTP"
         self.save()
         return password
