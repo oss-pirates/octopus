@@ -1,3 +1,4 @@
+from captcha.fields import CaptchaField
 from django import forms
 from django.core.validators import MaxLengthValidator
 from markdownx.fields import MarkdownxWidget
@@ -155,6 +156,47 @@ class ContactsForm(forms.ModelForm):
             self.fields["permanent_address_street"].required = True
             self.fields["permanent_address_city"].required = True
             self.fields["permanent_address_zip"].required = True
+
+
+class RegistrationForm(forms.ModelForm):
+    password = forms.CharField(
+        label="Heslo",
+        widget=forms.PasswordInput,
+        help_text="nejméně 10 znaků, alespoň jedno velké, jedno malé písmeno a jedna číslice",
+    )
+    password_copy = forms.CharField(label="Potvrzení hesla", widget=forms.PasswordInput)
+    region = forms.ModelChoiceField(
+        label="Krajské sdružení",
+        queryset=Team.objects.live().filter(type=Team.Type.KS),
+        empty_label="--- vyberte krajské sdružení ---",
+        required=False,
+    )
+    captcha = CaptchaField(label="Opište písmena z obrázku")
+
+    class Meta:
+        model = Person
+        fields = [
+            "username",
+            "registration_email",
+            "official_first_name",
+            "official_last_name",
+            "phone",
+            "can_be_contacted",
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["registration_email"].required = True
+        self.fields["username"].required = True
+        self.fields[
+            "username"
+        ].help_text = "povoleny jsou písmena, čísla, tečka a podtržítko"
+        self.fields["official_first_name"].label = "Jméno"
+        self.fields["official_last_name"].label = "Příjmení"
+        self.fields[
+            "can_be_contacted"
+        ].label = "Kontaktujte mě s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod."
 
 
 class ProfileForm(forms.ModelForm):

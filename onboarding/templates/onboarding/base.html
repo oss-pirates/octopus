@@ -44,13 +44,17 @@
     textarea {
       line-height: 1.25;
     }
+    .checkbox label {
+      max-width: unset;
+    }
+
   </style>
 
   {% if settings.OCTOPUS_ENV == "prod" and settings.ONBOARDING_MATOMO_ID %}
     {% include "shared/matomo_snippet.html" with matomo_id=settings.ONBOARDING_MATOMO_ID %}
   {% endif %}
 
-  <title>{% block title %}Profil{% endblock %}</title>
+  <title>{% block title %}Nalodění{% endblock %}</title>
 </head>
 
 <body>
@@ -65,9 +69,9 @@
         <div>
           <div class="container container--wide navbar__content" :class="{'navbar__content--initialized': true}">
             <div class="navbar__brand my-4 flex items-center lg:pr-8 lg:my-0">
-              <a href="/"><img src="https://styleguide.pirati.cz/2.7.x/images/logo-round-white.svg" class="w-8"></a>
-              <span class="pl-4 font-bold text-xl lg:border-r lg:border-grey-300 lg:pr-8">
-                <a href="/">Profil</a>
+              <a href="/"><img src="https://styleguide.pirati.cz/2.9.x/images/logo-round-white.svg" class="w-10 pb-1"></a>
+              <span class="pl-4 head-alt-md lg:border-r lg:border-grey-300 lg:pr-8">
+                <a class="head-alt-md" href="/">Nalodění</a>
                 {% if settings.OCTOPUS_ENV == "dev" %}<sup class="text-cyan-100">(DEV)</sup>{% endif %}
               </span>
             </div>
@@ -116,6 +120,16 @@
                         <a href="{% url "onboarding:supporter" %}" class="navbar-menu__link">příznivec</a>
                       </li>
                     {% endif %}
+
+                  {% else %}
+
+                    <li class="navbar-menu__item">
+                      <a href="/" class="navbar-menu__link">co je nalodění</a>
+                    </li>
+                    <li class="navbar-menu__item">
+                      <a href="{% url "onboarding:registration" %}" class="navbar-menu__link">jdu do toho</a>
+                    </li>
+
                   {% endif %}
                 </ul>
               </div>
@@ -160,15 +174,17 @@
     </div>
   {% endif %}
 
-  {% if messages %}
-    <div class="container container--default py-8 lg:pt-10 lg:pb-24">
-  {% elif user.is_authenticated and user.person.is_suspended_by_payment %}
-    <div class="container container--default py-8 lg:pt-10 lg:pb-24">
-  {% else %}
-    <div class="container container--default py-8 lg:py-24">
-  {% endif %}
-    {% block content %}{% endblock %}
-  </div>
+  {% block content_wrapper %}
+    {% if messages %}
+      <div class="container container--default py-8 lg:pt-10 lg:pb-16">
+    {% elif user.is_authenticated and user.person.is_suspended_by_payment %}
+      <div class="container container--default py-8 lg:pt-10 lg:pb-16">
+    {% else %}
+      <div class="container container--default py-8 lg:py-16">
+    {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  {% endblock %}
 
   <footer class="footer bg-grey-700 text-white __js-root">
     <ui-app inline-template>
@@ -202,14 +218,6 @@
                   <div class="btn__body ">Přispěj</div>
                   <div class="btn__icon ">
                     <i class="ico--pig"></i>
-                  </div>
-                </div>
-              </a>
-              <a href="https://nalodeni.pirati.cz" class="btn btn--icon btn--blue-300 btn--hoveractive text-lg btn--fullwidth sm:btn--autowidth">
-                <div class="btn__body-wrap">
-                  <div class="btn__body ">Naloď se</div>
-                  <div class="btn__icon ">
-                    <i class="ico--anchor"></i>
                   </div>
                 </div>
               </a>

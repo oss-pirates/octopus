@@ -1,0 +1,67 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Registrace | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Registrace</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  {% for hidden_field in form.hidden_fields %}
+    {{ hidden_field.errors }}
+    {{ hidden_field }}
+  {% endfor %}
+
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field_half.html" with field=form.registration_email %}
+      {% include "onboarding/_form_field_half.html" with field=form.username %}
+      {% include "onboarding/_form_field_half.html" with field=form.password %}
+      {% include "onboarding/_form_field_half.html" with field=form.password_copy %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">kontaktní údaje</h2>
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field_half.html" with field=form.official_first_name %}
+      {% include "onboarding/_form_field_half.html" with field=form.official_last_name %}
+      {% include "onboarding/_form_field_half.html" with field=form.phone %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">spolupráce s Piráty</h2>
+  <div class="flex flex-col md:flex-row-reverse">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field_half.html" with field=form.region %}
+      {% include "onboarding/_form_field.html" with field=form.can_be_contacted %}
+    </div>
+  </div>
+
+  <div class="flex flex-col md:flex-row-reverse mt-8">
+    <div class="content-block my-4 md:pl-16 md:w-2/5">
+    </div>
+    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+      {% include "onboarding/_form_field_half.html" with field=form.captcha %}
+    </div>
+  </div>
+
+  <div class="content-block mt-8">
+    <p>Odesláním registračního formuláře souhlasíte se <a href="https://www.pirati.cz/ochrana-osobnich-udaju/" target="_blank">zpracováním osobních údajů</a>.</p>
+  </div>
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+    <div class="btn__body">registrovat se</div>
+  </button>
+
+</form>
+
+{% endblock %}

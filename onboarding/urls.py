@@ -9,6 +9,12 @@ app_name = "onboarding"
 
 urlpatterns = [
     path("", views.HomeView.as_view(), name="home"),
+    path("jdu-do-toho/", views.RegistrationView.as_view(), name="registration"),
+    path(
+        "jdu-do-toho/<str:token>/",
+        views.RegistrationNextView.as_view(),
+        name="registration_next",
+    ),
     path("osobni-udaje/", views.PersonalDetailsView.as_view(), name="personal_details"),
     path("kontakty/", views.ContactsView.as_view(), name="contacts"),
     path(

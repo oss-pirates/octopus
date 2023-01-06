@@ -43,6 +43,7 @@ from .forms import (
     PersonalDetailsForm,
     ProfileDeleteForm,
     ProfileForm,
+    RegistrationForm,
     SupporterForm,
 )
 
@@ -76,6 +77,20 @@ class HomeView(TemplateView):
                 messages.warning(request, msg)
                 logout(request)
         return super().dispatch(request, *args, **kwargs)
+
+
+class RegistrationView(CreateView):
+    template_name = "onboarding/registration.html"
+    model = Person
+    form_class = RegistrationForm
+    success_url = reverse_lazy("onboarding:registration_next")
+
+
+class RegistrationNextView(UpdateView):
+    template_name = "onboarding/registration_next.html"
+    model = Person
+    form_class = RegistrationForm
+    success_url = reverse_lazy("onboarding:home")
 
 
 class ApplicationsView(
@@ -389,10 +404,10 @@ class EmailChangeRequestConfirmView(View):
 
         if success:
             if change.target == EmailChangeRequest.Target.CONTACT_EMAIL:
-                msg = "Kontaktní emailová adresa byla potvrzena a změněna."
+                msg = "Kontaktní emailová adresa byla potvrzena."
                 messages.success(request, msg)
             elif change.target == EmailChangeRequest.Target.REGISTRATION_EMAIL:
-                msg = "Registrační emailová adresa byla potvrzena a změněna."
+                msg = "Registrační emailová adresa byla potvrzena."
                 messages.success(request, msg)
         else:
             messages.warning(request, "Neplatný požadavek.")
