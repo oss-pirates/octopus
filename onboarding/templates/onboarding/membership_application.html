@@ -17,7 +17,7 @@
   <h2 class="head-alt-sm mt-10 mb-4">osobní údaje a informace</h2>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
-      <p>Tyto údaje lze v zájmu transparence politické strany zveřejnit.</p>
+      <p>Celá jména členů v zájmu transparence politické strany zveřejňujeme.</p>
       {% if user.person.is_verified %}
         <p>Pro změnu údajů totožnosti <a href="{% url "onboarding:applications" %}">požádejte o nové ověření totožnosti</a>.</p>
       {% endif %}
@@ -35,11 +35,7 @@
   <h2 class="head-alt-sm mt-10 mb-4">adresa trvalého bydliště</h2>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
-      <p>
-        Tyto údaje lze v zájmu transparence politické strany zveřejnit. Obvykle
-        jsou ale přístupné jen oprávněným osobám a zveřejňuje se pouze obec u
-        kandidátů do veřejných funkcí.
-      </p>
+      <p>Tyto údaje jsou obvykle přístupné jen oprávněným osobám.</p>
     </div>
     <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
       {% include "onboarding/_form_field.html" with field=form.permanent_address_name %}
@@ -52,7 +48,7 @@
   <h2 class="head-alt-sm mt-10 mb-4">kontaktní adresa</h2>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
-      <p>Tyto údaje lze v zájmu transparence politické strany zveřejnit.</p>
+      <p>Tyto údaje jsou obvykle přístupné jen oprávněným osobám.</p>
     </div>
     <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
       {% include "onboarding/_form_field.html" with field=form.contact_address_is_same %}
@@ -77,18 +73,42 @@
   <h2 class="head-alt-sm mt-10 mb-4">důvěrné informace</h2>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
-      <p>Tyto údaje jsou přístupné jen pověřeným osobám a zveřejňují se jen v nutných případech.</p>
+      <p>Tyto údaje jsou přístupné jen oprávněným osobám.</p>
     </div>
     <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
       {% include "onboarding/_form_field.html" with field=form.applying_first_time %}
       {% include "onboarding/_form_field.html" with field=form.past_political_membership %}
+      {% include "onboarding/_form_field_toggable.html" with field=form.past_political_membership_details %}
       {% include "onboarding/_form_field.html" with field=form.criminal_record %}
     </div>
   </div>
 
-  <p class="para mt-4">
-    Po vytvoření žádosti si budete moci stáhnout přihlášku k vytištění. Podepsanou ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
-  </p>
+  <h2 class="head-alt-sm mt-10 mb-4">prohlášení a souhlasy</h2>
+  <div class="content-block my-4">
+    <p>
+      Prohlašuji že:
+      <ul>
+        <li>jsem starší 18 let,</li>
+        <li>jsem plně způsobilý k právním úkonům,</li>
+        <li>nejsem členem jiné politické strany nebo politického hnutí (působící v ČR),</li>
+        <li>souhlasím s programovými cíli České pirátské strany.</li>
+      </ul>
+
+      Zavazuji se:
+      <ul>
+        <li>podporovat politické cíle strany, zejména základní programové cíle uvedené v <a href="https://wiki.pirati.cz/rules/st">čl. 2 stanov</a>,</li>
+        <li>dodržovat ustanovení <a href="https://wiki.pirati.cz/rules/start">jednacích řádů a dalších vnitřních předpisů</a>, zejména strpět omezení svých práv, které uloží rozhodčí komise za porušení povinností člena.</li>
+      </ul>
+
+      Pokud se stanu členem:
+    </p>
+  </div>
+  <div class="flex flex-col">
+    <div class="grid grid-cols-1 gap-1 row-gap-1 mb-2">
+      {% include "onboarding/_form_field.html" with field=form.sms_notifications %}
+      {% include "onboarding/_form_field.html" with field=form.sms_informations %}
+    </div>
+  </div>
 
   <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-8 mb-4">
     <div class="btn__body">podepsat a podat přihlášku</div>

@@ -136,7 +136,9 @@ class Person(models.Model):
     has_nda = models.BooleanField("má podepsanou NDA", default=False)
     can_be_contacted = models.BooleanField("možno kontaktovat", default=True)
     sms_notifications = models.BooleanField("SMS upozornění na hlasování", default=True)
-    sms_informations = models.BooleanField("dostávat informační SMS", default=False)
+    sms_informations = models.BooleanField(
+        "dostávat mimořádné informační SMS", default=False
+    )
 
     # osobní údaje
 
@@ -271,7 +273,7 @@ class Person(models.Model):
         "Ucházíte se o členství u Pirátů poprvé?", max_length=255, null=True, blank=True
     )
     past_political_membership = models.CharField(
-        "Byl/a jste v minulosti členem jiné politické strany? Pokud ano, kdy a jaké?",
+        "Jste nebo byl/a jste v minulosti členem jiné politické strany či hnutí? Pokud ano, kdy a jaké?",
         max_length=255,
         null=True,
         blank=True,

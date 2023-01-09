@@ -64,7 +64,7 @@ class PersonalDetailsForm(forms.ModelForm):
         is_supporter_like=False,
         is_candidate=False,
         has_membership_application=False,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(*args, **kwargs)
         if (
@@ -138,7 +138,7 @@ class ContactsForm(forms.ModelForm):
         is_member_like=False,
         is_candidate=False,
         has_membership_application=False,
-        **kwargs
+        **kwargs,
     ):
         super().__init__(*args, **kwargs)
 
@@ -212,7 +212,7 @@ class MembershipForm(forms.ModelForm):
         self.fields[
             "sms_notifications"
         ].help_text = "Odesílá se s prodlevou až v průběhu hlasování. A pouze těm voličům, kteří zatím nehlasovali."
-        self.fields["sms_informations"].label = "Chci dostávat informační SMS"
+        self.fields["sms_informations"].label = "Chci dostávat mimořádné informační SMS"
 
 
 class SupporterForm(forms.ModelForm):
@@ -228,10 +228,15 @@ class SupporterForm(forms.ModelForm):
         self.fields[
             "sms_notifications"
         ].help_text = "Odesílá se s prodlevou až v průběhu hlasování. A pouze těm voličům, kteří zatím nehlasovali."
-        self.fields["sms_informations"].label = "Chci dostávat informační SMS"
+        self.fields["sms_informations"].label = "Chci dostávat mimořádné informační SMS"
 
 
 class MembershipApplicationForm(forms.ModelForm):
+    past_political_membership_details = forms.CharField(
+        label="doplňující informace k členství v jiných stranách a hnutích",
+        required=False,
+    )
+
     class Meta:
         model = Person
         fields = [
@@ -255,7 +260,20 @@ class MembershipApplicationForm(forms.ModelForm):
             "applying_first_time",
             "past_political_membership",
             "criminal_record",
+            "sms_notifications",
+            "sms_informations",
         ]
+        widgets = {
+            "applying_first_time": InlineRadioSelect(
+                choices=[("ano", "ano"), ("ne", "ne")]
+            ),
+            "past_political_membership": InlineRadioSelect(
+                choices=[("ano", "ano"), ("ne", "ne")]
+            ),
+            "criminal_record": InlineRadioSelect(
+                choices=[("ano", "ano"), ("ne", "ne")]
+            ),
+        }
 
     def __init__(self, *args, is_verified=False, **kwargs):
         super().__init__(*args, **kwargs)
@@ -264,18 +282,35 @@ class MembershipApplicationForm(forms.ModelForm):
         self.fields["birth_date"].required = True
         self.fields["citizenship"].required = True
         self.fields["phone"].required = True
+        self.fields[
+            "permanent_address_name"
+        ].help_text = "Nezadávejte své jméno, ale jméno instituce, radnice, apod., pokud tam máte trvalý pobyt."
         self.fields["permanent_address_street"].required = True
         self.fields["permanent_address_city"].required = True
         self.fields["permanent_address_zip"].required = True
         self.fields["applying_first_time"].required = True
         self.fields["past_political_membership"].required = True
         self.fields["criminal_record"].required = True
+        self.fields[
+            "criminal_record"
+        ].label = "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti Vám v současnosti vedeno trestní stíhání?"
+        self.fields[
+            "sms_notifications"
+        ].label = "Chci dostávat SMS upozornění na hlasování"
+        self.fields["sms_informations"].label = "Chci dostávat mimořádné informační SMS"
 
         if is_verified:
             self.fields["official_first_name"].disabled = True
             self.fields["official_last_name"].disabled = True
             if self.initial["birth_date"]:
                 self.fields["birth_date"].disabled = True
+
+    def clean_past_political_membership(self):
+        value = self.cleaned_data["past_political_membership"]
+        if value == "ano":
+            details = self.data.get("past_political_membership_details", "")
+            return f"{value} - {details}"
+        return value
 
 
 class CreateZulipUserForm(forms.Form):

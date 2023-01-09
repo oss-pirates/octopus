@@ -177,6 +177,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         (
             "důvěrné údaje z přihlášky",
             {
+                "description": "pro přihlášky starší 18.9.2021 jsou tyto údaje v archivu papírových přihlášek a jejich scanů",
                 "fields": (
                     "applying_first_time",
                     "past_political_membership",

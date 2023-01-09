@@ -215,9 +215,8 @@ $(function () {
         {% if membership_application.status == membership_application.Status.NEW %}
           {% if membership_application.is_printable %}
             <p>
-              <a href="{% url "onboarding:membership_application_pdf" %}">Stáhněte si přihlášku pro tisk</a> a podepsanou* ji odevzdejte předsednictvu oblastního sdružení, které bude rozhodovat o přijetí.
+              Kopii členské přihlášky si můžete <a href="{% url "onboarding:membership_application_pdf" %}">stáhnout zde</a>.
             </p>
-            <p><em>* V současné době nemáme technické prostředky k ověřování různých elektronických podpisů. Přihlášku je třeba vytisknout a podepsat ručně.</em></p>
           {% endif %}
           <form class="my-6 flex justify-end" method="post">
             {% csrf_token %}
@@ -231,7 +230,7 @@ $(function () {
           {% include "onboarding/_payment_instructions.html" with payment_instructions=user.person.payment_instructions %}
           {% if membership_application.is_printable %}
             <p>
-              Pokud potřebujete kopii přihlášky pro tisk, <a href="{% url "onboarding:membership_application_pdf" %}">stáhněte si ji</a>.
+              Kopii členské přihlášky si můžete <a href="{% url "onboarding:membership_application_pdf" %}">stáhnout zde</a>.
             </p>
           {% endif %}
         {% endif %}

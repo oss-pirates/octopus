@@ -55,4 +55,30 @@ $(document).ready(function() {
     hideContactAddressFields();
   }
 
+  // past political membership details
+
+  function showPoliticalMembershipDetails() {
+    $("#id_past_political_membership_details").parents(".form-field").removeClass("hidden");
+    $("#id_past_political_membership_details").attr("required", true);
+  }
+
+  function hidePoliticalMembershipDetails() {
+    $("#id_past_political_membership_details").parents(".form-field").addClass("hidden");
+    $("#id_past_political_membership_details").attr("required", false);
+  }
+
+  $("input[name=past_political_membership]").change(function(event) {
+    if ($(this).val() == "ano") {
+      showPoliticalMembershipDetails();
+    }
+    else {
+      hidePoliticalMembershipDetails();
+    }
+  });
+
+  // hide on load
+  if ($("input[name=past_political_membership]:checked").val() != "ano") {
+    hidePoliticalMembershipDetails();
+  }
+
 });
