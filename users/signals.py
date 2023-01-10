@@ -6,7 +6,6 @@ from pirates.signals import post_login
 from sync.forumdb import ForumDB
 from sync.keycloakapi import KeycloakAPI
 from sync.keycloakdb import KeycloakDB
-from sync.ldapdb import LdapDB
 from sync.process import import_person
 
 from .utils import reset_user_auth_groups
@@ -22,8 +21,7 @@ def import_new_person(sender, user, **kwargs):
         keydb = KeycloakDB()
         keyapi = KeycloakAPI()
         forum = ForumDB()
-        ldapdb = LdapDB()
-        person = import_person(keydb, keyapi, forum, ldapdb, user.sso_id)
+        person = import_person(keydb, keyapi, forum, user.sso_id)
         if person:
             user.person = person
             user.save()

@@ -5,7 +5,6 @@ from django.core.management.base import BaseCommand
 from ...forumdb import ForumDB
 from ...keycloakapi import KeycloakAPI
 from ...keycloakdb import KeycloakDB
-from ...ldapdb import LdapDB
 from ...process import import_person, is_email_banned, is_valid_username
 from ...utils import Timer
 
@@ -25,7 +24,6 @@ class Command(BaseCommand):
         keydb = KeycloakDB()
         keyapi = KeycloakAPI()
         forum = ForumDB()
-        ldapdb = LdapDB()
 
         self.stdout.write("Sync nových uživatelů z Keycloaku do Chobotnice a Fóra...")
 
@@ -38,7 +36,6 @@ class Command(BaseCommand):
         username_taken = 0
         banned_email = 0
         missing_forum_id = 0
-        missing_password = 0
 
         for user in key_users:
 
@@ -61,14 +58,9 @@ class Command(BaseCommand):
                     username_taken += 1
                     continue
 
-            ldap_user = ldapdb.find_user_by_username(user.username)
+            key_user = keyapi.select_user_by_username(user.username)
 
-            password = ldapdb.get_password(ldap_user)
-            if password is None:
-                missing_password += 1
-                continue
-
-            forum_id = ldapdb.get_forum_id(ldap_user)
+            forum_id = key_user.attributes["forum_id"]
             if forum_id is not None:
                 logger.error(
                     "Missing Forum ID '%s' in Keycloak for user '%s'", forum_id, user.id
@@ -77,7 +69,7 @@ class Command(BaseCommand):
 
             try:
                 if not options["dry"]:
-                    person = import_person(keydb, keyapi, forum, ldapdb, user.id)
+                    person = import_person(keydb, keyapi, forum, user.id)
                     if person:
                         self.stdout.write(f" + imported: {person}")
                         new_users += 1
@@ -94,7 +86,6 @@ class Command(BaseCommand):
         self.stdout.write(f" + new users:         {new_users:4d}")
         self.stdout.write(f" - missing forum id:  {missing_forum_id:4d}")
         self.stdout.write(f" - invalid username:  {invalid_username:4d}")
-        self.stdout.write(f" - missing password:  {missing_password:4d}")
         self.stdout.write(f" - username taken:    {username_taken:4d}")
         self.stdout.write(f" - banned email:      {banned_email:4d}")
         self.stdout.write(f" - failed imports:    {failed:4d}")

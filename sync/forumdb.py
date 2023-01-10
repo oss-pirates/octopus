@@ -1,3 +1,5 @@
+import secrets
+
 from django.conf import settings
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.sql import delete, insert, select, update
@@ -22,7 +24,8 @@ def get_default_user_data():
         "user_regdate": 0,
         "username": None,
         "username_clean": None,
-        "user_password": None,
+        # unusable random string as password to confuse hackers
+        "user_password": secrets.token_urlsafe(32),
         "user_passchg": 0,
         "user_email": None,
         "user_birthday": "",
@@ -319,14 +322,13 @@ class ForumDB(ExecuteMixin):
         self.update_user(user_id, user_password=password)
 
     @skip_on_dry_run
-    def insert_user(self, username, email, password, reg_date):
+    def insert_user(self, username, email, reg_date):
         data = get_default_user_data()
         data.update(
             {
                 "username": username,
                 "username_clean": username.lower(),
                 "user_email": email,
-                "user_password": password,
                 "user_regdate": reg_date,
             }
         )
@@ -352,8 +354,8 @@ class ForumDB(ExecuteMixin):
             self.insert_user_group(user_id, group_id)
 
     @skip_on_dry_run
-    def create_user(self, username, email, password, reg_date, keycloak_id):
-        self.insert_user(username, email, password, reg_date)
+    def create_user(self, username, email, reg_date, keycloak_id):
+        self.insert_user(username, email, reg_date)
         user = self.select_user_by_username(username)
         self.insert_default_profile(user.user_id)
         self.insert_default_groups(user.user_id)

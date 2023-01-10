@@ -6,7 +6,6 @@ from people.models import Person
 from .forumdb import ForumDB
 from .keycloakapi import KeycloakAPI
 from .keycloakdb import KeycloakDB
-from .ldapdb import LdapDB
 from .process import import_person
 
 
@@ -18,9 +17,8 @@ class ImportPersonView(View):
         keydb = KeycloakDB()
         keyapi = KeycloakAPI()
         forum = ForumDB()
-        ldapdb = LdapDB()
 
-        person = import_person(keydb, keyapi, forum, ldapdb, keycloak_id)
+        person = import_person(keydb, keyapi, forum, keycloak_id)
         if person:
             person.system_tags.add("webhook import")
             return HttpResponse("imported")

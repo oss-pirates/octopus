@@ -117,12 +117,6 @@ def sync_names_to_keycloak(keyapi, keydb, *, dry_run=False, printer=print):
         )
 
 
-def make_compatible_password(password):
-    if password and password.startswith("$2b"):
-        return "$2y" + password[3:]
-    return password
-
-
 def make_compatible_username(username):
     if re.match(r"^[a-zA-Z0-9._-]+$", username):
         return username
@@ -135,41 +129,8 @@ def is_valid_username(username):
     return username == make_compatible_username(username)
 
 
-def preprocess_ldap_users(ldapdb, ldap_users):
-    for user in ldap_users:
-        password = ldapdb.get_password(user)
-        if password is None:
-            continue
-
-        forum_id = ldapdb.get_forum_id(user)
-        password = make_compatible_password(password)
-        yield (forum_id, password)
-
-
 def print_password(password):
     return password[:10] + "..." + password[-5:]
-
-
-def sync_passwords_from_ldap_to_forum(ldapdb, forum, *, dry_run=False, printer=print):
-    forum_data = set(forum.select_passwords())
-    ldap_users = ldapdb.find_users_with_forum_id()
-    ldap_data = set(preprocess_ldap_users(ldapdb, ldap_users))
-    diff = forum_data - ldap_data
-
-    ldap_dict = dict(ldap_data)
-
-    for forum_id, password in diff:
-        new_password = ldap_dict.get(forum_id)
-
-        if not new_password:
-            continue
-
-        if not dry_run:
-            forum.update_password(forum_id, new_password)
-
-        printer(
-            f" + {forum_id:5d}: {print_password(password)} -> {print_password(new_password)}"
-        )
 
 
 def get_registration_info(forum_user, key_user):
@@ -183,7 +144,7 @@ def get_registration_info(forum_user, key_user):
     return (reg_date, note)
 
 
-def import_person(keydb, keyapi, forum, ldapdb, keycloak_id):
+def import_person(keydb, keyapi, forum, keycloak_id):
     """
     Vrací instanci Person, nebo None pokud import selže.
     """
@@ -215,16 +176,11 @@ def import_person(keydb, keyapi, forum, ldapdb, keycloak_id):
                 username,
             )
         else:
-            ldap_user = ldapdb.find_user_by_username(username)
-            password = make_compatible_password(ldapdb.get_password(ldap_user))
             reg_date = math.floor(key_user.created_timestamp / 1000)
             forum_user = forum.create_user(
-                username, key_user.email, password, reg_date, keycloak_id
+                username, key_user.email, reg_date, keycloak_id
             )
-            # HACK: protože je zabugovanej sync Keycloak -> LDAP tak to tady
-            # hodíme do LDAP a budem doufat, že se to syncne do Keycloaku
-            # keyapi.update_forum_id(keycloak_id, forum_user.user_id)
-            ldapdb.modify_user_forum_id(ldap_user, forum_user.user_id)
+            keyapi.update_forum_id(keycloak_id, forum_user.user_id)
 
     # vytvoření Person
 
