@@ -44,7 +44,7 @@ from people.views import (
 )
 
 from .models import News
-from .views import HelpView, LDAPGroupsView, UserAuthGroupChangeView
+from .views import HelpView, UserAuthGroupChangeView
 
 
 def apps_sort(priority_list, app):
@@ -114,7 +114,6 @@ class OctopusAdminSite(AdminSite):
                 "user_group_change",
             ),
             self.make_url("help/", HelpView, "help"),
-            self.make_url("ldap_groups/", LDAPGroupsView, "ldap_groups"),
             self.make_url(
                 "verification_process/<int:id>/",
                 VerificationApplicationProcessView,
