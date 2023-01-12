@@ -10,16 +10,36 @@ class ActiveMembershipFilter(RadioListFilter):
 
     def lookups(self, request, model_admin):
         return (
-            ("1", "Ano"),
-            ("0", "Ne"),
+            ("all", "vše"),
+            (None, "ano"),
+            ("no", "ne"),
         )
 
     def queryset(self, request, queryset):
-        if self.value() == "1":
-            return queryset.active()
-        if self.value() == "0":
+        if self.value() == "all":
+            return queryset
+        if self.value() == "no":
             return queryset.not_active()
-        return queryset
+        return queryset.active()
+
+    def choices(self, changelist):
+        for lookup, title in self.lookup_choices:
+            if lookup is None:
+                yield {
+                    "selected": self.value() is None,
+                    "query_string": changelist.get_query_string(
+                        remove=[self.parameter_name]
+                    ),
+                    "display": "ano",
+                }
+            else:
+                yield {
+                    "selected": self.value() == str(lookup),
+                    "query_string": changelist.get_query_string(
+                        {self.parameter_name: lookup}
+                    ),
+                    "display": title,
+                }
 
 
 class TeamAutocompleteFilter(AutocompleteFilter):
