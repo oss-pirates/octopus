@@ -66,7 +66,7 @@ person_field_permissions = {
     "contact_email":                (_,  _,  W,  _,  _,  _,  _,  _,  _,  _,  _),
     "contact_email_link":           (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "contact_email_visibility":     (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
-    "criminal_record":              (R,  R,  R,  _,  _,  _,  R,  R,  _,  _,  _),
+    "criminal_record":              (R,  _,  R,  _,  _,  _,  R,  R,  _,  _,  _),
     "databox_id":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "databox_id_visibility":        (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "degree_after_name":            (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
