@@ -363,13 +363,23 @@ def refresh_user_chosen_group(forum, forum_user, default_group):
     Nastaví výchozí skupinu uživatele a související hodnost a barvu dle priority
     skupin ve fóru.
     """
-    forum_group_ids = forum.select_user_groups(forum_user.user_id)
-    groups = Group.objects.filter(
-        forum_id__in=forum_group_ids, sync_to_forum=True
-    ).exclude(membership__team_membership__role=TeamMembership.Role.GUEST_MEMBER)
-    managed_ids = [g.forum_id for g in groups] + [default_group.group_id]
+    forum_group_ids = set(forum.select_user_groups(forum_user.user_id))
+    guest_group_ids = set(
+        TeamMembership.objects.active()
+        .filter(
+            person__forum_id=forum_user.user_id, role=TeamMembership.Role.GUEST_MEMBER
+        )
+        .values_list("groupmembership__group__forum_id", flat=True)
+    )
+    group_ids = forum_group_ids - guest_group_ids
+    groups = Group.objects.filter(forum_id__in=group_ids, sync_to_forum=True)
 
-    if forum_user.group_id in managed_ids:
+    if (
+        forum_user.group_id == default_group.group_id
+        or Group.objects.filter(
+            sync_to_forum=True, forum_id=forum_user.group_id
+        ).exists()
+    ):
         if groups:
             groups = sorted(groups, key=lambda g: g.config.forum_priority)
             chosen_group = forum.select_group(groups[0].forum_id)
