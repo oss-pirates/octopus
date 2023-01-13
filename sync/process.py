@@ -9,7 +9,7 @@ from django.db.models.functions import Coalesce
 from unidecode import unidecode
 
 from notifications.models import Notification
-from organization.models import Group, GroupMembership
+from organization.models import Group, GroupMembership, TeamMembership
 from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
@@ -364,7 +364,9 @@ def refresh_user_chosen_group(forum, forum_user, default_group):
     skupin ve fóru.
     """
     forum_group_ids = forum.select_user_groups(forum_user.user_id)
-    groups = Group.objects.filter(forum_id__in=forum_group_ids, sync_to_forum=True)
+    groups = Group.objects.filter(
+        forum_id__in=forum_group_ids, sync_to_forum=True
+    ).exclude(membership__team_membership__role=TeamMembership.Role.GUEST_MEMBER)
     managed_ids = [g.forum_id for g in groups] + [default_group.group_id]
 
     if forum_user.group_id in managed_ids:
