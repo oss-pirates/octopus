@@ -60,7 +60,7 @@ class Command(BaseCommand):
 
             key_user = keyapi.select_user_by_username(user.username)
 
-            forum_id = key_user.attributes["forum_id"]
+            forum_id = key_user.attributes.get("forum_id")
             if forum_id is not None:
                 logger.error(
                     "Missing Forum ID '%s' in Keycloak for user '%s'", forum_id, user.id
