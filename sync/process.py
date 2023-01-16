@@ -587,6 +587,7 @@ def sync_group_members_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
 def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
     groups = keydb.select_groups()
     groups = [(g[0], g[1], int(g[2])) for g in groups]
+    new_groups = False
 
     printer("\n. create new groups...")
     known_ids = [g[2] for g in groups]
@@ -595,7 +596,8 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
     ):
         printer(f"  + {octo_group.rejman_code} | {octo_group}")
         if not dry_run:
-            keyapi.create_group(octo_group.id, octo_group.rejman_code)
+            keyapi.create_group(octo_group.id, octo_group.rejman_code, octo_group.name)
+            new_groups = True
 
     printer("\n. update groups...")
     octo_names = dict(
@@ -606,6 +608,23 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
             printer(f"  + {name} -> {octo_names[octopus_id]}")
             if not dry_run:
                 keyapi.update_group_name(id, octo_names[octopus_id])
+
+    printer("\n. update groups titles...")
+    if new_groups:
+        groups = keydb.select_groups()
+    group_ids = {rejman_code: id for id, rejman_code, title in groups}
+
+    groups_titles = keydb.select_groups_titles()
+    keycloak_titles = {(rejman_code, title) for id, rejman_code, title in groups_titles}
+    octo_titles = set(
+        Group.objects.filter(sync_to_keycloak=True).values_list("rejman_code", "name")
+    )
+    old_titles = dict(keycloak_titles)
+    for rejman_code, title in octo_titles - keycloak_titles:
+        old = old_titles.get(rejman_code, "")
+        printer(f"  + {rejman_code}: {old} -> {title}")
+        if not dry_run:
+            keyapi.update_group_title(group_ids[rejman_code], title)
 
 
 def sync_group_members_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):

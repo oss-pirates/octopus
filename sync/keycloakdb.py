@@ -130,6 +130,26 @@ class KeycloakDB(ExecuteMixin):
         )
         return [tuple(u) for u in self.fetchall(statement)]
 
+    def select_groups_titles(self):
+        statement = (
+            select(
+                self.keycloak_group.c.id,
+                self.keycloak_group.c.name,
+                self.group_attribute.c.value,
+            )
+            .where(
+                self.keycloak_group.c.realm_id.ilike(self.realm_id),
+                self.group_attribute.c.name == "title",
+            )
+            .select_from(
+                self.keycloak_group.outerjoin(
+                    self.group_attribute,
+                    self.keycloak_group.c.id == self.group_attribute.c.group_id,
+                )
+            )
+        )
+        return [tuple(u) for u in self.fetchall(statement)]
+
     def select_group_memberships(self):
         statement = (
             select(

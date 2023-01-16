@@ -72,10 +72,16 @@ class KeycloakAPI:
     def update_name(self, user_id, first_name, last_name):
         self.api.update_user(user_id, {"firstName": first_name, "lastName": last_name})
 
+    def select_group_by_id(self, group_id):
+        return SimpleNamespace(**self.api.get_group(group_id))
+
     @skip_on_dry_run
-    def create_group(self, octopus_id, name):
+    def create_group(self, octopus_id, name, title):
         self.api.create_group(
-            {"name": name, "attributes": {"octopus_id": [str(octopus_id)]}}
+            {
+                "name": name,
+                "attributes": {"octopus_id": [str(octopus_id)], "title": [title]},
+            }
         )
 
     @skip_on_dry_run
@@ -89,3 +95,11 @@ class KeycloakAPI:
     @skip_on_dry_run
     def remove_group_user(self, group_id, user_id):
         self.api.group_user_remove(user_id, group_id)
+
+    @skip_on_dry_run
+    def update_group_title(self, group_id, title):
+        group = self.select_group_by_id(group_id)
+        group.attributes["title"] = [title]
+        self.api.update_group(
+            group_id, {"name": group.name, "attributes": group.attributes}
+        )
