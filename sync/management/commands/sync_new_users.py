@@ -58,15 +58,6 @@ class Command(BaseCommand):
                     username_taken += 1
                     continue
 
-            key_user = keyapi.select_user_by_username(user.username)
-
-            forum_id = key_user.attributes.get("forum_id")
-            if forum_id is not None:
-                logger.error(
-                    "Missing Forum ID '%s' in Keycloak for user '%s'", forum_id, user.id
-                )
-                continue
-
             try:
                 if not options["dry"]:
                     person = import_person(keydb, keyapi, forum, user.id)
