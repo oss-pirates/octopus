@@ -288,7 +288,7 @@ def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
             else:
                 printer(f"   - not avai.: {username}")
         else:
-            printer(f"   . skipping not available usernames")
+            printer("   . skipping not available usernames")
             continue
 
         char = "@" if "@" in person.username else " "
@@ -584,60 +584,60 @@ def sync_group_members_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
             nextcloud.delete_group_user(gid, uid)
 
 
-def sync_groups_to_ldap(ldap, *, dry_run=False, printer=print):
-    groups = ldap.find_groups()
-    groups = [g for g in groups if ldap.get_cn(g) is not None]
+def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
+    groups = keydb.select_groups()
+    groups = [(g[0], g[1], int(g[2])) for g in groups]
 
     printer("\n. create new groups...")
-    known_codes = [ldap.get_cn(g) for g in groups]
+    known_ids = [g[2] for g in groups]
     for octo_group in Group.objects.filter(sync_to_keycloak=True).exclude(
-        rejman_code__in=known_codes
+        id__in=known_ids
     ):
         printer(f"  + {octo_group.rejman_code} | {octo_group}")
         if not dry_run:
-            ldap.add_group(octo_group.rejman_code, octo_group.name, octo_group.forum_id)
+            keyapi.create_group(octo_group.id, octo_group.rejman_code)
 
     printer("\n. update groups...")
     octo_names = dict(
-        Group.objects.filter(sync_to_keycloak=True).values_list("rejman_code", "name")
+        Group.objects.filter(sync_to_keycloak=True).values_list("id", "rejman_code")
     )
-    for group in groups:
-        code = ldap.get_cn(group)
-        name = ldap.get_description(group)
-        if code in octo_names and name != octo_names[code]:
-            printer(f"  + {name} -> {octo_names[code]}")
+    for id, name, octopus_id in groups:
+        if name != octo_names[octopus_id]:
+            printer(f"  + {name} -> {octo_names[octopus_id]}")
             if not dry_run:
-                ldap.modify_group_description(group, octo_names[code])
+                keyapi.update_group_name(id, octo_names[octopus_id])
 
 
-def sync_group_members_to_ldap(ldap, *, dry_run=False, printer=print):
-    groups = ldap.find_groups()
+def sync_group_members_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
+    groups = keydb.select_groups()
+    groups = [(g[0], g[1], int(g[2])) for g in groups]
 
-    managed_ids = Group.objects.filter(sync_to_keycloak=True).values_list(
-        "rejman_code", flat=True
-    )
-    groups = [g for g in groups if ldap.get_cn(g) in managed_ids]
+    key_members = keydb.select_group_memberships()
+    key_members = [(int(m[0]), m[1]) for m in key_members]
 
     all_members = GroupMembership.objects.filter(
         group__sync_to_keycloak=True
-    ).values_list("group__rejman_code", "person__username_clean")
+    ).values_list("group__id", "person__keycloak_id")
 
     printer("\n. update members...")
-    for group in groups:
-        code = ldap.get_cn(group)
-        group_members = ldap.get_member_usernames(group)
-        octo_members = {u for c, u in all_members if c == code}
+    for group_id, name, octopus_id in groups:
+
+        group_members = {u for id, u in key_members if id == octopus_id}
+        octo_members = {u for id, u in all_members if id == octopus_id}
 
         if group_members != octo_members:
-            printer(f"  . {code}")
+            printer(f"  . {name}")
 
             missing = octo_members - group_members
             if missing:
-                printer(f"    + {','.join(missing)}")
+                printer(f"    + {', '.join(missing)}")
+                if not dry_run:
+                    for user_id in missing:
+                        keyapi.add_group_user(group_id, user_id)
 
             orphaned = group_members - octo_members
             if orphaned:
-                printer(f"    - {','.join(orphaned)}")
-
-            if not dry_run:
-                ldap.modify_group_members(group, octo_members)
+                printer(f"    - {', '.join(orphaned)}")
+                if not dry_run:
+                    for user_id in orphaned:
+                        keyapi.remove_group_user(group_id, user_id)

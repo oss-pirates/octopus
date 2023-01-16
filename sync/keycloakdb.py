@@ -15,7 +15,16 @@ class KeycloakDB(ExecuteMixin):
             raise RuntimeError("V konfiguraci chybí KEYCLOAK_DB_DSN.")
         self.engine = create_engine(settings.KEYCLOAK_DB_DSN)
         self.metadata = MetaData()
-        self.metadata.reflect(bind=self.engine, only=["user_entity", "user_attribute"])
+        self.metadata.reflect(
+            bind=self.engine,
+            only=[
+                "user_entity",
+                "user_attribute",
+                "keycloak_group",
+                "group_attribute",
+                "user_group_membership",
+            ],
+        )
         self.realm_id = settings.KEYCLOAK_API_REALM.lower()
 
     @property
@@ -25,6 +34,18 @@ class KeycloakDB(ExecuteMixin):
     @property
     def user_attribute(self):
         return self.metadata.tables["user_attribute"]
+
+    @property
+    def keycloak_group(self):
+        return self.metadata.tables["keycloak_group"]
+
+    @property
+    def group_attribute(self):
+        return self.metadata.tables["group_attribute"]
+
+    @property
+    def user_group_membership(self):
+        return self.metadata.tables["user_group_membership"]
 
     def select_user_by_username(self, username):
         statement = (
@@ -87,4 +108,43 @@ class KeycloakDB(ExecuteMixin):
             self.user_entity.c.first_name,
             self.user_entity.c.last_name,
         ).where(self.user_entity.c.realm_id.ilike(self.realm_id))
+        return [tuple(u) for u in self.fetchall(statement)]
+
+    def select_groups(self):
+        statement = (
+            select(
+                self.keycloak_group.c.id,
+                self.keycloak_group.c.name,
+                self.group_attribute.c.value,
+            )
+            .where(
+                self.keycloak_group.c.realm_id.ilike(self.realm_id),
+                self.group_attribute.c.name == "octopus_id",
+            )
+            .select_from(
+                self.keycloak_group.outerjoin(
+                    self.group_attribute,
+                    self.keycloak_group.c.id == self.group_attribute.c.group_id,
+                )
+            )
+        )
+        return [tuple(u) for u in self.fetchall(statement)]
+
+    def select_group_memberships(self):
+        statement = (
+            select(
+                self.group_attribute.c.value,
+                self.user_group_membership.c.user_id,
+            )
+            .where(
+                self.group_attribute.c.name == "octopus_id",
+            )
+            .select_from(
+                self.user_group_membership.outerjoin(
+                    self.group_attribute,
+                    self.user_group_membership.c.group_id
+                    == self.group_attribute.c.group_id,
+                )
+            )
+        )
         return [tuple(u) for u in self.fetchall(statement)]

@@ -5,16 +5,17 @@ from django.core.management.base import BaseCommand
 from organization.models import Group
 
 from ...forumdb import ForumDB
-from ...ldapdb import LdapDB
+from ...keycloakapi import KeycloakAPI
+from ...keycloakdb import KeycloakDB
 from ...nextclouddb import NextcloudDB
 from ...process import (
     clean_new_memebrs_group,
     sync_group_members_from_forum,
-    sync_group_members_to_ldap,
+    sync_group_members_to_keycloak,
     sync_group_members_to_nextcloud,
     sync_group_to_forum,
     sync_groups_from_forum,
-    sync_groups_to_ldap,
+    sync_groups_to_keycloak,
     sync_groups_to_nextcloud,
 )
 from ...utils import Timer
@@ -78,14 +79,21 @@ class Command(BaseCommand):
             tim.print_elapsed()
 
         try:
-            ldap = LdapDB()
+            keydb = KeycloakDB()
+            keyapi = KeycloakAPI()
         except:
-            logging.error("Failed to connect LDAP.", exc_info=True)
-            self.stderr.write("Failed to connect LDAP. Skipping sync with LDAP.")
+            logging.error("Failed to connect Keycloak.", exc_info=True)
+            self.stderr.write(
+                "Failed to connect Keycloak. Skipping sync with Keycloak."
+            )
         else:
-            self.stdout.write("\nSync skupin do LDAP...")
-            sync_groups_to_ldap(ldap, dry_run=dry_run, printer=self.stdout.write)
-            sync_group_members_to_ldap(ldap, dry_run=dry_run, printer=self.stdout.write)
+            self.stdout.write("\nSync skupin do Keycloak...")
+            sync_groups_to_keycloak(
+                keydb, keyapi, dry_run=dry_run, printer=self.stdout.write
+            )
+            sync_group_members_to_keycloak(
+                keydb, keyapi, dry_run=dry_run, printer=self.stdout.write
+            )
             tim.print_elapsed()
 
         self.stdout.write("\nDone!")

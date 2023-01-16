@@ -71,3 +71,21 @@ class KeycloakAPI:
     @skip_on_dry_run
     def update_name(self, user_id, first_name, last_name):
         self.api.update_user(user_id, {"firstName": first_name, "lastName": last_name})
+
+    @skip_on_dry_run
+    def create_group(self, octopus_id, name):
+        self.api.create_group(
+            {"name": name, "attributes": {"octopus_id": [str(octopus_id)]}}
+        )
+
+    @skip_on_dry_run
+    def update_group_name(self, group_id, name):
+        self.api.update_group(group_id, {"name": name})
+
+    @skip_on_dry_run
+    def add_group_user(self, group_id, user_id):
+        self.api.group_user_add(user_id, group_id)
+
+    @skip_on_dry_run
+    def remove_group_user(self, group_id, user_id):
+        self.api.group_user_remove(user_id, group_id)
