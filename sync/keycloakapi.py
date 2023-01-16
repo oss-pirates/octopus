@@ -61,6 +61,8 @@ class KeycloakAPI:
     @skip_on_dry_run
     def update_forum_id(self, user_id, forum_id):
         user = self.select_user_by_id(user_id)
+        if not hasattr(user, "attributes"):
+            user.attributes = {}
         user.attributes["forum_id"] = [str(forum_id)]
         self.api.update_user(user_id, {"attributes": user.attributes})
 
@@ -99,6 +101,8 @@ class KeycloakAPI:
     @skip_on_dry_run
     def update_group_title(self, group_id, title):
         group = self.select_group_by_id(group_id)
+        if not hasattr(group, "attributes"):
+            group.attributes = {}
         group.attributes["title"] = [title]
         self.api.update_group(
             group_id, {"name": group.name, "attributes": group.attributes}
