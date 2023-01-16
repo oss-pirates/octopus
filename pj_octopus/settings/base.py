@@ -304,10 +304,6 @@ OCTOPUS_APP_MODELS_ORDER = {
     "elections": ["Election", "CandidatesList", "Candidate"],
 }
 
-LDAP_URL = env.str("LDAP_URL", default="")
-LDAP_LOGIN = env.str("LDAP_LOGIN", default="")
-LDAP_PASSWORD = env.str("LDAP_PASSWORD", default="")
-
 OCTOPUS_MATOMO_ID = env.str("OCTOPUS_MATOMO_ID", default="")
 ONBOARDING_MATOMO_ID = env.str("ONBOARDING_MATOMO_ID", default="")
 DIRECTORY_MATOMO_ID = env.str("DIRECTORY_MATOMO_ID", default="")

@@ -32,7 +32,6 @@ pirates<=0.7
 psycopg2-binary
 python-dateutil
 python-keycloak
-python-ldap
 qrplatba
 redis
 sentry-sdk

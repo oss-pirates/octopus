@@ -1,8 +1,6 @@
 FROM python:3.10
 
 RUN apt-get update && apt-get install -y \
-    # requirements to build python-ldap
-    build-essential python3-dev libldap2-dev libsasl2-dev \
     # for Weasyprint
     fonts-roboto \
     && rm -rf /var/lib/apt/lists/*
