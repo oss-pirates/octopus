@@ -38,6 +38,7 @@ from people.views import (
     PersonActionsView,
     PersonApplicationsView,
     PersonExtendedAutocomplete,
+    PersonFullHistoryView,
     PersonWithTeamAutocomplete,
     ProblemTagAutocomplete,
     SystemTagAutocomplete,
@@ -141,6 +142,11 @@ class OctopusAdminSite(AdminSite):
             ),
             self.make_url(
                 "person_actions/<int:pk>/", PersonActionsView, "person_actions"
+            ),
+            self.make_url(
+                "person_full_history/<int:pk>/",
+                PersonFullHistoryView,
+                "person_full_history",
             ),
             self.make_url(
                 "person_applications/<int:pk>/",

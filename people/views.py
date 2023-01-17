@@ -1,3 +1,5 @@
+from itertools import chain
+
 from dal import autocomplete
 from django.contrib import messages
 from django.shortcuts import redirect
@@ -12,6 +14,7 @@ from applications.models import (
 )
 from octopus.utils import running_in_test_env
 from organization.utils import transfer_person
+from shared.utils import change_url
 
 from .forms import GuestMembershipForm, PersonTransferForm
 from .models import Person, PersonEvent, ProblemTag, SystemTag
@@ -245,3 +248,88 @@ class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
             item.forum_id,
             team_name,
         )
+
+
+class PersonFullHistoryView(SingleObjectMixin, TemplateView):
+    template_name = "admin/person_full_history.html"
+    model = Person
+
+    APPLICATION = "žádost"
+    EVENT = "událost"
+    NOTIFICATION = "notifikace"
+    TEAM_MEMBERSHIP = "členství v týmu"
+    SORT_WEIGHT = [APPLICATION, EVENT, TEAM_MEMBERSHIP, NOTIFICATION]
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return super().get(request, *args, **kwargs)
+
+    def person_events(self):
+        for e in self.object.personevent_set.all():
+            yield (e.date, self.EVENT, e.get_event_display(), e.note, change_url(e))
+
+    def applications(self, model, title):
+        last_status = None
+        for app in model.history.filter(person=self.object):
+            if app.status == last_status:
+                continue
+            last_status = app.status
+            yield (
+                app.changed_at.date(),
+                self.APPLICATION,
+                f"{title} - {app.get_status_display()}",
+                app.team.full_name_links(),
+                change_url(app, model._meta),
+            )
+
+    def notifications(self):
+        for n in self.object.notification_set.all():
+            yield (
+                n.created_at.date(),
+                self.NOTIFICATION,
+                n.get_type_display(),
+                n.subject,
+                change_url(n),
+            )
+
+    def team_memberships(self):
+        for tm in self.object.teammembership_set.all():
+            if tm.started_at:
+                yield (
+                    tm.started_at,
+                    self.TEAM_MEMBERSHIP,
+                    f"začátek - {tm.get_role_display()}",
+                    tm.team.change_link(),
+                    change_url(tm),
+                )
+            if tm.ended_at:
+                yield (
+                    tm.ended_at,
+                    self.TEAM_MEMBERSHIP,
+                    f"konec - {tm.get_role_display()}",
+                    tm.team.change_link(),
+                    change_url(tm),
+                )
+
+    def item_sorter(self, obj):
+        return (obj[0], self.SORT_WEIGHT.index(obj[1]))
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+
+        items = sorted(
+            chain(
+                self.applications(VerificationApplication, "ověření totožnosti"),
+                self.applications(SupporterApplication, "stát se příznivcem"),
+                self.applications(MembershipApplication, "stát se členem"),
+                self.person_events(),
+                self.notifications(),
+                self.team_memberships(),
+            ),
+            key=self.item_sorter,
+            reverse=True,
+        )
+
+        context["items"] = items
+        return context

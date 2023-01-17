@@ -8,6 +8,7 @@ from django.contrib import admin
 from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils.text import slugify
 from django_jsonform.models.fields import JSONField
 from simple_history.models import HistoricalRecords
@@ -224,6 +225,15 @@ class Team(TreeNode):
     @admin.display(description="ručně spravovaný", ordering="is_managed_manually")
     def is_managed_manually_alt(self):
         return bool_icon_alt(self.is_managed_manually)
+
+    def full_name_links(self):
+        if self.type == Team.Type.MS:
+            return mark_safe(f"{self.parent_link()} – {self.change_link()}")
+        if self.type == Team.Type.KS:
+            return self.change_link()
+        raise NotImplementedError(
+            "Team.full_name_links works now only for type KS or MS."
+        )
 
 
 class TeamMembership(models.Model):

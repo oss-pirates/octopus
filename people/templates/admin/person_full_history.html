@@ -1,0 +1,51 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block breadcrumbs %}
+  {% include "admin/_person_breadcrumbs.html" with person=person title="Transakční historie" %}
+{% endblock %}
+
+{% block content %}
+
+<h1>osoba: transakční historie</h1>
+<div id="content-main">
+
+  <div class="module filtered" id="changelist">
+    <div class="results">
+      <table id="result_list">
+        <thead>
+          <tr>
+            <th scope="col">
+              <div class="text"><span>datum</dpan></div>
+              <div class="clear"></div>
+            </th>
+            <th scope="col">
+              <div class="text"><span>typ</span></div>
+              <div class="clear"></div>
+            </th>
+            <th scope="col">
+              <div class="text"><span>záznam</span></div>
+              <div class="clear"></div>
+            </th>
+            <th scope="col">
+              <div class="text"><span>podrobnosti</span></div>
+              <div class="clear"></div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for date, type, info, detail, link in items %}
+            <tr>
+              <td>{% if link %}<a href="{{ link }}">{{ date }}</a>{% else %}{{ date }}{% endif %}</td>
+              <td>{{ type }}</td>
+              <td>{{ info|default:"" }}</td>
+              <td>{{ detail|default:"" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
