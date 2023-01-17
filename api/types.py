@@ -1,6 +1,7 @@
 from typing import Iterable, List, Optional, cast
 
 import strawberry
+from django.conf import settings
 from django.db.models import QuerySet
 from strawberry.types.info import Info
 from strawberry_django_plus import gql
@@ -96,6 +97,12 @@ class PersonType(relay.Node):
     def email(self, root: Person, info: Info) -> Optional[str]:
         if ApiToken.PERSON_EMAIL in info.context.request.auth_scopes:
             return root.first_available_email
+        return None
+
+    @gql.django.field(only=["status"])
+    def profile_photo(self, root: Person, info: Info) -> Optional[str]:
+        if root.is_visible_in_directory and root.profile_photo:
+            return f"{settings.DIRECTORY_URL}/media/{root.profile_photo}"
         return None
 
     @classmethod

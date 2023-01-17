@@ -39,5 +39,6 @@ sorl-thumbnail
 strawberry-django-plus
 strawberry-graphql
 unidecode
+uvicorn
 whitenoise
 zulip
