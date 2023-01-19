@@ -1,16 +1,23 @@
 from django.contrib import admin
 from django.shortcuts import redirect
+from rangefilter.filters import DateRangeFilter
 
-from octopus.utils import ReadonlyAltFieldsMixin
+from octopus.utils import PersonExtrasMixin, ReadonlyAltFieldsMixin
+from people.filters import (
+    PersonAutocompleteFilter,
+    PersonDistrictListFilter,
+    PersonRegionListFilter,
+)
 
 from .filters import (
-    AuthorFilter,
+    CommentAuthorFilter,
     CommentDistrictListFilter,
     CommentRegionListFilter,
     ContentTypeFilter,
+    DatedNoteAuthorFilter,
 )
-from .forms import CommentForm
-from .models import Comment
+from .forms import CommentForm, DatedNoteForm
+from .models import Comment, DatedNote
 
 
 @admin.register(Comment)
@@ -27,8 +34,9 @@ class CommentAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin):
     )
 
     list_filter = (
+        ("created_at", DateRangeFilter),
         ContentTypeFilter,
-        AuthorFilter,
+        CommentAuthorFilter,
         CommentRegionListFilter,
         CommentDistrictListFilter,
     )
@@ -77,3 +85,73 @@ class CommentAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin):
         if "_save" in request.POST and "next" in request.GET:
             return redirect(request.GET.get("next"))
         return response
+
+
+@admin.register(DatedNote)
+class DatedNoteAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin, PersonExtrasMixin):
+    form = DatedNoteForm
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "date",
+        "author_info",
+        "person_link",
+        "text_preview",
+    )
+
+    list_filter = (
+        ("date", DateRangeFilter),
+        DatedNoteAuthorFilter,
+        PersonAutocompleteFilter,
+        PersonRegionListFilter,
+        PersonDistrictListFilter,
+    )
+
+    readonly_fields = (
+        "author_info",
+        "person_link",
+        "created_at",
+        "changed_at",
+    )
+
+    list_select_related = ("person", "author")
+
+    readonly_fields_alts = (
+        ("text", "text_html"),
+        ("person", "person_link"),
+    )
+
+    def has_change_permission(self, request, obj=None):
+        return bool(obj and obj.can_change(request.user))
+
+    def has_delete_permission(self, request, obj=None):
+        return self.has_change_permission(request, obj)
+
+    def get_fields(self, request, obj=None):
+        if obj:
+            fields = (
+                "date",
+                "person",
+                "text",
+                "author_info",
+                "created_at",
+                "changed_at",
+            )
+        else:
+            fields = ("date", "person", "text")
+        return self.replace_readonly_alts_in_fields(request, fields, obj)
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj is not None:
+            fields.append("person")
+            if not self.has_change_permission(request, obj):
+                fields.append("text")
+        return fields
+
+    def save_model(self, request, obj, form, change):
+        if not obj.pk:
+            # Only set added_by during the first save.
+            obj.author = request.user
+        super().save_model(request, obj, form, change)

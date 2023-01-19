@@ -11,7 +11,7 @@ from applications.views import (
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
 )
-from comments.views import CommentAuthorAutocomplete
+from comments.views import CommentAuthorAutocomplete, DatedNoteAuthorAutocomplete
 from elections.views import (
     AffiliationAutocomplete,
     CandidateDeclarationPdfView,
@@ -256,6 +256,11 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/comment_author/",
                 CommentAuthorAutocomplete,
                 "comment_author_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/date_note_author/",
+                DatedNoteAuthorAutocomplete,
+                "dated_note_author_autocomplete",
             ),
             self.make_url(
                 "notifications/emailaccount/<int:id>/smtp_reset/",

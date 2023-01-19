@@ -12,6 +12,7 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
+from comments.models import DatedNote
 from octopus.utils import running_in_test_env
 from organization.utils import transfer_person
 from shared.utils import change_url

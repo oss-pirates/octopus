@@ -26,3 +26,25 @@ function checkForwarded(initiator, target, checkText=false) {
     });
   });
 }
+
+
+function mergeTabs(mainName, otherName) {
+  var otherTab = $("#tablink-" + otherName);
+
+  if (!otherTab.length) {
+    return;
+  }
+
+  var mainContent = $("#tabcontent-" + mainName);
+  var otherContent = $("#tabcontent-" + otherName);
+
+  otherContent.children("div").appendTo(mainContent);
+  otherContent.remove();
+  otherTab.remove();
+}
+
+
+$(document).ready(function() {
+  mergeTabs("komentare", "novy-komentar");
+  mergeTabs("datovane-poznamky", "nova-datovana-poznamka");
+});

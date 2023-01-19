@@ -10,7 +10,7 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
-from comments.models import Comment
+from comments.models import Comment, DatedNote
 from elections.models import Candidate, CandidatesList, Election, ElectionParty
 from notifications.models import Notification
 from organization.config import MembershipCondition
@@ -69,6 +69,7 @@ person_field_permissions = {
     "criminal_record":              (R,  _,  R,  _,  _,  _,  R,  R,  _,  _,  _),
     "databox_id":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "databox_id_visibility":        (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
+    "dated_note":                   (R,  R,  W,  R,  R,  W,  W,  W,  _,  _,  _),
     "degree_after_name":            (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "degree_before_name":           (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "display_first_name":           (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
@@ -407,6 +408,7 @@ default_permissions = [
     "view_groupmembershiplog",
     "view_comment",
     "delete_comment",
+    "view_datednote",
 ]
 
 teams_persmissions = [
@@ -447,6 +449,10 @@ profiles_permisions = [
     "delete_profile",
 ]
 
+dated_note_permisions = [
+    "add_datednote",
+]
+
 
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
@@ -463,6 +469,7 @@ MODEL_VIEW_RESTRICTIONS = {
     Candidate:                      (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _),
     CandidatesList:                 (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _),
     Comment:                        (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _),
+    DatedNote:                      (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _),
     Group:                          (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A),
     GroupMembership:                (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A),
     MembershipApplication:          (A,  A,  A,  A,  A,  A,  RA, RA, _,  _,  _),
@@ -671,6 +678,7 @@ AUTH_GROUPS = {
                 + news_permisions
                 + elections_permissions
                 + profiles_permisions
+                + dated_note_permisions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -735,6 +743,7 @@ AUTH_GROUPS = {
             },
             permissions=(
                 default_permissions
+                + dated_note_permisions
                 + [
                     "process_verification",
                 ]
@@ -752,6 +761,7 @@ AUTH_GROUPS = {
                 default_permissions
                 + elections_permissions
                 + profiles_permisions
+                + dated_note_permisions
                 + [
                     "add_paperapplication",
                     "change_membershipapplication",
@@ -782,6 +792,7 @@ AUTH_GROUPS = {
                 default_permissions
                 + elections_permissions
                 + profiles_permisions
+                + dated_note_permisions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -814,6 +825,7 @@ AUTH_GROUPS = {
                 default_permissions
                 + elections_permissions
                 + profiles_permisions
+                + dated_note_permisions
                 + [
                     "process_verification",
                     "process_supporter",

@@ -8,6 +8,8 @@ from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
+from comments.inlines import DatedNoteAddInline, DatedNoteInline
+from comments.models import DatedNote
 from octopus.utils import PersonExtrasMixin, RadioBooleanListFilter
 from sync.forumdb import ForumDB
 from sync.keycloakapi import KeycloakAPI
@@ -213,7 +215,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         ),
     )
 
-    inlines = (PersonEventInline,)
+    inlines = (PersonEventInline, DatedNoteInline, DatedNoteAddInline)
 
     search_fields = ["phone"]
 
@@ -276,9 +278,12 @@ class PeopleAdmin(SimpleHistoryAdmin):
         for obj in formset.deleted_objects:
             obj.delete()
         for instance in instances:
-            if isinstance(instance, PersonEvent):
-                instance.is_auto = False
-                instance.set_by = request.user
+            if instance._state.adding:
+                if isinstance(instance, PersonEvent):
+                    instance.is_auto = False
+                    instance.set_by = request.user
+                if isinstance(instance, DatedNote):
+                    instance.author = request.user
             instance.save()
         formset.save_m2m()
 

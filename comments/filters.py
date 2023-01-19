@@ -21,7 +21,7 @@ class ContentTypeFilter(admin.SimpleListFilter):
         return queryset
 
 
-class AuthorFilter(AutocompleteFilter):
+class CommentAuthorFilter(AutocompleteFilter):
     title = "autor"
     field_name = "author"
     autocomplete_url = "admin:comment_author_autocomplete"
@@ -51,3 +51,10 @@ class CommentDistrictListFilter(DistrictListFilter):
             if self.value() in available:
                 return queryset.filter(team_id=self.value())
         return queryset
+
+
+class DatedNoteAuthorFilter(AutocompleteFilter):
+    title = "autor"
+    field_name = "author"
+    autocomplete_url = "admin:dated_note_author_autocomplete"
+    widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
