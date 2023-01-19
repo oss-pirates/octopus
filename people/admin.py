@@ -197,15 +197,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "zulip_id",
                     "system_tags",
                     "can_use_smtp",
-                ),
-            },
-        ),
-        (
-            "dočasné údaje z importů apod.",
-            {
-                "fields": (
                     "people_db_id",
-                    "knowledge",
                 ),
             },
         ),

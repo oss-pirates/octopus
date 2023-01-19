@@ -256,7 +256,6 @@ class MembershipApplicationForm(forms.ModelForm):
             "contact_address_city",
             "contact_address_zip",
             "contact_address_is_same",
-            "knowledge",
             "applying_first_time",
             "past_political_membership",
             "criminal_record",
@@ -298,6 +297,9 @@ class MembershipApplicationForm(forms.ModelForm):
             "sms_notifications"
         ].label = "Chci dostávat SMS upozornění na hlasování"
         self.fields["sms_informations"].label = "Chci dostávat mimořádné informační SMS"
+
+        self.initial["sms_notifications"] = True
+        self.initial["sms_informations"] = True
 
         if is_verified:
             self.fields["official_first_name"].disabled = True

@@ -29,6 +29,7 @@
       {% include "onboarding/_form_field_half.html" with field=form.degree_after_name %}
       {% include "onboarding/_form_field_half.html" with field=form.birth_date %}
       {% include "onboarding/_form_field_half.html" with field=form.citizenship %}
+      {% include "onboarding/_form_field_half.html" with field=form.phone %}
     </div>
   </div>
 
@@ -56,17 +57,6 @@
       {% include "onboarding/_form_field.html" with field=form.contact_address_street %}
       {% include "onboarding/_form_field_half.html" with field=form.contact_address_zip %}
       {% include "onboarding/_form_field_half.html" with field=form.contact_address_city %}
-    </div>
-  </div>
-
-  <h2 class="head-alt-sm mt-10 mb-4">doplňující informace</h2>
-  <div class="flex flex-col md:flex-row-reverse">
-    <div class="content-block my-4 md:pl-16 md:w-2/5">
-      <p>Tyto údaje slouží pro interní potřeby Pirátů a jejich členů.</p>
-    </div>
-    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
-      {% include "onboarding/_form_field_half.html" with field=form.phone %}
-      {% include "onboarding/_form_field.html" with field=form.knowledge %}
     </div>
   </div>
 
