@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.shortcuts import redirect
+from django.templatetags.static import static
+from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 
 from octopus.utils import PersonExtrasMixin, ReadonlyAltFieldsMixin
@@ -29,6 +31,7 @@ class CommentAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin):
     list_display = (
         "created_at",
         "author_info",
+        "author_search_icon",
         "content_object_change_link",
         "text_preview",
     )
@@ -59,6 +62,8 @@ class CommentAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin):
     readonly_fields_alts = (("text", "text_html"),)
 
     def get_queryset(self, request):
+        # save request for building filtering urls
+        self.request = request
         qs = super().get_queryset(request)
         return qs.select_related("content_type", "author").prefetch_related(
             "content_object"
@@ -86,6 +91,18 @@ class CommentAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin):
             return redirect(request.GET.get("next"))
         return response
 
+    @admin.display(description="")
+    def author_search_icon(self, obj):
+        if obj.author:
+            qs = self.request.GET.copy()
+            qs["author__id__exact"] = obj.author.id
+            return format_html(
+                '<a href="?{}"><img src="{}"></a>',
+                qs.urlencode(),
+                static("admin/img/search.svg"),
+            )
+        return ""
+
 
 @admin.register(DatedNote)
 class DatedNoteAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin, PersonExtrasMixin):
@@ -96,7 +113,9 @@ class DatedNoteAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin, PersonExtrasMixin
     list_display = (
         "date",
         "author_info",
+        "author_search_icon",
         "person_link",
+        "person_search_icon",
         "text_preview",
     )
 
@@ -128,6 +147,11 @@ class DatedNoteAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin, PersonExtrasMixin
     def has_delete_permission(self, request, obj=None):
         return self.has_change_permission(request, obj)
 
+    def get_queryset(self, request):
+        # save request for building filtering urls
+        self.request = request
+        return super().get_queryset(request)
+
     def get_fields(self, request, obj=None):
         if obj:
             fields = (
@@ -155,3 +179,15 @@ class DatedNoteAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin, PersonExtrasMixin
             # Only set added_by during the first save.
             obj.author = request.user
         super().save_model(request, obj, form, change)
+
+    @admin.display(description="")
+    def author_search_icon(self, obj):
+        if obj.author:
+            qs = self.request.GET.copy()
+            qs["author__id__exact"] = obj.author.id
+            return format_html(
+                '<a href="?{}"><img src="{}"></a>',
+                qs.urlencode(),
+                static("admin/img/search.svg"),
+            )
+        return ""
