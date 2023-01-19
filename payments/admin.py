@@ -190,6 +190,7 @@ class TeamPaymentsSummaryResource(resources.ModelResource):
     region_name = resources.Field(
         attribute="region_name", column_name="krajské sdružení"
     )
+    payments_2023 = resources.Field(attribute="payments_2023", column_name="2023")
     payments_2022 = resources.Field(attribute="payments_2022", column_name="2022")
     payments_2021 = resources.Field(attribute="payments_2021", column_name="2021")
     payments_2020 = resources.Field(attribute="payments_2020", column_name="2020")
@@ -200,6 +201,7 @@ class TeamPaymentsSummaryResource(resources.ModelResource):
         model = TeamPaymentsSummaryProxy
         fields = (
             "region_name",
+            "payments_2023",
             "payments_2022",
             "payments_2021",
             "payments_2020",
@@ -208,6 +210,7 @@ class TeamPaymentsSummaryResource(resources.ModelResource):
         )
         export_order = (
             "region_name",
+            "payments_2023",
             "payments_2022",
             "payments_2021",
             "payments_2020",
@@ -222,13 +225,14 @@ def format_currency(amount):
 
 @admin.register(TeamPaymentsSummaryProxy)
 class TeamPaymentsSummaryAdmin(ExportMixin, SimpleHistoryAdmin):
-    change_list_template = "admin/team_payments_summary_change_list.html"
+    import_export_change_list_template = "admin/team_payments_summary_change_list.html"
+    resource_classes = [TeamPaymentsSummaryResource]
     actions = None
     preserve_filters = True
-    resource_class = TeamPaymentsSummaryResource
 
     list_display = (
         "region_name",
+        "payments_2023",
         "payments_2022",
         "payments_2021",
         "payments_2020",
@@ -249,6 +253,7 @@ class TeamPaymentsSummaryAdmin(ExportMixin, SimpleHistoryAdmin):
                 payments_2020=payments_sum(2020),
                 payments_2021=payments_sum(2021),
                 payments_2022=payments_sum(2022),
+                payments_2023=payments_sum(2023),
             )
             .order_by("region_name")
             .only("pk")
@@ -277,3 +282,7 @@ class TeamPaymentsSummaryAdmin(ExportMixin, SimpleHistoryAdmin):
     @admin.display(description="2022")
     def payments_2022(self, obj):
         return format_currency(obj.payments_2022)
+
+    @admin.display(description="2023")
+    def payments_2023(self, obj):
+        return format_currency(obj.payments_2023)

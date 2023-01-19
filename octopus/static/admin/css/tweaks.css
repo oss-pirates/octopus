@@ -221,3 +221,11 @@ fieldset.module {
 .field-declaration_checks, .field-conditions_checks {
     white-space: nowrap;
 }
+
+
+/****************************************************************************/
+/* Payments                                                                 */
+
+th[class^="column-payments"], td[class^="field-payments"] {
+    text-align: right;
+}
