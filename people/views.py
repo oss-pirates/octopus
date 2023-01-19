@@ -1,3 +1,4 @@
+from datetime import date
 from itertools import chain
 
 from dal import autocomplete
@@ -256,10 +257,12 @@ class PersonFullHistoryView(SingleObjectMixin, TemplateView):
     model = Person
 
     APPLICATION = "žádost"
-    EVENT = "událost"
+    EVENT = "událost osoby"
     NOTIFICATION = "notifikace"
     TEAM_MEMBERSHIP = "členství v týmu"
-    SORT_WEIGHT = [APPLICATION, EVENT, TEAM_MEMBERSHIP, NOTIFICATION]
+    NOTE = "datovaná poznámka"
+    YEAR_BREAK = "zalomení roku"
+    SORT_WEIGHT = [APPLICATION, EVENT, TEAM_MEMBERSHIP, NOTIFICATION, NOTE, YEAR_BREAK]
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -312,6 +315,16 @@ class PersonFullHistoryView(SingleObjectMixin, TemplateView):
                     change_url(tm),
                 )
 
+    def dated_notes(self):
+        for n in self.object.datednote_set.all():
+            yield (
+                n.date,
+                self.NOTE,
+                n.author_info(),
+                n.text_html(),
+                change_url(n),
+            )
+
     def item_sorter(self, obj):
         return (obj[0], self.SORT_WEIGHT.index(obj[1]))
 
@@ -319,7 +332,7 @@ class PersonFullHistoryView(SingleObjectMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
 
-        items = sorted(
+        items = list(
             chain(
                 self.applications(VerificationApplication, "ověření totožnosti"),
                 self.applications(SupporterApplication, "stát se příznivcem"),
@@ -327,10 +340,24 @@ class PersonFullHistoryView(SingleObjectMixin, TemplateView):
                 self.person_events(),
                 self.notifications(),
                 self.team_memberships(),
-            ),
-            key=self.item_sorter,
-            reverse=True,
+                self.dated_notes(),
+            )
         )
 
+        years = {item[0].year for item in items} - {date.today().year}
+        items += [
+            (date(year, 12, 31), self.YEAR_BREAK, None, None, None) for year in years
+        ]
+
+        items.sort(key=self.item_sorter, reverse=True)
+
         context["items"] = items
+        context["item_types"] = [
+            self.TEAM_MEMBERSHIP,
+            self.NOTIFICATION,
+            self.NOTE,
+            self.EVENT,
+            self.APPLICATION,
+        ]
+        context["year_break"] = self.YEAR_BREAK
         return context

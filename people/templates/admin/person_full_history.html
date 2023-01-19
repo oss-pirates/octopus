@@ -1,6 +1,11 @@
 {% extends "admin/base_site.html" %}
 {% load static %}
 
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="/static/admin/css/changelists.css">
+{% endblock %}
+
 {% block breadcrumbs %}
   {% include "admin/_person_breadcrumbs.html" with person=person title="Transakční historie" %}
 {% endblock %}
@@ -9,42 +14,73 @@
 
 <h1>osoba: transakční historie</h1>
 <div id="content-main">
-
   <div class="module filtered" id="changelist">
-    <div class="results">
-      <table id="result_list">
-        <thead>
-          <tr>
-            <th scope="col">
-              <div class="text"><span>datum</dpan></div>
-              <div class="clear"></div>
-            </th>
-            <th scope="col">
-              <div class="text"><span>typ</span></div>
-              <div class="clear"></div>
-            </th>
-            <th scope="col">
-              <div class="text"><span>záznam</span></div>
-              <div class="clear"></div>
-            </th>
-            <th scope="col">
-              <div class="text"><span>podrobnosti</span></div>
-              <div class="clear"></div>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for date, type, info, detail, link in items %}
+
+    <div class="changelist-form-container">
+      <div class="results">
+        <table id="result_list" class="full-history">
+          <thead>
             <tr>
-              <td>{% if link %}<a href="{{ link }}">{{ date }}</a>{% else %}{{ date }}{% endif %}</td>
-              <td>{{ type }}</td>
-              <td>{{ info|default:"" }}</td>
-              <td>{{ detail|default:"" }}</td>
+              <th scope="col">
+                <div class="text"><span>datum</dpan></div>
+                <div class="clear"></div>
+              </th>
+              <th scope="col">
+                <div class="text"><span>typ</span></div>
+                <div class="clear"></div>
+              </th>
+              <th scope="col">
+                <div class="text"><span>záznam</span></div>
+                <div class="clear"></div>
+              </th>
+              <th scope="col">
+                <div class="text"><span>podrobnosti</span></div>
+                <div class="clear"></div>
+              </th>
+              <th scope="col">
+                <div class="text"><span>detail</span></div>
+                <div class="clear"></div>
+              </th>
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {% for date, type, info, detail, link in items %}
+              {% if type == year_break %}
+                {% if not forloop.first %}
+                  <tr class="full-history__{{ type|slugify }}__space">
+                    <td colspan="5">&nbsp;</td>
+                  </tr>
+                {% endif %}
+                <tr class="full-history__{{ type|slugify }}">
+                  <td colspan="5">{{ date.year }}</td>
+                </tr>
+              {% else %}
+                <tr class="full-history__{{ type|slugify }}">
+                  <td class="full-history__date">{{ date }}</td>
+                  <td>{{ type }}</td>
+                  <td>{{ info|default:"" }}</td>
+                  <td>{{ detail|default:"" }}</td>
+                  <td>{% if link %}<a href="{{ link }}">detail</a>{% endif %}</td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
+
+    <div id="changelist-filter">
+      <form>
+        <h2>Filtr</h2>
+        <h3>Dle: typ</h3>
+        <ul>
+          {% for type in item_types %}
+            <li><input class="full-history__check-filter" type="checkbox" value="{{ type|slugify }}" checked> {{ type }}</li>
+          {% endfor %}
+        </ul>
+      </form>
+    </div>
+
   </div>
 </div>
 

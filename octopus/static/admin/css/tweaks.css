@@ -231,3 +231,30 @@ fieldset.module {
 th[class^="column-payments"], td[class^="field-payments"] {
     text-align: right;
 }
+
+
+/****************************************************************************/
+/* Full history                                                             */
+
+.full-history td p {
+    padding: 0;
+}
+.full-history td p:first-child {
+    margin-top: 0;
+}
+.full-history td p:last-child {
+    margin-bottom: 0;
+}
+.full-history__zalomeni-roku {
+    background: #E8E8E8 !important;
+    font-weight: bold;
+}
+.full-history__zalomeni-roku__space {
+    background: #FFFFFF !important;
+}
+.full-history__datovana-poznamka {
+    background: #E5F3FF !important;
+}
+.full-history__date {
+    white-space: nowrap;
+}

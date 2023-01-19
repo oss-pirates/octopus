@@ -47,4 +47,13 @@ function mergeTabs(mainName, otherName) {
 $(document).ready(function() {
   mergeTabs("komentare", "novy-komentar");
   mergeTabs("datovane-poznamky", "nova-datovana-poznamka");
+
+  $(".full-history__check-filter").change(function() {
+    if ($(this).is(":checked")) {
+      $("tr.full-history__" + $(this).val()).show();
+    }
+    else {
+      $("tr.full-history__" + $(this).val()).hide();
+    }
+  });
 });
