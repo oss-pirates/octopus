@@ -4,11 +4,14 @@ from functools import cached_property
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.contenttypes.models import ContentType
+from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.lookups import Unaccent
 from django.core.mail import EmailMessage
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Coalesce
+from django.db.models.signals import m2m_changed
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.timezone import now
@@ -64,6 +67,8 @@ class Person(models.Model):
     Model reprezentující (meta)fyzickou osobu.
 
     Koukni na pomocné objects Manager metody v managers.PersonQuerySet
+
+    Změny tagů se logují pomocí signálu m2m_changed, viz `log_tags_changes`.
     """
 
     class Status(models.TextChoices):
@@ -329,7 +334,9 @@ class Person(models.Model):
     system_tags = TaggableManager(
         "systémové tagy", through=PersonSystemTags, blank=True
     )
-    problem_tags = TaggableManager("problémy", through=PersonProblemTags, blank=True)
+    problem_tags = TaggableManager(
+        "administrativní problémy", through=PersonProblemTags, blank=True
+    )
 
     history = ProxyAwareHistoricalRecords(
         inherit=True, table_name="people_historicalperson"
@@ -1286,3 +1293,76 @@ class EmailChangeRequest(models.Model):
         self.save()
 
         return status == 1
+
+
+class PersonTagsLog(models.Model):
+    """
+    Model pro logování změn v tagování osob.
+
+    Loguje se pomocí signálu m2m_changed a handleru `log_tags_changes`.
+    """
+
+    class Event(models.TextChoices):
+        ADD = "add", "přidání"
+        REMOVE = "remove", "odebrání"
+
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+    event = models.CharField(
+        "událost", max_length=10, choices=Event.choices, db_index=True
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="uživatel",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+    )
+    as_role = models.CharField("v roli", max_length=255, null=True, blank=True)
+    person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.CASCADE)
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    tag_ids = ArrayField(models.IntegerField())
+
+    class Meta:
+        verbose_name = "log změny tagů osoby"
+        verbose_name_plural = "logy změn tagů osob"
+        ordering = ("-created_at",)
+
+    def save(self, *args, **kwargs):
+        self.as_role = self.user.get_active_group().name if self.user else None
+        super().save(*args, **kwargs)
+
+    def get_tags(self):
+        tag_cls = self.content_type.model_class()
+        return tag_cls.objects.filter(id__in=self.tag_ids)
+
+    @admin.display(description="uživatel")
+    def user_info(self):
+        return format_html(
+            '{} <span style="color: #{};">({})</span>',
+            self.user,
+            Color.GREY,
+            self.as_role,
+        )
+
+
+def log_tags_changes(sender, instance, action, **kwargs):
+    if action == "post_add":
+        event = PersonTagsLog.Event.ADD
+    elif action == "post_remove":
+        event = PersonTagsLog.Event.REMOVE
+    else:
+        return
+
+    # _history_user attribute comes from django-simple-history
+    user = getattr(instance, "_history_user", None)
+    content_type = ContentType.objects.get_for_model(kwargs["model"])
+    PersonTagsLog.objects.create(
+        event=event,
+        person=instance,
+        user=user,
+        content_type=content_type,
+        tag_ids=list(kwargs["pk_set"]),
+    )
+
+
+m2m_changed.connect(log_tags_changes, sender=Person.problem_tags.through)

@@ -146,7 +146,7 @@ class PersonEventSyncEventsFilter(admin.SimpleListFilter):
 
 
 class ProblemTagListFilter(admin.SimpleListFilter):
-    title = "problém"
+    title = "administrativní problém"
     parameter_name = "problem_tag"
     template = "admin_interface/dropdown_filter.html"
 

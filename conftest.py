@@ -39,6 +39,8 @@ from people.tests.factories import (
     EmailChangeRequestFactory,
     PersonEventFactory,
     PersonFactory,
+    PersonTagsLogFactory,
+    ProblemTagFactory,
 )
 from profiles.tests.factories import ProfileFactory
 from users.tests.factories import UserFactory
@@ -61,6 +63,8 @@ register(NotificationFactory)
 register(PaymentFactory)
 register(PersonEventFactory)
 register(PersonFactory)
+register(PersonTagsLogFactory)
+register(ProblemTagFactory)
 register(ProfileFactory)
 register(SupporterApplicationFactory)
 register(TeamFactory)

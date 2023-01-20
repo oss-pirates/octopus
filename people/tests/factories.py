@@ -1,7 +1,7 @@
 from factory import Faker, SubFactory
 from factory.django import DjangoModelFactory
 
-from ..models import EmailChangeRequest, Person, PersonEvent
+from ..models import EmailChangeRequest, Person, PersonEvent, PersonTagsLog, ProblemTag
 
 
 class PersonFactory(DjangoModelFactory):
@@ -38,3 +38,17 @@ class EmailChangeRequestFactory(DjangoModelFactory):
 
     class Meta:
         model = EmailChangeRequest
+
+
+class PersonTagsLogFactory(DjangoModelFactory):
+    person = SubFactory(PersonFactory)
+
+    class Meta:
+        model = PersonTagsLog
+
+
+class ProblemTagFactory(DjangoModelFactory):
+    name = Faker("city")
+
+    class Meta:
+        model = ProblemTag
