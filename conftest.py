@@ -12,7 +12,7 @@ from applications.tests.factories import (
     SupporterApplicationFactory,
     VerificationApplicationFactory,
 )
-from comments.tests.factories import CommentFactory
+from comments.tests.factories import CommentFactory, DatedNoteFactory
 from elections.tests.factories import (
     CandidateFactory,
     CandidatesListFactory,
@@ -50,6 +50,7 @@ register(CandidateFactory)
 register(CandidatesListFactory)
 register(CandidatesListPartyFactory)
 register(CommentFactory)
+register(DatedNoteFactory)
 register(ElectionFactory)
 register(ElectionPartyFactory)
 register(EmailAccountFactory)
