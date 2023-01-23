@@ -1370,6 +1370,9 @@ class PersonTagsLog(models.Model):
 
 
 def log_tags_changes(sender, instance, action, **kwargs):
+    if not kwargs["pk_set"]:
+        return
+
     if action == "post_add":
         event = PersonTagsLog.Event.ADD
     elif action == "post_remove":
@@ -1389,4 +1392,8 @@ def log_tags_changes(sender, instance, action, **kwargs):
     )
 
 
-m2m_changed.connect(log_tags_changes, sender=Person.problem_tags.through)
+m2m_changed.connect(
+    log_tags_changes,
+    sender=Person.problem_tags.through,
+    dispatch_uid="log_tag_changes_problem_tags",
+)
