@@ -15,6 +15,7 @@ from django.db.models.signals import m2m_changed
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.timezone import now
+from django_jsonform.models.fields import JSONField
 from taggit.managers import TaggableManager
 from taggit.models import ItemBase, TagBase
 
@@ -1306,6 +1307,19 @@ class PersonTagsLog(models.Model):
         ADD = "add", "přidání"
         REMOVE = "remove", "odebrání"
 
+    TAGS_SCHEMA = {
+        "type": "list",
+        "default": [],
+        "items": {
+            "type": "dict",
+            "title": "tag",
+            "keys": {
+                "id": {"type": "integer", "title": "id"},
+                "name": {"type": "string", "title": "název"},
+            },
+        },
+    }
+
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     event = models.CharField(
         "událost", max_length=10, choices=Event.choices, db_index=True
@@ -1321,6 +1335,8 @@ class PersonTagsLog(models.Model):
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.CASCADE)
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     tag_ids = ArrayField(models.IntegerField())
+    # denormalized tag names for future reference if tag object gets deleted
+    tag_names = JSONField("tagy", schema=TAGS_SCHEMA)
 
     class Meta:
         verbose_name = "log změny tagů osoby"
@@ -1329,11 +1345,19 @@ class PersonTagsLog(models.Model):
 
     def save(self, *args, **kwargs):
         self.as_role = self.user.get_active_group().name if self.user else None
+        if self._state.adding:
+            tag_cls = self.content_type.model_class()
+            tags = tag_cls.objects.filter(id__in=self.tag_ids)
+            self.tag_names = [{"id": t.id, "name": t.name} for t in tags]
         super().save(*args, **kwargs)
 
     def get_tags(self):
         tag_cls = self.content_type.model_class()
-        return tag_cls.objects.filter(id__in=self.tag_ids)
+        objs = {t.id: t for t in tag_cls.objects.filter(id__in=self.tag_ids)}
+        return [
+            {"id": t["id"], "name": t["name"], "obj": objs.get(t["id"], None)}
+            for t in self.tag_names
+        ]
 
     @admin.display(description="uživatel")
     def user_info(self):
