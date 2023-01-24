@@ -5,6 +5,7 @@ from dal import autocomplete
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.views.generic import TemplateView
 from django.views.generic.detail import SingleObjectMixin
 
@@ -262,7 +263,16 @@ class PersonFullHistoryView(SingleObjectMixin, TemplateView):
     TEAM_MEMBERSHIP = "členství v týmu"
     NOTE = "datovaná poznámka"
     YEAR_BREAK = "zalomení roku"
-    SORT_WEIGHT = [APPLICATION, EVENT, TEAM_MEMBERSHIP, NOTIFICATION, NOTE, YEAR_BREAK]
+    TAGS = "tagy"
+    SORT_WEIGHT = [
+        TAGS,
+        APPLICATION,
+        EVENT,
+        TEAM_MEMBERSHIP,
+        NOTIFICATION,
+        NOTE,
+        YEAR_BREAK,
+    ]
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -325,12 +335,33 @@ class PersonFullHistoryView(SingleObjectMixin, TemplateView):
                 change_url(n),
             )
 
+    def tags_log(self):
+        for l in self.object.persontagslog_set.all():
+            tags = " ".join(
+                sorted(
+                    format_html(
+                        "<span class='full-history__tag-{}'>{}</span>",
+                        l.event,
+                        t["name"],
+                    )
+                    for t in l.get_tags()
+                )
+            )
+            yield (
+                l.created_at.date(),
+                self.TAGS,
+                l.user_info(),
+                mark_safe(tags),
+                None,
+            )
+
     def item_sorter(self, obj):
         return (obj[0], self.SORT_WEIGHT.index(obj[1]))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "osoba: transakční historie"
 
         items = list(
             chain(
@@ -341,6 +372,7 @@ class PersonFullHistoryView(SingleObjectMixin, TemplateView):
                 self.notifications(),
                 self.team_memberships(),
                 self.dated_notes(),
+                self.tags_log(),
             )
         )
 
@@ -354,8 +386,9 @@ class PersonFullHistoryView(SingleObjectMixin, TemplateView):
         context["items"] = items
         context["item_types"] = [
             self.TEAM_MEMBERSHIP,
-            self.NOTIFICATION,
             self.NOTE,
+            self.NOTIFICATION,
+            self.TAGS,
             self.EVENT,
             self.APPLICATION,
         ]
