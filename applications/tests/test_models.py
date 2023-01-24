@@ -15,8 +15,8 @@ from ..models import (
 
 @pytest.fixture(autouse=True)
 def person_events_side_effects_mock(mocker):
-    mocker.patch("people.models.process_team_membership")
-    mocker.patch("people.models.send_person_event_notifications")
+    mocker.patch("people.models.person_event.process_team_membership")
+    mocker.patch("people.models.person_event.send_person_event_notifications")
 
 
 @pytest.fixture

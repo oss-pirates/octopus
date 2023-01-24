@@ -13,8 +13,8 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def person_events_side_effects_mock(mocker):
-    mocker.patch("people.models.process_team_membership")
-    mocker.patch("people.models.send_person_event_notifications")
+    mocker.patch("people.models.person_event.process_team_membership")
+    mocker.patch("people.models.person_event.send_person_event_notifications")
 
 
 @pytest.fixture
@@ -74,8 +74,8 @@ def test_unexpected_event__allow_update(person, person_event_factory):
 def test_no_side_effects_on_update(mocker, person_wht, person_event_factory):
     m1 = mocker.patch.object(PersonEvent, "_process_person_changes")
     m2 = mocker.patch.object(PersonEvent, "_process_auto_events")
-    m3 = mocker.patch("people.models.process_team_membership")
-    m4 = mocker.patch("people.models.send_person_event_notifications")
+    m3 = mocker.patch("people.models.person_event.process_team_membership")
+    m4 = mocker.patch("people.models.person_event.send_person_event_notifications")
     event = person_event_factory(
         person=person_wht, event=PersonEvent.Event.MEMBERSHIP_BEGIN
     )

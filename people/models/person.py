@@ -1,0 +1,683 @@
+from functools import cached_property
+
+from django.conf import settings
+from django.contrib import admin
+from django.contrib.postgres.lookups import Unaccent
+from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Coalesce
+from django.db.models.signals import m2m_changed
+from django.urls import reverse
+from django.utils.html import format_html
+from taggit.managers import TaggableManager
+
+from octopus.utils import Color, bool_icon_alt
+from shared.utils import make_smtp_password
+
+from ..managers import PersonQuerySet
+from ..utils import ProxyAwareHistoricalRecords, make_name
+from .tags import PersonProblemTags, PersonSystemTags, log_tags_changes
+
+
+class Person(models.Model):
+    """
+    Model reprezentující (meta)fyzickou osobu.
+
+    Koukni na pomocné objects Manager metody v managers.PersonQuerySet
+
+    Změny tagů se logují pomocí signálu m2m_changed, viz `log_tags_changes`.
+    """
+
+    class Status(models.TextChoices):
+        PERSON = "person", "osoba"
+        MEMBER = "member", "člen"
+        SUSPENDED_MEMBER = "suspended_member", "PozČ"
+        SUPPORTER = "supporter", "RegP"
+        SUSPENDED_SUPPORTER = "suspended_supporter", "PozRegP"
+        DEAD = "dead", "nežije"
+
+    STATUS_COLORS = {
+        Status.PERSON: Color.DARK_GREY,
+        Status.SUPPORTER: Color.BLUE,
+        Status.MEMBER: Color.GREEN,
+        Status.SUSPENDED_MEMBER: Color.ORANGE,
+        Status.SUSPENDED_SUPPORTER: Color.PURPLE,
+        Status.DEAD: Color.GREY,
+    }
+
+    STATUS_MARKS = {
+        Status.PERSON: "○",
+        Status.SUPPORTER: "●",
+        Status.MEMBER: "●",
+        Status.SUSPENDED_MEMBER: "●",
+        Status.SUSPENDED_SUPPORTER: "●",
+        Status.DEAD: "✝",
+    }
+
+    class Application(models.TextChoices):
+        NO = "no", "ne"
+        YES = "yes", "ano"
+        SCAN = "scan", "scan"
+
+    class Sex(models.TextChoices):
+        MALE = "M", "muž"
+        FEMALE = "F", "žena"
+        __empty__ = "neuvedeno"
+
+    class Gender(models.TextChoices):
+        MALE = "M", "muž"
+        FEMALE = "F", "žena"
+        NONBINARY = "X", "nebinární"
+        __empty__ = "neuveden"
+
+    class Visibility(models.IntegerChoices):
+        SHOW_TO_ADMINISTRATION = 10, "administrativa"
+        SHOW_TO_MEMBERS = 20, "administrativa a členové"
+        SHOW_TO_SUPPORTERS = 30, "administrativa, členové a registrovaní příznivci"
+        SHOW_TO_LOGGED_IN = 40, "kdokoliv přihlášený"
+        SHOW_TO_ANYONE = 50, "kdokoliv"
+
+    # status
+
+    status = models.CharField(
+        "status",
+        max_length=30,
+        choices=Status.choices,
+        default=Status.PERSON,
+        db_index=True,
+    )
+    is_verified = models.BooleanField("totožnost ověřena", default=False)
+    is_membership_banned = models.BooleanField("zákaz žádat o členství", default=False)
+    is_supporter_banned = models.BooleanField("zákaz žádat o RegP", default=False)
+    note = models.TextField(
+        "poznámka",
+        null=True,
+        blank=True,
+        help_text="Poznámka je společná a vidí ji všichni kdo mají přístup do detailu osoby.",
+    )
+    has_nda = models.BooleanField("má podepsanou NDA", default=False)
+    can_be_contacted = models.BooleanField("možno kontaktovat", default=True)
+    sms_notifications = models.BooleanField("SMS upozornění na hlasování", default=True)
+    sms_informations = models.BooleanField(
+        "dostávat mimořádné informační SMS", default=False
+    )
+
+    # osobní údaje
+
+    official_first_name = models.CharField(
+        "úřední jména", max_length=255, null=True, blank=True
+    )
+    official_last_name = models.CharField(
+        "úřední příjmení", max_length=255, null=True, blank=True
+    )
+    display_first_name = models.CharField(
+        "zobrazovaná jména", max_length=255, null=True, blank=True
+    )
+    display_last_name = models.CharField(
+        "zobrazovaná příjmení", max_length=255, null=True, blank=True
+    )
+    is_display_name_approved = models.BooleanField(
+        "zobrazované jméno schváleno", default=False
+    )
+    degree_before_name = models.CharField(
+        "tituly před jménem", max_length=255, null=True, blank=True
+    )
+    degree_after_name = models.CharField(
+        "tituly za jménem", max_length=255, null=True, blank=True
+    )
+    birth_date = models.DateField("datum narození", null=True, blank=True)
+    official_sex = models.CharField(
+        "úřední pohlaví", max_length=1, choices=Sex.choices, null=True, blank=True
+    )
+    gender = models.CharField(
+        "gender", max_length=1, choices=Gender.choices, null=True, blank=True
+    )
+    citizenship = models.CharField("občanství", max_length=255, null=True, blank=True)
+    occupation = models.CharField("povolání", max_length=255, null=True, blank=True)
+
+    # kontaktní údaje
+
+    registration_email = models.EmailField("registrační email", unique=True)
+    # lowercase kopie kvůli unikátnosti
+    registration_email_clean = models.EmailField(
+        "čistý registrační email", unique=True, null=True, blank=True
+    )
+    contact_email = models.EmailField("kontaktní email", null=True, blank=True)
+    contact_email_visibility = models.IntegerField(
+        "viditelnost kontaktního emailu",
+        choices=Visibility.choices,
+        default=Visibility.SHOW_TO_ADMINISTRATION,
+    )
+    phone = models.CharField("telefon", max_length=255, null=True, blank=True)
+    phone_visibility = models.IntegerField(
+        "viditelnost telefonu",
+        choices=Visibility.choices,
+        default=Visibility.SHOW_TO_ADMINISTRATION,
+    )
+    databox_id = models.CharField(
+        "ID datové schránky", max_length=255, null=True, blank=True
+    )
+    databox_id_visibility = models.IntegerField(
+        "viditelnost ID datové schránky",
+        choices=Visibility.choices,
+        default=Visibility.SHOW_TO_ADMINISTRATION,
+    )
+    permanent_address_name = models.CharField(
+        "trvalá adresa jméno", max_length=255, null=True, blank=True
+    )
+    permanent_address_street = models.CharField(
+        "trvalá adresa ulice a číslo popisné/orientační",
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    permanent_address_city = models.CharField(
+        "trvalá adresa obec", max_length=255, null=True, blank=True
+    )
+    permanent_address_zip = models.CharField(
+        "trvalá adresa PSČ", max_length=255, null=True, blank=True
+    )
+    contact_address_name = models.CharField(
+        "kontaktní adresa jméno", max_length=255, null=True, blank=True
+    )
+    contact_address_street = models.CharField(
+        "kontaktní adresa ulice a číslo popisné/orientační",
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    contact_address_city = models.CharField(
+        "kontaktní adresa obec", max_length=255, null=True, blank=True
+    )
+    contact_address_zip = models.CharField(
+        "kontaktní adresa PSČ", max_length=255, null=True, blank=True
+    )
+    contact_address_visibility = models.IntegerField(
+        "viditelnost kontaktní adresy",
+        choices=Visibility.choices,
+        default=Visibility.SHOW_TO_ADMINISTRATION,
+    )
+    contact_address_is_same = models.BooleanField(
+        "kontaktní adresa je stejná jako trvalá", default=False
+    )
+
+    # systémové údaje
+
+    username = models.CharField(
+        "uživatelské jméno", max_length=255, unique=True, null=True, blank=True
+    )
+    # lowercase kopie kvůli unikátnosti
+    username_clean = models.CharField(
+        "čisté uživatelské jméno", max_length=255, unique=True, null=True, blank=True
+    )
+    forum_id = models.IntegerField("ID ve fóru", unique=True, null=True, blank=True)
+    people_db_id = models.IntegerField(
+        "ID v databázi People", unique=True, null=True, blank=True
+    )
+    keycloak_id = models.CharField(
+        "Keycloak ID", max_length=40, unique=True, null=True, blank=True
+    )
+    lide_db_id = models.IntegerField(
+        "ID v databázi Lidé", unique=True, null=True, blank=True
+    )
+    zulip_id = models.IntegerField("Zulip ID", unique=True, null=True, blank=True)
+    can_use_smtp = models.BooleanField("SMTP povoleno", default=False)
+    smtp_password = models.CharField(
+        "SMTP heslo", max_length=255, null=True, blank=True
+    )
+
+    # info týkající členství
+
+    last_payment = models.DateField("datum platby", null=True, blank=True)
+    next_payment = models.DateField("příští platba", null=True, blank=True)
+
+    applying_first_time = models.CharField(
+        "Ucházíte se o členství u Pirátů poprvé?", max_length=255, null=True, blank=True
+    )
+    past_political_membership = models.CharField(
+        "Jste nebo byl/a jste v minulosti členem jiné politické strany či hnutí? Pokud ano, kdy a jaké?",
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+    criminal_record = models.CharField(
+        (
+            "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti"
+            " Vám v současnosti vedeno trestní stíhání? Pokud ano, z jakého důvodu?"
+        ),
+        max_length=255,
+        null=True,
+        blank=True,
+    )
+
+    # oblastní sdružení ke kterému osoba nejblíže náleží (MS či KS)
+    home_team = models.ForeignKey(
+        "organization.Team",
+        verbose_name="domácí sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    # denormalizované KS a MS z home_team pro efektivní filtrování
+    region = models.ForeignKey(
+        "organization.Team",
+        verbose_name="krajské sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    district = models.ForeignKey(
+        "organization.Team",
+        verbose_name="místní sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    # oblastní sdružení kde osoba hostuje
+    guest_team = models.ForeignKey(
+        "organization.Team",
+        verbose_name="hostující sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+
+    # ostatní
+
+    system_tags = TaggableManager(
+        "systémové tagy", through=PersonSystemTags, blank=True
+    )
+    problem_tags = TaggableManager(
+        "administrativní problémy", through=PersonProblemTags, blank=True
+    )
+
+    history = ProxyAwareHistoricalRecords(
+        inherit=True, table_name="people_historicalperson"
+    )
+
+    objects = PersonQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "osoba"
+        verbose_name_plural = "lidé"
+        ordering = (
+            Unaccent(Coalesce("display_last_name", "official_last_name")),
+            Unaccent(Coalesce("display_first_name", "official_first_name")),
+            "id",
+        )
+        permissions = [("approve_display_name", "Může schválit zobrazované jméno")]
+
+    def __str__(self):
+        identifier = self.username or self.registration_email
+        return f"{self.display_name} ({identifier})"
+
+    def save(self, *args, **kwargs):
+        self.registration_email_clean = (
+            self.registration_email.lower() if self.registration_email else None
+        )
+        self.username_clean = self.username.lower() if self.username else None
+
+        for ending in settings.BANNED_REGISTRATION_EMAILS:
+            if self.registration_email_clean.endswith(ending):
+                raise ValueError(f"Email @{ending} nelze použít jako registrační.")
+
+        if self.home_team:
+            if self.home_team.type == self.home_team.Type.MS:
+                self.region = self.home_team.region
+                self.district = self.home_team
+            elif self.home_team.type == self.home_team.Type.KS:
+                self.region = self.home_team
+                self.district = None
+            else:
+                raise ValueError("Wrong type of home_team.")
+        else:
+            self.region = None
+            self.district = None
+
+        if self.guest_team:
+            if self.guest_team == self.home_team or self.guest_team == self.region:
+                raise ValueError("Wrong guest team.")
+            if self.guest_team.type not in [
+                self.guest_team.Type.KS,
+                self.guest_team.Type.MS,
+            ]:
+                raise ValueError("Wrong type of guest team.")
+
+        if self.contact_address_is_same:
+            self.contact_address_name = self.permanent_address_name
+            self.contact_address_street = self.permanent_address_street
+            self.contact_address_city = self.permanent_address_city
+            self.contact_address_zip = self.permanent_address_zip
+        elif (
+            self.contact_address_name == self.permanent_address_name
+            and self.contact_address_street == self.permanent_address_street
+            and self.contact_address_city == self.permanent_address_city
+            and self.contact_address_zip == self.permanent_address_zip
+        ):
+            self.contact_address_is_same = True
+
+        if (
+            self.display_first_name == self.official_first_name
+            and self.display_last_name == self.official_last_name
+        ):
+            self.display_first_name = None
+            self.display_last_name = None
+
+        if not self.display_first_name and not self.display_last_name:
+            self.is_display_name_approved = False
+
+        super().save(*args, **kwargs)
+
+        self._update_related_candidates()
+        self._update_related_agents()
+        self._update_related_user()
+
+    def save_without_historical_record(self, *args, **kwargs):
+        self.skip_history_when_saving = True
+        try:
+            self.save(*args, **kwargs)
+        finally:
+            del self.skip_history_when_saving
+
+    def _update_related_user(self):
+        user = self.get_user()
+        if user:
+            if self.is_display_name_approved:
+                first_name = self.display_first_name or self.official_first_name
+                last_name = self.display_last_name or self.official_last_name
+            else:
+                first_name = self.official_first_name
+                last_name = self.official_last_name
+
+            changed = False
+            if first_name and user.first_name != first_name:
+                user.first_name = first_name
+                changed = True
+            if last_name and user.last_name != last_name:
+                user.last_name = last_name
+                changed = True
+            if changed:
+                user.save()
+
+    def _update_related_candidates(self):
+        for candidate in self.candidate_set.filter(candidates_list__is_frozen=False):
+            candidate.save()
+
+    def _update_related_agents(self):
+        for candidates_list in self.agents.filter(is_frozen=False):
+            candidates_list.save()
+        for candidates_list in self.agent_substitutes.filter(is_frozen=False):
+            candidates_list.save()
+
+    def get_user(self):
+        return self.user_set.first()
+
+    @property
+    def display_name(self):
+        """
+        Uživatelem preferované jméno pro zobrazení na systémech strany. Bez titulů.
+        """
+        display = make_name([self.display_first_name, self.display_last_name])
+        official = make_name([self.official_first_name, self.official_last_name])
+        if self.is_display_name_approved:
+            return display or official or f"bezejmenný {self.id}"
+        return official or f"bezejmenný {self.id}"
+
+    @property
+    def official_name(self):
+        """
+        Úřední jméno s tituly. Např. na kandidátní listiny.
+        """
+        parts = [
+            self.degree_before_name,
+            self.official_first_name,
+            self.official_last_name,
+        ]
+        return make_name(parts, self.degree_after_name) or f"bezejmenný {self.id}"
+
+    @property
+    def has_pseudonym(self):
+        return self.official_name != self.display_name
+
+    def can_event_happen(self, event):
+        # NOQA circular imports
+        from .person_event import EVENT_RESTRICTIONS, PersonEvent
+
+        if self.is_membership_banned and event == PersonEvent.Event.MEMBERSHIP_BAN:
+            return False
+        if (
+            not self.is_membership_banned
+            and event == PersonEvent.Event.MEMBERSHIP_BAN_END
+        ):
+            return False
+        if self.is_supporter_banned and event == PersonEvent.Event.SUPPORTER_BAN:
+            return False
+        if (
+            not self.is_supporter_banned
+            and event == PersonEvent.Event.SUPPORTER_BAN_END
+        ):
+            return False
+        if not self.is_guest_member and event == PersonEvent.Event.GUEST_MEMBERSHIP_END:
+            return False
+        return self.status in EVENT_RESTRICTIONS[event]
+
+    @property
+    def can_apply_for_supporter(self):
+        from .person_event import PersonEvent  # NOQA circular imports
+
+        return (
+            self.can_event_happen(PersonEvent.Event.SUPPORTER_APPLIED)
+            and not self.is_supporter_banned
+        )
+
+    @property
+    def can_apply_for_membership(self):
+        from .person_event import PersonEvent  # NOQA circular imports
+
+        return (
+            self.can_event_happen(PersonEvent.Event.MEMBERSHIP_APPLIED)
+            and not self.is_membership_banned
+        )
+
+    @property
+    def can_change_home_team(self):
+        return self.status == Person.Status.PERSON
+
+    def home_team_full_name(self):
+        return self.home_team.full_name() if self.home_team else ""
+
+    @property
+    def is_supporter(self):
+        return self.status == Person.Status.SUPPORTER
+
+    @property
+    def is_supporter_like(self):
+        return self.status in [
+            Person.Status.SUPPORTER,
+            Person.Status.SUSPENDED_SUPPORTER,
+        ]
+
+    @property
+    def is_member(self):
+        return self.status == Person.Status.MEMBER
+
+    @property
+    def is_member_like(self):
+        return self.status in [Person.Status.MEMBER, Person.Status.SUSPENDED_MEMBER]
+
+    @property
+    def is_guest_member(self):
+        return self.guest_team_id is not None
+
+    @property
+    def is_visible_in_directory(self):
+        return any((self.is_member_like, self.is_supporter_like))
+
+    @property
+    def is_candidate(self):
+        return self.candidate_set.exists()
+
+    @property
+    def forum_profile_url(self):
+        return f"{settings.FORUM_PROFILE_URL}{self.forum_id}"
+
+    @staticmethod
+    def get_related_ordering(related_name="person"):
+        """
+        Helper function for making ordering rules for ordering by person in
+        related models.
+        """
+        return [
+            Coalesce(
+                f"{related_name}__display_last_name",
+                f"{related_name}__official_last_name",
+            ),
+            Coalesce(
+                f"{related_name}__display_first_name",
+                f"{related_name}__official_first_name",
+            ),
+            f"{related_name}__id",
+        ]
+
+    def payment_instructions(self):
+        if self.region:
+            specific_symbol = self.region.people_db_id
+            note = f"členský příspěvek, {self.display_name}, {self.region}"
+        else:
+            specific_symbol = 0
+            note = f"členský příspěvek, {self.display_name}"
+        return {
+            "last_payment": self.last_payment,
+            "next_payment": self.next_payment,
+            "variable_symbol": self.forum_id,
+            "specific_symbol": specific_symbol,
+            "note": note,
+            "account_number": settings.PAYMENTS_ACCOUNT_NUMBER,
+        }
+
+    @property
+    def pirate_email(self):
+        if self.is_member_like:
+            return f"{self.username_clean}@{settings.EMAIL_DOMAIN}"
+        return None
+
+    @property
+    def first_available_email(self):
+        return self.contact_email or self.pirate_email or self.registration_email
+
+    @cached_property
+    def is_suspended_by_payment(self):
+        from .person_event import PersonEvent  # NOQA circular imports
+
+        if self.status == Person.Status.SUSPENDED_MEMBER:
+            state = PersonEvent.determine_state(PersonEvent.get_events_list(self))
+            return state["active_suspension_payment"]
+        return False
+
+    @classmethod
+    def status_marks_info(cls):
+        info = []
+        for status in cls.Status:
+            info.append(
+                format_html(
+                    '<span style="color: #{};">{} {}</span>',
+                    cls.STATUS_COLORS[status],
+                    cls.STATUS_MARKS[status],
+                    status.label,
+                )
+            )
+        return "Status osoby: &nbsp;" + " &nbsp;&nbsp; ".join(info)
+
+    @property
+    def permanent_address_in_line(self):
+        zip_city = " ".join(
+            p for p in (self.permanent_address_zip, self.permanent_address_city) if p
+        )
+        parts = [self.permanent_address_name, self.permanent_address_street, zip_city]
+        return ", ".join(p for p in parts if p)
+
+    @cached_property
+    def profile_photo(self):
+        profile = (
+            self.profile_set.live()
+            .exclude(Q(photo="") | Q(photo=None))
+            .only("photo")
+            .order_by("kind")
+            .first()
+        )
+        return profile.photo if profile else None
+
+    def reset_smtp_password(self):
+        password, hash = make_smtp_password()
+        self.smtp_password = hash
+        self._change_reason = "reset hesla na SMTP"
+        self.save()
+        return password
+
+    # pomocné funkce pro admin
+
+    @admin.display(description="status", ordering="status")
+    def colored_status(self):
+        return format_html(
+            '<span style="color: #{};">{} {}</span>',
+            self.STATUS_COLORS[self.status],
+            self.STATUS_MARKS[self.status],
+            self.get_status_display(),
+        )
+
+    def status_mark(self):
+        return format_html(
+            '<span style="color: #{};">{}</span>',
+            self.STATUS_COLORS[self.status],
+            self.STATUS_MARKS[self.status],
+        )
+
+    def change_link(self):
+        url = reverse("admin:people_person_change", args=(self.id,))
+        return format_html('{} <a href="{}">{}</a>', self.status_mark(), url, self)
+
+    def name_with_status_mark(self):
+        return format_html("{} {}", self.status_mark(), self)
+
+    @admin.display(description="ID ve fóru", ordering="forum_id")
+    def forum_link(self):
+        if self.forum_id:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                self.forum_profile_url,
+                self.forum_id,
+            )
+        return "-"
+
+    @admin.display(description="zákaz žádat o členství")
+    def is_membership_banned_alt(self):
+        return bool_icon_alt(self.is_membership_banned)
+
+    @admin.display(description="zákaz žádat o RegP")
+    def is_supporter_banned_alt(self):
+        return bool_icon_alt(self.is_supporter_banned)
+
+
+class MemberProxy(Person):
+    class Meta:
+        proxy = True
+        verbose_name = "člen"
+        verbose_name_plural = "členové"
+
+
+class SupporterProxy(Person):
+    class Meta:
+        proxy = True
+        verbose_name = "RegP"
+        verbose_name_plural = "RegP"
+
+
+m2m_changed.connect(
+    log_tags_changes,
+    sender=Person.problem_tags.through,
+    dispatch_uid="log_tag_changes_problem_tags",
+)

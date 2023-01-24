@@ -1,13 +1,12 @@
 import pytest
 
-from ..models import (
+from ..models import Person, PersonEvent
+from ..models.person_event import (
     NOTE_MEMBERSHIP_BEGIN,
     NOTE_MEMBERSHIP_EXPULSED,
     NOTE_SUPPORTER_BEGIN,
     NOTE_SUPPORTER_END_UNVERIFIED,
     NOTE_SUSPENSION_PAYMENT_END,
-    Person,
-    PersonEvent,
 )
 from .utils import create_member, create_member_former_supporter, create_supporter
 
@@ -16,8 +15,8 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def person_events_side_effects_mock(mocker):
-    mocker.patch("people.models.process_team_membership")
-    mocker.patch("people.models.send_person_event_notifications")
+    mocker.patch("people.models.person_event.process_team_membership")
+    mocker.patch("people.models.person_event.send_person_event_notifications")
 
 
 def has_status(person, status):

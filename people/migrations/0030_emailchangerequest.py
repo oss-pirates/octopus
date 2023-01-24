@@ -65,7 +65,7 @@ class Migration(migrations.Migration):
                 (
                     "expires_at",
                     models.DateTimeField(
-                        default=people.models.email_change_expiration,
+                        default=people.models.emails.email_change_expiration,
                         verbose_name="expiruje",
                     ),
                 ),
