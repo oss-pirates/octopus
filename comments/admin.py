@@ -150,7 +150,15 @@ class DatedNoteAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin, PersonExtrasMixin
     def get_queryset(self, request):
         # save request for building filtering urls
         self.request = request
-        return super().get_queryset(request)
+
+        qs = super().get_queryset(request)
+        gconfig = request.user.get_active_group_config()
+        if gconfig.limit_view_by_region(self.model):
+            qs = qs.filter(person__region__in=request.user.get_active_regions())
+        if gconfig.limit_view_by_district(self.model):
+            qs = qs.filter(person__district__in=request.user.get_active_districts())
+
+        return qs
 
     def get_fields(self, request, obj=None):
         if obj:

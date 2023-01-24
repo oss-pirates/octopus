@@ -469,7 +469,7 @@ MODEL_VIEW_RESTRICTIONS = {
     Candidate:                      (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _),
     CandidatesList:                 (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _),
     Comment:                        (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _),
-    DatedNote:                      (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _),
+    DatedNote:                      (A,  A,  A,  A,  A,  A,  RA, DA, _,  _,  _),
     Group:                          (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A),
     GroupMembership:                (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A),
     MembershipApplication:          (A,  A,  A,  A,  A,  A,  RA, RA, _,  _,  _),
