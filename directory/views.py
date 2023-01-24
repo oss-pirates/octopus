@@ -117,6 +117,13 @@ class AreaDetailView(DetailView):
             self.set_region_context(context)
         elif self.object.type == Team.Type.MS:
             self.set_district_context(context)
+
+        context["leaders_expected_end_at"] = None
+        if context["leaders"]:
+            context["leaders_expected_end_at"] = max(
+                l.expected_end_at for l in context["leaders"]
+            )
+
         return context
 
     def get(self, request, *args, **kwargs):

@@ -8,3 +8,9 @@
     {% endfor %}
   </tbody>
 </table>
+
+{% if leaders_expected_end_at %}
+<div class="content-block">
+  <p class="mb-8">Volební období předsednictva skončí {{ leaders_expected_end_at }}.</p>
+</div>
+{% endif %}
