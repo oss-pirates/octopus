@@ -34,6 +34,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "osoba: akce"
         context["running_in_test_env"] = running_in_test_env()
 
         person = self.object
@@ -170,6 +171,7 @@ class PersonApplicationsView(SingleObjectMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "osoba: žádosti"
         context["person"] = self.object
 
         applications = list(

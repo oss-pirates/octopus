@@ -32,6 +32,7 @@ class PaymentPairingView(PermissionRequiredMixin, FormView):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
         context["payment"] = self.get_payment()
+        context["title"] = "platba: párování"
         return context
 
     def form_valid(self, form):
@@ -71,6 +72,7 @@ class PaymentReturnView(PermissionRequiredMixin, FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "platba: vrácení"
         context["payment"] = self.get_payment()
         return context
 
@@ -112,6 +114,7 @@ class PaymentIgnoreView(PermissionRequiredMixin, FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "platba: odložení"
         context["payment"] = self.get_payment()
         return context
 

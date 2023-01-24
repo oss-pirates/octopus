@@ -57,6 +57,7 @@ class VerificationApplicationProcessView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "Ověření totožnosti osoby"
         context["verification"] = self.get_verification()
 
         if running_in_test_env():
@@ -149,6 +150,7 @@ class SupporterApplicationProcessView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "Registrace příznivce"
         context["application"] = self.application
         return context
 
@@ -205,6 +207,7 @@ class MembershipApplicationProcessView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "Schválit přihlášku člena"
         context["application"] = self.application
         return context
 
@@ -260,6 +263,7 @@ class MembershipApplicationConfirmView(FormView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "Schválit přijetí člena"
         context["application"] = self.application
         return context
 

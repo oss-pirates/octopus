@@ -144,6 +144,7 @@ class CandidatesListPrintView(SingleObjectMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "kandidátní listina: tisk"
         context["candidates_list"] = self.object
         context["list_missing"] = self.object.missing_info_for_print()
 
