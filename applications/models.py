@@ -618,10 +618,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         return self.status == MembershipApplication.Status.NEW
 
     def can_be_confirmed(self):
-        paper = PaperApplication.get_for_person(self.person)
-        return (
-            self.is_approved and paper and paper.status == PaperApplication.Status.VALID
-        )
+        return self.is_approved
 
     @property
     def is_printable(self):
