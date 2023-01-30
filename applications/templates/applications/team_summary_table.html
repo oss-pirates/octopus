@@ -9,7 +9,7 @@ Máte <b>{{ team.vap_ready }}</b> {% if team.vap_ready == 1 %}žádost{% elif te
     <th>půl roku</th>
     <th>rok</th>
     <th>odjakživa</th>
-  <tr>
+  </tr>
   <tr>
     <th>stát se členy</th>
     <td>{% if team.map_week %}<b>{{ team.map_week }}</b>{% else %}{{ team.map_week }}{% endif %}</td>
@@ -17,7 +17,7 @@ Máte <b>{{ team.vap_ready }}</b> {% if team.vap_ready == 1 %}žádost{% elif te
     <td>{{ team.map_half }}</td>
     <td>{{ team.map_year }}</td>
     <td>{{ team.map_total }}</td>
-  <tr>
+  </tr>
   <tr>
     <th>registrace příznivců</th>
     <td>{% if team.sap_week %}<b>{{ team.sap_week }}</b>{% else %}{{ team.sap_week }}{% endif %}</td>
@@ -25,7 +25,7 @@ Máte <b>{{ team.vap_ready }}</b> {% if team.vap_ready == 1 %}žádost{% elif te
     <td>{{ team.sap_half }}</td>
     <td>{{ team.sap_year }}</td>
     <td>{{ team.sap_total }}</td>
-  <tr>
+  </tr>
   <tr>
     <th>ověření totožnosti</th>
     <td>{% if team.vap_week %}<b>{{ team.vap_week }}</b>{% else %}{{ team.vap_week }}{% endif %}</td>
@@ -33,5 +33,5 @@ Máte <b>{{ team.vap_ready }}</b> {% if team.vap_ready == 1 %}žádost{% elif te
     <td>{{ team.vap_half }}</td>
     <td>{{ team.vap_year }}</td>
     <td>{{ team.vap_total }}</td>
-  <tr>
+  </tr>
 </table>
