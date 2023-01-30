@@ -22,11 +22,13 @@
 <div class="overflow-x-auto">
   <table class="table table--bordered table--condensed my-3">
     <tbody>
-      {% if object.official_name != object.display_name %}
-        <tr>
-          <td>Občanské jméno</td>
-          <td>{{ object.official_name }}</td>
-        </tr>
+      {% if object.has_pseudonym %}
+        {% if object.is_member_like or object.is_supporter_like and user.is_authenticated %}
+          <tr>
+            <td>Občanské jméno</td>
+            <td>{{ object.official_name }}</td>
+          </tr>
+        {% endif %}
       {% endif %}
       {% if object.home_team %}
         <tr>

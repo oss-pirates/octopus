@@ -29,10 +29,12 @@
     <table class="table table--bordered table--condensed my-4 content-block">
       <tbody>
         {% if object.person.has_pseudonym %}
-          <tr>
-            <td>Občanské jméno</td>
-            <td>{{ object.person.official_name }}</td>
-          </tr>
+          {% if object.person.is_member_like or object.person.is_supporter_like and user.is_authenticated %}
+            <tr>
+              <td>Občanské jméno</td>
+              <td>{{ object.person.official_name }}</td>
+            </tr>
+          {% endif %}
         {% endif %}
         {% if object.email %}
           <tr>
