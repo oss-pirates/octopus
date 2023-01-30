@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.core.paginator import Paginator
 from django.db.models import Subquery
 from django.shortcuts import redirect
@@ -120,9 +122,9 @@ class AreaDetailView(DetailView):
 
         context["leaders_expected_end_at"] = None
         if context["leaders"]:
-            context["leaders_expected_end_at"] = max(
-                l.expected_end_at for l in context["leaders"]
-            )
+            end = max(l.expected_end_at for l in context["leaders"])
+            context["leaders_expected_end_at"] = end
+            context["leaders_expired"] = end < date.today()
 
         return context
 
