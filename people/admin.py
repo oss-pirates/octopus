@@ -3,7 +3,7 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import admin, messages
-from django.db.models import Max, Q
+from django.db.models import Count, Max, Q
 from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
@@ -17,6 +17,7 @@ from sync.keycloakapi import KeycloakAPI
 from .filters import (
     DistrictListFilter,
     HasZulipListFilter,
+    InterestTagListFilter,
     IsGuestMemberListFilter,
     MemberProblemTagListFilter,
     MemberStatusListFilter,
@@ -31,6 +32,7 @@ from .filters import (
 from .forms import HistoryPersonForm, MemberProxyForm, SupporterProxyForm
 from .inlines import PersonEventInline
 from .models import (
+    InterestTag,
     MemberProxy,
     Person,
     PersonEvent,
@@ -77,6 +79,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         ("is_verified", RadioBooleanListFilter),
         ("has_nda", RadioBooleanListFilter),
         ("can_be_contacted", RadioBooleanListFilter),
+        InterestTagListFilter,
         ProblemTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
@@ -95,9 +98,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "registration_email_link",
                     "is_verified",
                     "has_nda",
-                    "can_be_contacted",
-                    "sms_notifications",
-                    "sms_informations",
                 ),
             },
         ),
@@ -114,6 +114,20 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "is_display_name_approved",
                 )
             },
+        ),
+        (
+            "souhlasy",
+            {
+                "fields": (
+                    "can_be_contacted",
+                    "sms_notifications",
+                    "sms_informations",
+                )
+            },
+        ),
+        (
+            "tagy a zájmy",
+            {"fields": ("interest_tags",)},
         ),
         (
             "osobní údaje",
@@ -355,6 +369,7 @@ class MembersAdmin(PeopleAdmin):
         ("is_verified", RadioBooleanListFilter),
         ("has_nda", RadioBooleanListFilter),
         ("sms_notifications", RadioBooleanListFilter),
+        InterestTagListFilter,
         MemberProblemTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
@@ -396,6 +411,7 @@ class SupportersAdmin(PeopleAdmin):
         RegionListFilter,
         DistrictListFilter,
         ("has_nda", RadioBooleanListFilter),
+        InterestTagListFilter,
         SupporterProblemTagListFilter,
         HasZulipListFilter,
     )
@@ -506,3 +522,20 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
     @admin.display(description="ID ve fóru")
     def forum_link(self, obj):
         return obj.person.forum_link()
+
+
+@admin.register(InterestTag)
+class InterestTagAdmin(admin.ModelAdmin):
+    actions = None
+    preserve_filters = True
+
+    list_display = ("name", "person_count")
+    fields = ("name",)
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(person_count=Count("person", distinct=True))
+
+    @admin.display(description="osob s tagem", ordering="person_count")
+    def person_count(self, obj):
+        return obj.person_count

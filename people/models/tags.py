@@ -14,12 +14,7 @@ class SystemTag(TagBase):
     class Meta:
         verbose_name = "Systémový tag"
         verbose_name_plural = "Systémové tagy"
-
-
-class ProblemTag(TagBase):
-    class Meta:
-        verbose_name = "Problémový tag"
-        verbose_name_plural = "Problémové tagy"
+        ordering = ("name",)
 
 
 class PersonSystemTags(ItemBase):
@@ -29,9 +24,30 @@ class PersonSystemTags(ItemBase):
     content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
 
 
+class ProblemTag(TagBase):
+    class Meta:
+        verbose_name = "Problémový tag"
+        verbose_name_plural = "Problémové tagy"
+        ordering = ("name",)
+
+
 class PersonProblemTags(ItemBase):
     tag = models.ForeignKey(
         ProblemTag, on_delete=models.CASCADE, related_name="%(app_label)s_%(class)ss"
+    )
+    content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
+
+
+class InterestTag(TagBase):
+    class Meta:
+        verbose_name = "Zájmový tag"
+        verbose_name_plural = "Zájmové tagy"
+        ordering = ("name",)
+
+
+class PersonInterestTags(ItemBase):
+    tag = models.ForeignKey(
+        InterestTag, on_delete=models.CASCADE, related_name="%(app_label)s_%(class)ss"
     )
     content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
 
@@ -103,12 +119,14 @@ class PersonTagsLog(models.Model):
 
     @admin.display(description="uživatel")
     def user_info(self):
-        return format_html(
-            '{} <span style="color: #{};">({})</span>',
-            self.user,
-            Color.GREY,
-            self.as_role,
-        )
+        if self.as_role:
+            return format_html(
+                '{} <span style="color: #{};">({})</span>',
+                self.user,
+                Color.GREY,
+                self.as_role,
+            )
+        return self.user or ""
 
 
 def log_tags_changes(sender, instance, action, **kwargs):

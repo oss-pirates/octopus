@@ -16,7 +16,12 @@ from shared.utils import make_smtp_password
 
 from ..managers import PersonQuerySet
 from ..utils import ProxyAwareHistoricalRecords, make_name
-from .tags import PersonProblemTags, PersonSystemTags, log_tags_changes
+from .tags import (
+    PersonInterestTags,
+    PersonProblemTags,
+    PersonSystemTags,
+    log_tags_changes,
+)
 
 
 class Person(models.Model):
@@ -293,6 +298,9 @@ class Person(models.Model):
     )
     problem_tags = TaggableManager(
         "administrativní problémy", through=PersonProblemTags, blank=True
+    )
+    interest_tags = TaggableManager(
+        "zájmy", through=PersonInterestTags, blank=True, help_text=""
     )
 
     history = ProxyAwareHistoricalRecords(
@@ -680,4 +688,10 @@ m2m_changed.connect(
     log_tags_changes,
     sender=Person.problem_tags.through,
     dispatch_uid="log_tag_changes_problem_tags",
+)
+
+m2m_changed.connect(
+    log_tags_changes,
+    sender=Person.interest_tags.through,
+    dispatch_uid="log_tag_changes_interest_tags",
 )

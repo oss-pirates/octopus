@@ -81,6 +81,8 @@ person_field_permissions = {
     "has_nda":                      (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "history_change_reason":        (_,  W,  W,  _,  W,  W,  W,  W,  _,  _,  _),
     "home_team_info":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "interest_tags":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "interest_tags_alt":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_display_name_approved":     (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_membership_banned":         (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_membership_banned_alt":     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
@@ -97,7 +99,7 @@ person_field_permissions = {
     "official_last_name":           (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "official_sex":                 (R,  R,  W,  _,  _,  _,  _,  _,  _,  _,  _),
     "past_political_membership":    (R,  R,  R,  _,  _,  _,  R,  R,  _,  _,  _),
-    "people_db_id":                 (R,  R,  R,  R,  R,  R,  _,  _,  _,  _,  _),
+    "people_db_id":                 (_,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "permanent_address_city":       (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "permanent_address_name":       (R,  R,  W,  R,  _,  R,  R,  R,  _,  _,  _),
     "permanent_address_street":     (R,  R,  W,  R,  _,  R,  R,  R,  _,  _,  _),
@@ -408,6 +410,7 @@ default_permissions = [
     "view_comment",
     "delete_comment",
     "view_datednote",
+    "view_interesttag",
 ]
 
 teams_persmissions = [
@@ -450,6 +453,11 @@ profiles_permisions = [
 
 dated_note_permisions = [
     "add_datednote",
+]
+
+interest_tag_permisions = [
+    "add_interesttag",
+    "delete_interesttag",
 ]
 
 
@@ -678,6 +686,7 @@ AUTH_GROUPS = {
                 + elections_permissions
                 + profiles_permisions
                 + dated_note_permisions
+                + interest_tag_permisions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -743,6 +752,7 @@ AUTH_GROUPS = {
             permissions=(
                 default_permissions
                 + dated_note_permisions
+                + interest_tag_permisions
                 + [
                     "process_verification",
                 ]
