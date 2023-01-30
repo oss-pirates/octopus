@@ -6,7 +6,17 @@
 
 <h1 class="head-alt-md md:head-alt-lg my-4">{{ object.name }}</h1>
 <div class="content-block">
-  <p>patří pod <a href="{% url "directory:area_detail" object.region.id %}">{{ object.region.name }}</a></p>
+  <p>
+    Sdružení spadá pod <a href="{% url "directory:area_detail" object.region.id %}">{{ object.region.name }}</a>.
+    {% if object.established %}
+      Bylo založeno {{ object.established }}.
+    {% endif %}
+  </p>
+
+  {% if object.jurisdiction %}
+    <h2 class="head-alt-sm">působnost</h2>
+    <p>{{ object.jurisdiction }}</p>
+  {% endif %}
 
   <h2 class="head-alt-sm">předsednictvo</h2>
 </div>
