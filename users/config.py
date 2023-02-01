@@ -109,6 +109,8 @@ person_field_permissions = {
     "problem_tags":                 (R,  W,  W,  W,  W,  W,  W,  W,  _,  _,  _),
     "registration_email":           (R,  W,  W,  R,  _,  _,  _,  _,  _,  _,  _),
     "registration_email_link":      (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "skill_tags":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "skill_tags_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "sms_informations":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "sms_notifications":            (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "system_tags":                  (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
@@ -411,6 +413,7 @@ default_permissions = [
     "delete_comment",
     "view_datednote",
     "view_interesttag",
+    "view_skilltag",
 ]
 
 teams_persmissions = [
@@ -455,9 +458,11 @@ dated_note_permisions = [
     "add_datednote",
 ]
 
-interest_tag_permisions = [
+interest_skill_tag_permisions = [
     "add_interesttag",
     "delete_interesttag",
+    "add_skilltag",
+    "delete_skilltag",
 ]
 
 
@@ -686,7 +691,7 @@ AUTH_GROUPS = {
                 + elections_permissions
                 + profiles_permisions
                 + dated_note_permisions
-                + interest_tag_permisions
+                + interest_skill_tag_permisions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -752,7 +757,7 @@ AUTH_GROUPS = {
             permissions=(
                 default_permissions
                 + dated_note_permisions
-                + interest_tag_permisions
+                + interest_skill_tag_permisions
                 + [
                     "process_verification",
                 ]

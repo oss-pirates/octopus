@@ -19,6 +19,7 @@ from ..utils import ProxyAwareHistoricalRecords, make_name
 from .tags import (
     PersonInterestTags,
     PersonProblemTags,
+    PersonSkillTags,
     PersonSystemTags,
     log_tags_changes,
 )
@@ -301,6 +302,9 @@ class Person(models.Model):
     )
     interest_tags = TaggableManager(
         "zájmy", through=PersonInterestTags, blank=True, help_text=""
+    )
+    skill_tags = TaggableManager(
+        "dovednosti", through=PersonSkillTags, blank=True, help_text=""
     )
 
     history = ProxyAwareHistoricalRecords(
@@ -694,4 +698,10 @@ m2m_changed.connect(
     log_tags_changes,
     sender=Person.interest_tags.through,
     dispatch_uid="log_tag_changes_interest_tags",
+)
+
+m2m_changed.connect(
+    log_tags_changes,
+    sender=Person.skill_tags.through,
+    dispatch_uid="log_tag_changes_skill_tags",
 )

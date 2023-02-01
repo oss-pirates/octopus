@@ -5,7 +5,7 @@ from django.db.models import Count, Q
 from octopus.utils import RadioListFilter, RelatedPrefixFieldLookupMixin
 from organization.models import Team
 
-from .models import InterestTag, Person, ProblemTag
+from .models import InterestTag, Person, ProblemTag, SkillTag
 
 NONE = "none"
 NO_TEAM_LABEL = "bez zařazení"
@@ -173,6 +173,20 @@ class InterestTagListFilter(admin.SimpleListFilter):
     def queryset(self, request, queryset):
         if self.value():
             return queryset.filter(interest_tags__slug__exact=self.value())
+        return queryset
+
+
+class SkillTagListFilter(admin.SimpleListFilter):
+    title = "dovednosti"
+    parameter_name = "skill_tag"
+    template = "admin_interface/dropdown_filter.html"
+
+    def lookups(self, request, model_admin):
+        return SkillTag.objects.values_list("slug", "name")
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(skill_tags__slug__exact=self.value())
         return queryset
 
 

@@ -294,7 +294,13 @@ OCTOPUS_APPS_ORDER = [
     "comments",
 ]
 OCTOPUS_APP_MODELS_ORDER = {
-    "people": ["Person", "MemberProxy", "SupporterProxy", "PersonEvent"],
+    "people": [
+        "Person",
+        "MemberProxy",
+        "SupporterProxy",
+        "PersonEvent",
+        "PersonEventSyncProxy",
+    ],
     "applications": [
         "VerificationApplication",
         "SupporterApplication",

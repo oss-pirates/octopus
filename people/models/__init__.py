@@ -5,8 +5,10 @@ from .tags import (
     InterestTag,
     PersonInterestTags,
     PersonProblemTags,
+    PersonSkillTags,
     PersonSystemTags,
     PersonTagsLog,
     ProblemTag,
+    SkillTag,
     SystemTag,
 )

@@ -26,6 +26,7 @@ from .filters import (
     PersonRegionListFilter,
     ProblemTagListFilter,
     RegionListFilter,
+    SkillTagListFilter,
     SupporterProblemTagListFilter,
     SupporterStatusListFilter,
 )
@@ -37,6 +38,7 @@ from .models import (
     Person,
     PersonEvent,
     PersonEventSyncProxy,
+    SkillTag,
     SupporterProxy,
 )
 from .search import related_person_search
@@ -79,6 +81,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         ("is_verified", RadioBooleanListFilter),
         ("has_nda", RadioBooleanListFilter),
         ("can_be_contacted", RadioBooleanListFilter),
+        SkillTagListFilter,
         InterestTagListFilter,
         ProblemTagListFilter,
         HasZulipListFilter,
@@ -369,6 +372,7 @@ class MembersAdmin(PeopleAdmin):
         ("is_verified", RadioBooleanListFilter),
         ("has_nda", RadioBooleanListFilter),
         ("sms_notifications", RadioBooleanListFilter),
+        SkillTagListFilter,
         InterestTagListFilter,
         MemberProblemTagListFilter,
         HasZulipListFilter,
@@ -411,6 +415,7 @@ class SupportersAdmin(PeopleAdmin):
         RegionListFilter,
         DistrictListFilter,
         ("has_nda", RadioBooleanListFilter),
+        SkillTagListFilter,
         InterestTagListFilter,
         SupporterProblemTagListFilter,
         HasZulipListFilter,
@@ -526,6 +531,23 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
 
 @admin.register(InterestTag)
 class InterestTagAdmin(admin.ModelAdmin):
+    actions = None
+    preserve_filters = True
+
+    list_display = ("name", "person_count")
+    fields = ("name",)
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(person_count=Count("person", distinct=True))
+
+    @admin.display(description="osob s tagem", ordering="person_count")
+    def person_count(self, obj):
+        return obj.person_count
+
+
+@admin.register(SkillTag)
+class SkillTagAdmin(admin.ModelAdmin):
     actions = None
     preserve_filters = True
 
