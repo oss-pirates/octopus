@@ -1,19 +1,12 @@
 from dal_admin_filters import AutocompleteFilter
 
-from octopus.utils import RadioListFilter
+from octopus.utils import DefaultNoRadioListFilter, DefaultYesRadioListFilter
 from people.filters import DistrictListFilter, RegionListFilter
 
 
-class ActiveMembershipFilter(RadioListFilter):
+class ActiveMembershipFilter(DefaultYesRadioListFilter):
     title = "aktivní členství"
     parameter_name = "active"
-
-    def lookups(self, request, model_admin):
-        return (
-            ("all", "vše"),
-            (None, "ano"),
-            ("no", "ne"),
-        )
 
     def queryset(self, request, queryset):
         if self.value() == "all":
@@ -21,25 +14,6 @@ class ActiveMembershipFilter(RadioListFilter):
         if self.value() == "no":
             return queryset.not_active()
         return queryset.active()
-
-    def choices(self, changelist):
-        for lookup, title in self.lookup_choices:
-            if lookup is None:
-                yield {
-                    "selected": self.value() is None,
-                    "query_string": changelist.get_query_string(
-                        remove=[self.parameter_name]
-                    ),
-                    "display": "ano",
-                }
-            else:
-                yield {
-                    "selected": self.value() == str(lookup),
-                    "query_string": changelist.get_query_string(
-                        {self.parameter_name: lookup}
-                    ),
-                    "display": title,
-                }
 
 
 class TeamAutocompleteFilter(AutocompleteFilter):
@@ -68,3 +42,15 @@ class GroupConfigAutocompleteFilter(AutocompleteFilter):
     title = "konfigurace"
     field_name = "config"
     autocomplete_url = "admin:group_config_autocomplete"
+
+
+class IsTerminatedFilter(DefaultNoRadioListFilter):
+    title = "zrušený"
+    parameter_name = "is_terminated"
+
+    def queryset(self, request, queryset):
+        if self.value() == "all":
+            return queryset
+        if self.value() == "yes":
+            return queryset.filter(is_terminated=True)
+        return queryset.filter(is_terminated=False)

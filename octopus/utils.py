@@ -231,3 +231,59 @@ class AutocompleteCheckMixin:
 
             return JsonResponse({"available": False})
         return super().get(request, *args, **kwargs)
+
+
+class DefaultYesRadioListFilter(RadioListFilter):
+    def lookups(self, request, model_admin):
+        return (
+            ("all", "vše"),
+            (None, "ano"),
+            ("no", "ne"),
+        )
+
+    def choices(self, changelist):
+        for lookup, title in self.lookup_choices:
+            if lookup is None:
+                yield {
+                    "selected": self.value() is None,
+                    "query_string": changelist.get_query_string(
+                        remove=[self.parameter_name]
+                    ),
+                    "display": "ano",
+                }
+            else:
+                yield {
+                    "selected": self.value() == str(lookup),
+                    "query_string": changelist.get_query_string(
+                        {self.parameter_name: lookup}
+                    ),
+                    "display": title,
+                }
+
+
+class DefaultNoRadioListFilter(RadioListFilter):
+    def lookups(self, request, model_admin):
+        return (
+            ("all", "vše"),
+            ("yes", "ano"),
+            (None, "ne"),
+        )
+
+    def choices(self, changelist):
+        for lookup, title in self.lookup_choices:
+            if lookup is None:
+                yield {
+                    "selected": self.value() is None,
+                    "query_string": changelist.get_query_string(
+                        remove=[self.parameter_name]
+                    ),
+                    "display": "ne",
+                }
+            else:
+                yield {
+                    "selected": self.value() == str(lookup),
+                    "query_string": changelist.get_query_string(
+                        {self.parameter_name: lookup}
+                    ),
+                    "display": title,
+                }

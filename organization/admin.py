@@ -31,6 +31,7 @@ from .filters import (
     ActiveMembershipFilter,
     GroupAutocompleteFilter,
     GroupConfigAutocompleteFilter,
+    IsTerminatedFilter,
     TeamAutocompleteFilter,
     TeamDistrictListFilter,
     TeamRegionListFilter,
@@ -78,7 +79,7 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     list_filter = (
         ("is_managed_manually", RadioBooleanListFilter),
-        ("is_terminated", RadioBooleanListFilter),
+        IsTerminatedFilter,
         "level",
         ("type", DropdownListFilter),
         RegionListFilter,
