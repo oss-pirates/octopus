@@ -147,16 +147,21 @@ class TeamAdmin(SimpleHistoryAdmin):
             "type",
             "level",
             "is_managed_manually_alt",
+        ]
+        evi_fields = [
+            "established",
+            "documents_json_alt",
+            "jurisdiction",
+            "terminated",
             "is_terminated_alt",
         ]
-        evi_fields = ["established", "documents_json_alt", "jurisdiction"]
         other_fields = ["note"]
 
         if self.has_change_permission(request) or self.has_add_permission(request):
             org_fields[
                 org_fields.index("is_managed_manually_alt")
             ] = "is_managed_manually"
-            org_fields[org_fields.index("is_terminated_alt")] = "is_terminated"
+            evi_fields[evi_fields.index("is_terminated_alt")] = "is_terminated"
             evi_fields[evi_fields.index("documents_json_alt")] = "documents_json"
             other_fields += ["history_change_reason"]
 

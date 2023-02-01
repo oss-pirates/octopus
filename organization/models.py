@@ -62,7 +62,8 @@ class Team(TreeNode):
     )
     is_managed_manually = models.BooleanField("ručně spravovaný", default=False)
     note = models.TextField("poznámka", null=True, blank=True)
-    established = models.DateField("založeno", null=True, blank=True)
+    established = models.DateField("datum založení", null=True, blank=True)
+    terminated = models.DateField("datum zrušení", null=True, blank=True)
     jurisdiction = models.TextField("působnost", null=True, blank=True)
     documents_json = JSONField(
         "zakládací listiny apod.",
@@ -137,6 +138,9 @@ class Team(TreeNode):
 
         if self.shortcut_part:
             self.shortcut = self.make_shortcut()
+
+        if self.terminated:
+            self.is_terminated = True
 
         super().save(*args, **kwargs)
 
@@ -381,7 +385,6 @@ class TeamMembership(models.Model):
         result = []
         condition = self.membership_condition()
         for group_config in group_configs:
-
             # if group has conditional roles for creating, we don't create it
             # when just bound roles match
             if group_config.precondition_roles:
@@ -420,7 +423,6 @@ class TeamMembership(models.Model):
             for group_config in group_configs:
                 for group_role in group_config.bound_roles:
                     if condition == group_role:
-
                         team = team_ancestors.get(type=group_config.team_type)
 
                         try:

@@ -235,6 +235,15 @@ def test_save__denormalize_region_and_district(teams_set):
     assert teams_set["mf_a"].district == teams_set["ms_a"]
 
 
+def test_save__set_is_terminated_when_terminated_date(team_factory):
+    team = team_factory(type=Team.Type.TEAM)
+    assert not team.is_terminated
+    team.terminated = fake.date()
+    team.save()
+    team.refresh_from_db(fields=["is_terminated"])
+    assert team.is_terminated
+
+
 def test_save__shortcut_part__predefined(team_factory):
     team = team_factory(type=Team.Type.PARTY, shortcut_part="wrong")
     assert team.shortcut_part == "PIR"
