@@ -122,9 +122,16 @@ class AreaDetailView(DetailView):
 
         context["leaders_expected_end_at"] = None
         if context["leaders"]:
-            end = max(l.expected_end_at for l in context["leaders"])
-            context["leaders_expected_end_at"] = end
-            context["leaders_expired"] = end < date.today()
+            expected_ends = [
+                l.expected_end_at for l in context["leaders"] if l.expected_end_at
+            ]
+            if expected_ends:
+                end = max(expected_ends)
+                context["leaders_expected_end_at"] = end
+                context["leaders_expired"] = end < date.today()
+            else:
+                context["leaders_expected_end_at"] = None
+                context["leaders_expired"] = None
 
         return context
 
