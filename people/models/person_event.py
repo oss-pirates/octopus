@@ -40,7 +40,7 @@ class PersonEvent(models.Model):
         SUPPORTER_SUSPENSION_END = "supporter_suspension_end", "PozRegP - konec"
         MEMBERSHIP_APPLIED = "membership_applied", "členství - žádost"
         MEMBERSHIP_ACCEPTED = "membership_accepted", "členství - přijetí"
-        MEMBERSHIP_APPLICATION = "membership_application", "členství - přihláška"
+        MEMBERSHIP_APPLICATION = "membership_application", "členství - potvrzení"
         MEMBERSHIP_BEGIN = "membership_begin", "členství - vznik"
         MEMBERSHIP_END = "membership_end", "členství - ukončení"
         MEMBERSHIP_EXPULSED = "membership_expulsed", "členství - vyloučení"

@@ -150,7 +150,6 @@ membership_application_field_persmissions = {
     "is_verified":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "paper_application_status":     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
-    "print_pdf_link":               (R,  R,  R,  _,  R,  R,  R,  R,  _,  _,  _),
     "redmine_issue_link":           (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "redmine_issue_link_short":     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "redmine_issue_url":            (_,  _,  W,  _,  _,  W,  W,  W,  _,  _,  _),
@@ -886,7 +885,6 @@ def has_change_permission(user, obj, team):
     can_change = bool(gconfig.get_editable_fields(model))
 
     if can_change and model in MODEL_CHANGE_RESTRICTIONS:
-
         if gconfig.limit_change_by_region(model):
             regions = user.get_active_regions()
             return team in regions or team.region in regions

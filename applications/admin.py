@@ -427,56 +427,6 @@ class MembershipApplicationAdmin(
         ApplicationDistrictListFilter,
     )
 
-    fieldsets = (
-        (
-            None,
-            {
-                "fields": (
-                    "colored_status",
-                    "person_link",
-                    "forum_link",
-                    "is_verified",
-                    "team_name",
-                    "paper_application_status",
-                    "has_payment",
-                    "redmine_issue_url",
-                    "redmine_issue_link",
-                ),
-            },
-        ),
-        (
-            "POS",
-            {
-                "fields": (
-                    "print_pdf_link",
-                    "is_approved_with_link",
-                    "approved_by",
-                    "acceptation_url",
-                    "acceptation_link",
-                )
-            },
-        ),
-        (
-            "AO",
-            {
-                "fields": (
-                    "is_confirmed_with_link",
-                    "confirmed_by",
-                )
-            },
-        ),
-        (
-            "info",
-            {
-                "fields": (
-                    "created_by",
-                    "created_at",
-                    "changed_at",
-                )
-            },
-        ),
-    )
-
     # to show search box
     search_fields = ["id"]
 
@@ -553,7 +503,68 @@ class MembershipApplicationAdmin(
         return qs
 
     def get_fieldsets(self, request, obj=None):
-        fieldsets = super().get_fieldsets(request, obj)
+        fieldsets = [
+            (
+                None,
+                {
+                    "fields": (
+                        "colored_status",
+                        "person_link",
+                        "forum_link",
+                        "is_verified",
+                        "team_name",
+                        "has_payment",
+                        "redmine_issue_url",
+                        "redmine_issue_link",
+                    )
+                },
+            )
+        ]
+
+        if obj and obj.is_outdated:
+            fieldsets += [
+                (
+                    "papírová přihláška",
+                    {
+                        "description": "starší žádost s neúplnými daty pro tisk, přihlášku je třeba vyplnit ručně",
+                        "fields": ("paper_application_status",),
+                    },
+                )
+            ]
+
+        fieldsets += [
+            (
+                "POS",
+                {
+                    "fields": (
+                        "is_approved_with_link",
+                        "approved_by",
+                        "acceptation_url",
+                        "acceptation_link",
+                    )
+                },
+            ),
+            (
+                "AO",
+                {
+                    "fields": (
+                        "is_confirmed_with_link",
+                        "confirmed_by",
+                    )
+                },
+            ),
+            (
+                "info",
+                {
+                    "fields": (
+                        "created_by",
+                        "created_at",
+                        "changed_at",
+                    )
+                },
+            ),
+        ]
+
         gconfig = request.user.get_active_group_config()
 
         restricted_fields = []
@@ -636,22 +647,6 @@ class MembershipApplicationAdmin(
     @admin.display(description="platba", boolean=True)
     def has_payment(self, obj):
         return obj.person.last_payment is not None
-
-    @admin.display(description="PDF pro tisk")
-    def print_pdf_link(self, obj):
-        if obj.status in [
-            MembershipApplication.Status.NEW,
-            MembershipApplication.Status.APPROVED,
-        ]:
-            if obj.can_process(self.request.user):
-                if obj.is_printable:
-                    return format_html(
-                        '<a href="{}">prihlaska_pirati_{}.pdf</a>',
-                        reverse("admin:membership_application_pdf", args=(obj.id,)),
-                        obj.id,
-                    )
-                return "starší žádost s neúplnými daty pro tisk, přihlášku je třeba vyplnit ručně"
-        return "-"
 
     @admin.display(description="odkaz na podání v Redmine")
     def redmine_issue_link(self, obj):

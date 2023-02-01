@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from django.conf import settings
 from django.contrib import admin
 from django.db import models
@@ -11,6 +13,8 @@ from people.models import Person, PersonEvent
 from shared.storage import protected_media_storage
 
 from .utils import application_scan_path, generate_secret_key
+
+MEMBERSHIP_APPLICATION_OUTDATED = datetime(2021, 9, 18, tzinfo=timezone.utc)
 
 
 class VerificationApplication(models.Model, ColoredStatusMixin):
@@ -476,6 +480,10 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
                 del kwargs["_using_correct_create"]
         super().save(*args, **kwargs)
 
+    @property
+    def is_outdated(self):
+        return self.created_at < MEMBERSHIP_APPLICATION_OUTDATED
+
     @classmethod
     def create(cls, person, user, note=None, **kwargs):
         """
@@ -618,6 +626,13 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         return self.status == MembershipApplication.Status.NEW
 
     def can_be_confirmed(self):
+        if self.is_outdated:
+            paper = PaperApplication.get_for_person(self.person)
+            return (
+                self.is_approved
+                and paper
+                and paper.status == PaperApplication.Status.VALID
+            )
         return self.is_approved
 
     @property
@@ -630,6 +645,9 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
 
     @admin.display(description="přihláška")
     def paper_application_status(self):
+        if not self.is_outdated:
+            return ""
+
         paper = PaperApplication.get_for_person(self.person)
 
         if paper and paper.status == PaperApplication.Status.NEW:
@@ -645,7 +663,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
             )
 
         return format_html(
-            '<img src="/static/admin/img/icon-no-grey.svg"> <a href="{}?person={}">nahrát</a>',
+            '<img src="/static/admin/img/icon-no.svg"> <a href="{}?person={}">nahrát</a>',
             reverse("admin:applications_paperapplication_add"),
             self.person.id,
         )
