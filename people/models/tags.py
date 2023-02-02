@@ -9,7 +9,7 @@ from django_jsonform.models.fields import JSONField
 from taggit.models import ItemBase, TagBase
 
 from octopus.utils import Color
-from shared.utils import running_octopus
+from shared.utils import running_in_octopus_admin
 
 
 class SystemTag(TagBase):
@@ -118,7 +118,7 @@ class PersonTagsLog(models.Model):
         ordering = ("-created_at",)
 
     def save(self, *args, **kwargs):
-        if running_octopus():
+        if running_in_octopus_admin():
             self.as_role = self.user.get_active_group().name if self.user else None
         if self._state.adding:
             tag_cls = self.content_type.model_class()

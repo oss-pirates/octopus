@@ -1,10 +1,10 @@
 from functools import partial
 
-from django.conf import settings
 from django.contrib import admin
 from django.db.models import Q
 from django.http import JsonResponse
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from markdownx.widgets import AdminMarkdownxWidget
@@ -30,8 +30,14 @@ format_green = partial(format_color, Color.GREEN)
 format_grey = partial(format_color, Color.GREY)
 
 
-def running_in_test_env():
-    return settings.OCTOPUS_ENV in ["dev", "test"]
+def change_url(obj, meta=None):
+    if meta:
+        return reverse(
+            f"admin:{meta.app_label}_{meta.model_name}_change", args=(obj.id,)
+        )
+    return reverse(
+        f"admin:{obj._meta.app_label}_{obj._meta.model_name}_change", args=(obj.id,)
+    )
 
 
 class PersonExtrasMixin:

@@ -2,7 +2,7 @@ import logging
 
 from pirates.signals import post_login
 
-from shared.utils import running_octopus
+from shared.utils import running_in_octopus_admin
 from sync.forumdb import ForumDB
 from sync.keycloakapi import KeycloakAPI
 from sync.keycloakdb import KeycloakDB
@@ -39,5 +39,5 @@ def _reset_user_auth_groups(sender, user, **kwargs):
 
 post_login.connect(import_new_person)
 
-if running_octopus():
+if running_in_octopus_admin():
     post_login.connect(_reset_user_auth_groups)

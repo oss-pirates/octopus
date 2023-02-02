@@ -14,10 +14,9 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
-from comments.models import DatedNote
-from octopus.utils import running_in_test_env
+from octopus.utils import change_url
 from organization.utils import transfer_person
-from shared.utils import change_url
+from shared.utils import running_in_test_env
 
 from .forms import GuestMembershipForm, PersonTransferForm
 from .models import Person, PersonEvent, ProblemTag, SystemTag

@@ -1,7 +1,6 @@
 import secrets
 
 from django.conf import settings
-from django.urls import reverse
 from passlib.hash import sha512_crypt
 
 SMTP_SALT_BYTES = 8
@@ -15,15 +14,9 @@ def make_smtp_password():
     return password, hash
 
 
-def change_url(obj, meta=None):
-    if meta:
-        return reverse(
-            f"admin:{meta.app_label}_{meta.model_name}_change", args=(obj.id,)
-        )
-    return reverse(
-        f"admin:{obj._meta.app_label}_{obj._meta.model_name}_change", args=(obj.id,)
-    )
-
-
-def running_octopus():
+def running_in_octopus_admin():
     return settings.PROJECT_NAME == "pj_octopus"
+
+
+def running_in_test_env():
+    return settings.OCTOPUS_ENV in ["dev", "test"]

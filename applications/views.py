@@ -6,7 +6,7 @@ from django.urls import reverse
 from django.views.generic import FormView, TemplateView
 from django_weasyprint import WeasyTemplateResponseMixin
 
-from octopus.utils import running_in_test_env
+from shared.utils import running_in_test_env
 
 from .forms import (
     MembershipApplicationConfirmForm,
