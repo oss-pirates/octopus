@@ -68,30 +68,36 @@ class ActiveMembershipApplicationMixin:
             return None
 
 
+class AnonymousRequiredMixin:
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect("onboarding:home")
+        return super().dispatch(request, *args, **kwargs)
+
+
 class HomeView(TemplateView):
     template_name = "onboarding/home.html"
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             if request.user.person is None:
-                msg = "Došlo k nečekané chybě při vytváření uživatele. Pokud problémy přetrvají, obraťte se na technický odbor."
+                msg = "Došlo k nečekané chybě při vytváření uživatele. Pokud problémy přetrvají, obraťte se na podpora@pirati.cz"
                 messages.warning(request, msg)
                 logout(request)
         return super().dispatch(request, *args, **kwargs)
 
 
-class RegistrationView(CreateView):
+class RegistrationView(AnonymousRequiredMixin, CreateView):
     template_name = "onboarding/registration.html"
     model = Person
     form_class = RegistrationForm
     success_url = reverse_lazy("onboarding:registration_next")
 
 
-class RegistrationNextView(UpdateView):
+class RegistrationNextView(AnonymousRequiredMixin, FormView):
     template_name = "onboarding/registration_next.html"
-    model = Person
-    form_class = RegistrationForm
-    success_url = reverse_lazy("onboarding:home")
+    form_class = SkillsAndInterestsForm
+    success_url = reverse_lazy("onboarding:registration_next")
 
 
 class ApplicationsView(
@@ -358,7 +364,7 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
         return context
 
 
-class SkillsAndInterestsView(FormView):
+class SkillsAndInterestsView(LoginRequiredMixin, FormView):
     template_name = "onboarding/skills_and_interests.html"
     form_class = SkillsAndInterestsForm
     success_url = reverse_lazy("onboarding:skills_and_interests")
