@@ -15,7 +15,7 @@ from django.http import HttpResponse, HttpResponseNotFound
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import TemplateView
+from django.views.generic import FormView, TemplateView
 from django.views.generic.edit import CreateView, UpdateView
 from django_weasyprint import WeasyTemplateResponseMixin
 from qrplatba import QRPlatbaGenerator
@@ -44,6 +44,7 @@ from .forms import (
     ProfileDeleteForm,
     ProfileForm,
     RegistrationForm,
+    SkillsAndInterestsForm,
     SupporterForm,
 )
 
@@ -355,6 +356,29 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
             .first()
         )
         return context
+
+
+class SkillsAndInterestsView(FormView):
+    template_name = "onboarding/skills_and_interests.html"
+    form_class = SkillsAndInterestsForm
+    success_url = reverse_lazy("onboarding:skills_and_interests")
+
+    def get_initial(self):
+        initial = super().get_initial()
+        for tag in self.request.user.person.skill_tags.all():
+            initial[SkillsAndInterestsForm.skill_field_name(tag)] = True
+        for tag in self.request.user.person.interest_tags.all():
+            initial[SkillsAndInterestsForm.interest_field_name(tag)] = True
+        return initial
+
+    def form_valid(self, form):
+        result = super().form_valid(form)
+        person = self.request.user.person
+        person._history_user = self.request.user
+        person.skill_tags.set(form.get_selected_skill_tags())
+        person.interest_tags.set(form.get_selected_interest_tags())
+        messages.success(self.request, "Dovednosti a zájmy byly uloženy.")
+        return result
 
 
 class EmailChangeRequestResendView(LoginRequiredMixin, View):

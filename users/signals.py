@@ -1,8 +1,8 @@
 import logging
 
-from django.conf import settings
 from pirates.signals import post_login
 
+from shared.utils import running_octopus
 from sync.forumdb import ForumDB
 from sync.keycloakapi import KeycloakAPI
 from sync.keycloakdb import KeycloakDB
@@ -39,5 +39,5 @@ def _reset_user_auth_groups(sender, user, **kwargs):
 
 post_login.connect(import_new_person)
 
-if settings.PROJECT_NAME == "pj_octopus":
+if running_octopus():
     post_login.connect(_reset_user_auth_groups)

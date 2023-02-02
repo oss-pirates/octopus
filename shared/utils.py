@@ -1,5 +1,6 @@
 import secrets
 
+from django.conf import settings
 from django.urls import reverse
 from passlib.hash import sha512_crypt
 
@@ -22,3 +23,7 @@ def change_url(obj, meta=None):
     return reverse(
         f"admin:{obj._meta.app_label}_{obj._meta.model_name}_change", args=(obj.id,)
     )
+
+
+def running_octopus():
+    return settings.PROJECT_NAME == "pj_octopus"

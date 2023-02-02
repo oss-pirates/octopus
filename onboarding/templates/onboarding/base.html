@@ -86,12 +86,13 @@
                   {% if user.is_authenticated %}
 
                     <li class="navbar-menu__item">
-                      <ui-navbar-subitem-replacing label="osobní" items="[[&quot;osobní údaje&quot;, &quot;{% url "onboarding:personal_details" %}&quot;],[&quot;kontakty&quot;, &quot;{% url "onboarding:contacts" %}&quot;]]">
+                      <ui-navbar-subitem-replacing label="osobní" items="[[&quot;osobní údaje&quot;, &quot;{% url "onboarding:personal_details" %}&quot;],[&quot;kontakty&quot;, &quot;{% url "onboarding:contacts" %}&quot;],[&quot;dovednosti a zájmy&quot;, &quot;{% url "onboarding:skills_and_interests" %}&quot;]]">
                         <span class="navbar-menu__link navbar-menu__submenu-toggle">osobní</span>
                         <div class="navbar-menu__submenu-wrap">
                           <ul class="navbar-menu__submenu">
                             <li><a href="{% url "onboarding:personal_details" %}" class="navbar-menu__link">osobní údaje</a></li>
                             <li><a href="{% url "onboarding:contacts" %}" class="navbar-menu__link">kontakty</a></li>
+                            <li><a href="{% url "onboarding:skills_and_interests" %}" class="navbar-menu__link">dovednosti a zájmy</a></li>
                           </ul>
                         </div>
                       </ui-navbar-subitem-replacing>

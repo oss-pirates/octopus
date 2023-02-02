@@ -1,3 +1,6 @@
+from itertools import zip_longest
+from math import ceil
+
 from captcha.fields import CaptchaField
 from django import forms
 from django.core.validators import MaxLengthValidator
@@ -5,7 +8,7 @@ from markdownx.fields import MarkdownxWidget
 
 from elections.models import Candidate
 from organization.models import Team
-from people.models import Person
+from people.models import InterestTag, Person, SkillTag
 from profiles.forms import photo_size_validator
 from profiles.models import Profile
 
@@ -379,3 +382,52 @@ class CandidateOccupationForm(forms.ModelForm):
         model = Candidate
         fields = ["occupation"]
         widgets = {"occupation": forms.TextInput(attrs={"required": True})}
+
+
+class SkillsAndInterestsForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for tag in SkillTag.objects.all():
+            field_name = self.skill_field_name(tag)
+            self.fields[field_name] = forms.BooleanField(label=tag.name, required=False)
+
+        for tag in InterestTag.objects.all():
+            field_name = self.interest_field_name(tag)
+            self.fields[field_name] = forms.BooleanField(label=tag.name, required=False)
+
+    @staticmethod
+    def skill_field_name(tag):
+        return f"skill_{tag.slug}"
+
+    @staticmethod
+    def interest_field_name(tag):
+        return f"interest_{tag.slug}"
+
+    def get_skill_fields(self):
+        names = [name for name in self.fields if name.startswith("skill_")]
+        half = ceil(len(names) / 2)
+        for name1, name2 in zip_longest(names[:half], names[half:]):
+            yield self[name1]
+            if name2:
+                yield self[name2]
+
+    def get_interest_fields(self):
+        names = [name for name in self.fields if name.startswith("interest_")]
+        half = ceil(len(names) / 2)
+        for name1, name2 in zip_longest(names[:half], names[half:]):
+            yield self[name1]
+            if name2:
+                yield self[name2]
+
+    def get_selected_skill_tags(self):
+        names = (name for name in self.cleaned_data if name.startswith("skill_"))
+        names = (name for name in names if self.cleaned_data[name] is True)
+        slugs = (name[6:] for name in names)
+        return SkillTag.objects.filter(slug__in=slugs)
+
+    def get_selected_interest_tags(self):
+        names = (name for name in self.cleaned_data if name.startswith("interest_"))
+        names = (name for name in names if self.cleaned_data[name] is True)
+        slugs = (name[9:] for name in names)
+        return InterestTag.objects.filter(slug__in=slugs)

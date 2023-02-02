@@ -1,0 +1,32 @@
+<form method="post">
+  {% csrf_token %}
+
+  <h2 class="head-alt-sm mt-10 mb-4">Jak chci Pirátům pomoci</h2>
+  <div class="content-block">
+    <p>Pokud se chceš u Pirátů lépe zapojit, napiš nám o svých dovednostech. Následně tě budeme moci oslovit s konkrétní nabídkou spolupráce.</p>
+  </div>
+  <div class="flex flex-col">
+    <div class="grid grid-cols-2 col-gap-4 my-4">
+      {% for field in form.get_skill_fields %}
+        {% include "onboarding/_form_field_half.html" with field=field %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <h2 class="head-alt-sm mt-10 mb-4">V politice mě zajímají následující témata</h2>
+  <div class="content-block">
+    <p>Pokud si vybereš témata, která tě v politice zajímají, budeme ti zasílat informace z odborných týmů a budeme tě moci oslovit s možnostmi zapojení se.</p>
+  </div>
+  <div class="flex flex-col">
+    <div class="grid grid-cols-2 col-gap-4 my-4">
+      {% for field in form.get_interest_fields %}
+        {% include "onboarding/_form_field_half.html" with field=field %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+    <div class="btn__body">uložit dovednosti a zájmy</div>
+  </button>
+
+</form>

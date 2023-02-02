@@ -1,10 +1,21 @@
 {% extends "onboarding/base.html" %}
 
-{% block title %}Registrace | {{ block.super }}{% endblock %}
+{% block title %}Vítejte u Pirátů | {{ block.super }}{% endblock %}
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4">Registrace</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte u Pirátů!</h1>
 
+<div class="card elevation-6 bg-yellow-100">
+  <div class="card__body content-block">
+    <p>
+      <b>Právě jsme vám odeslali email s odkazem pro potvrzení a dokončení registrace.</b>
+      Obvykle by měl dorazit během několika minut. Pokud vám email nepřišel, kontaktujte
+      nás na <a href="mailto:podpora@pirati.cz">podpora@pirati.cz</a>
+    </p>
+  </div>
+</div>
+
+{% include "onboarding/_skills_and_interests_form.html" %}
 
 {% endblock %}

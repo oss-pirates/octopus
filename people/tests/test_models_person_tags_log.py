@@ -37,9 +37,9 @@ def test_log_problem_tags__save_names(person, problem_tag_factory):
 
 
 def test_get_tags(problem_tag_factory, person_tags_log_factory):
-    t1 = problem_tag_factory()
-    t2 = problem_tag_factory()
-    t3 = problem_tag_factory()
+    t1 = problem_tag_factory(name="alpha")
+    t2 = problem_tag_factory(name="beta")
+    t3 = problem_tag_factory(name="gamma")
     log = person_tags_log_factory(
         tag_ids=[t1.id, t2.id, t3.id],
         content_type=ContentType.objects.get_for_model(ProblemTag),

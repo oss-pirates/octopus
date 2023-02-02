@@ -2,19 +2,21 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.postgres.fields import ArrayField
+from django.contrib.postgres.lookups import Unaccent
 from django.db import models
 from django.utils.html import format_html
 from django_jsonform.models.fields import JSONField
 from taggit.models import ItemBase, TagBase
 
 from octopus.utils import Color
+from shared.utils import running_octopus
 
 
 class SystemTag(TagBase):
     class Meta:
         verbose_name = "Systémový tag"
         verbose_name_plural = "Systémové tagy"
-        ordering = ("name",)
+        ordering = (Unaccent("name"),)
 
 
 class PersonSystemTags(ItemBase):
@@ -28,7 +30,7 @@ class ProblemTag(TagBase):
     class Meta:
         verbose_name = "Problémový tag"
         verbose_name_plural = "Problémové tagy"
-        ordering = ("name",)
+        ordering = (Unaccent("name"),)
 
 
 class PersonProblemTags(ItemBase):
@@ -42,7 +44,7 @@ class InterestTag(TagBase):
     class Meta:
         verbose_name = "Zájmový tag"
         verbose_name_plural = "Zájmové tagy"
-        ordering = ("name",)
+        ordering = (Unaccent("name"),)
 
 
 class PersonInterestTags(ItemBase):
@@ -56,7 +58,7 @@ class SkillTag(TagBase):
     class Meta:
         verbose_name = "Dovednostní tag"
         verbose_name_plural = "Dovednostní tagy"
-        ordering = ("name",)
+        ordering = (Unaccent("name"),)
 
 
 class PersonSkillTags(ItemBase):
@@ -116,7 +118,8 @@ class PersonTagsLog(models.Model):
         ordering = ("-created_at",)
 
     def save(self, *args, **kwargs):
-        self.as_role = self.user.get_active_group().name if self.user else None
+        if running_octopus():
+            self.as_role = self.user.get_active_group().name if self.user else None
         if self._state.adding:
             tag_cls = self.content_type.model_class()
             tags = tag_cls.objects.filter(id__in=self.tag_ids)
