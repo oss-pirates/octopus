@@ -149,11 +149,11 @@ class TeamAdmin(SimpleHistoryAdmin):
             "is_managed_manually_alt",
         ]
         evi_fields = [
+            "jurisdiction",
             "established",
             "documents_json_alt",
-            "jurisdiction",
-            "terminated",
             "is_terminated_alt",
+            "terminated",
         ]
         other_fields = ["note"]
 
