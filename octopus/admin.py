@@ -322,8 +322,8 @@ class OctopusAdminSite(AdminSite):
             self.make_redirect(
                 "membership_application_pdf/<int:id>/", "membership_application_pdf"
             ),
-            self.make_redirect("person_actions/<int:id>/", "person_actions"),
-            self.make_redirect("person_applications/<int:id>/", "person_applications"),
+            self.make_redirect("person_actions/<int:pk>/", "person_actions"),
+            self.make_redirect("person_applications/<int:pk>/", "person_applications"),
             self.make_redirect("payment_pairing/<int:id>/", "payment_pairing"),
             self.make_redirect("payment_return/<int:id>/", "payment_return"),
             self.make_redirect("payment_ignore/<int:id>/", "payment_ignore"),
