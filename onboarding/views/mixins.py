@@ -1,5 +1,6 @@
 from functools import cached_property
 
+from django.conf import settings
 from django.shortcuts import redirect
 
 from applications.models import MembershipApplication
@@ -25,5 +26,12 @@ class ActiveMembershipApplicationMixin:
 class AnonymousRequiredMixin:
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
+            return redirect("onboarding:home")
+        return super().dispatch(request, *args, **kwargs)
+
+
+class OnboardingSwitchRequiredMixin:
+    def dispatch(self, request, *args, **kwargs):
+        if not settings.ONBOARDING_SWITCH:
             return redirect("onboarding:home")
         return super().dispatch(request, *args, **kwargs)

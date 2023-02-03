@@ -459,9 +459,11 @@ dated_note_permisions = [
 interest_skill_tag_permisions = [
     "add_interesttag",
     "view_interesttag",
+    "change_interesttag",
     "delete_interesttag",
     "add_skilltag",
     "view_skilltag",
+    "change_skilltag",
     "delete_skilltag",
 ]
 

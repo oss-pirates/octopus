@@ -355,6 +355,9 @@ ALLOW_CHANGES_IN_REMOTE_SYSTEMS = env.bool("ALLOW_CHANGES_IN_REMOTE_SYSTEMS", Fa
 
 COMMENT_EDIT_TIME = 3600
 
+# temporary feature switch for new onboarding
+ONBOARDING_SWITCH = env.bool("ONBOARDING_SWITCH", False)
+
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------
 
@@ -363,4 +366,5 @@ SETTINGS_EXPORT = [
     "ONBOARDING_MATOMO_ID",
     "DIRECTORY_MATOMO_ID",
     "OCTOPUS_MATOMO_ID",
+    "ONBOARDING_SWITCH",
 ]
