@@ -412,8 +412,6 @@ default_permissions = [
     "view_comment",
     "delete_comment",
     "view_datednote",
-    "view_interesttag",
-    "view_skilltag",
 ]
 
 teams_persmissions = [
@@ -460,8 +458,10 @@ dated_note_permisions = [
 
 interest_skill_tag_permisions = [
     "add_interesttag",
+    "view_interesttag",
     "delete_interesttag",
     "add_skilltag",
+    "view_skilltag",
     "delete_skilltag",
 ]
 
@@ -651,6 +651,7 @@ AUTH_GROUPS = {
                 + groups_persmissions
                 + email_template_permissions
                 + news_permisions
+                + interest_skill_tag_permisions
                 + [
                     "add_theme",
                     "view_theme",
@@ -691,7 +692,6 @@ AUTH_GROUPS = {
                 + elections_permissions
                 + profiles_permisions
                 + dated_note_permisions
-                + interest_skill_tag_permisions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -757,7 +757,6 @@ AUTH_GROUPS = {
             permissions=(
                 default_permissions
                 + dated_note_permisions
-                + interest_skill_tag_permisions
                 + [
                     "process_verification",
                 ]
