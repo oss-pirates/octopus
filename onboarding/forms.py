@@ -175,6 +175,14 @@ class RegistrationForm(forms.ModelForm):
         required=False,
     )
     captcha = CaptchaField(label="Opište písmena z obrázku")
+    allow_donate = forms.BooleanField(
+        label="Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty darem",
+        required=False,
+        initial=True,
+    )
+    subscribe_newsletter = forms.BooleanField(
+        label="Chci odebírat newsletter", required=False, initial=True
+    )
 
     class Meta:
         model = Person
@@ -199,7 +207,7 @@ class RegistrationForm(forms.ModelForm):
         self.fields["official_last_name"].label = "Příjmení"
         self.fields[
             "can_be_contacted"
-        ].label = "Kontaktujte mě s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod."
+        ].label = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod."
 
 
 class ProfileForm(forms.ModelForm):
