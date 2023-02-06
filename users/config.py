@@ -467,6 +467,12 @@ interest_skill_tag_permisions = [
     "delete_skilltag",
 ]
 
+deactivate_applications_permissions = [
+    "deactivate_verificationapplication",
+    "deactivate_supporterapplication",
+    "deactivate_membershipapplication",
+]
+
 
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
@@ -515,6 +521,13 @@ MODEL_PROCESS_RESTRICTIONS = {
     MembershipApplication:          (_,  _,  A,  _,  _,  _,  RO, DA, _,  _,  _),
     SupporterApplication:           (_,  _,  A,  _,  _,  _,  RO, DA, _,  _,  _),
     VerificationApplication:        (_,  _,  A,  _,  A,  A,  RA, RA, _,  _,  _),
+}
+
+MODEL_DEACTIVATE_RESTRICTIONS = {
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
+    MembershipApplication:          (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _),
+    SupporterApplication:           (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _),
+    VerificationApplication:        (_,  _,  A,  _,  _,  RA, RA, RA, _,  _,  _),
 }
 
 # fmt: on
@@ -633,6 +646,15 @@ class AuthGroupConfig:
         limit_by, MODEL_PROCESS_RESTRICTIONS, RO
     )
     limit_process_by_district = partialmethod(limit_by, MODEL_PROCESS_RESTRICTIONS, DA)
+    limit_deactivation_by_region = partialmethod(
+        limit_by, MODEL_DEACTIVATE_RESTRICTIONS, RA
+    )
+    limit_deactivation_by_region_only = partialmethod(
+        limit_by, MODEL_DEACTIVATE_RESTRICTIONS, RO
+    )
+    limit_deactivation_by_district = partialmethod(
+        limit_by, MODEL_DEACTIVATE_RESTRICTIONS, DA
+    )
 
 
 # skupina se identifikuje podle `name`, tak je neměň!!!
@@ -694,6 +716,7 @@ AUTH_GROUPS = {
                 + elections_permissions
                 + profiles_permisions
                 + dated_note_permisions
+                + deactivate_applications_permissions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -777,6 +800,7 @@ AUTH_GROUPS = {
                 + elections_permissions
                 + profiles_permisions
                 + dated_note_permisions
+                + deactivate_applications_permissions
                 + [
                     "add_paperapplication",
                     "change_membershipapplication",
@@ -808,6 +832,7 @@ AUTH_GROUPS = {
                 + elections_permissions
                 + profiles_permisions
                 + dated_note_permisions
+                + deactivate_applications_permissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -841,6 +866,7 @@ AUTH_GROUPS = {
                 + elections_permissions
                 + profiles_permisions
                 + dated_note_permisions
+                + deactivate_applications_permissions
                 + [
                     "process_verification",
                     "process_supporter",

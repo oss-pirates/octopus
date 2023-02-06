@@ -73,7 +73,10 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         verbose_name = "žádost ověření totožnosti"
         verbose_name_plural = "žádosti ověření totožnosti"
         ordering = ("-status", "-created_at")
-        permissions = [("process_verification", "Může provést ověření totožnosti")]
+        permissions = [
+            ("process_verification", "Může provést ověření totožnosti"),
+            ("deactivate_verificationapplication", "Může provést zneaktivnění žádosti"),
+        ]
 
     def __str__(self):
         return f"Žádost ověření totožnosti {self.person}"
@@ -186,6 +189,30 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
 
         return True
 
+    def can_deactivate(self, user):
+        """
+        Může uživatel zneaktivnit žádost?
+        """
+        if not user.has_perm("applications.deactivate_verificationapplication"):
+            return False
+
+        gconfig = user.get_active_group_config()
+
+        if gconfig.limit_deactivation_by_region(VerificationApplication):
+            regions = user.get_active_regions()
+            # porovnáváme self.team pro KS a self.team.region pro MS
+            return self.team in regions or self.team.region in regions
+
+        if gconfig.limit_deactivation_by_region_only(VerificationApplication):
+            raise NotImplementedError("No use case. No tests.")
+            # return self.team in user.get_active_regions()
+
+        if gconfig.limit_deactivation_by_district(VerificationApplication):
+            raise NotImplementedError("No use case. No tests.")
+            # return self.team in user.get_active_districts()
+
+        return True
+
     @classmethod
     def get_active(cls, person):
         try:
@@ -264,7 +291,10 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         verbose_name = "žádost registrace příznivce"
         verbose_name_plural = "žádosti registrace příznivců"
         ordering = ("-status", "-created_at")
-        permissions = [("process_supporter", "Může provést registraci příznivce")]
+        permissions = [
+            ("process_supporter", "Může provést registraci příznivce"),
+            ("deactivate_supporterapplication", "Může provést zneaktivnění žádosti"),
+        ]
 
     def __str__(self):
         return f"Žádost registrace příznivce {self.person}"
@@ -377,6 +407,28 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
 
         return True
 
+    def can_deactivate(self, user):
+        """
+        Může uživatel zneaktivnit žádost?
+        """
+        if not user.has_perm("applications.deactivate_supporterapplication"):
+            return False
+
+        gconfig = user.get_active_group_config()
+
+        if gconfig.limit_deactivation_by_region(SupporterApplication):
+            regions = user.get_active_regions()
+            # porovnáváme self.team pro KS a self.team.region pro MS
+            return self.team in regions or self.team.region in regions
+
+        if gconfig.limit_deactivation_by_region_only(SupporterApplication):
+            return self.team in user.get_active_regions()
+
+        if gconfig.limit_deactivation_by_district(SupporterApplication):
+            return self.team in user.get_active_districts()
+
+        return True
+
     # pomocné funkce pro admin
 
     @admin.display(description="detail")
@@ -465,6 +517,7 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         permissions = [
             ("process_membership", "Může provést přijetí člena"),
             ("confirm_membership", "Může provést potvrzení přijetí člena"),
+            ("deactivate_membershipapplication", "Může provést zneaktivnění žádosti"),
         ]
 
     def __str__(self):
@@ -621,6 +674,28 @@ class MembershipApplication(models.Model, ColoredStatusMixin):
         Může uživatel potvrdit tuto žádost?
         """
         return user.has_perm("applications.confirm_membership")
+
+    def can_deactivate(self, user):
+        """
+        Může uživatel zpracovat tuto žádost?
+        """
+        if not user.has_perm("applications.deactivate_membershipapplication"):
+            return False
+
+        gconfig = user.get_active_group_config()
+
+        if gconfig.limit_deactivation_by_region(MembershipApplication):
+            regions = user.get_active_regions()
+            # porovnáváme self.team pro KS a self.team.region pro MS
+            return self.team in regions or self.team.region in regions
+
+        if gconfig.limit_deactivation_by_region_only(MembershipApplication):
+            return self.team in user.get_active_regions()
+
+        if gconfig.limit_deactivation_by_district(MembershipApplication):
+            return self.team in user.get_active_districts()
+
+        return True
 
     def can_be_approved(self):
         return self.status == MembershipApplication.Status.NEW

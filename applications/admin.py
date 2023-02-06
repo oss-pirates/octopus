@@ -96,11 +96,12 @@ class VerificationApplicationAdmin(
     search_fields = ["id"]
 
     @admin.action(
-        permissions=["process_verification"], description="změnit z nové na neaktivní"
+        permissions=["deactivate_verificationapplication"],
+        description="změnit z nové na neaktivní",
     )
     def new_to_inactive(self, request, queryset):
         for application in queryset.all():
-            if not application.can_process(request.user):
+            if not application.can_deactivate(request.user):
                 messages.error(
                     request,
                     f"Nemáte oprávnění měnit {application}.",
@@ -118,11 +119,12 @@ class VerificationApplicationAdmin(
                 )
 
     @admin.action(
-        permissions=["process_verification"], description="změnit z neaktivní na novou"
+        permissions=["deactivate_verificationapplication"],
+        description="změnit z neaktivní na novou",
     )
     def inactive_to_new(self, request, queryset):
         for application in queryset.all():
-            if not application.can_process(request.user):
+            if not application.can_deactivate(request.user):
                 messages.error(
                     request,
                     f"Nemáte oprávnění měnit {application}.",
@@ -139,8 +141,8 @@ class VerificationApplicationAdmin(
                     f"{application} není neaktivní. Na novou lze změnit pouze neaktivní žádosti.",
                 )
 
-    def has_process_verification_permission(self, request):
-        return request.user.has_perm("applications.process_verification")
+    def has_deactivate_verificationapplication_permission(self, request):
+        return request.user.has_perm("applications.deactivate_verificationapplication")
 
     def get_search_results(self, request, queryset, search_term):
         queryset = related_person_search(queryset, search_term)
@@ -292,11 +294,12 @@ class SupporterApplicationAdmin(
     search_fields = ["id"]
 
     @admin.action(
-        permissions=["process_supporter"], description="změnit z nové na neaktivní"
+        permissions=["deactivate_supporterapplication"],
+        description="změnit z nové na neaktivní",
     )
     def new_to_inactive(self, request, queryset):
         for application in queryset.all():
-            if not application.can_process(request.user):
+            if not application.can_deactivate(request.user):
                 messages.error(
                     request,
                     f"Nemáte oprávnění měnit {application}.",
@@ -314,11 +317,12 @@ class SupporterApplicationAdmin(
                 )
 
     @admin.action(
-        permissions=["process_supporter"], description="změnit z neaktivní na novou"
+        permissions=["deactivate_supporterapplication"],
+        description="změnit z neaktivní na novou",
     )
     def inactive_to_new(self, request, queryset):
         for application in queryset.all():
-            if not application.can_process(request.user):
+            if not application.can_deactivate(request.user):
                 messages.error(
                     request,
                     f"Nemáte oprávnění měnit {application}.",
@@ -335,8 +339,8 @@ class SupporterApplicationAdmin(
                     f"{application} není neaktivní. Na novou lze změnit pouze neaktivní žádosti.",
                 )
 
-    def has_process_supporter_permission(self, request):
-        return request.user.has_perm("applications.process_supporter")
+    def has_deactivate_supporterapplication_permission(self, request):
+        return request.user.has_perm("applications.deactivate_supporterapplication")
 
     def get_search_results(self, request, queryset, search_term):
         queryset = related_person_search(queryset, search_term)
@@ -431,11 +435,12 @@ class MembershipApplicationAdmin(
     search_fields = ["id"]
 
     @admin.action(
-        permissions=["process_membership"], description="změnit z nové na neaktivní"
+        permissions=["deactivate_membershipapplication"],
+        description="změnit z nové na neaktivní",
     )
     def new_to_inactive(self, request, queryset):
         for application in queryset.all():
-            if not application.can_process(request.user):
+            if not application.can_deactivate(request.user):
                 messages.error(
                     request,
                     f"Nemáte oprávnění měnit {application}.",
@@ -453,11 +458,12 @@ class MembershipApplicationAdmin(
                 )
 
     @admin.action(
-        permissions=["process_membership"], description="změnit z neaktivní na novou"
+        permissions=["deactivate_membershipapplication"],
+        description="změnit z neaktivní na novou",
     )
     def inactive_to_new(self, request, queryset):
         for application in queryset.all():
-            if not application.can_process(request.user):
+            if not application.can_deactivate(request.user):
                 messages.error(
                     request,
                     f"Nemáte oprávnění měnit {application}.",
@@ -474,8 +480,8 @@ class MembershipApplicationAdmin(
                     f"{application} není neaktivní. Na novou lze změnit pouze neaktivní žádosti.",
                 )
 
-    def has_process_membership_permission(self, request):
-        return request.user.has_perm("applications.process_membership")
+    def has_deactivate_membershipapplication_permission(self, request):
+        return request.user.has_perm("applications.deactivate_membershipapplication")
 
     def get_search_results(self, request, queryset, search_term):
         queryset = related_person_search(queryset, search_term)

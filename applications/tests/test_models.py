@@ -247,6 +247,86 @@ def test_verification_application__can_process__region_by_pms(
     assert verification_application.can_process(approver) is expected
 
 
+def test_verification_application__can_deactivate__no_permisson(
+    verification_application, approver
+):
+    assert verification_application.can_deactivate(approver) is False
+
+
+def test_verification_application__can_deactivate__ao_admin(
+    verification_application, approver
+):
+    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
+    assert verification_application.can_deactivate(approver) is True
+
+
+def test_verification_application__can_deactivate__to_admin(
+    verification_application, approver
+):
+    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
+    assert verification_application.can_deactivate(approver) is False
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_verification_application__can_deactivate__region_by_pks(
+    verification_application_factory,
+    approver,
+    teams_set,
+    team_membership_factory,
+    person_factory,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    verification_application = verification_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
+    assert verification_application.can_deactivate(approver) is expected
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_verification_application__can_deactivate__region_by_pms(
+    verification_application_factory,
+    approver,
+    teams_set,
+    team_membership_factory,
+    person_factory,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    verification_application = verification_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
+    assert verification_application.can_deactivate(approver) is expected
+
+
 def test_verification_application__get_active__new(verification_application):
     assert (
         VerificationApplication.get_active(verification_application.person)
@@ -501,6 +581,118 @@ def test_supporter_application__can_process__pms(
     )
     approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
     assert supporter_application.can_process(approver) is expected
+
+
+def test_supporter_application__can_deactivate__no_permission(
+    supporter_application, approver
+):
+    assert supporter_application.can_deactivate(approver) is False
+
+
+def test_supporter_application__can_deactivate__ao_admin(
+    supporter_application, approver
+):
+    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
+    assert supporter_application.can_deactivate(approver) is True
+
+
+def test_supporter_application__can_deactivate__to_admin(
+    supporter_application, approver
+):
+    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
+    assert supporter_application.can_deactivate(approver) is False
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", False),
+        ("mf_b", False),
+    ],
+)
+def test_supporter_application__can_deactivate__pks(
+    supporter_application_factory,
+    approver,
+    team_membership_factory,
+    teams_set,
+    person_factory,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    supporter_application = supporter_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
+    assert supporter_application.can_deactivate(approver) is expected
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", False),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_supporter_application__can_deactivate__pms(
+    supporter_application_factory,
+    approver,
+    team_membership_factory,
+    teams_set,
+    person_factory,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    supporter_application = supporter_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
+    assert supporter_application.can_deactivate(approver) is expected
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_supporter_application__can_deactivate__koks(
+    supporter_application_factory,
+    approver,
+    team_membership_factory,
+    teams_set,
+    person_factory,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    supporter_application = supporter_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person,
+        team=teams_set["koks_a"],
+        role=TeamMembership.Role.MEMBER,
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="KoKs"))
+    assert supporter_application.can_deactivate(approver) is expected
 
 
 def test_membership_application__create_incorrectly(person):
@@ -802,6 +994,118 @@ def test_membership_application__can_process__pms(
     )
     approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
     assert membership_application.can_process(approver) is expected
+
+
+def test_membership_application__can_deactivate__no_permission(
+    membership_application, approver
+):
+    assert membership_application.can_deactivate(approver) is False
+
+
+def test_membership_application__can_deactivate__ao_admin(
+    membership_application, approver
+):
+    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
+    assert membership_application.can_deactivate(approver) is True
+
+
+def test_membership_application__can_deactivate__to_admin(
+    membership_application, approver
+):
+    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
+    assert membership_application.can_deactivate(approver) is False
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", False),
+        ("mf_b", False),
+    ],
+)
+def test_membership_application__can_deactivate__pks(
+    membership_application_factory,
+    approver,
+    team_membership_factory,
+    person_factory,
+    teams_set,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    membership_application = membership_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
+    assert membership_application.can_deactivate(approver) is expected
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", False),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_membership_application__can_deactivate__pms(
+    membership_application_factory,
+    approver,
+    team_membership_factory,
+    person_factory,
+    teams_set,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    membership_application = membership_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
+    assert membership_application.can_deactivate(approver) is expected
+
+
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_membership_application__can_deactivate__koks(
+    membership_application_factory,
+    approver,
+    team_membership_factory,
+    person_factory,
+    teams_set,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    membership_application = membership_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person,
+        team=teams_set["koks_a"],
+        role=TeamMembership.Role.MEMBER,
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="KoKs"))
+    assert membership_application.can_deactivate(approver) is expected
 
 
 def test_membership_application__approve__cancels_new_supporter_applications(
