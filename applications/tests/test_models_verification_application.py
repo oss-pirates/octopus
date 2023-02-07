@@ -20,21 +20,44 @@ def approver(user_factory):
     return user_factory()
 
 
+@pytest.fixture
+def new_application(verification_application):
+    return verification_application
+
+
+@pytest.fixture
+def cancelled_application(verification_application, user):
+    verification_application.cancel(user)
+    return verification_application
+
+
+@pytest.fixture
+def approved_application(verification_application, user):
+    verification_application.approve(user)
+    return verification_application
+
+
+@pytest.fixture
+def inactive_application(verification_application, user):
+    verification_application.deactivate(user)
+    return verification_application
+
+
 def test_create_incorrectly(person_wht):
     with pytest.raises(RuntimeError):
         VerificationApplication.objects.create(person=person_wht)
 
 
 def test_create(person_wht, user):
-    verification_application = VerificationApplication.create(person_wht, user)
-    assert verification_application.status == VerificationApplication.Status.NEW
-    assert verification_application.person == person_wht
-    assert verification_application.team == person_wht.home_team
-    assert verification_application.created_by == user
+    application = VerificationApplication.create(person_wht, user)
+    assert application.status == VerificationApplication.Status.NEW
+    assert application.person == person_wht
+    assert application.team == person_wht.home_team
+    assert application.created_by == user
     assert PersonEvent.objects.filter(
         person=person_wht,
         set_by=user,
-        date=verification_application.created_at.date(),
+        date=application.created_at.date(),
         event=PersonEvent.Event.VERIFICATION_APPLIED,
         note="KS T – MS T",
         is_auto=False,
@@ -98,52 +121,39 @@ def test_approve(verification_application, user, approver):
     ).exists()
 
 
-def test_approve__already_approved(verification_application, approver):
-    verification_application.approve(approver)
-    verification_application.refresh_from_db(fields=["status"])
+@pytest.mark.parametrize(
+    "application_fixture",
+    ["inactive_application", "approved_application", "cancelled_application"],
+)
+def test_approve__wrong_status(application_fixture, approver, request):
+    application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
-        verification_application.approve(approver)
+        application.approve(approver)
 
 
-def test_approve__already_cancelled(verification_application, user, approver):
-    verification_application.cancel(user)
-    verification_application.refresh_from_db(fields=["status"])
+def test_approve__no_self_approvals(new_application, user_factory):
+    user = user_factory(person=new_application.person)
     with pytest.raises(ValueError):
-        verification_application.approve(approver)
+        new_application.approve(user)
 
 
-def test_approve__no_self_approvals(verification_application, user_factory):
-    user = user_factory(person=verification_application.person)
+@pytest.mark.parametrize(
+    "application_fixture", ["new_application", "inactive_application"]
+)
+def test_cancel(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    application.cancel(user)
+    application.refresh_from_db(fields=["status"])
+    assert application.status == VerificationApplication.Status.CANCELLED
+
+
+@pytest.mark.parametrize(
+    "application_fixture", ["cancelled_application", "approved_application"]
+)
+def test_cancel__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
-        verification_application.approve(user)
-
-
-def test_cancel__new(verification_application, user):
-    verification_application.cancel(user)
-    verification_application.refresh_from_db(fields=["status"])
-    assert verification_application.status == VerificationApplication.Status.CANCELLED
-
-
-def test_cancel__inactive(verification_application, user):
-    verification_application.status = VerificationApplication.Status.INACTIVE
-    verification_application.save()
-    verification_application.cancel(user)
-    verification_application.refresh_from_db(fields=["status"])
-    assert verification_application.status == VerificationApplication.Status.CANCELLED
-
-
-def test_cancel__already_approved(verification_application, approver, user):
-    verification_application.approve(approver)
-    verification_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        verification_application.cancel(user)
-
-
-def test_cancel__already_cancelled(verification_application, user):
-    verification_application.cancel(user)
-    verification_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        verification_application.cancel(user)
+        application.cancel(user)
 
 
 def test_can_process__no_permisson(verification_application, approver):
@@ -294,31 +304,53 @@ def test_can_deactivate__region_by_pms(
     assert verification_application.can_deactivate(approver) is expected
 
 
-def test_get_active__new(verification_application):
-    assert (
-        VerificationApplication.get_active(verification_application.person)
-        == verification_application
-    )
+@pytest.mark.parametrize(
+    "application_fixture", ["new_application", "inactive_application"]
+)
+def test_get_active(application_fixture, request):
+    application = request.getfixturevalue(application_fixture)
+    assert VerificationApplication.get_active(application.person) == application
 
 
-def test_get_active__inactive(verification_application):
-    verification_application.status = VerificationApplication.Status.INACTIVE
-    verification_application.save()
-    assert (
-        VerificationApplication.get_active(verification_application.person)
-        == verification_application
-    )
-
-
-def test_get_active__approved(verification_application, approver):
-    verification_application.approve(approver)
-    assert VerificationApplication.get_active(verification_application.person) is None
-
-
-def test_get_active__cancelled(verification_application, user):
-    verification_application.cancel(user)
-    assert VerificationApplication.get_active(verification_application.person) is None
+@pytest.mark.parametrize(
+    "application_fixture", ["approved_application", "cancelled_application"]
+)
+def test_get_active__none(application_fixture, request):
+    application = request.getfixturevalue(application_fixture)
+    assert VerificationApplication.get_active(application.person) is None
 
 
 def test_get_active__does_not_exist(person):
     assert VerificationApplication.get_active(person) is None
+
+
+def test_deactivate(new_application, user):
+    new_application.deactivate(user)
+    new_application.refresh_from_db(fields=["status"])
+    assert new_application.status == VerificationApplication.Status.INACTIVE
+
+
+@pytest.mark.parametrize(
+    "application_fixture",
+    ["inactive_application", "approved_application", "cancelled_application"],
+)
+def test_deactivate__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    with pytest.raises(ValueError):
+        application.deactivate(user)
+
+
+def test_reactivate(inactive_application, user):
+    inactive_application.reactivate(user)
+    inactive_application.refresh_from_db(fields=["status"])
+    assert inactive_application.status == VerificationApplication.Status.NEW
+
+
+@pytest.mark.parametrize(
+    "application_fixture",
+    ["new_application", "approved_application", "cancelled_application"],
+)
+def test_reactivate__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    with pytest.raises(ValueError):
+        application.reactivate(user)

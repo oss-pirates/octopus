@@ -17,7 +17,33 @@ from .utils import application_scan_path, generate_secret_key
 MEMBERSHIP_APPLICATION_OUTDATED = datetime(2021, 9, 18, tzinfo=timezone.utc)
 
 
-class VerificationApplication(models.Model, ColoredStatusMixin):
+class DeactivateReactivateMixin:
+    def deactivate(self, user):
+        """
+        Deaktivuje žádost.
+        """
+        if self.status != self.Status.NEW:
+            raise ValueError("Deaktivovat lze pouze nová žádost.")
+
+        self.status = self.Status.INACTIVE
+        self._history_user = user
+        self.save()
+
+    def reactivate(self, user):
+        """
+        Reaktivuje žádost.
+        """
+        if self.status != self.Status.INACTIVE:
+            raise ValueError("Reaktivovat lze pouze neaktivní žádost.")
+
+        self.status = self.Status.NEW
+        self._history_user = user
+        self.save()
+
+
+class VerificationApplication(
+    models.Model, ColoredStatusMixin, DeactivateReactivateMixin
+):
     """
     Žádost ověření totožnosti.
 
@@ -236,7 +262,7 @@ class VerificationApplication(models.Model, ColoredStatusMixin):
         return format_html('<a href="{}">detail</a>', url)
 
 
-class SupporterApplication(models.Model, ColoredStatusMixin):
+class SupporterApplication(models.Model, ColoredStatusMixin, DeactivateReactivateMixin):
     """
     Źádost stát se registrovaným příznivcem.
 
@@ -437,7 +463,9 @@ class SupporterApplication(models.Model, ColoredStatusMixin):
         return format_html('<a href="{}">detail</a>', url)
 
 
-class MembershipApplication(models.Model, ColoredStatusMixin):
+class MembershipApplication(
+    models.Model, ColoredStatusMixin, DeactivateReactivateMixin
+):
     """
     Źádost stát se členem.
 

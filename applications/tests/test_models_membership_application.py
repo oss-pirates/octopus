@@ -25,6 +25,35 @@ def confirmer(user_factory):
     return user_factory()
 
 
+@pytest.fixture
+def new_application(membership_application):
+    return membership_application
+
+
+@pytest.fixture
+def cancelled_application(membership_application, user):
+    membership_application.cancel(user)
+    return membership_application
+
+
+@pytest.fixture
+def approved_application(membership_application, user):
+    membership_application.approve(user, None)
+    return membership_application
+
+
+@pytest.fixture
+def confirmed_application(approved_application, confirmer):
+    approved_application.confirm(confirmer)
+    return approved_application
+
+
+@pytest.fixture
+def inactive_application(membership_application, user):
+    membership_application.deactivate(user)
+    return membership_application
+
+
 def test_create_incorrectly(person):
     with pytest.raises(RuntimeError):
         MembershipApplication.objects.create(person=person)
@@ -106,40 +135,24 @@ def test_create__wrong_person_status(person_factory, user, person_status):
     )
 
 
-def test_cancel__new(membership_application, user):
-    membership_application.cancel(user)
-    membership_application.refresh_from_db(fields=["status"])
-    assert membership_application.status == MembershipApplication.Status.CANCELLED
+@pytest.mark.parametrize(
+    "application_fixture", ["new_application", "inactive_application"]
+)
+def test_cancel(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    application.cancel(user)
+    application.refresh_from_db(fields=["status"])
+    assert application.status == MembershipApplication.Status.CANCELLED
 
 
-def test_cancel__inactive(membership_application, user):
-    membership_application.status = MembershipApplication.Status.INACTIVE
-    membership_application.save()
-    membership_application.cancel(user)
-    membership_application.refresh_from_db(fields=["status"])
-    assert membership_application.status == MembershipApplication.Status.CANCELLED
-
-
-def test_cancel__already_approved(membership_application, user, approver):
-    membership_application.approve(approver, None)
-    membership_application.refresh_from_db(fields=["status"])
+@pytest.mark.parametrize(
+    "application_fixture",
+    ["cancelled_application", "approved_application", "confirmed_application"],
+)
+def test_cancel__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
-        membership_application.cancel(user)
-
-
-def test_cancel__already_done(membership_application, user, approver, confirmer):
-    membership_application.approve(approver, None)
-    membership_application.confirm(confirmer)
-    membership_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        membership_application.cancel(user)
-
-
-def test_cancel__already_cancelled(membership_application, user):
-    membership_application.cancel(user)
-    membership_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        membership_application.cancel(user)
+        application.cancel(user)
 
 
 def test_approve(membership_application, user, approver):
@@ -160,26 +173,19 @@ def test_approve(membership_application, user, approver):
     ).exists()
 
 
-def test_approve__already_approved(membership_application, approver):
-    membership_application.approve(approver, None)
-    membership_application.refresh_from_db(fields=["status"])
+@pytest.mark.parametrize(
+    "application_fixture",
+    [
+        "inactive_application",
+        "approved_application",
+        "cancelled_application",
+        "confirmed_application",
+    ],
+)
+def test_approve__wrong_status(application_fixture, approver, request):
+    application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
-        membership_application.approve(approver, None)
-
-
-def test_approve__already_done(membership_application, approver, confirmer):
-    membership_application.approve(approver, None)
-    membership_application.confirm(confirmer)
-    membership_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        membership_application.approve(approver, None)
-
-
-def test_approve__already_cancelled(membership_application, approver, user):
-    membership_application.cancel(user)
-    membership_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        membership_application.approve(approver, None)
+        application.approve(approver, None)
 
 
 def test_confirm(membership_application, user, approver, confirmer):
@@ -202,24 +208,19 @@ def test_confirm(membership_application, user, approver, confirmer):
     ).exists()
 
 
-def test_confirm__is_new(membership_application, confirmer):
+@pytest.mark.parametrize(
+    "application_fixture",
+    [
+        "new_application",
+        "inactive_application",
+        "cancelled_application",
+        "confirmed_application",
+    ],
+)
+def test_confirm__wrong_status(application_fixture, confirmer, request):
+    application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
-        membership_application.confirm(confirmer)
-
-
-def test_confirm__already_confirmed(membership_application, approver, confirmer):
-    membership_application.approve(approver, None)
-    membership_application.confirm(confirmer)
-    membership_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        membership_application.confirm(confirmer)
-
-
-def test_confirm__already_cancelled(membership_application, user, confirmer):
-    membership_application.cancel(user)
-    membership_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        membership_application.confirm(confirmer)
+        application.confirm(confirmer)
 
 
 def test_can_process__no_permission(membership_application, approver):
@@ -417,3 +418,45 @@ def test_approve__cancels_new_supporter_applications(
     supporter_application.refresh_from_db()
     assert membership_application.status == MembershipApplication.Status.APPROVED
     assert supporter_application.status == SupporterApplication.Status.CANCELLED
+
+
+def test_deactivate(new_application, user):
+    new_application.deactivate(user)
+    new_application.refresh_from_db(fields=["status"])
+    assert new_application.status == MembershipApplication.Status.INACTIVE
+
+
+@pytest.mark.parametrize(
+    "application_fixture",
+    [
+        "inactive_application",
+        "approved_application",
+        "cancelled_application",
+        "confirmed_application",
+    ],
+)
+def test_deactivate__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    with pytest.raises(ValueError):
+        application.deactivate(user)
+
+
+def test_reactivate(inactive_application, user):
+    inactive_application.reactivate(user)
+    inactive_application.refresh_from_db(fields=["status"])
+    assert inactive_application.status == MembershipApplication.Status.NEW
+
+
+@pytest.mark.parametrize(
+    "application_fixture",
+    [
+        "new_application",
+        "approved_application",
+        "cancelled_application",
+        "confirmed_application",
+    ],
+)
+def test_reactivate__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    with pytest.raises(ValueError):
+        application.reactivate(user)

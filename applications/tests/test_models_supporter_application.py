@@ -20,6 +20,29 @@ def approver(user_factory):
     return user_factory()
 
 
+@pytest.fixture
+def new_application(supporter_application):
+    return supporter_application
+
+
+@pytest.fixture
+def cancelled_application(supporter_application, user):
+    supporter_application.cancel(user)
+    return supporter_application
+
+
+@pytest.fixture
+def approved_application(supporter_application, user):
+    supporter_application.approve(user)
+    return supporter_application
+
+
+@pytest.fixture
+def inactive_application(supporter_application, user):
+    supporter_application.deactivate(user)
+    return supporter_application
+
+
 def test_create_incorrectly(person):
     with pytest.raises(RuntimeError):
         SupporterApplication.objects.create(person=person)
@@ -98,62 +121,49 @@ def test_create__wrong_person_status(person_factory, user, teams_set, person_sta
     )
 
 
-def test_cancel__new(supporter_application, user):
-    supporter_application.cancel(user)
-    supporter_application.refresh_from_db(fields=["status"])
-    assert supporter_application.status == SupporterApplication.Status.CANCELLED
+@pytest.mark.parametrize(
+    "application_fixture", ["new_application", "inactive_application"]
+)
+def test_cancel(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    application.cancel(user)
+    application.refresh_from_db(fields=["status"])
+    assert application.status == SupporterApplication.Status.CANCELLED
 
 
-def test_cancel__inactive(supporter_application, user):
-    supporter_application.status = SupporterApplication.Status.INACTIVE
-    supporter_application.save()
-    supporter_application.cancel(user)
-    supporter_application.refresh_from_db(fields=["status"])
-    assert supporter_application.status == SupporterApplication.Status.CANCELLED
-
-
-def test_cancel__already_approved(supporter_application, user, approver):
-    supporter_application.approve(approver)
-    supporter_application.refresh_from_db(fields=["status"])
+@pytest.mark.parametrize(
+    "application_fixture", ["cancelled_application", "approved_application"]
+)
+def test_cancel__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
-        supporter_application.cancel(user)
+        application.cancel(user)
 
 
-def test_cancel__already_cancelled(supporter_application, user):
-    supporter_application.cancel(user)
-    supporter_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        supporter_application.cancel(user)
-
-
-def test_approve(supporter_application, user, approver):
-    supporter_application.approve(approver)
-    supporter_application.refresh_from_db()
-    assert supporter_application.status == SupporterApplication.Status.APPROVED
-    assert supporter_application.created_by == user
-    assert supporter_application.approved_by == approver
+def test_approve(new_application, user, approver):
+    new_application.approve(approver)
+    new_application.refresh_from_db()
+    assert new_application.status == SupporterApplication.Status.APPROVED
+    assert new_application.created_by == user
+    assert new_application.approved_by == approver
     assert PersonEvent.objects.filter(
-        person=supporter_application.person,
+        person=new_application.person,
         set_by=approver,
-        date=supporter_application.changed_at.date(),
+        date=new_application.changed_at.date(),
         event=PersonEvent.Event.SUPPORTER_ACCEPTED,
         note=None,
         is_auto=False,
     ).exists()
 
 
-def test_approve__already_approved(supporter_application, approver):
-    supporter_application.approve(approver)
-    supporter_application.refresh_from_db(fields=["status"])
+@pytest.mark.parametrize(
+    "application_fixture",
+    ["inactive_application", "approved_application", "cancelled_application"],
+)
+def test_approve__wrong_status(application_fixture, approver, request):
+    application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
-        supporter_application.approve(approver)
-
-
-def test_approve__already_cancelled(supporter_application, approver, user):
-    supporter_application.cancel(user)
-    supporter_application.refresh_from_db(fields=["status"])
-    with pytest.raises(ValueError):
-        supporter_application.approve(approver)
+        application.approve(approver)
 
 
 def test_can_process__no_permission(supporter_application, approver):
@@ -334,3 +344,35 @@ def test_can_deactivate__koks(
     )
     approver.set_active_group(AuthGroup.objects.get(name="KoKs"))
     assert supporter_application.can_deactivate(approver) is expected
+
+
+def test_deactivate(new_application, user):
+    new_application.deactivate(user)
+    new_application.refresh_from_db(fields=["status"])
+    assert new_application.status == SupporterApplication.Status.INACTIVE
+
+
+@pytest.mark.parametrize(
+    "application_fixture",
+    ["inactive_application", "approved_application", "cancelled_application"],
+)
+def test_deactivate__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    with pytest.raises(ValueError):
+        application.deactivate(user)
+
+
+def test_reactivate(inactive_application, user):
+    inactive_application.reactivate(user)
+    inactive_application.refresh_from_db(fields=["status"])
+    assert inactive_application.status == SupporterApplication.Status.NEW
+
+
+@pytest.mark.parametrize(
+    "application_fixture",
+    ["new_application", "approved_application", "cancelled_application"],
+)
+def test_reactivate__wrong_status(application_fixture, user, request):
+    application = request.getfixturevalue(application_fixture)
+    with pytest.raises(ValueError):
+        application.reactivate(user)
