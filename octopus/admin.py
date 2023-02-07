@@ -6,6 +6,8 @@ from django.urls import path
 from django.views.generic.base import RedirectView
 
 from applications.views import (
+    ApplicationDeactivateView,
+    ApplicationReactivateView,
     MembershipApplicationConfirmView,
     MembershipApplicationPdfView,
     MembershipApplicationProcessView,
@@ -135,9 +137,33 @@ class OctopusAdminSite(AdminSite):
                 "verification_process",
             ),
             self.make_url(
+                "applications/verificationapplication/<int:id>/deactivate/",
+                ApplicationDeactivateView,
+                "verification_deactivate",
+                {"application_type": "verification"},
+            ),
+            self.make_url(
+                "applications/verificationapplication/<int:id>/reactivate/",
+                ApplicationReactivateView,
+                "verification_reactivate",
+                {"application_type": "verification"},
+            ),
+            self.make_url(
                 "applications/supporterapplication/<int:id>/process/",
                 SupporterApplicationProcessView,
                 "supporter_application_process",
+            ),
+            self.make_url(
+                "applications/supporterapplication/<int:id>/deactivate/",
+                ApplicationDeactivateView,
+                "supporter_application_deactivate",
+                {"application_type": "supporter"},
+            ),
+            self.make_url(
+                "applications/supporterapplication/<int:id>/reactivate/",
+                ApplicationReactivateView,
+                "supporter_application_reactivate",
+                {"application_type": "supporter"},
             ),
             self.make_url(
                 "applications/membershipapplication/<int:id>/process/",
@@ -153,6 +179,18 @@ class OctopusAdminSite(AdminSite):
                 "applications/membershipapplication/<int:id>/export_pdf/",
                 MembershipApplicationPdfView,
                 "membership_application_pdf",
+            ),
+            self.make_url(
+                "applications/membershipapplication/<int:id>/deactivate/",
+                ApplicationDeactivateView,
+                "membership_application_deactivate",
+                {"application_type": "membership"},
+            ),
+            self.make_url(
+                "applications/membershipapplication/<int:id>/reactivate/",
+                ApplicationReactivateView,
+                "membership_application_reactivate",
+                {"application_type": "membership"},
             ),
             ###################################################################
             # people

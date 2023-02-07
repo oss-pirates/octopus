@@ -3,6 +3,7 @@ import logging
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.views import View
 from django.views.generic import FormView, TemplateView
 from django_weasyprint import WeasyTemplateResponseMixin
 
@@ -342,3 +343,73 @@ class MembershipApplicationPdfView(WeasyTemplateResponseMixin, TemplateView):
                 args=(self.application.id,),
             )
         )
+
+
+class ApplicationDeactivateView(View):
+    def get(self, request, id, *args, **kwargs):
+        if kwargs["application_type"] == "verification":
+            application = VerificationApplication.objects.get(id=id)
+            response = redirect(
+                "admin:applications_verificationapplication_change", object_id=id
+            )
+        elif kwargs["application_type"] == "supporter":
+            application = SupporterApplication.objects.get(id=id)
+            response = redirect(
+                "admin:applications_supporterapplication_change", object_id=id
+            )
+        elif kwargs["application_type"] == "membership":
+            application = MembershipApplication.objects.get(id=id)
+            response = redirect(
+                "admin:applications_membershipapplication_change", object_id=id
+            )
+        else:
+            return redirect(request.META.get("HTTP_REFERER") or "admin:index")
+
+        if not application.can_deactivate(request.user):
+            messages.error(request, f"Nemáte oprávnění měnit {application}.")
+            return response
+
+        if application.status == application.Status.NEW:
+            application.deactivate(request.user)
+            messages.success(request, f"{application} byla změněna na neaktivní.")
+        else:
+            messages.error(
+                request,
+                f"{application} není nová. Na neaktivní lze změnit pouze nové žádosti.",
+            )
+        return response
+
+
+class ApplicationReactivateView(View):
+    def get(self, request, id, *args, **kwargs):
+        if kwargs["application_type"] == "verification":
+            application = VerificationApplication.objects.get(id=id)
+            response = redirect(
+                "admin:applications_verificationapplication_change", object_id=id
+            )
+        elif kwargs["application_type"] == "supporter":
+            application = SupporterApplication.objects.get(id=id)
+            response = redirect(
+                "admin:applications_supporterapplication_change", object_id=id
+            )
+        elif kwargs["application_type"] == "membership":
+            application = MembershipApplication.objects.get(id=id)
+            response = redirect(
+                "admin:applications_membershipapplication_change", object_id=id
+            )
+        else:
+            return redirect(request.META.get("HTTP_REFERER") or "admin:index")
+
+        if not application.can_deactivate(request.user):
+            messages.error(request, f"Nemáte oprávnění měnit {application}.")
+            return response
+
+        if application.status == application.Status.INACTIVE:
+            application.reactivate(request.user)
+            messages.success(request, f"{application} byla změněna na novou.")
+        else:
+            messages.error(
+                request,
+                f"{application} není neaktivní. Na novou lze změnit pouze neaktivní žádosti.",
+            )
+        return response

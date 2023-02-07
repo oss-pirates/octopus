@@ -147,6 +147,7 @@ membership_application_field_persmissions = {
     "confirmed_by":                 (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "created_by":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "deactivation_link":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "forum_link":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "has_payment":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_approved_with_link":        (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),

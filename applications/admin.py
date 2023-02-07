@@ -25,6 +25,8 @@ from .models import (
     VerificationApplication,
 )
 
+DEACTIVATION_INFO = "V případě, že se s osobou nejlze spojit, můžete žádost změnit na neaktivní. Nebude pak „strašit“ mezi novými žádostmi a nebude započítána mezi nevyřešené žádosti v emailových upozorněních."
+
 
 class ExtraFieldsMixin:
     @admin.display(description="detail")
@@ -78,8 +80,9 @@ class VerificationApplicationAdmin(
         ApplicationDistrictListFilter,
     )
 
-    fields = (
+    readonly_fields = (
         "colored_status",
+        "deactivation_link",
         "created_by",
         "created_at",
         "person_link",
@@ -89,8 +92,6 @@ class VerificationApplicationAdmin(
         "approved_by",
         "changed_at",
     )
-
-    readonly_fields = fields
 
     # to show search box
     search_fields = ["id"]
@@ -102,15 +103,11 @@ class VerificationApplicationAdmin(
     def new_to_inactive(self, request, queryset):
         for application in queryset.all():
             if not application.can_deactivate(request.user):
-                messages.error(
-                    request,
-                    f"Nemáte oprávnění měnit {application}.",
-                )
+                messages.error(request, f"Nemáte oprávnění měnit {application}.")
                 continue
 
             if application.status == VerificationApplication.Status.NEW:
-                application.status = VerificationApplication.Status.INACTIVE
-                application.save()
+                application.deactivate(request.user)
                 messages.success(request, f"{application} byla změněna na neaktivní.")
             else:
                 messages.error(
@@ -125,10 +122,7 @@ class VerificationApplicationAdmin(
     def inactive_to_new(self, request, queryset):
         for application in queryset.all():
             if not application.can_deactivate(request.user):
-                messages.error(
-                    request,
-                    f"Nemáte oprávnění měnit {application}.",
-                )
+                messages.error(request, f"Nemáte oprávnění měnit {application}.")
                 continue
 
             if application.status == VerificationApplication.Status.INACTIVE:
@@ -185,11 +179,47 @@ class VerificationApplicationAdmin(
             return list(list_display) + ["process_link"]
         return list_display
 
-    def get_fields(self, request, obj=None):
-        fields = super().get_fields(request, obj)
+    def get_fieldsets(self, request, obj=None):
         if request.user.has_perm("applications.process_verification"):
-            return list(fields) + ["process_link"]
-        return fields
+            process_fields = ("is_ready_help", "approved_by", "process_link")
+        else:
+            process_fields = (
+                "is_ready_help",
+                "approved_by",
+            )
+
+        fieldsets = [
+            (
+                None,
+                {
+                    "fields": [
+                        "colored_status",
+                        "person_link",
+                        "forum_link",
+                        "is_verified",
+                        "team_name",
+                    ]
+                },
+            ),
+            ("zpracovat", {"fields": process_fields}),
+            (
+                "info",
+                {"fields": ("created_by", "created_at", "changed_at")},
+            ),
+        ]
+
+        if obj and obj.can_deactivate(request.user):
+            fieldsets += [
+                (
+                    "neaktivita",
+                    {
+                        "description": DEACTIVATION_INFO,
+                        "fields": ("deactivation_link",),
+                    },
+                )
+            ]
+
+        return fieldsets
 
     @admin.display(description="akce")
     def process_link(self, obj):
@@ -199,6 +229,20 @@ class VerificationApplicationAdmin(
             return format_html(
                 '<a href="{}">ověřit</a>',
                 reverse("admin:verification_process", args=(obj.id,)),
+            )
+        return "-"
+
+    @admin.display(description="neaktivita")
+    def deactivation_link(self, obj):
+        if obj.status == VerificationApplication.Status.NEW:
+            return format_html(
+                '<a href="{}">změnit na neaktivní</a>',
+                reverse("admin:verification_deactivate", args=(obj.id,)),
+            )
+        if obj.status == VerificationApplication.Status.INACTIVE:
+            return format_html(
+                '<a href="{}">změnit na novou</a>',
+                reverse("admin:verification_reactivate", args=(obj.id,)),
             )
         return "-"
 
@@ -276,8 +320,9 @@ class SupporterApplicationAdmin(
         ApplicationDistrictListFilter,
     )
 
-    fields = (
+    readonly_fields = (
         "colored_status",
+        "deactivation_link",
         "created_by",
         "created_at",
         "person_link",
@@ -287,8 +332,6 @@ class SupporterApplicationAdmin(
         "approved_by",
         "changed_at",
     )
-
-    readonly_fields = fields
 
     # to show search box
     search_fields = ["id"]
@@ -300,15 +343,11 @@ class SupporterApplicationAdmin(
     def new_to_inactive(self, request, queryset):
         for application in queryset.all():
             if not application.can_deactivate(request.user):
-                messages.error(
-                    request,
-                    f"Nemáte oprávnění měnit {application}.",
-                )
+                messages.error(request, f"Nemáte oprávnění měnit {application}.")
                 continue
 
             if application.status == SupporterApplication.Status.NEW:
-                application.status = SupporterApplication.Status.INACTIVE
-                application.save()
+                application.deactivate(request.user)
                 messages.success(request, f"{application} byla změněna na neaktivní.")
             else:
                 messages.error(
@@ -323,10 +362,7 @@ class SupporterApplicationAdmin(
     def inactive_to_new(self, request, queryset):
         for application in queryset.all():
             if not application.can_deactivate(request.user):
-                messages.error(
-                    request,
-                    f"Nemáte oprávnění měnit {application}.",
-                )
+                messages.error(request, f"Nemáte oprávnění měnit {application}.")
                 continue
 
             if application.status == SupporterApplication.Status.INACTIVE:
@@ -373,11 +409,44 @@ class SupporterApplicationAdmin(
             return list(list_display) + ["process_link"]
         return list_display
 
-    def get_fields(self, request, obj=None):
-        fields = super().get_fields(request, obj)
+    def get_fieldsets(self, request, obj=None):
         if request.user.has_perm("applications.process_supporter"):
-            return list(fields) + ["process_link"]
-        return fields
+            process_fields = ("approved_by", "process_link")
+        else:
+            process_fields = ("approved_by",)
+
+        fieldsets = [
+            (
+                None,
+                {
+                    "fields": [
+                        "colored_status",
+                        "person_link",
+                        "forum_link",
+                        "is_verified",
+                        "team_name",
+                    ]
+                },
+            ),
+            ("zpracovat", {"fields": process_fields}),
+            (
+                "info",
+                {"fields": ("created_by", "created_at", "changed_at")},
+            ),
+        ]
+
+        if obj and obj.can_deactivate(request.user):
+            fieldsets += [
+                (
+                    "neaktivita",
+                    {
+                        "description": DEACTIVATION_INFO,
+                        "fields": ("deactivation_link",),
+                    },
+                )
+            ]
+
+        return fieldsets
 
     @admin.display(description="akce")
     def process_link(self, obj):
@@ -387,6 +456,20 @@ class SupporterApplicationAdmin(
                     '<a href="{}">zpracovat</a>',
                     reverse("admin:supporter_application_process", args=(obj.id,)),
                 )
+        return "-"
+
+    @admin.display(description="neaktivita")
+    def deactivation_link(self, obj):
+        if obj.status == SupporterApplication.Status.NEW:
+            return format_html(
+                '<a href="{}">změnit na neaktivní</a>',
+                reverse("admin:supporter_application_deactivate", args=(obj.id,)),
+            )
+        if obj.status == SupporterApplication.Status.INACTIVE:
+            return format_html(
+                '<a href="{}">změnit na novou</a>',
+                reverse("admin:supporter_application_reactivate", args=(obj.id,)),
+            )
         return "-"
 
     def get_rangefilter_created_at_default(self, request):
@@ -441,15 +524,11 @@ class MembershipApplicationAdmin(
     def new_to_inactive(self, request, queryset):
         for application in queryset.all():
             if not application.can_deactivate(request.user):
-                messages.error(
-                    request,
-                    f"Nemáte oprávnění měnit {application}.",
-                )
+                messages.error(request, f"Nemáte oprávnění měnit {application}.")
                 continue
 
             if application.status == MembershipApplication.Status.NEW:
-                application.status = MembershipApplication.Status.INACTIVE
-                application.save()
+                application.deactivate(request.user)
                 messages.success(request, f"{application} byla změněna na neaktivní.")
             else:
                 messages.error(
@@ -464,10 +543,7 @@ class MembershipApplicationAdmin(
     def inactive_to_new(self, request, queryset):
         for application in queryset.all():
             if not application.can_deactivate(request.user):
-                messages.error(
-                    request,
-                    f"Nemáte oprávnění měnit {application}.",
-                )
+                messages.error(request, f"Nemáte oprávnění měnit {application}.")
                 continue
 
             if application.status == MembershipApplication.Status.INACTIVE:
@@ -552,24 +628,24 @@ class MembershipApplicationAdmin(
             ),
             (
                 "AO",
-                {
-                    "fields": (
-                        "is_confirmed_with_link",
-                        "confirmed_by",
-                    )
-                },
+                {"fields": ("is_confirmed_with_link", "confirmed_by")},
             ),
             (
                 "info",
-                {
-                    "fields": (
-                        "created_by",
-                        "created_at",
-                        "changed_at",
-                    )
-                },
+                {"fields": ("created_by", "created_at", "changed_at")},
             ),
         ]
+
+        if obj and obj.can_deactivate(request.user):
+            fieldsets += [
+                (
+                    "neaktivita",
+                    {
+                        "description": DEACTIVATION_INFO,
+                        "fields": ("deactivation_link",),
+                    },
+                )
+            ]
 
         gconfig = request.user.get_active_group_config()
 
@@ -676,6 +752,20 @@ class MembershipApplicationAdmin(
                 label = obj.redmine_issue_url
             return format_html(
                 '<a href="{}" target="_blank">{}</a>', obj.redmine_issue_url, label
+            )
+        return "-"
+
+    @admin.display(description="neaktivita")
+    def deactivation_link(self, obj):
+        if obj.status == MembershipApplication.Status.NEW:
+            return format_html(
+                '<a href="{}">změnit na neaktivní</a>',
+                reverse("admin:membership_application_deactivate", args=(obj.id,)),
+            )
+        if obj.status == MembershipApplication.Status.INACTIVE:
+            return format_html(
+                '<a href="{}">změnit na novou</a>',
+                reverse("admin:membership_application_reactivate", args=(obj.id,)),
             )
         return "-"
 
