@@ -59,11 +59,12 @@ class KeycloakAPI:
         return self.select_user_by_username(username) is None
 
     @skip_on_dry_run
-    def update_forum_id(self, user_id, forum_id):
+    def update_attributes(self, user_id, attributes):
         user = self.select_user_by_id(user_id)
         if not hasattr(user, "attributes"):
             user.attributes = {}
-        user.attributes["forum_id"] = [str(forum_id)]
+        for key, val in attributes.items():
+            user.attributes[key] = [str(val)]
         self.api.update_user(user_id, {"attributes": user.attributes})
 
     @skip_on_dry_run

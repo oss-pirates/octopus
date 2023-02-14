@@ -180,7 +180,6 @@ def import_person(keydb, keyapi, forum, keycloak_id):
             forum_user = forum.create_user(
                 username, key_user.email, reg_date, keycloak_id
             )
-            keyapi.update_forum_id(keycloak_id, forum_user.user_id)
 
     # vytvoření Person
 
@@ -203,6 +202,10 @@ def import_person(keydb, keyapi, forum, keycloak_id):
         date=date_registered,
         note=note_registered,
         is_auto=False,
+    )
+
+    keyapi.update_attributes(
+        keycloak_id, {"octopus_id": person.id, "forum_id": person.forum_id}
     )
 
     return person
@@ -515,7 +518,6 @@ def sync_group_members_from_forum(forum, *, dry_run=False, printer=print):
     group_cache = {}
 
     for group_id, user_id in sorted(missing):
-
         if group_id not in group_cache:
             group_cache[group_id] = Group.objects.get(forum_id=group_id)
         group = group_cache[group_id]
@@ -640,7 +642,6 @@ def sync_group_members_to_keycloak(keydb, keyapi, *, dry_run=False, printer=prin
 
     printer("\n. update members...")
     for group_id, name, octopus_id in groups:
-
         group_members = {u for id, u in key_members if id == octopus_id}
         octo_members = {u for id, u in all_members if id == octopus_id}
 
