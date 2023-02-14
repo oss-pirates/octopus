@@ -27,7 +27,7 @@ class Command(BaseCommand):
 
         self.stdout.write("Sync nových uživatelů z Keycloaku do Chobotnice a Fóra...")
 
-        key_users = keydb.select_verified_users_without_forum_id()
+        key_users = keydb.select_verified_users_without_octopus_id()
         used_usernames = forum.select_all_clean_usernames()
 
         new_users = 0
@@ -38,7 +38,6 @@ class Command(BaseCommand):
         missing_forum_id = 0
 
         for user in key_users:
-
             if not is_valid_username(user.username):
                 invalid_username += 1
                 continue

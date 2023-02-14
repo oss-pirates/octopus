@@ -89,9 +89,9 @@ class KeycloakDB(ExecuteMixin):
         )
         return [tuple(u) for u in self.fetchall(statement)]
 
-    def select_verified_users_without_forum_id(self):
+    def select_verified_users_without_octopus_id(self):
         ids_query = select(self.user_attribute.c.user_id).where(
-            self.user_attribute.c.name.ilike("forum_id")
+            self.user_attribute.c.name.ilike("octopus_id")
         )
         statement = (
             select(self.user_entity)
