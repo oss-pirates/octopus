@@ -78,6 +78,9 @@ class KeycloakAPI:
     def select_group_by_id(self, group_id):
         return SimpleNamespace(**self.api.get_group(group_id))
 
+    def select_group_by_name(self, name):
+        return SimpleNamespace(**self.api.get_group_by_path(f"/{name}"))
+
     @skip_on_dry_run
     def create_group(self, octopus_id, name, title):
         self.api.create_group(
@@ -100,11 +103,12 @@ class KeycloakAPI:
         self.api.group_user_remove(user_id, group_id)
 
     @skip_on_dry_run
-    def update_group_title(self, group_id, title):
+    def update_group_attributes(self, group_id, attributes):
         group = self.select_group_by_id(group_id)
         if not hasattr(group, "attributes"):
             group.attributes = {}
-        group.attributes["title"] = [title]
+        for key, val in attributes.items():
+            group.attributes[key] = [str(val)]
         self.api.update_group(
             group_id, {"name": group.name, "attributes": group.attributes}
         )

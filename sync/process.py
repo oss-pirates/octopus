@@ -598,8 +598,18 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
     ):
         printer(f"  + {octo_group.rejman_code} | {octo_group}")
         if not dry_run:
-            keyapi.create_group(octo_group.id, octo_group.rejman_code, octo_group.name)
-            new_groups = True
+            # after group merge there may be group with old octopus_id
+            old_group = keyapi.select_group_by_name(octo_group.rejman_code)
+            if old_group:
+                printer(f"  `-- updating old octopus_id to {octo_group.id}")
+                keyapi.update_group_attributes(
+                    octo_group.rejman_code, {"octopus_id": octo_group.id}
+                )
+            else:
+                keyapi.create_group(
+                    octo_group.id, octo_group.rejman_code, octo_group.name
+                )
+                new_groups = True
 
     printer("\n. update groups...")
     octo_names = dict(
@@ -626,7 +636,7 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
         old = old_titles.get(rejman_code, "")
         printer(f"  + {rejman_code}: {old} -> {title}")
         if not dry_run:
-            keyapi.update_group_title(group_ids[rejman_code], title)
+            keyapi.update_group_attributes(group_ids[rejman_code], {"title": title})
 
 
 def sync_group_members_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
