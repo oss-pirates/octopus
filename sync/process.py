@@ -603,7 +603,7 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
             if old_group:
                 printer(f"  `-- updating old octopus_id to {octo_group.id}")
                 keyapi.update_group_attributes(
-                    octo_group.rejman_code, {"octopus_id": octo_group.id}
+                    old_group.id, {"octopus_id": octo_group.id}
                 )
             else:
                 keyapi.create_group(
