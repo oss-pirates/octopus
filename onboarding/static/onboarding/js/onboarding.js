@@ -81,4 +81,30 @@ $(document).ready(function() {
     hidePoliticalMembershipDetails();
   }
 
+  // registration form tweaks
+
+  function setRegionRequirement() {
+    if ($("#id_contact_by_koks").is(":checked")) {
+      $("#id_region").prop("required", true);
+    }
+    else {
+      $("#id_region").prop("required", false);
+    }
+  }
+
+  $("#id_contact_by_koks").change(function(event) {
+    setRegionRequirement();
+  });
+
+  setRegionRequirement();
+
+
+  // $("#registration-submit").click(function () {
+  //   if (!error) {
+  //     return true;
+  //   } else {
+  //     return false;
+  //   }
+  // });
+
 });
