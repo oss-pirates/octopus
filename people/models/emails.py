@@ -97,7 +97,11 @@ class EmailChangeRequest(models.Model):
         )
         if template.format == EmailTemplate.Format.HTML:
             email.content_subtype = "html"
-        status = email.send()
+
+        if settings.SEND_ONBOARDING_EMAILS:
+            status = email.send()
+        else:
+            status = 1
 
         self.sent_at = now()
         self.expires_at = email_change_expiration()

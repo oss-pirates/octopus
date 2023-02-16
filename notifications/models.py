@@ -1,5 +1,6 @@
 import secrets
 
+from django.conf import settings
 from django.core.mail import EmailMessage
 from django.db import models
 from django.template import engines
@@ -152,8 +153,10 @@ class Notification(models.Model):
         )
         if self.is_html:
             msg.content_subtype = "html"
-        status = msg.send()
-        return status == 1
+        if settings.SEND_NOTIFICATIONS:
+            status = msg.send()
+            return status == 1
+        return True
 
 
 class EmailAccount(models.Model):

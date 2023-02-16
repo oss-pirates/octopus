@@ -54,7 +54,11 @@ class Registration(models.Model):
         )
         if template.format == EmailTemplate.Format.HTML:
             email.content_subtype = "html"
-        status = email.send()
+
+        if settings.SEND_ONBOARDING_EMAILS:
+            status = email.send()
+        else:
+            status = 1
 
         self.confirmation_sent_at = now()
         self.save()
