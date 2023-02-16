@@ -1,0 +1,62 @@
+import secrets
+
+from django.conf import settings
+from django.core.mail import EmailMessage
+from django.db import models
+from django.urls import reverse
+from django.utils.timezone import now
+
+from notifications.models import EmailTemplate
+from people.models import Person
+
+
+class Registration(models.Model):
+    """
+    Model na registrační proces.
+    """
+
+    person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.CASCADE)
+    next_step_token = models.CharField(
+        max_length=255, unique=True, db_index=True, default=secrets.token_urlsafe
+    )
+    confirmation_token = models.CharField(
+        max_length=255, unique=True, db_index=True, default=secrets.token_urlsafe
+    )
+    is_finished = models.BooleanField("dokončena", default=False)
+    is_next_step_finished = models.BooleanField("druhý krok dokončen", default=False)
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+    finished_at = models.DateTimeField("datum potvrzení", null=True, blank=True)
+    confirmation_sent_at = models.DateTimeField(
+        "potvrzovací email odeslán", null=True, blank=True
+    )
+
+    class Meta:
+        verbose_name = "registrace"
+        verbose_name_plural = "registrace"
+        ordering = ("-created_at",)
+
+    def send_confirmation_email(self):
+        """
+        Odešle email s tokenem pro potvrzení registrace
+        """
+        template = EmailTemplate.objects.get(
+            type=EmailTemplate.Type.REGISTRATION_CONFIRMATION
+        )
+        confirmation_url = settings.ONBOARDING_URL + reverse(
+            "onboarding:registration_next", kwargs={"token": self.confirmation_token}
+        )
+        body = template.render({"confirmation_url": confirmation_url})
+        email = EmailMessage(
+            subject=template.subject,
+            body=body,
+            from_email=settings.NOREPLY_FROM_EMAIL,
+            to=[self.person.registration_email],
+        )
+        if template.format == EmailTemplate.Format.HTML:
+            email.content_subtype = "html"
+        status = email.send()
+
+        self.confirmation_sent_at = now()
+        self.save()
+
+        return status == 1

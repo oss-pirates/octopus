@@ -6,16 +6,35 @@
 
 <h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte u Pirátů!</h1>
 
-<div class="card elevation-6 bg-yellow-100">
-  <div class="card__body content-block">
-    <p>
-      <b>Odeslali jsme vám email s odkazem pro dokončení registrace.</b>
-      Obvykle by měl dorazit během několika minut. Pokud vám email nepřišel, kontaktujte
-      nás na <a href="mailto:podpora@pirati.cz">podpora@pirati.cz</a>
-    </p>
-  </div>
-</div>
+{% if registration.is_finished %}
 
-{% include "onboarding/_skills_and_interests_form.html" with next_disabled=True %}
+  <div class="card elevation-6 bg-olive-100">
+    <div class="card__body content-block">
+      <p>Registrace byla dokončena. Nyní se můžete přihlásit.</p>
+      <p>
+        <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}">
+          <span class="btn__body">Přihlásit se Pirátskou identitou</span>
+        </a>
+      </p>
+    </div>
+  </div>
+
+{% else %}
+
+  <div class="card elevation-6 bg-yellow-100">
+    <div class="card__body content-block">
+      <p>
+        <b>Odeslali jsme vám email s odkazem pro dokončení registrace.</b>
+        Obvykle by měl dorazit během několika minut. Pokud vám email nepřišel, kontaktujte
+        nás na <a href="mailto:podpora@pirati.cz">podpora@pirati.cz</a>
+      </p>
+    </div>
+  </div>
+
+{% endif %}
+
+{% if not registration.is_next_step_finished %}
+  {% include "onboarding/_skills_and_interests_form.html" %}
+{% endif %}
 
 {% endblock %}

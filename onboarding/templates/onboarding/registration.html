@@ -46,8 +46,8 @@
   </div>
   <div class="flex flex-col">
     <div class="grid grid-cols-2 col-gap-4 my-4">
-      {% include "onboarding/_form_field.html" with field=form.can_be_contacted %}
-      {% include "onboarding/_form_field.html" with field=form.allow_donate %}
+      {% include "onboarding/_form_field.html" with field=form.contact_by_koks %}
+      {% include "onboarding/_form_field.html" with field=form.contact_for_donations %}
       {% include "onboarding/_form_field.html" with field=form.subscribe_newsletter %}
     </div>
   </div>
@@ -65,13 +65,9 @@
     <p>Registrací si vytoříte účet v Pirátské identitě, která slouží k přihlášení do všech Pirátských aplikací a systémů.</p>
   </div>
 
-  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4" disabled>
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
     <div class="btn__body">registrovat se</div>
   </button>
-
-  <div class="content-block mt-8">
-    <p><i><a href="{% url "onboarding:registration_next" token="abc" %}">TEST: přeskočit na druhý krok registrace</a></i></p>
-  </div>
 </form>
 
 {% endblock %}

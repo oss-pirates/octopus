@@ -25,6 +25,7 @@ from notifications.tests.factories import (
     EmailTemplateFactory,
     NotificationFactory,
 )
+from onboarding.tests.factories import RegistrationFactory
 from organization.config import MembershipCondition
 from organization.models import Team, TeamMembership
 from organization.tests.factories import (
@@ -67,6 +68,7 @@ register(PersonFactory)
 register(PersonTagsLogFactory)
 register(ProblemTagFactory)
 register(ProfileFactory)
+register(RegistrationFactory)
 register(SupporterApplicationFactory)
 register(TeamFactory)
 register(TeamMembershipFactory)

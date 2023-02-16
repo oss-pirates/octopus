@@ -276,9 +276,7 @@ EMAIL_DOMAIN = "pirati.cz"
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 FORUM_GROUP_URL = "https://forum.pirati.cz/memberlist.php?mode=group&g="
-KEYCLOAK_PROFILE_URL = (
-    "https://10.42.0.6/auth/admin/master/console/#/realms/pirati/users/"
-)
+KEYCLOAK_PROFILE_URL = "https://keycloak.intranet.pirati.cz/auth/admin/master/console/#/realms/pirati/users/"
 
 BANNED_REGISTRATION_EMAILS = env.list(
     "BANNED_REGISTRATION_EMAILS", default=["pirati.cz"]

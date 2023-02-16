@@ -162,6 +162,7 @@ class ContactsForm(forms.ModelForm):
 
 
 class RegistrationForm(forms.ModelForm):
+    # TODO password validator
     password = forms.CharField(
         label="Heslo",
         widget=forms.PasswordInput,
@@ -175,11 +176,6 @@ class RegistrationForm(forms.ModelForm):
         required=False,
     )
     captcha = CaptchaField(label="Opište písmena z obrázku")
-    allow_donate = forms.BooleanField(
-        label="Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty darem",
-        required=False,
-        initial=True,
-    )
     subscribe_newsletter = forms.BooleanField(
         label="Chci odebírat newsletter", required=False, initial=True
     )
@@ -192,7 +188,8 @@ class RegistrationForm(forms.ModelForm):
             "official_first_name",
             "official_last_name",
             "phone",
-            "can_be_contacted",
+            "contact_by_koks",
+            "contact_for_donations",
         ]
 
     def __init__(self, *args, **kwargs):
@@ -206,8 +203,13 @@ class RegistrationForm(forms.ModelForm):
         self.fields["official_first_name"].label = "Jméno"
         self.fields["official_last_name"].label = "Příjmení"
         self.fields[
-            "can_be_contacted"
+            "contact_by_koks"
         ].label = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod."
+        self.initial["contact_by_koks"] = True
+        self.fields[
+            "contact_for_donations"
+        ].label = "Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty darem"
+        self.initial["contact_for_donations"] = True
 
 
 class ProfileForm(forms.ModelForm):

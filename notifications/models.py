@@ -58,6 +58,7 @@ class EmailTemplate(models.Model):
         )
         MEMBERSHIP_BEGIN = "membership_begin", "uvítací email pro nové členy"
         SUPPORTER_BEGIN = "supporter_begin", "uvítací email pro nové RegP"
+        REGISTRATION_CONFIRMATION = "registration_confirmation", "potvrzení registrace"
 
     class Format(models.TextChoices):
         HTML = "html", "HTML"
