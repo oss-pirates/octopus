@@ -356,7 +356,6 @@ COMMENT_EDIT_TIME = 3600
 SEND_NOTIFICATIONS = env.bool("SEND_NOTIFICATIONS", True)
 SEND_ONBOARDING_EMAILS = env.bool("SEND_ONBOARDING_EMAILS", True)
 
-
 # temporary feature switch for new onboarding
 ONBOARDING_SWITCH = env.bool("ONBOARDING_SWITCH", False)
 

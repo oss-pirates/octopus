@@ -1,10 +1,10 @@
 {% extends "onboarding/base.html" %}
 
-{% block title %}Registrace | {{ block.super }}{% endblock %}
+{% block title %}Jdu do toho | {{ block.super }}{% endblock %}
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4">Registrace</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4">Naloďte se</h1>
 
 <form method="post">
   {% csrf_token %}
@@ -13,6 +13,10 @@
     {{ hidden_field.errors }}
     {{ hidden_field }}
   {% endfor %}
+
+  <div class="content-block mt-4 mb-10">
+    <p>Naloděním si vytoříte uživatelský účet v Pirátské identitě, která slouží k přihlášení do všech Pirátských aplikací a systémů.</p>
+  </div>
 
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
@@ -61,12 +65,15 @@
   </div>
 
   <div class="content-block mt-8">
-    <p>Odesláním registračního formuláře souhlasíte se <a href="https://www.pirati.cz/ochrana-osobnich-udaju/" target="_blank">zpracováním osobních údajů</a>.</p>
-    <p>Registrací si vytoříte účet v Pirátské identitě, která slouží k přihlášení do všech Pirátských aplikací a systémů.</p>
+    <p>Odesláním formuláře souhlasíte se <a href="https://www.pirati.cz/ochrana-osobnich-udaju/" target="_blank">zpracováním osobních údajů</a>.</p>
+  </div>
+
+  <div id="registration-missing-phone" class="content-block px-4 py-2 mt-6 bg-yellow-100 hidden">
+    <p>Pro zvolené možnosti kontaktování bychom uvítali také vaše <b>telefonní číslo</b> (nepovinné).</p>
   </div>
 
   <button id="registration-submit" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
-    <div class="btn__body">registrovat se</div>
+    <div class="btn__body">nalodit se</div>
   </button>
 
   <div class="content-block mt-16">

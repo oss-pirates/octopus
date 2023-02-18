@@ -86,9 +86,11 @@ $(document).ready(function() {
   function setRegionRequirement() {
     if ($("#id_contact_by_koks").is(":checked")) {
       $("#id_region").prop("required", true);
+      $("#id_region").closest(".form-field").addClass("form-field--required");
     }
     else {
       $("#id_region").prop("required", false);
+      $("#id_region").closest(".form-field").removeClass("form-field--required");
     }
   }
 
@@ -98,13 +100,24 @@ $(document).ready(function() {
 
   setRegionRequirement();
 
+  var registrationOneTimeBlock = false;
 
-  // $("#registration-submit").click(function () {
-  //   if (!error) {
-  //     return true;
-  //   } else {
-  //     return false;
-  //   }
-  // });
+  $("#registration-submit").click(function () {
+    var block = false;
 
+    if ($("#id_contact_by_koks").is(":checked") || $("#id_contact_for_donations").is(":checked")) {
+      if (!$("#id_phone").val()) {
+        $("#registration-missing-phone").removeClass("hidden");
+        if (!registrationOneTimeBlock) {
+          registrationOneTimeBlock = true;
+          block = true;
+        }
+      }
+    }
+    else {
+      $("#registration-missing-phone").addClass("hidden");
+    }
+
+    return !block;
+  });
 });
