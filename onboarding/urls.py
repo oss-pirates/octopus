@@ -22,6 +22,7 @@ urlpatterns = [
         views.SkillsAndInterestsView.as_view(),
         name="skills_and_interests",
     ),
+    path("souhlasy/", views.ConsentsView.as_view(), name="consents"),
     path(
         "kontakty/potvrdit-email/<str:token>/",
         views.EmailChangeRequestConfirmView.as_view(),

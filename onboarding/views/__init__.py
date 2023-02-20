@@ -6,6 +6,7 @@ from .applications import (
 from .elections import ElectionsView
 from .others import HomeView, SystemsView, protected_media_view
 from .personal import (
+    ConsentsView,
     ContactsView,
     EmailChangeRequestConfirmView,
     EmailChangeRequestResendView,

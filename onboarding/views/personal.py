@@ -17,6 +17,7 @@ from qrplatba import QRPlatbaGenerator
 from people.models import EmailChangeRequest, Person
 
 from ..forms import (
+    ConsentsForm,
     ContactsForm,
     MembershipForm,
     PersonalDetailsForm,
@@ -165,6 +166,16 @@ class SkillsAndInterestsView(
         person.interest_tags.set(form.get_selected_interest_tags())
         messages.success(self.request, "Dovednosti a zájmy byly uloženy.")
         return result
+
+
+class ConsentsView(LoginRequiredMixin, OnboardingSwitchRequiredMixin, UpdateView):
+    template_name = "onboarding/consents.html"
+    model = Person
+    form_class = ConsentsForm
+    success_url = reverse_lazy("onboarding:consents")
+
+    def get_object(self):
+        return self.request.user.person
 
 
 class EmailChangeRequestResendView(LoginRequiredMixin, View):

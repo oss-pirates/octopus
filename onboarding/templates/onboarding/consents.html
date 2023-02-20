@@ -1,0 +1,49 @@
+{% extends "onboarding/base.html" %}
+
+{% block title %}Souhlasy | {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<h1 class="head-alt-md md:head-alt-lg mb-4">Souhlasy</h1>
+
+<form method="post">
+  {% csrf_token %}
+
+  {% for hidden_field in form.hidden_fields %}
+    {{ hidden_field.errors }}
+    {{ hidden_field }}
+  {% endfor %}
+
+  <div class="flex flex-col">
+    <div class="grid grid-cols-2 gap-2 col-gap-4 my-4">
+      {% if not user.person.is_member_like and not user.person.is_supporter_like %}
+        {% include "onboarding/_form_field.html" with field=form.contact_by_koks %}
+      {% endif %}
+      {% include "onboarding/_form_field.html" with field=form.contact_for_donations %}
+    </div>
+  </div>
+
+  <div class="content-block my-4">
+    <p>
+      Pokud jste zadali <a href="{% url "onboarding:skills_and_interests" %}">dovednosti
+      nebo zájmy</a>, můžeme vás v těchto věcech informovat a kontaktovat. Pokud o to již
+      nestojíte, zrušte si vybrané <a href="{% url "onboarding:skills_and_interests" %}">
+      dovednosti a zájmy</a>.
+    </p>
+  </div>
+
+  {% if user.person.is_member_like %}
+    <h2 class="head-alt-sm mt-10 mb-4">SMS zprávy pro členy</h2>
+    {% include "onboarding/_sms_notifications_form.html" %}
+  {% elif user.person.is_supporter_like %}
+    <h2 class="head-alt-sm mt-10 mb-4">SMS zprávy pro registrované příznivce</h2>
+    {% include "onboarding/_sms_notifications_form.html" %}
+  {% endif %}
+
+  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+    <div class="btn__body">uložit souhlasy</div>
+  </button>
+
+</form>
+
+{% endblock %}

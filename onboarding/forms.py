@@ -12,6 +12,13 @@ from people.models import InterestTag, Person, SkillTag
 from profiles.forms import photo_size_validator
 from profiles.models import Profile
 
+LABEL_SMS_INFORMATIONS = "Chci dostávat mimořádné informační SMS"
+LABEL_SMS_NOTIFICATIONS = "Chci dostávat SMS upozornění na hlasování"
+LABEL_CONTACT_BY_KOKS = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod."
+LABEL_CONTACT_FOR_DONATIONS = (
+    "Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty darem"
+)
+
 
 class InlineRadioSelect(forms.RadioSelect):
     pass
@@ -202,13 +209,9 @@ class RegistrationForm(forms.ModelForm):
         ].help_text = "povoleny jsou písmena, čísla, tečka a podtržítko"
         self.fields["official_first_name"].label = "Jméno"
         self.fields["official_last_name"].label = "Příjmení"
-        self.fields[
-            "contact_by_koks"
-        ].label = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod."
+        self.fields["contact_by_koks"].label = LABEL_CONTACT_BY_KOKS
         self.initial["contact_by_koks"] = True
-        self.fields[
-            "contact_for_donations"
-        ].label = "Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty darem"
+        self.fields["contact_for_donations"].label = LABEL_CONTACT_FOR_DONATIONS
         self.initial["contact_for_donations"] = True
 
 
@@ -261,13 +264,8 @@ class MembershipForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields[
-            "sms_notifications"
-        ].label = "Chci dostávat SMS upozornění na hlasování"
-        self.fields[
-            "sms_notifications"
-        ].help_text = "Odesílá se s prodlevou až v průběhu hlasování. A pouze těm voličům, kteří zatím nehlasovali."
-        self.fields["sms_informations"].label = "Chci dostávat mimořádné informační SMS"
+        self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
+        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
 
 
 class SupporterForm(forms.ModelForm):
@@ -277,13 +275,8 @@ class SupporterForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields[
-            "sms_notifications"
-        ].label = "Chci dostávat SMS upozornění na hlasování"
-        self.fields[
-            "sms_notifications"
-        ].help_text = "Odesílá se s prodlevou až v průběhu hlasování. A pouze těm voličům, kteří zatím nehlasovali."
-        self.fields["sms_informations"].label = "Chci dostávat mimořádné informační SMS"
+        self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
+        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
 
 
 class MembershipApplicationForm(forms.ModelForm):
@@ -348,10 +341,8 @@ class MembershipApplicationForm(forms.ModelForm):
         self.fields[
             "criminal_record"
         ].label = "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti Vám v současnosti vedeno trestní stíhání?"
-        self.fields[
-            "sms_notifications"
-        ].label = "Chci dostávat SMS upozornění na hlasování"
-        self.fields["sms_informations"].label = "Chci dostávat mimořádné informační SMS"
+        self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
+        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
 
         self.initial["sms_notifications"] = True
         self.initial["sms_informations"] = True
@@ -441,3 +432,21 @@ class SkillsAndInterestsForm(forms.Form):
         names = (name for name in names if self.cleaned_data[name] is True)
         slugs = (name[9:] for name in names)
         return InterestTag.objects.filter(slug__in=slugs)
+
+
+class ConsentsForm(forms.ModelForm):
+    class Meta:
+        model = Person
+        fields = [
+            "contact_by_koks",
+            "contact_for_donations",
+            "sms_informations",
+            "sms_notifications",
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
+        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["contact_by_koks"].label = LABEL_CONTACT_BY_KOKS
+        self.fields["contact_for_donations"].label = LABEL_CONTACT_FOR_DONATIONS
