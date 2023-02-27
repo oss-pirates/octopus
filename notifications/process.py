@@ -19,7 +19,8 @@ def resend_notifications():
 def _send_email(person, template, context):
     email = Notification.objects.create(
         type=Notification.Type.EMAIL,
-        is_html=template.format == EmailTemplate.Format.HTML,
+        is_html=template.format
+        in [EmailTemplate.Format.HTML, EmailTemplate.Format.MARKDOWN],
         subject=template.subject,
         body=template.render(context),
         recipient=person.registration_email,

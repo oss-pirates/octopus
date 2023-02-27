@@ -40,7 +40,8 @@ def create_summary_email_to_ao(mark):
 
     return Notification.objects.create(
         type=Notification.Type.EMAIL,
-        is_html=template.format == EmailTemplate.Format.HTML,
+        is_html=template.format
+        in [EmailTemplate.Format.HTML, EmailTemplate.Format.MARKDOWN],
         subject=template.subject,
         body=body,
         recipient=settings.DEFAULT_FROM_EMAIL,
@@ -65,7 +66,8 @@ def create_summary_email_to_koks(mark, people, team):
 
     return Notification.objects.create(
         type=Notification.Type.EMAIL,
-        is_html=template.format == EmailTemplate.Format.HTML,
+        is_html=template.format
+        in [EmailTemplate.Format.HTML, EmailTemplate.Format.MARKDOWN],
         subject=template.subject,
         body=body,
         hidden_recipient=",".join(recipients),
@@ -93,7 +95,8 @@ def create_summary_email_to_pos(mark, people, team):
 
     return Notification.objects.create(
         type=Notification.Type.EMAIL,
-        is_html=template.format == EmailTemplate.Format.HTML,
+        is_html=template.format
+        in [EmailTemplate.Format.HTML, EmailTemplate.Format.MARKDOWN],
         subject=template.subject,
         body=body,
         hidden_recipient=",".join(recipients),

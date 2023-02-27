@@ -6,6 +6,8 @@ from passlib.hash import sha512_crypt
 
 from shared.utils import SMTP_PASS_BYTES
 
+from ..models import EmailTemplate
+
 pytestmark = pytest.mark.django_db
 
 
@@ -34,6 +36,35 @@ def test_email_template__render__safe_html_context(email_template_factory):
     email = email_template_factory(body=text)
     context = {"name": mark_safe("<b>Alice</b>")}
     assert email.render(context) == "Hi <b>Alice</b>!"
+
+
+def test_email_template__render__markdown(email_template_factory):
+    text = "Make _italic_ or **bold** cool!"
+    email = email_template_factory(body=text, format=EmailTemplate.Format.MARKDOWN)
+    assert (
+        email.render() == "<p>Make <em>italic</em> or <strong>bold</strong> cool!</p>"
+    )
+
+
+def test_email_template__render__markdown__with_context(email_template_factory):
+    text = "Just for **{{ name }}**!"
+    email = email_template_factory(body=text, format=EmailTemplate.Format.MARKDOWN)
+    context = {"name": "Bob"}
+    assert email.render(context) == "<p>Just for <strong>Bob</strong>!</p>"
+
+
+def test_email_template__render__markdown__html_context(email_template_factory):
+    text = "Hi _{{ name }}_!"
+    email = email_template_factory(body=text, format=EmailTemplate.Format.MARKDOWN)
+    context = {"name": "<b>Alice</b>"}
+    assert email.render(context) == "<p>Hi <em>&lt;b&gt;Alice&lt;/b&gt;</em>!</p>"
+
+
+def test_email_template__render__markdown__safe_html_context(email_template_factory):
+    text = "Hi _{{ name }}_!"
+    email = email_template_factory(body=text, format=EmailTemplate.Format.MARKDOWN)
+    context = {"name": mark_safe("<b>Alice</b>")}
+    assert email.render(context) == "<p>Hi <em><b>Alice</b></em>!</p>"
 
 
 @pytest.mark.freeze_time("2020-04-01")

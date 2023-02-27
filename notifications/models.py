@@ -5,6 +5,7 @@ from django.core.mail import EmailMessage
 from django.db import models
 from django.template import engines
 from django.utils.timezone import now
+from markdownx.utils import markdownify
 from simple_history.models import HistoricalRecords
 
 from shared.utils import make_smtp_password
@@ -64,6 +65,7 @@ class EmailTemplate(models.Model):
     class Format(models.TextChoices):
         HTML = "html", "HTML"
         TEXT = "text", "prostý text"
+        MARKDOWN = "markdown", "Markdown"
 
     type = models.CharField("typ", max_length=30, choices=Type.choices, unique=True)
     format = models.CharField(
@@ -83,7 +85,10 @@ class EmailTemplate(models.Model):
 
     def render(self, context=None):
         django_engine = engines["django"]
-        template = django_engine.from_string(self.body)
+        if self.format == EmailTemplate.Format.MARKDOWN:
+            template = django_engine.from_string(markdownify(self.body))
+        else:
+            template = django_engine.from_string(self.body)
         return template.render(context)
 
 
