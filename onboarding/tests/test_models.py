@@ -34,5 +34,5 @@ def test_registration__send_confirmation_email(
     assert msg.from_email == settings.NOREPLY_FROM_EMAIL
     assert list(msg.to) == [registration.person.registration_email]
     assert msg.subject == template.subject
-    body = f"Potvrzení registrace: {settings.ONBOARDING_URL}/jdu-do-toho/{registration.confirmation_token}/"
+    body = f"<p>Potvrzení registrace: {settings.ONBOARDING_URL}/jdu-do-toho/{registration.confirmation_token}/</p>"
     assert msg.body == body

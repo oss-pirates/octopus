@@ -85,7 +85,6 @@ def test_create_summary_email_to_ao(
     subject = fake.sentence()
     email_template_factory(
         type=EmailTemplate.Type.OVERDUE_PAYMENTS_TO_AO,
-        format=EmailTemplate.Format.HTML,
         subject=subject,
         body=dummy_body,
     )
@@ -94,7 +93,6 @@ def test_create_summary_email_to_ao(
     notification = create_summary_email_to_ao(mark)
     assert notification.type == Notification.Type.EMAIL
     assert notification.subject == subject
-    assert notification.is_html is True
     assert notification.recipient == settings.DEFAULT_FROM_EMAIL
     assert notification.copy_recipient is None
     assert notification.hidden_recipient is None
@@ -117,7 +115,6 @@ def test_create_summary_email_to_koks(
     subject = fake.sentence()
     email_template_factory(
         type=EmailTemplate.Type.OVERDUE_PAYMENTS_TO_KOKS,
-        format=EmailTemplate.Format.HTML,
         subject=subject,
         body=dummy_body,
     )
@@ -133,7 +130,6 @@ def test_create_summary_email_to_koks(
     notification = create_summary_email_to_koks(mark, people, team)
     assert notification.type == Notification.Type.EMAIL
     assert notification.subject == subject
-    assert notification.is_html is True
     assert notification.recipient is None
     assert notification.copy_recipient is None
     assert (
@@ -158,7 +154,6 @@ def test_create_summary_email_to_pos__region(
     subject = fake.sentence()
     email_template_factory(
         type=EmailTemplate.Type.OVERDUE_PAYMENTS_TO_POS,
-        format=EmailTemplate.Format.HTML,
         subject=subject,
         body=dummy_body,
     )
@@ -175,7 +170,6 @@ def test_create_summary_email_to_pos__region(
     notification = create_summary_email_to_pos(mark, people, team)
     assert notification.type == Notification.Type.EMAIL
     assert notification.subject == subject
-    assert notification.is_html is True
     assert notification.recipient is None
     assert notification.copy_recipient is None
     assert (
@@ -200,7 +194,6 @@ def test_create_summary_email_to_pos__district(
     subject = fake.sentence()
     email_template_factory(
         type=EmailTemplate.Type.OVERDUE_PAYMENTS_TO_POS,
-        format=EmailTemplate.Format.HTML,
         subject=subject,
         body=dummy_body,
     )
@@ -217,7 +210,6 @@ def test_create_summary_email_to_pos__district(
     notification = create_summary_email_to_pos(mark, people, team)
     assert notification.type == Notification.Type.EMAIL
     assert notification.subject == subject
-    assert notification.is_html is True
     assert notification.recipient is None
     assert notification.copy_recipient is None
     assert (

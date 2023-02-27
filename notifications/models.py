@@ -5,6 +5,7 @@ from django.core.mail import EmailMessage
 from django.db import models
 from django.template import engines
 from django.utils.timezone import now
+from markdownx.models import MarkdownxField
 from markdownx.utils import markdownify
 from simple_history.models import HistoricalRecords
 
@@ -62,17 +63,9 @@ class EmailTemplate(models.Model):
         SUPPORTER_BEGIN = "supporter_begin", "uvítací email pro nové RegP"
         REGISTRATION_CONFIRMATION = "registration_confirmation", "potvrzení registrace"
 
-    class Format(models.TextChoices):
-        HTML = "html", "HTML"
-        TEXT = "text", "prostý text"
-        MARKDOWN = "markdown", "Markdown"
-
     type = models.CharField("typ", max_length=30, choices=Type.choices, unique=True)
-    format = models.CharField(
-        "formát", max_length=10, choices=Format.choices, default=Format.TEXT
-    )
     subject = models.CharField("předmět", max_length=255)
-    body = models.TextField("obsah")
+    body = MarkdownxField("obsah", help_text="podporuje Markdown")
 
     history = HistoricalRecords()
 
@@ -85,10 +78,7 @@ class EmailTemplate(models.Model):
 
     def render(self, context=None):
         django_engine = engines["django"]
-        if self.format == EmailTemplate.Format.MARKDOWN:
-            template = django_engine.from_string(markdownify(self.body))
-        else:
-            template = django_engine.from_string(self.body)
+        template = django_engine.from_string(markdownify(self.body))
         return template.render(context)
 
 
@@ -110,7 +100,6 @@ class Notification(models.Model):
     hidden_recipient = models.CharField(
         "příjemce skryté kopie", max_length=255, null=True, blank=True
     )
-    is_html = models.BooleanField("formát HTML", default=False)
     mark = models.CharField("systémová značka", max_length=255, null=True, blank=True)
     person = models.ForeignKey(
         "people.Person",
@@ -156,8 +145,7 @@ class Notification(models.Model):
             cc=self.copy_recipient.split(",") if self.copy_recipient else [],
             bcc=self.hidden_recipient.split(",") if self.hidden_recipient else [],
         )
-        if self.is_html:
-            msg.content_subtype = "html"
+        msg.content_subtype = "html"
         if settings.SEND_NOTIFICATIONS:
             status = msg.send()
             return status == 1

@@ -7,8 +7,8 @@ from snapshottest import Snapshot
 
 snapshots = Snapshot()
 
-snapshots['test_create_summary_email_to_ao 1'] = '''Hi!
-overdue:
+snapshots['test_create_summary_email_to_ao 1'] = '''<p>Hi!<br />
+overdue:<br />
 <table cellpadding="3" cellspacing="0" border="1">
   <tr>
     <th>datum příští platby</th>
@@ -47,8 +47,8 @@ overdue:
     </tr>
   
 </table>
-
-suspended:
+<br />
+suspended:<br />
 <table cellpadding="3" cellspacing="0" border="1">
   <tr>
     <th>datum příští platby</th>
@@ -87,11 +87,10 @@ suspended:
     </tr>
   
 </table>
+</p>'''
 
-'''
-
-snapshots['test_create_summary_email_to_koks 1'] = '''Hi!
-overdue:
+snapshots['test_create_summary_email_to_koks 1'] = '''<p>Hi!<br />
+overdue:<br />
 <table cellpadding="3" cellspacing="0" border="1">
   <tr>
     <th>datum příští platby</th>
@@ -118,8 +117,8 @@ overdue:
     </tr>
   
 </table>
-
-suspended:
+<br />
+suspended:<br />
 <table cellpadding="3" cellspacing="0" border="1">
   <tr>
     <th>datum příští platby</th>
@@ -146,11 +145,10 @@ suspended:
     </tr>
   
 </table>
+</p>'''
 
-'''
-
-snapshots['test_create_summary_email_to_pos__district 1'] = '''Hi!
-overdue:
+snapshots['test_create_summary_email_to_pos__district 1'] = '''<p>Hi!<br />
+overdue:<br />
 <table cellpadding="3" cellspacing="0" border="1">
   <tr>
     <th>datum příští platby</th>
@@ -177,13 +175,12 @@ overdue:
     </tr>
   
 </table>
+<br />
+suspended:<br />
+</p>'''
 
-suspended:
-
-'''
-
-snapshots['test_create_summary_email_to_pos__region 1'] = '''Hi!
-overdue:
+snapshots['test_create_summary_email_to_pos__region 1'] = '''<p>Hi!<br />
+overdue:<br />
 <table cellpadding="3" cellspacing="0" border="1">
   <tr>
     <th>datum příští platby</th>
@@ -210,8 +207,8 @@ overdue:
     </tr>
   
 </table>
-
-suspended:
+<br />
+suspended:<br />
 <table cellpadding="3" cellspacing="0" border="1">
   <tr>
     <th>datum příští platby</th>
@@ -238,5 +235,4 @@ suspended:
     </tr>
   
 </table>
-
-'''
+</p>'''

@@ -16,10 +16,14 @@ from .filters import (
     NotificationRegionListFilter,
     TargetListFilter,
 )
+from .forms import EmailTemplateForm
 from .models import EmailAccount, EmailTemplate, Notification
 
 BODY_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
+    "p",
     "br",
+    "em",
+    "strong",
     "table",
     "tr",
     "th",
@@ -35,8 +39,9 @@ BODY_ALLOWED_ATTRIBUTES = {
 
 @admin.register(EmailTemplate)
 class EmailTemplateAdmin(SimpleHistoryAdmin):
+    form = EmailTemplateForm
     actions = None
-    list_display = ("type", "format")
+    list_display = ("type",)
 
 
 @admin.register(Notification)
@@ -72,7 +77,6 @@ class NotificationAdmin(admin.ModelAdmin):
         "created_at",
         "sent_at",
         "body_render",
-        "is_html",
         "mark",
     )
 
@@ -110,13 +114,11 @@ class NotificationAdmin(admin.ModelAdmin):
 
     @admin.display(description="obsah")
     def body_render(self, obj):
-        if obj.is_html:
-            return mark_safe(
-                bleach.clean(
-                    obj.body, tags=BODY_ALLOWED_TAGS, attributes=BODY_ALLOWED_ATTRIBUTES
-                )
+        return mark_safe(
+            bleach.clean(
+                obj.body, tags=BODY_ALLOWED_TAGS, attributes=BODY_ALLOWED_ATTRIBUTES
             )
-        return obj.body
+        )
 
 
 @admin.register(EmailAccount)

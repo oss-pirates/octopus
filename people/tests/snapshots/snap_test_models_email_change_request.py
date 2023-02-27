@@ -7,4 +7,4 @@ from snapshottest import Snapshot
 
 snapshots = Snapshot()
 
-snapshots['test_send 1'] = 'Změna emailu: http://pira.te/ToKeN/'
+snapshots['test_send 1'] = '<p>Změna emailu: http://pira.te/ToKeN/</p>'

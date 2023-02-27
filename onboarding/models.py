@@ -52,8 +52,7 @@ class Registration(models.Model):
             from_email=settings.NOREPLY_FROM_EMAIL,
             to=[self.person.registration_email],
         )
-        if template.format == EmailTemplate.Format.HTML:
-            email.content_subtype = "html"
+        email.content_subtype = "html"
 
         if settings.SEND_ONBOARDING_EMAILS:
             status = email.send()

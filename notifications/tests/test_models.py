@@ -6,63 +6,32 @@ from passlib.hash import sha512_crypt
 
 from shared.utils import SMTP_PASS_BYTES
 
-from ..models import EmailTemplate
-
 pytestmark = pytest.mark.django_db
 
 
 def test_email_template__render__no_context(email_template_factory):
-    text = "Hi! That's all folks :-)"
+    text = "Make _italic_ or **bold**!"
     email = email_template_factory(body=text)
-    assert email.render() == text
+    assert email.render() == "<p>Make <em>italic</em> or <strong>bold</strong>!</p>"
 
 
 def test_email_template__render__with_context(email_template_factory):
-    text = "Hi {{ name }}!"
-    email = email_template_factory(body=text)
-    context = {"name": "Bob"}
-    assert email.render(context) == "Hi Bob!"
-
-
-def test_email_template__render__html_context(email_template_factory):
-    text = "Hi {{ name }}!"
-    email = email_template_factory(body=text)
-    context = {"name": "<b>Alice</b>"}
-    assert email.render(context) == "Hi &lt;b&gt;Alice&lt;/b&gt;!"
-
-
-def test_email_template__render__safe_html_context(email_template_factory):
-    text = "Hi {{ name }}!"
-    email = email_template_factory(body=text)
-    context = {"name": mark_safe("<b>Alice</b>")}
-    assert email.render(context) == "Hi <b>Alice</b>!"
-
-
-def test_email_template__render__markdown(email_template_factory):
-    text = "Make _italic_ or **bold** cool!"
-    email = email_template_factory(body=text, format=EmailTemplate.Format.MARKDOWN)
-    assert (
-        email.render() == "<p>Make <em>italic</em> or <strong>bold</strong> cool!</p>"
-    )
-
-
-def test_email_template__render__markdown__with_context(email_template_factory):
     text = "Just for **{{ name }}**!"
-    email = email_template_factory(body=text, format=EmailTemplate.Format.MARKDOWN)
+    email = email_template_factory(body=text)
     context = {"name": "Bob"}
     assert email.render(context) == "<p>Just for <strong>Bob</strong>!</p>"
 
 
-def test_email_template__render__markdown__html_context(email_template_factory):
+def test_email_template__render__html_context(email_template_factory):
     text = "Hi _{{ name }}_!"
-    email = email_template_factory(body=text, format=EmailTemplate.Format.MARKDOWN)
+    email = email_template_factory(body=text)
     context = {"name": "<b>Alice</b>"}
     assert email.render(context) == "<p>Hi <em>&lt;b&gt;Alice&lt;/b&gt;</em>!</p>"
 
 
-def test_email_template__render__markdown__safe_html_context(email_template_factory):
+def test_email_template__render__safe_html_context(email_template_factory):
     text = "Hi _{{ name }}_!"
-    email = email_template_factory(body=text, format=EmailTemplate.Format.MARKDOWN)
+    email = email_template_factory(body=text)
     context = {"name": mark_safe("<b>Alice</b>")}
     assert email.render(context) == "<p>Hi <em><b>Alice</b></em>!</p>"
 
@@ -86,7 +55,6 @@ def test_notification__send__email_advanced(mailoutbox, notification_factory):
     notification = notification_factory(
         subject="Subj",
         body="Content",
-        is_html=True,
         recipient="to@localhost",
         copy_recipient="copy@localhost",
         hidden_recipient="hide@localhost",
