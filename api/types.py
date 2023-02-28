@@ -131,6 +131,7 @@ class GroupType(relay.Node):
     shortcut: gql.auto
     management: gql.auto
     voting: gql.auto
+    forum_id: gql.auto
     memberships: Optional[List[GroupMembershipType]]
 
     @gql.django.field(only=["rejman_code"])

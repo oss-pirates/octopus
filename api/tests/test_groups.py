@@ -21,6 +21,7 @@ def dummy_groups(group_factory):
         shortcut="rasp",
         voting=False,
         management=Group.Management.AUTO,
+        forum_id=123,
     )
     group_factory(
         name="Blueberries",
@@ -47,6 +48,7 @@ def test_group(api_call, group):
                 management
                 voting
                 rejmanCode
+                forumId
             }
         }
         """,
@@ -59,6 +61,7 @@ def test_group(api_call, group):
         "management": group.management,
         "voting": group.voting,
         "rejmanCode": None,
+        "forumId": group.forum_id,
     }
 
 
