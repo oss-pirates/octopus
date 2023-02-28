@@ -57,6 +57,8 @@
     {% include "shared/matomo_snippet.html" with matomo_id=settings.DIRECTORY_MATOMO_ID %}
   {% endif %}
 
+  {% block extrahead %}{% endblock %}
+
   <title>{% block title %}Lidé a týmy{% endblock %}</title>
 </head>
 

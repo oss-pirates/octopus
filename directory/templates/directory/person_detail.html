@@ -3,6 +3,12 @@
 
 {% block title %}{{ object.display_name }} | {{ block.super }}{% endblock %}
 
+{% block extrahead %}
+  {% if not object.is_member_like %}
+    <meta name="robots" content="noindex">
+  {% endif %}
+{% endblock %}
+
 {% block content %}
 
 <h1 class="head-alt-md md:head-alt-lg mb-4">{{ object.display_name }}</h1>
