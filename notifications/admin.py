@@ -19,7 +19,7 @@ from .filters import (
 from .forms import EmailTemplateForm
 from .models import EmailAccount, EmailTemplate, Notification
 
-BODY_ALLOWED_TAGS = bleach.sanitizer.ALLOWED_TAGS + [
+BODY_ALLOWED_TAGS = list(bleach.sanitizer.ALLOWED_TAGS) + [
     "p",
     "br",
     "em",
