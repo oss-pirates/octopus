@@ -97,4 +97,17 @@
   </form>
 {% endif %}
 
+{% if cf_mail_alias %}
+  <h2 class="head-alt-sm mt-10 mb-4">Mimořádný email pro CF</h2>
+  <div class="content-block">
+    <p>
+      AO vás eviduje ve skupině osob, které by mohli mít oprávněný zájem poslat
+      <b>mimořádný</b> hromadný email členům CF. Adresa se náhodně mění každý den a
+      aby AO nemusel sdělovat aktuální adresu na žádost, najdete ji níže.
+    </p>
+    <p><b>Zneužití</b> této funkce se považuje za hrubé porušení pravidel!</p>
+    <p>Aktuální emailový alias CF: <tt>{{ cf_mail_alias }}</tt></p>
+  </div>
+{% endif %}
+
 {% endblock %}
