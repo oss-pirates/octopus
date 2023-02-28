@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0043_alter_problemtag_slug_alter_systemtag_slug"),
     ]

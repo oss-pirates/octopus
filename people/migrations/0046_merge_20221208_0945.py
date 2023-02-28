@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0045_alter_personproblemtags_tag_and_more"),
         ("people", "0045_historicalperson_can_use_smtp_and_more"),

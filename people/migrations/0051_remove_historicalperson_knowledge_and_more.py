@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0050_alter_historicalperson_past_political_membership_and_more"),
     ]

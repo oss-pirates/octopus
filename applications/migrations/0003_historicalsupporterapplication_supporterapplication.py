@@ -7,7 +7,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0015_auto_20210104_1558"),
         ("organization", "0007_auto_20201215_2355"),

@@ -16,7 +16,6 @@ def remove_markdown(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("profiles", "0012_alter_historicalprofile_text_short_and_more"),
     ]

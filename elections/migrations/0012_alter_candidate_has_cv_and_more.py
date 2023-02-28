@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("elections", "0011_candidate_decision_url_candidate_is_decision_ok_and_more"),
     ]

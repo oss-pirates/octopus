@@ -24,7 +24,6 @@ def set_groups_voting(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("organization", "0027_group_voting_historicalgroup_voting"),
     ]

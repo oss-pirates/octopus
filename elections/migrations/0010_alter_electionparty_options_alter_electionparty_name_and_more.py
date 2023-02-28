@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("elections", "0009_candidate_affiliation_candidate_nominated_by_and_more"),
     ]

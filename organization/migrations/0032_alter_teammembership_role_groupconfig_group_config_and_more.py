@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("organization", "0031_group_rejman_code_group_sync_to_keycloak_and_more"),
     ]

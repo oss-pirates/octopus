@@ -11,7 +11,6 @@ class Command(BaseCommand):
     help = "Zpracovává různé úlohy na pozadí"
 
     def handle(self, *args, **options):
-
         self.stdout.write("Odesílání notifikací...")
         resend_notifications()
 

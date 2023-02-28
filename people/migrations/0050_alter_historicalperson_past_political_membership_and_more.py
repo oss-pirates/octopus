@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0049_alter_historicalperson_sms_notifications_and_more"),
     ]

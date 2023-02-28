@@ -100,7 +100,6 @@ class Command(BaseCommand):
         )
 
         for user in users:
-
             if not user.is_active:
                 continue
 

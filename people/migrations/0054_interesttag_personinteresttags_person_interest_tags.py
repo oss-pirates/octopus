@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0053_persontagslog_tag_names_alter_person_problem_tags"),
     ]

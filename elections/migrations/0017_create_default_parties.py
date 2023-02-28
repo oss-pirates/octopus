@@ -30,7 +30,6 @@ def create_default_parties(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("elections", "0016_alter_candidateslist_unique_together_and_more"),
     ]

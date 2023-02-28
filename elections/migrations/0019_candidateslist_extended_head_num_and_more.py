@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("elections", "0018_alter_candidateslist_parties_alter_election_type_and_more"),
     ]

@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0045_historicalperson_can_use_smtp_and_more"),
         ("organization", "0034_alter_groupconfig_team_type_and_more"),

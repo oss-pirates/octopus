@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0013_auto_20201211_1121"),
         ("users", "0002_user_available_groups"),

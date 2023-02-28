@@ -4,7 +4,6 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("comments", "0005_alter_comment_options_alter_datednote_options_and_more"),
     ]

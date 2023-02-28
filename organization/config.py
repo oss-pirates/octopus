@@ -6,6 +6,7 @@ from django.db.models import Q, TextChoices
 ###############################################################################
 # Konfigurace Týmů
 
+
 # definice úrovní
 class Level(TextChoices):
     ROOT = "root", "celostátní"
@@ -568,6 +569,7 @@ TEAM_NAME_PLACEHOLDER = "{team_name}"
 JSON_ANY = "*"
 JSON_YES = "yes"
 JSON_NO = "no"
+
 
 # správa skupiny
 class Management(TextChoices):

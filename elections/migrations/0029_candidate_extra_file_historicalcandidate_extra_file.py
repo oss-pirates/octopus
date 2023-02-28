@@ -7,7 +7,6 @@ import elections.utils
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("elections", "0028_candidate_declaration_file_and_more"),
     ]

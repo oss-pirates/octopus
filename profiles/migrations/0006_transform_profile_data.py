@@ -29,7 +29,6 @@ def move_why(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("profiles", "0005_auto_20210610_2351"),
     ]

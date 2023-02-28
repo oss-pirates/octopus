@@ -11,7 +11,6 @@ def fill_locations(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("elections", "0014_candidateslist_location_and_more"),
     ]

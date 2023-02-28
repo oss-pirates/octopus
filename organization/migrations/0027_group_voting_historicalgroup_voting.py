@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("organization", "0026_alter_historicalteam_type_alter_team_type_and_more"),
     ]

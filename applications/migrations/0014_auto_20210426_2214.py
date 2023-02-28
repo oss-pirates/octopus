@@ -7,7 +7,6 @@ import applications.utils
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("applications", "0013_auto_20210409_1850"),
     ]

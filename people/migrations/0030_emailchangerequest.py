@@ -9,7 +9,6 @@ import people.models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("people", "0029_auto_20210917_1638"),
     ]
