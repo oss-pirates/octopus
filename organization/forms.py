@@ -161,6 +161,8 @@ class GroupConfigForm(forms.ModelForm):
 
         bound_roles_json = cleaned_data.get("bound_roles_json")
         for r in bound_roles_json:
+            if r["role"] == config.JSON_ANY:
+                continue
             team_config = config.TYPE_CONFIGS[r["type"]]
             if r["role"] not in team_config.roles:
                 self.add_error(
@@ -170,6 +172,8 @@ class GroupConfigForm(forms.ModelForm):
 
         precondition_roles_json = cleaned_data.get("precondition_roles_json")
         for r in precondition_roles_json:
+            if r["role"] == config.JSON_ANY:
+                continue
             team_config = config.TYPE_CONFIGS[r["type"]]
             if r["role"] not in team_config.roles:
                 self.add_error(

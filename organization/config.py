@@ -635,20 +635,33 @@ class MembershipCondition:
 
     ANY = None
 
-    role: str  # TeamMembership.role
+    role: str = ANY  # TeamMembership.role
     type: str = ANY  # Team.type
     shortcut: str = ANY  # Team.shortcut
     is_suspended: bool = ANY  # TeamMembership.is_suspended
 
-    def __eq__(self, other):
-        same_role = self.role == other.role
+    def __post_init__(self):
+        if (
+            self.role is self.ANY
+            and self.type is self.ANY
+            and self.shortcut is self.ANY
+        ):
+            raise ValueError(
+                "Define at least one of `role`, `type` or `shortcut` for MembershipCondition."
+            )
 
+    def __eq__(self, other):
         if (self.type is self.ANY and other.shortcut is self.ANY) or (
             self.shortcut is self.ANY and other.type is self.ANY
         ):
             raise ValueError(
                 f"I'm not a wizard! Type and shortcut conditions mismatch for {self} and {other}"
             )
+
+        if self.role is self.ANY or other.role is self.ANY:
+            same_role = True
+        else:
+            same_role = self.role == other.role
 
         if self.type is self.ANY or other.type is self.ANY:
             same_type = True
@@ -669,7 +682,9 @@ class MembershipCondition:
 
     def as_q(self):
         # tohle je hrozně cool!
-        params = {"role": self.role}
+        params = {}
+        if self.role is not self.ANY:
+            params["role"] = self.role
         if self.type is not self.ANY:
             params["team__type"] = self.type
         if self.shortcut is not self.ANY:
