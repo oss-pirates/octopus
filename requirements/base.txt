@@ -157,7 +157,7 @@ html5lib==1.1
     # via weasyprint
 idna==3.4
     # via requests
-ipython==8.10.0
+ipython==8.11.0
     # via -r base.in
 jedi==0.18.2
     # via ipython
@@ -274,7 +274,7 @@ sorl-thumbnail==12.9.0
     # via -r base.in
 soupsieve==2.4
     # via beautifulsoup4
-sqlalchemy==2.0.4
+sqlalchemy==1.4.46
     # via -r base.in
 sqlparse==0.4.3
     # via django
@@ -302,7 +302,6 @@ traitlets==5.9.0
 typing-extensions==4.5.0
     # via
     #   qrcode
-    #   sqlalchemy
     #   strawberry-django-plus
     #   strawberry-graphql
     #   zulip
