@@ -23,7 +23,10 @@ class RegistrationView(
         super().form_valid(form)
         person = self.object
 
-        registration = Registration.objects.create(person=person)
+        registration = Registration.objects.create(
+            person=person,
+            subscribe_newsletter=form.cleaned_data["subscribe_newsletter"],
+        )
         registration.send_confirmation_email()
 
         # TODO create Keycloak account

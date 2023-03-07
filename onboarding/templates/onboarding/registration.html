@@ -41,16 +41,20 @@
   </div>
 
   <h2 class="head-alt-sm mt-10 mb-4">spolupráce s Piráty</h2>
+  <div class="flex flex-col">
+    <div class="grid grid-cols-2 col-gap-4 my-4">
+      {% include "onboarding/_form_field.html" with field=form.contact_by_koks %}
+    </div>
+  </div>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
     </div>
-    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
+    <div class="grid grid-cols-2 gap-4 row-gap-6 mb-4 md:w-3/5">
       {% include "onboarding/_form_field_half.html" with field=form.region %}
     </div>
   </div>
   <div class="flex flex-col">
     <div class="grid grid-cols-2 col-gap-4 my-4">
-      {% include "onboarding/_form_field.html" with field=form.contact_by_koks %}
       {% include "onboarding/_form_field.html" with field=form.contact_for_donations %}
       {% include "onboarding/_form_field.html" with field=form.subscribe_newsletter %}
     </div>

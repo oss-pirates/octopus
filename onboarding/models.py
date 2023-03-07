@@ -30,6 +30,7 @@ class Registration(models.Model):
     confirmation_sent_at = models.DateTimeField(
         "potvrzovací email odeslán", null=True, blank=True
     )
+    subscribe_newsletter = models.BooleanField("newsletter", default=False)
 
     class Meta:
         verbose_name = "registrace"

@@ -168,6 +168,11 @@ class ContactsForm(forms.ModelForm):
             self.fields["permanent_address_zip"].required = True
 
 
+class RegionChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        return obj.name.replace("KS ", "")
+
+
 class RegistrationForm(forms.ModelForm):
     # TODO password validator
     password = forms.CharField(
@@ -176,10 +181,10 @@ class RegistrationForm(forms.ModelForm):
         help_text="nejméně 10 znaků, alespoň jedno velké, jedno malé písmeno a jedna číslice",
     )
     password_copy = forms.CharField(label="Potvrzení hesla", widget=forms.PasswordInput)
-    region = forms.ModelChoiceField(
-        label="Krajské sdružení",
+    region = RegionChoiceField(
+        label="Kraj kde bydlíte",
         queryset=Team.objects.live().filter(type=Team.Type.KS),
-        empty_label="--- vyberte krajské sdružení ---",
+        empty_label="--- vyberte kraj ---",
         required=False,
     )
     captcha = CaptchaField(label="Opište písmena z obrázku")
