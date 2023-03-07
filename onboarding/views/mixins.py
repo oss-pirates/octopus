@@ -3,7 +3,7 @@ from functools import cached_property
 from django.conf import settings
 from django.shortcuts import redirect
 
-from applications.models import MembershipApplication
+from applications.models import MembershipApplication, SupporterApplication
 
 
 class ActiveMembershipApplicationMixin:
@@ -20,6 +20,22 @@ class ActiveMembershipApplicationMixin:
                 person=self.request.user.person,
             )
         except MembershipApplication.DoesNotExist:
+            return None
+
+
+class ActiveSupporterApplicationMixin:
+    @cached_property
+    def active_supporter_application(self):
+        try:
+            return SupporterApplication.objects.get(
+                status__in=[
+                    SupporterApplication.Status.NEW,
+                    SupporterApplication.Status.INACTIVE,
+                    SupporterApplication.Status.APPROVED,
+                ],
+                person=self.request.user.person,
+            )
+        except SupporterApplication.DoesNotExist:
             return None
 
 

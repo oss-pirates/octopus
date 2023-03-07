@@ -1,6 +1,6 @@
 {% extends "onboarding/base.html" %}
 
-{% block title %}Žádost stát se členem | {{ block.super }}{% endblock %}
+{% block title %}Elektronická přihláška k členství | {{ block.super }}{% endblock %}
 
 {% block content %}
 
@@ -17,7 +17,7 @@
   <h2 class="head-alt-sm mt-10 mb-4">osobní údaje a informace</h2>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block my-4 md:pl-16 md:w-2/5">
-      <p>Celá jména členů v zájmu transparence politické strany zveřejňujeme.</p>
+      <p>Jména členů v zájmu transparence politické strany zveřejňujeme.</p>
       {% if user.person.is_verified %}
         <p>Pro změnu údajů totožnosti <a href="{% url "onboarding:applications" %}">požádejte o nové ověření totožnosti</a>.</p>
       {% endif %}
@@ -83,13 +83,15 @@
         <li>nejsem členem jiné politické strany nebo politického hnutí (působící v ČR),</li>
         <li>souhlasím s programovými cíli České pirátské strany.</li>
       </ul>
-
+    </p>
+    <p>
       Zavazuji se:
       <ul>
         <li>podporovat politické cíle strany, zejména základní programové cíle uvedené v <a href="https://wiki.pirati.cz/rules/st">čl. 2 stanov</a>,</li>
         <li>dodržovat ustanovení <a href="https://wiki.pirati.cz/rules/start">jednacích řádů a dalších vnitřních předpisů</a>, zejména strpět omezení svých práv, které uloží rozhodčí komise za porušení povinností člena.</li>
       </ul>
-
+    </p>
+    <p class="mt-8">
       Pokud se stanu členem:
     </p>
   </div>

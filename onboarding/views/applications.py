@@ -18,29 +18,19 @@ from applications.models import (
 from organization.models import Team
 from people.models import Person
 
-from ..forms import HomeTeamForm, MembershipApplicationForm
-from .mixins import ActiveMembershipApplicationMixin
+from ..forms import HomeTeamForm, MembershipApplicationForm, SupporterApplicationForm
+from .mixins import ActiveMembershipApplicationMixin, ActiveSupporterApplicationMixin
 
 logger = logging.getLogger()
 
 
 class ApplicationsView(
-    LoginRequiredMixin, ActiveMembershipApplicationMixin, TemplateView
+    LoginRequiredMixin,
+    ActiveMembershipApplicationMixin,
+    ActiveSupporterApplicationMixin,
+    TemplateView,
 ):
     template_name = "onboarding/applications.html"
-
-    def get_active_supporter_application(self):
-        try:
-            return SupporterApplication.objects.get(
-                status__in=[
-                    SupporterApplication.Status.NEW,
-                    SupporterApplication.Status.INACTIVE,
-                    SupporterApplication.Status.APPROVED,
-                ],
-                person=self.request.user.person,
-            )
-        except SupporterApplication.DoesNotExist:
-            return None
 
     def get_districts(self):
         districts = defaultdict(list)
@@ -85,7 +75,7 @@ class ApplicationsView(
             context["home_team_form"] = HomeTeamForm()
 
         context["verification_application"] = VerificationApplication.get_active(person)
-        context["supporter_application"] = self.get_active_supporter_application()
+        context["supporter_application"] = self.active_supporter_application
         context["membership_application"] = self.active_membership_application
 
         return context
@@ -139,17 +129,8 @@ class ApplicationsView(
                 application.cancel(request.user)
                 messages.success(request, "Žádost ověření totožnosti byla zrušena.")
 
-        if "supporter_apply" in request.POST:
-            SupporterApplication.create(request.user.person, request.user)
-            msg = "Žádost stát se registrovaným příznivcem byla vytvořena."
-            messages.success(request, msg)
-
-            if not request.user.person.is_verified:
-                if VerificationApplication.get_active(request.user.person) is None:
-                    self.create_verification_application(request)
-
         if "supporter_cancel" in request.POST:
-            application = self.get_active_supporter_application()
+            application = self.active_supporter_application
             if application is not None and application.status in [
                 SupporterApplication.Status.NEW,
                 SupporterApplication.Status.INACTIVE,
@@ -172,6 +153,46 @@ class ApplicationsView(
     def create_verification_application(self, request):
         VerificationApplication.create(request.user.person, request.user)
         messages.success(request, "Žádost ověření totožnosti byla vytvořena.")
+
+
+class SupporterApplicationView(
+    LoginRequiredMixin, ActiveSupporterApplicationMixin, UpdateView
+):
+    template_name = "onboarding/supporter_application.html"
+    model = Person
+    form_class = SupporterApplicationForm
+    success_url = reverse_lazy("onboarding:applications")
+
+    def get(self, request, *args, **kwargs):
+        if (
+            not self.request.user.person.can_apply_for_supporter
+            or self.active_supporter_application
+        ):
+            return redirect("onboarding:applications")
+        return super().get(request, *args, **kwargs)
+
+    def get_object(self):
+        return self.request.user.person
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["is_verified"] = self.object.is_verified
+        return kwargs
+
+    def form_valid(self, form):
+        result = super().form_valid(form)
+        SupporterApplication.create(self.request.user.person, self.request.user)
+        messages.success(self.request, "Žádost registrace příznivce byla vytvořena.")
+
+        if not self.request.user.person.is_verified:
+            if VerificationApplication.get_active(self.request.user.person) is None:
+                VerificationApplication.create(
+                    self.request.user.person, self.request.user
+                )
+                msg = "Žádost ověření totožnosti byla vytvořena."
+                messages.success(self.request, msg)
+
+        return result
 
 
 class MembershipApplicationView(

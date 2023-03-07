@@ -62,6 +62,11 @@ urlpatterns = [
         name="membership_application",
     ),
     path(
+        "zadosti/registrace-priznivce/",
+        views.SupporterApplicationView.as_view(),
+        name="supporter_application",
+    ),
+    path(
         "zadosti/prihlaska.pdf",
         views.MembershipApplicationPdfView.as_view(),
         name="membership_application_pdf",

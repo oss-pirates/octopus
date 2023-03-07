@@ -2,6 +2,7 @@ from .applications import (
     ApplicationsView,
     MembershipApplicationPdfView,
     MembershipApplicationView,
+    SupporterApplicationView,
 )
 from .elections import ElectionsView
 from .others import HomeView, SystemsView, protected_media_view

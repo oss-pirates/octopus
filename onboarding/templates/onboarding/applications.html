@@ -140,12 +140,7 @@ $(function () {
               {% if not user.person.is_verified and not verification_application %}
                 <p>Nemáte ověřenou totožnost (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
               {% endif %}
-              <form class="mt-6" method="post">
-                {% csrf_token %}
-                <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none" name="supporter_apply">
-                  <div class="btn__body">žádám stát se registrovaným příznivcem</div>
-                </button>
-              </form>
+              <p>Chcete-li se stát registrovaným příznivcem, <a href="{% url "onboarding:supporter_application"%}"><b>vyplňte přihlášku registrovaného příznivce</b></a>.</p>
             {% else %}
               <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
             {% endif %}
@@ -232,7 +227,7 @@ $(function () {
               {% if not user.person.is_verified and not verification_application %}
                 <p>Nemáte ověřenou totožnost (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se členem.</p>
               {% endif %}
-              <p>Chcete-li podat žádost stát se členem, <a href="{% url "onboarding:membership_application"%}"><b>vyplňte elektronickou přihlášku</b></a>.</p>
+              <p>Chcete-li se stát členem, <a href="{% url "onboarding:membership_application"%}"><b>vyplňte elektronickou přihlášku k členství</b></a>.</p>
             {% else %}
               <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
             {% endif %}

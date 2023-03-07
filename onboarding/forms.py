@@ -371,6 +371,37 @@ class MembershipApplicationForm(forms.ModelForm):
         return value
 
 
+class SupporterApplicationForm(forms.ModelForm):
+    class Meta:
+        model = Person
+        fields = [
+            "official_first_name",
+            "official_last_name",
+            "degree_before_name",
+            "degree_after_name",
+            "birth_date",
+            "phone",
+            "sms_notifications",
+            "sms_informations",
+        ]
+
+    def __init__(self, *args, is_verified=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["official_first_name"].required = True
+        self.fields["official_last_name"].required = True
+        self.fields["birth_date"].required = True
+        self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
+        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.initial["sms_notifications"] = True
+        self.initial["sms_informations"] = True
+
+        if is_verified:
+            self.fields["official_first_name"].disabled = True
+            self.fields["official_last_name"].disabled = True
+            if self.initial["birth_date"]:
+                self.fields["birth_date"].disabled = True
+
+
 class CreateZulipUserForm(forms.Form):
     is_confirmed = forms.BooleanField(
         label="žádám o vytvoření účtu v Zulipu", required=True
