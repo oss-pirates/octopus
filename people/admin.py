@@ -133,6 +133,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 "fields": (
                     "can_be_contacted",
                     "sms_notifications",
+                    "sms_for_cf",
                     "sms_informations",
                 )
             },
@@ -265,9 +266,14 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         gconfig = request.user.get_active_group_config()
-        restricted_fields = None
-        if obj and not obj.is_guest_member:
-            restricted_fields = ["guest_team_info"]
+        restricted_fields = []
+        if obj:
+            if not obj.is_member_like:
+                restricted_fields += ["sms_for_cf"]
+            if not obj.is_member_like and not obj.is_supporter_like:
+                restricted_fields += ["sms_informations", "sms_notifications"]
+            if not obj.is_guest_member:
+                restricted_fields += ["guest_team_info"]
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):

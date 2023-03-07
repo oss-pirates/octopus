@@ -12,8 +12,9 @@ from people.models import InterestTag, Person, SkillTag
 from profiles.forms import photo_size_validator
 from profiles.models import Profile
 
-LABEL_SMS_INFORMATIONS = "Chci dostávat mimořádné informační SMS"
+LABEL_SMS_INFORMATIONS = "Chci dostávat informační SMS"
 LABEL_SMS_NOTIFICATIONS = "Chci dostávat SMS upozornění na hlasování"
+LABEL_SMS_FOR_CF = "Chci dostávat mimořádné SMS pro členy Celostátního fóra"
 LABEL_CONTACT_BY_KOKS = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod."
 LABEL_CONTACT_FOR_DONATIONS = (
     "Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty darem"
@@ -265,12 +266,13 @@ class ProfileDeleteForm(forms.ModelForm):
 class MembershipForm(forms.ModelForm):
     class Meta:
         model = Person
-        fields = ["sms_notifications", "sms_informations"]
+        fields = ["sms_notifications", "sms_informations", "sms_for_cf"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
         self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["sms_for_cf"].label = LABEL_SMS_FOR_CF
 
 
 class SupporterForm(forms.ModelForm):
@@ -314,6 +316,7 @@ class MembershipApplicationForm(forms.ModelForm):
             "criminal_record",
             "sms_notifications",
             "sms_informations",
+            "sms_for_cf",
         ]
         widgets = {
             "applying_first_time": InlineRadioSelect(
@@ -348,9 +351,11 @@ class MembershipApplicationForm(forms.ModelForm):
         ].label = "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti Vám v současnosti vedeno trestní stíhání?"
         self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
         self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["sms_for_cf"].label = LABEL_SMS_FOR_CF
 
         self.initial["sms_notifications"] = True
         self.initial["sms_informations"] = True
+        self.initial["sms_for_cf"] = True
 
         if is_verified:
             self.fields["official_first_name"].disabled = True
@@ -447,11 +452,13 @@ class ConsentsForm(forms.ModelForm):
             "contact_for_donations",
             "sms_informations",
             "sms_notifications",
+            "sms_for_cf",
         ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
         self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["sms_for_cf"].label = LABEL_SMS_FOR_CF
         self.fields["contact_by_koks"].label = LABEL_CONTACT_BY_KOKS
         self.fields["contact_for_donations"].label = LABEL_CONTACT_FOR_DONATIONS

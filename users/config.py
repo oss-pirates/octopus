@@ -112,6 +112,7 @@ person_field_permissions = {
     "registration_email_link":      (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "skill_tags":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "skill_tags_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "sms_for_cf":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "sms_informations":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "sms_notifications":            (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "system_tags":                  (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
