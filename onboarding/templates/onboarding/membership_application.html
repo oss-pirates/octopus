@@ -91,6 +91,9 @@
         <li>dodržovat ustanovení <a href="https://wiki.pirati.cz/rules/start">jednacích řádů a dalších vnitřních předpisů</a>, zejména strpět omezení svých práv, které uloží rozhodčí komise za porušení povinností člena.</li>
       </ul>
     </p>
+    {% if not user.person.contact_by_koks %}
+      <p>Souhlasím s kontaktováním s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod.</p>
+    {% endif %}
     <p class="mt-8">
       Pokud se stanu členem:
     </p>

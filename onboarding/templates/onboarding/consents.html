@@ -16,7 +16,7 @@
 
   <div class="flex flex-col">
     <div class="grid grid-cols-2 gap-2 col-gap-4 my-4">
-      {% if not user.person.is_member_like and not user.person.is_supporter_like %}
+      {% if show_contact_by_koks %}
         {% include "onboarding/_form_field.html" with field=form.contact_by_koks %}
       {% endif %}
       {% include "onboarding/_form_field.html" with field=form.contact_for_donations %}

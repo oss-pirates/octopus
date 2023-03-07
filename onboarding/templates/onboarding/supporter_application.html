@@ -48,6 +48,9 @@
         <li>podporovat politické cíle strany, zejména základní programové cíle uvedené v <a href="https://wiki.pirati.cz/rules/st">čl. 2 stanov</a>.</li>
       </ul>
     </p>
+    {% if not user.person.contact_by_koks %}
+      <p>Souhlasím s kontaktováním s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod.</p>
+    {% endif %}
     <p class="mt-8">
       Pokud se stanu registrovaným příznivcem:
     </p>

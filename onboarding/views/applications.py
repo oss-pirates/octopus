@@ -181,14 +181,14 @@ class SupporterApplicationView(
 
     def form_valid(self, form):
         result = super().form_valid(form)
-        SupporterApplication.create(self.request.user.person, self.request.user)
+        person = self.get_object()
+
+        SupporterApplication.create(person, self.request.user)
         messages.success(self.request, "Žádost registrace příznivce byla vytvořena.")
 
-        if not self.request.user.person.is_verified:
-            if VerificationApplication.get_active(self.request.user.person) is None:
-                VerificationApplication.create(
-                    self.request.user.person, self.request.user
-                )
+        if not person.is_verified:
+            if VerificationApplication.get_active(person) is None:
+                VerificationApplication.create(person, self.request.user)
                 msg = "Žádost ověření totožnosti byla vytvořena."
                 messages.success(self.request, msg)
 
@@ -221,14 +221,14 @@ class MembershipApplicationView(
 
     def form_valid(self, form):
         result = super().form_valid(form)
-        MembershipApplication.create(self.request.user.person, self.request.user)
+        person = self.get_object()
+
+        MembershipApplication.create(person, self.request.user)
         messages.success(self.request, "Žádost stát se členem byla vytvořena.")
 
-        if not self.request.user.person.is_verified:
-            if VerificationApplication.get_active(self.request.user.person) is None:
-                VerificationApplication.create(
-                    self.request.user.person, self.request.user
-                )
+        if not person.is_verified:
+            if VerificationApplication.get_active(person) is None:
+                VerificationApplication.create(person, self.request.user)
                 msg = "Žádost ověření totožnosti byla vytvořena."
                 messages.success(self.request, msg)
 

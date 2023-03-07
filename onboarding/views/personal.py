@@ -24,7 +24,11 @@ from ..forms import (
     SkillsAndInterestsForm,
     SupporterForm,
 )
-from .mixins import ActiveMembershipApplicationMixin, OnboardingSwitchRequiredMixin
+from .mixins import (
+    ActiveMembershipApplicationMixin,
+    ActiveSupporterApplicationMixin,
+    OnboardingSwitchRequiredMixin,
+)
 
 logger = logging.getLogger()
 
@@ -168,7 +172,13 @@ class SkillsAndInterestsView(
         return result
 
 
-class ConsentsView(LoginRequiredMixin, OnboardingSwitchRequiredMixin, UpdateView):
+class ConsentsView(
+    LoginRequiredMixin,
+    ActiveMembershipApplicationMixin,
+    ActiveSupporterApplicationMixin,
+    OnboardingSwitchRequiredMixin,
+    UpdateView,
+):
     template_name = "onboarding/consents.html"
     model = Person
     form_class = ConsentsForm
@@ -176,6 +186,19 @@ class ConsentsView(LoginRequiredMixin, OnboardingSwitchRequiredMixin, UpdateView
 
     def get_object(self):
         return self.request.user.person
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        person = self.get_object()
+        context["show_contact_by_koks"] = True
+        if (
+            person.is_member_like
+            or person.is_supporter_like
+            or self.active_membership_application
+            or self.active_supporter_application
+        ):
+            context["show_contact_by_koks"] = False
+        return context
 
 
 class EmailChangeRequestResendView(LoginRequiredMixin, View):

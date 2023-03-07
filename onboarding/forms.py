@@ -370,6 +370,12 @@ class MembershipApplicationForm(forms.ModelForm):
             return f"{value} - {details}"
         return value
 
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.contact_by_koks = True
+        instance.save()
+        return instance
+
 
 class SupporterApplicationForm(forms.ModelForm):
     class Meta:
@@ -400,6 +406,12 @@ class SupporterApplicationForm(forms.ModelForm):
             self.fields["official_last_name"].disabled = True
             if self.initial["birth_date"]:
                 self.fields["birth_date"].disabled = True
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.contact_by_koks = True
+        instance.save()
+        return instance
 
 
 class CreateZulipUserForm(forms.Form):
