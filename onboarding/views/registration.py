@@ -1,13 +1,10 @@
-from datetime import date
-
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
-from django.utils.timezone import now
 from django.views.generic import FormView
 from django.views.generic.edit import CreateView
 
-from people.models import Person, PersonEvent
+from people.models import Person
 
 from ..forms import RegistrationForm, SkillsAndInterestsForm
 from ..models import Registration
@@ -25,13 +22,6 @@ class RegistrationView(
     def form_valid(self, form):
         super().form_valid(form)
         person = self.object
-
-        PersonEvent.objects.create(
-            person=person,
-            event=PersonEvent.Event.REGISTRATION,
-            date=date.today(),
-            is_auto=False,
-        )
 
         registration = Registration.objects.create(person=person)
         registration.send_confirmation_email()
@@ -90,9 +80,8 @@ class RegistrationNextView(
             return redirect("onboarding:home")
 
         if is_confirmation and not registration.is_finished:
-            registration.is_finished = True
-            registration.finished_at = now()
-            registration.save()
+            registration.finish("potvrzena odkazem z registračního emailu")
+
             # TODO confirm reg email in keycloak
 
         self.registration = registration

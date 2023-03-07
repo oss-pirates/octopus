@@ -652,6 +652,7 @@ class Person(models.Model):
             self.STATUS_MARKS[self.status],
         )
 
+    @admin.display(description="osoba")
     def change_link(self):
         url = reverse("admin:people_person_change", args=(self.id,))
         return format_html('{} <a href="{}">{}</a>', self.status_mark(), url, self)
@@ -690,6 +691,14 @@ class SupporterProxy(Person):
         proxy = True
         verbose_name = "RegP"
         verbose_name_plural = "RegP"
+
+
+class NewPersonProxy(Person):
+    class Meta:
+        proxy = True
+        verbose_name = "nově registrovaný"
+        verbose_name_plural = "nově registrovaní"
+        ordering = None
 
 
 m2m_changed.connect(

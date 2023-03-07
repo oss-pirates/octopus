@@ -3,14 +3,16 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import admin, messages
-from django.db.models import Count, Max, Q
+from django.db.models import Count, DateField, F, Max, Min, Q
+from django.db.models.functions import Cast, Coalesce
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from comments.inlines import DatedNoteAddInline, DatedNoteInline
 from comments.models import DatedNote
-from octopus.utils import PersonExtrasMixin, RadioBooleanListFilter
+from octopus.utils import PersonExtrasMixin, RadioBooleanListFilter, bool_icon
 from sync.forumdb import ForumDB
 from sync.keycloakapi import KeycloakAPI
 
@@ -26,15 +28,22 @@ from .filters import (
     PersonRegionListFilter,
     ProblemTagListFilter,
     RegionListFilter,
+    RegistrationFinishedFilter,
     SkillTagListFilter,
     SupporterProblemTagListFilter,
     SupporterStatusListFilter,
 )
-from .forms import HistoryPersonForm, MemberProxyForm, SupporterProxyForm
+from .forms import (
+    HistoryPersonForm,
+    MemberProxyForm,
+    NewPersonProxyForm,
+    SupporterProxyForm,
+)
 from .inlines import PersonEventInline
 from .models import (
     InterestTag,
     MemberProxy,
+    NewPersonProxy,
     Person,
     PersonEvent,
     PersonEventSyncProxy,
@@ -434,6 +443,67 @@ class SupportersAdmin(PeopleAdmin):
     @admin.display(description="vznik RegP", ordering="supporter_begin")
     def supporter_begin(self, obj):
         return obj.supporter_begin
+
+
+@admin.register(NewPersonProxy)
+class NewPersonAdmin(PeopleAdmin):
+    form = NewPersonProxyForm
+
+    list_display = (
+        "registration_date",
+        "change_link",
+        "registration_email",
+        "phone",
+        "consents",
+        "region",
+        "district",
+        "forum_link",
+    )
+
+    list_display_links = None
+
+    list_filter = (
+        RegistrationFinishedFilter,
+        RegionListFilter,
+        DistrictListFilter,
+        ("contact_by_koks", RadioBooleanListFilter),
+        ("contact_for_donations", RadioBooleanListFilter),
+        SkillTagListFilter,
+        InterestTagListFilter,
+        ProblemTagListFilter,
+        HasZulipListFilter,
+    )
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        qs = qs.annotate(
+            registration_date=Coalesce(
+                Cast("registration__created_at", DateField()),
+                Min(
+                    "personevent__date",
+                    filter=Q(personevent__event=PersonEvent.Event.REGISTRATION),
+                ),
+            ),
+            registration_is_finished=Coalesce(F("registration__is_finished"), True),
+        )
+        return qs.order_by("-registration_date", "-id")
+
+    @admin.display(description="registrace", ordering="registration_date")
+    def registration_date(self, obj):
+        return mark_safe(
+            f"{obj.registration_date} &nbsp;{bool_icon(obj.registration_is_finished)}"
+        )
+
+    @admin.display(description="souhlasy")
+    def consents(self, obj):
+        return mark_safe(
+            " ".join(
+                (
+                    bool_icon(obj.contact_by_koks, "možno kontaktovat - KoKs"),
+                    bool_icon(obj.contact_for_donations, "možno kontaktovat - dary"),
+                )
+            )
+        )
 
 
 @admin.register(PersonEvent)

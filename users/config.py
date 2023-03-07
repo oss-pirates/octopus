@@ -18,6 +18,7 @@ from organization.models import Group, GroupMembership, Team, TeamMembership
 from payments.models import Payment
 from people.models import (
     MemberProxy,
+    NewPersonProxy,
     Person,
     PersonEvent,
     PersonEventSyncProxy,
@@ -377,6 +378,7 @@ MODEL_PERMISSIONS = {
     Group: group_field_permissions,
     MemberProxy: person_field_permissions,
     MembershipApplication: membership_application_field_persmissions,
+    NewPersonProxy: person_field_permissions,
     PaperApplication: paper_application_field_persmissions,
     Payment: payment_field_permissions,
     Person: person_field_permissions,
@@ -393,6 +395,8 @@ default_permissions = [
     "change_person",
     "view_memberproxy",
     "change_memberproxy",
+    "view_newpersonproxy",
+    "change_newpersonproxy",
     "view_supporterproxy",
     "change_supporterproxy",
     "view_personevent",
@@ -507,6 +511,7 @@ MODEL_VIEW_RESTRICTIONS = {
 }
 
 MODEL_VIEW_RESTRICTIONS[MemberProxy] = MODEL_VIEW_RESTRICTIONS[Person]
+MODEL_VIEW_RESTRICTIONS[NewPersonProxy] = MODEL_VIEW_RESTRICTIONS[Person]
 MODEL_VIEW_RESTRICTIONS[SupporterProxy] = MODEL_VIEW_RESTRICTIONS[Person]
 MODEL_VIEW_RESTRICTIONS[PersonEventSyncProxy] = MODEL_VIEW_RESTRICTIONS[PersonEvent]
 

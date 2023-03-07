@@ -299,6 +299,7 @@ OCTOPUS_APP_MODELS_ORDER = {
         "Person",
         "MemberProxy",
         "SupporterProxy",
+        "NewPersonProxy",
         "PersonEvent",
         "PersonEventSyncProxy",
     ],

@@ -2,7 +2,11 @@ from dal_admin_filters import AutocompleteFilter
 from django.contrib import admin
 from django.db.models import Count, Q
 
-from octopus.utils import RadioListFilter, RelatedPrefixFieldLookupMixin
+from octopus.utils import (
+    DefaultYesRadioListFilter,
+    RadioListFilter,
+    RelatedPrefixFieldLookupMixin,
+)
 from organization.models import Team
 
 from .models import InterestTag, Person, ProblemTag, SkillTag
@@ -261,3 +265,17 @@ class PersonAutocompleteFilter(AutocompleteFilter):
     field_name = "person"
     autocomplete_url = "admin:person_with_team_autocomplete"
     widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
+
+
+class RegistrationFinishedFilter(DefaultYesRadioListFilter):
+    title = "dokončená registrace"
+    parameter_name = "registration_finished"
+
+    def queryset(self, request, queryset):
+        if self.value() == "all":
+            return queryset
+        if self.value() == "no":
+            return queryset.filter(registration__is_finished=False)
+        return queryset.filter(
+            Q(registration__is_finished=True) | Q(registration__isnull=True)
+        )

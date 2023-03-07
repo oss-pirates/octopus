@@ -1,4 +1,5 @@
 import secrets
+from datetime import date
 
 from django.conf import settings
 from django.core.mail import EmailMessage
@@ -7,7 +8,7 @@ from django.urls import reverse
 from django.utils.timezone import now
 
 from notifications.models import EmailTemplate
-from people.models import Person
+from people.models import Person, PersonEvent
 
 
 class Registration(models.Model):
@@ -63,3 +64,16 @@ class Registration(models.Model):
         self.save()
 
         return status == 1
+
+    def finish(self, note=None):
+        self.is_finished = True
+        self.finished_at = now()
+        self.save()
+
+        PersonEvent.objects.create(
+            person=self.person,
+            event=PersonEvent.Event.REGISTRATION,
+            date=date.today(),
+            is_auto=False,
+            note=note,
+        )
