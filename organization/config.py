@@ -704,19 +704,30 @@ class MembershipCondition:
 
     @classmethod
     def from_dict(cls, data):
-        type = cls.ANY if data["type"] == JSON_ANY else data["type"]
-        role = cls.ANY if data["role"] == JSON_ANY else data["role"]
-        shortcut = cls.ANY if data["shortcut"] == JSON_ANY else data["shortcut"]
-        if data["is_suspended"] == JSON_ANY:
+        type = data["type"].strip()
+        if type == JSON_ANY:
+            type = cls.ANY
+
+        role = data["role"].strip()
+        if role == JSON_ANY:
+            role = cls.ANY
+
+        shortcut = data["shortcut"].strip()
+        if shortcut == JSON_ANY:
+            shortcut = cls.ANY
+
+        is_suspended = data["is_suspended"].strip()
+        if is_suspended == JSON_ANY:
             is_suspended = cls.ANY
-        elif data["is_suspended"] == JSON_YES:
+        elif is_suspended == JSON_YES:
             is_suspended = True
-        elif data["is_suspended"] == JSON_NO:
+        elif is_suspended == JSON_NO:
             is_suspended = False
         else:
             raise ValueError(
                 "Wrong value of 'is_suspended' in membership condition dict."
             )
+
         return cls(role=role, type=type, shortcut=shortcut, is_suspended=is_suspended)
 
     def to_dict(self):

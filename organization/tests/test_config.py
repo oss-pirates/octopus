@@ -223,6 +223,18 @@ def test_membership_condition__as_q(condition, expected):
             },
             MembershipCondition(role="R", type="T", shortcut=ANY, is_suspended=ANY),
         ),
+        (
+            {"role": " R ", "type": " T ", "shortcut": " S ", "is_suspended": " * "},
+            MembershipCondition(role="R", type="T", shortcut="S", is_suspended=ANY),
+        ),
+        (
+            {"role": " * ", "type": " * ", "shortcut": " S ", "is_suspended": " * "},
+            MembershipCondition(role=ANY, type=ANY, shortcut="S", is_suspended=ANY),
+        ),
+        (
+            {"role": " R ", "type": " T ", "shortcut": " * ", "is_suspended": " * "},
+            MembershipCondition(role="R", type="T", shortcut=ANY, is_suspended=ANY),
+        ),
     ],
 )
 def test_membership_condition__from_dict(data, expected):
