@@ -11,7 +11,7 @@ def refresh_groups():
 
     # update existing groups
     for group in Group.objects.filter(management=Group.Management.AUTO).select_related(
-        "config", "team"
+        "config", "team", "team__region", "team__district"
     ):
         group.update_auto_memberships()
         group.update_name()

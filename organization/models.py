@@ -23,6 +23,17 @@ from .managers import TeamMembershipQuerySet, TeamQuerySet
 logger = logging.getLogger()
 
 
+NAME_FORMAT_HELP = (
+    f"Může obsahovat placeholdery:<br>"
+    f"<tt>{config.TEAM_NAME_PLACEHOLDER}</tt> = název týmu (pro který se skupina vytváří dle zvoleného typu týmu)<br>"
+    f"<tt>{config.TEAM_SHORTCUT_PLACEHOLDER}</tt> = zkratka týmu (pro který se skupina vytváří dle zvoleného typu týmu)<br>"
+    f"<tt>{config.REGION_NAME_PLACEHOLDER}</tt> = název KS (pro týmy na úrovni KS a MS)<br>"
+    f"<tt>{config.REGION_SHORTCUT_PLACEHOLDER}</tt> = zkratka KS (pro týmy na úrovni KS a MS)<br>"
+    f"<tt>{config.DISTRICT_NAME_PLACEHOLDER}</tt> = název MS (pro týmy na úrovni MS)<br>"
+    f"<tt>{config.DISTRICT_SHORTCUT_PLACEHOLDER}</tt> = zkratka MS (pro týmy na úrovni MS)"
+)
+
+
 class Team(TreeNode):
     """
     Model reprezentující Tým v organizační struktuře.
@@ -204,7 +215,7 @@ class Team(TreeNode):
 
     def _update_related_groups_names(self):
         for group in self.group_set.exclude(config=None).select_related(
-            "config", "team"
+            "config", "team", "team__region", "team__district"
         ):
             group.update_name()
 
@@ -521,7 +532,7 @@ class Group(models.Model):
                 team=team,
                 management=config.management,
                 shortcut=cls.make_shortcut(config, team),
-                name=config.make_name(team.name),
+                name=config.make_name(team),
                 voting=config.voting,
             )
             created = True
@@ -600,7 +611,7 @@ class Group(models.Model):
         if not self.config:
             return
 
-        name = self.config.make_name(self.team.name)
+        name = self.config.make_name(self.team)
         if name != self.name:
             self.name = name
             self.save()
@@ -752,7 +763,7 @@ class GroupConfig(models.Model):
         "formát názvu",
         max_length=255,
         default=config.TEAM_NAME_PLACEHOLDER,
-        help_text=f"může obsahovat placeholder „{config.TEAM_NAME_PLACEHOLDER}“, za který se při generování doplní název týmu",
+        help_text=NAME_FORMAT_HELP,
     )
     voting = models.BooleanField("hlasovací", default=False)
     forum_priority = models.IntegerField("priorita ve fóru", default=100000)
@@ -799,5 +810,23 @@ class GroupConfig(models.Model):
             ]
         return []
 
-    def make_name(self, team_name):
-        return self.name_format.format(team_name=team_name)
+    def make_name(self, team):
+        if team.type == Team.Type.KS:
+            region = team
+        else:
+            region = team.region
+
+        if team.type == Team.Type.MS:
+            district = team
+        else:
+            district = team.district
+
+        params = {
+            "team_name": team.name,
+            "team_shortcut": team.shortcut,
+            "region_name": region.name if region else "",
+            "region_shortcut": region.shortcut if region else "",
+            "district_name": district.name if district else "",
+            "district_shortcut": district.shortcut if district else "",
+        }
+        return self.name_format.format(**params)

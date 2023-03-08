@@ -159,8 +159,12 @@ def teams_set(team_factory):
     regp_ms_a = team_factory(type=Team.Type.MS_REGP, parent=ms_a, name="RegP MS A")
     regp_ms_a2 = team_factory(type=Team.Type.MS_REGP, parent=ms_a2, name="RegP MS A2")
     regp_ms_b = team_factory(type=Team.Type.MS_REGP, parent=ms_b, name="RegP MS B")
-    team_ms_a = team_factory(type=Team.Type.MS_TEAM, parent=ms_a, name="Team MS A")
-    team_ms_b = team_factory(type=Team.Type.MS_TEAM, parent=ms_b, name="Team MS B")
+    team_ms_a = team_factory(
+        type=Team.Type.MS_TEAM, parent=ms_a, name="Team MS A", shortcut_part="tma1"
+    )
+    team_ms_b = team_factory(
+        type=Team.Type.MS_TEAM, parent=ms_b, name="Team MS B", shortcut_part="tmb1"
+    )
     return {
         "party": party,
         "cen": cen,

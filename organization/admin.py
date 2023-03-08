@@ -691,8 +691,8 @@ class GroupConfigAdmin(admin.ModelAdmin):
                 "fields": (
                     "name",
                     "team_type",
-                    "shortcut_part",
                     "name_format",
+                    "shortcut_part",
                     "voting",
                     "forum_priority",
                     "management",

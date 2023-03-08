@@ -566,6 +566,11 @@ DOCUMENTS_SCHEMA = {
 # Konfigurace Skupin
 
 TEAM_NAME_PLACEHOLDER = "{team_name}"
+TEAM_SHORTCUT_PLACEHOLDER = "{team_shortcut}"
+REGION_NAME_PLACEHOLDER = "{region_name}"
+REGION_SHORTCUT_PLACEHOLDER = "{region_shortcut}"
+DISTRICT_NAME_PLACEHOLDER = "{district_name}"
+DISTRICT_SHORTCUT_PLACEHOLDER = "{district_shortcut}"
 
 JSON_ANY = "*"
 JSON_YES = "yes"

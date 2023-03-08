@@ -4,7 +4,17 @@ Tests of model organization.GroupConfig
 
 import pytest
 
-from ..config import JSON_ANY, JSON_NO, TEAM_NAME_PLACEHOLDER, MembershipCondition
+from ..config import (
+    DISTRICT_NAME_PLACEHOLDER,
+    DISTRICT_SHORTCUT_PLACEHOLDER,
+    JSON_ANY,
+    JSON_NO,
+    REGION_NAME_PLACEHOLDER,
+    REGION_SHORTCUT_PLACEHOLDER,
+    TEAM_NAME_PLACEHOLDER,
+    TEAM_SHORTCUT_PLACEHOLDER,
+    MembershipCondition,
+)
 from ..models import Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
@@ -92,11 +102,27 @@ def test_save__calls_refresh_groups_task(group_config_factory, mocker):
     m_task.delay.assert_called_once()
 
 
-def test_make_name__with_team_name(group_config_factory):
-    group_config = group_config_factory(name_format=f"Cool {TEAM_NAME_PLACEHOLDER} Bro")
-    assert group_config.make_name("Story") == "Cool Story Bro"
-
-
-def test_make_name__constant(group_config_factory):
+def test_make_name__constant(group_config_factory, team):
     group_config = group_config_factory(name_format="Champions")
-    assert group_config.make_name("Potatoes") == "Champions"
+    assert group_config.make_name(team) == "Champions"
+
+
+@pytest.mark.parametrize(
+    "team_id, expected",
+    [
+        ("cf", "Cool Celostátní fórum | CF |  |  |  | "),
+        ("ks_a", "Cool KS A | KSA | KS A | KSA |  | "),
+        ("ms_b", "Cool MS B | KSB-MSB | KS B | KSB | MS B | KSB-MSB"),
+        ("koks_a", "Cool KoKs A | KSA-KoKs | KS A | KSA |  | "),
+        (
+            "team_ms_b",
+            "Cool Team MS B | KSB-MSB-tmb1 | KS B | KSB | MS B | KSB-MSB",
+        ),
+    ],
+)
+def test_make_name__with_placeholders(
+    group_config_factory, teams_set, team_id, expected
+):
+    name_format = f"Cool {TEAM_NAME_PLACEHOLDER} | {TEAM_SHORTCUT_PLACEHOLDER} | {REGION_NAME_PLACEHOLDER} | {REGION_SHORTCUT_PLACEHOLDER} | {DISTRICT_NAME_PLACEHOLDER} | {DISTRICT_SHORTCUT_PLACEHOLDER}"
+    group_config = group_config_factory(name_format=name_format)
+    assert group_config.make_name(teams_set[team_id]) == expected
