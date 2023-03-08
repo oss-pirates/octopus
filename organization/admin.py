@@ -684,17 +684,32 @@ class GroupConfigAdmin(admin.ModelAdmin):
 
     search_fields = ("shortcut_part", "name_format")
 
-    fields = (
-        "name",
-        "team_type",
-        "shortcut_part",
-        "name_format",
-        "voting",
-        "forum_priority",
-        "management",
-        "bound_roles_json",
-        "precondition_roles_json",
-    )
+    fieldsets = [
+        (
+            None,
+            {
+                "fields": (
+                    "name",
+                    "team_type",
+                    "shortcut_part",
+                    "name_format",
+                    "voting",
+                    "forum_priority",
+                    "management",
+                )
+            },
+        ),
+        (
+            "podmínky členství",
+            {
+                "description": "Zkratky týmů se vyhodnocují jako regulární výrazy na plnou shodu (jako by začínaly <tt>'^'</tt> a končily <tt>'$'</tt>). Lze tak použít přímo konkrétní zkratku <tt>'RP'</tt>, <tt>'OLK-KF'</tt>, apod. A nebo regulární výraz <tt>'PHA-KET-.+'</tt>, <tt>'.+-PMS'</tt>, apod.",
+                "fields": (
+                    "bound_roles_json",
+                    "precondition_roles_json",
+                ),
+            },
+        ),
+    ]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

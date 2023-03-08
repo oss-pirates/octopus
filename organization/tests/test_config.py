@@ -8,35 +8,27 @@ pytestmark = pytest.mark.django_db
 
 ANY = MembershipCondition.ANY
 
+ROLES_MATCH = [(ANY, ANY), (ANY, "R"), ("R", "R")]
+TYPES_MATCH = [(ANY, ANY), (ANY, "T"), ("T", "T")]
+SHORTCUTS_MATCH = [(ANY, ANY), (ANY, "S"), ("S", "S")]
+SUSPENSIONS_MATCH = [
+    (ANY, ANY),
+    (True, True),
+    (False, False),
+    (ANY, True),
+    (ANY, False),
+]
+TYPES_SHORTCUTS_MATCH = [
+    ("T", "T", ANY, ANY),
+    ("T", "T", ANY, "S"),
+    (ANY, ANY, "S", "S"),
+    (ANY, "T", "S", "S"),
+]
 
-@pytest.mark.parametrize(
-    "sus1, sus2",
-    [
-        (ANY, ANY),
-        (True, True),
-        (False, False),
-        (ANY, True),
-        (ANY, False),
-    ],
-)
-@pytest.mark.parametrize(
-    "typ1, typ2, sho1, sho2",
-    [
-        ("T", "T", ANY, ANY),
-        ("T", "T", ANY, "S"),
-        (ANY, ANY, "S", "S"),
-        (ANY, "T", "S", "S"),
-    ],
-)
-@pytest.mark.parametrize(
-    "rol1, rol2",
-    [
-        (ANY, ANY),
-        ("R", ANY),
-        (ANY, "R"),
-        ("R", "R"),
-    ],
-)
+
+@pytest.mark.parametrize("rol1, rol2", ROLES_MATCH)
+@pytest.mark.parametrize("typ1, typ2, sho1, sho2", TYPES_SHORTCUTS_MATCH)
+@pytest.mark.parametrize("sus1, sus2", SUSPENSIONS_MATCH)
 def test_membership_condition__equal(rol1, rol2, typ1, typ2, sho1, sho2, sus1, sus2):
     a = MembershipCondition(role=rol1, type=typ1, shortcut=sho1, is_suspended=sus1)
     b = MembershipCondition(role=rol2, type=typ2, shortcut=sho2, is_suspended=sus2)
@@ -44,25 +36,8 @@ def test_membership_condition__equal(rol1, rol2, typ1, typ2, sho1, sho2, sus1, s
     assert b == a
 
 
-@pytest.mark.parametrize(
-    "sus1, sus2",
-    [
-        (ANY, ANY),
-        (True, True),
-        (False, False),
-        (ANY, True),
-        (ANY, False),
-    ],
-)
-@pytest.mark.parametrize(
-    "typ1, typ2, sho1, sho2",
-    [
-        ("T", "T", ANY, ANY),
-        ("T", "T", ANY, "S"),
-        (ANY, ANY, "S", "S"),
-        (ANY, "T", "S", "S"),
-    ],
-)
+@pytest.mark.parametrize("typ1, typ2, sho1, sho2", TYPES_SHORTCUTS_MATCH)
+@pytest.mark.parametrize("sus1, sus2", SUSPENSIONS_MATCH)
 def test_membership_condition__not_equal__role(typ1, typ2, sho1, sho2, sus1, sus2):
     a = MembershipCondition(role="R", type=typ1, shortcut=sho1, is_suspended=sus1)
     b = MembershipCondition(role="x", type=typ2, shortcut=sho2, is_suspended=sus2)
@@ -70,33 +45,9 @@ def test_membership_condition__not_equal__role(typ1, typ2, sho1, sho2, sus1, sus
     assert b != a
 
 
-@pytest.mark.parametrize(
-    "sus1, sus2",
-    [
-        (ANY, ANY),
-        (True, True),
-        (False, False),
-        (ANY, True),
-        (ANY, False),
-    ],
-)
-@pytest.mark.parametrize(
-    "sho1, sho2",
-    [
-        (ANY, ANY),
-        (ANY, "S"),
-        ("S", "S"),
-    ],
-)
-@pytest.mark.parametrize(
-    "rol1, rol2",
-    [
-        (ANY, ANY),
-        ("R", ANY),
-        (ANY, "R"),
-        ("R", "R"),
-    ],
-)
+@pytest.mark.parametrize("rol1, rol2", ROLES_MATCH)
+@pytest.mark.parametrize("sho1, sho2", SHORTCUTS_MATCH)
+@pytest.mark.parametrize("sus1, sus2", SUSPENSIONS_MATCH)
 def test_membership_condition__not_equal__type(rol1, rol2, sho1, sho2, sus1, sus2):
     a = MembershipCondition(role=rol1, type="T", shortcut=sho1, is_suspended=sus1)
     b = MembershipCondition(role=rol2, type="x", shortcut=sho2, is_suspended=sus2)
@@ -104,33 +55,9 @@ def test_membership_condition__not_equal__type(rol1, rol2, sho1, sho2, sus1, sus
     assert b != a
 
 
-@pytest.mark.parametrize(
-    "sus1, sus2",
-    [
-        (ANY, ANY),
-        (True, True),
-        (False, False),
-        (ANY, True),
-        (ANY, False),
-    ],
-)
-@pytest.mark.parametrize(
-    "typ1, typ2",
-    [
-        (ANY, ANY),
-        (ANY, "T"),
-        ("T", "T"),
-    ],
-)
-@pytest.mark.parametrize(
-    "rol1, rol2",
-    [
-        (ANY, ANY),
-        ("R", ANY),
-        (ANY, "R"),
-        ("R", "R"),
-    ],
-)
+@pytest.mark.parametrize("rol1, rol2", ROLES_MATCH)
+@pytest.mark.parametrize("typ1, typ2", TYPES_MATCH)
+@pytest.mark.parametrize("sus1, sus2", SUSPENSIONS_MATCH)
 def test_membership_condition__not_equal__shortcut(rol1, rol2, typ1, typ2, sus1, sus2):
     a = MembershipCondition(role=rol1, type=typ1, shortcut="S", is_suspended=sus1)
     b = MembershipCondition(role=rol2, type=typ2, shortcut="x", is_suspended=sus2)
@@ -138,24 +65,8 @@ def test_membership_condition__not_equal__shortcut(rol1, rol2, typ1, typ2, sus1,
     assert b != a
 
 
-@pytest.mark.parametrize(
-    "typ1, typ2, sho1, sho2",
-    [
-        ("T", "T", ANY, ANY),
-        ("T", "T", ANY, "S"),
-        (ANY, ANY, "S", "S"),
-        (ANY, "T", "S", "S"),
-    ],
-)
-@pytest.mark.parametrize(
-    "rol1, rol2",
-    [
-        (ANY, ANY),
-        ("R", ANY),
-        (ANY, "R"),
-        ("R", "R"),
-    ],
-)
+@pytest.mark.parametrize("rol1, rol2", ROLES_MATCH)
+@pytest.mark.parametrize("typ1, typ2, sho1, sho2", TYPES_SHORTCUTS_MATCH)
 def test_membership_condition__not_equal__is_suspended(
     rol1, rol2, typ1, typ2, sho1, sho2
 ):
@@ -193,11 +104,11 @@ def test_membership_condition__mismatch():
         ),
         (
             MembershipCondition(role="C", shortcut="Y"),
-            Q(role="C", team__shortcut="Y"),
+            Q(role="C", team__shortcut__regex="^Y$"),
         ),
         (
             MembershipCondition(role="D", type="T", shortcut="Z"),
-            Q(role="D", team__type="T", team__shortcut="Z"),
+            Q(role="D", team__type="T", team__shortcut__regex="^Z$"),
         ),
         (
             MembershipCondition(role="A", is_suspended=False),
@@ -209,11 +120,16 @@ def test_membership_condition__mismatch():
         ),
         (
             MembershipCondition(role="C", shortcut="Y", is_suspended=False),
-            Q(role="C", team__shortcut="Y", is_suspended=False),
+            Q(role="C", team__shortcut__regex="^Y$", is_suspended=False),
         ),
         (
             MembershipCondition(role="D", type="T", shortcut="Z", is_suspended=False),
-            Q(role="D", team__type="T", team__shortcut="Z", is_suspended=False),
+            Q(
+                role="D",
+                team__type="T",
+                team__shortcut__regex="^Z$",
+                is_suspended=False,
+            ),
         ),
         (
             MembershipCondition(role="A", is_suspended=True),
@@ -225,11 +141,11 @@ def test_membership_condition__mismatch():
         ),
         (
             MembershipCondition(role="C", shortcut="Y", is_suspended=True),
-            Q(role="C", team__shortcut="Y", is_suspended=True),
+            Q(role="C", team__shortcut__regex="^Y$", is_suspended=True),
         ),
         (
             MembershipCondition(role="D", type="T", shortcut="Z", is_suspended=True),
-            Q(role="D", team__type="T", team__shortcut="Z", is_suspended=True),
+            Q(role="D", team__type="T", team__shortcut__regex="^Z$", is_suspended=True),
         ),
         (
             MembershipCondition(type="X"),
@@ -237,11 +153,11 @@ def test_membership_condition__mismatch():
         ),
         (
             MembershipCondition(shortcut="Y"),
-            Q(team__shortcut="Y"),
+            Q(team__shortcut__regex="^Y$"),
         ),
         (
             MembershipCondition(type="T", shortcut="Z"),
-            Q(team__type="T", team__shortcut="Z"),
+            Q(team__type="T", team__shortcut__regex="^Z$"),
         ),
         (
             MembershipCondition(type="X", is_suspended=False),
@@ -249,11 +165,11 @@ def test_membership_condition__mismatch():
         ),
         (
             MembershipCondition(shortcut="Y", is_suspended=False),
-            Q(team__shortcut="Y", is_suspended=False),
+            Q(team__shortcut__regex="^Y$", is_suspended=False),
         ),
         (
             MembershipCondition(type="T", shortcut="Z", is_suspended=False),
-            Q(team__type="T", team__shortcut="Z", is_suspended=False),
+            Q(team__type="T", team__shortcut__regex="^Z$", is_suspended=False),
         ),
         (
             MembershipCondition(type="X", is_suspended=True),
@@ -261,11 +177,11 @@ def test_membership_condition__mismatch():
         ),
         (
             MembershipCondition(shortcut="Y", is_suspended=True),
-            Q(team__shortcut="Y", is_suspended=True),
+            Q(team__shortcut__regex="^Y$", is_suspended=True),
         ),
         (
             MembershipCondition(type="T", shortcut="Z", is_suspended=True),
-            Q(team__type="T", team__shortcut="Z", is_suspended=True),
+            Q(team__type="T", team__shortcut__regex="^Z$", is_suspended=True),
         ),
     ],
 )
@@ -356,3 +272,48 @@ def test_membership_condition__from_dict(data, expected):
 )
 def test_membership_condition__to_dict(condition, expected):
     assert condition.to_dict() == expected
+
+
+@pytest.mark.parametrize(
+    "sho1, sho2",
+    [
+        ("S-.+", ANY),
+        (".+-S", ANY),
+        (".+-S-.+", ANY),
+        ("S-.+", "S-ab"),
+        (".+-S", "ab-S"),
+        (".+-S-.+", "ab-S-xy"),
+    ],
+)
+@pytest.mark.parametrize("rol1, rol2", ROLES_MATCH)
+@pytest.mark.parametrize("sus1, sus2", SUSPENSIONS_MATCH)
+def test_membership_condition__regex_shortsuts__equal(
+    rol1, rol2, sho1, sho2, sus1, sus2
+):
+    a = MembershipCondition(role=rol1, type="T", shortcut=sho1, is_suspended=sus1)
+    b = MembershipCondition(role=rol2, type="T", shortcut=sho2, is_suspended=sus2)
+    assert a == b
+    assert b == a
+
+
+@pytest.mark.parametrize(
+    "sho1, sho2",
+    [
+        ("S-.+", "S-"),
+        (".+-S", "-S"),
+        (".+-S-.+", "-S-"),
+        ("S-.+", "XS-ab"),
+        (".+-S", "ab-SX"),
+        (".+-S-.+", "ab-S-"),
+        (".+-S-.+", "-S-xy"),
+    ],
+)
+@pytest.mark.parametrize("rol1, rol2", ROLES_MATCH)
+@pytest.mark.parametrize("sus1, sus2", SUSPENSIONS_MATCH)
+def test_membership_condition__regex_shortsuts__not_equal(
+    rol1, rol2, sho1, sho2, sus1, sus2
+):
+    a = MembershipCondition(role=rol1, type="T", shortcut=sho1, is_suspended=sus1)
+    b = MembershipCondition(role=rol2, type="T", shortcut=sho2, is_suspended=sus2)
+    assert a != b
+    assert b != a

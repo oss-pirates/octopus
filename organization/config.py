@@ -1,3 +1,4 @@
+import re
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -671,7 +672,10 @@ class MembershipCondition:
         if self.shortcut is self.ANY or other.shortcut is self.ANY:
             same_shortcut = True
         else:
-            same_shortcut = self.shortcut == other.shortcut
+            same_shortcut = (
+                re.fullmatch(self.shortcut, other.shortcut) is not None
+                or re.fullmatch(other.shortcut, self.shortcut) is not None
+            )
 
         if self.is_suspended is self.ANY or other.is_suspended is self.ANY:
             same_suspended = True
@@ -688,7 +692,12 @@ class MembershipCondition:
         if self.type is not self.ANY:
             params["team__type"] = self.type
         if self.shortcut is not self.ANY:
-            params["team__shortcut"] = self.shortcut
+            shortcut = self.shortcut
+            if not shortcut.startswith("^"):
+                shortcut = f"^{shortcut}"
+            if not shortcut.endswith("$"):
+                shortcut = f"{shortcut}$"
+            params["team__shortcut__regex"] = shortcut
         if self.is_suspended is not self.ANY:
             params["is_suspended"] = self.is_suspended
         return Q(**params)
