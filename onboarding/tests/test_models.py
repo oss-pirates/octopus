@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import pytest
 
 from notifications.models import EmailTemplate
+from people.models import PersonEvent
 
 pytestmark = pytest.mark.django_db
 
@@ -36,3 +37,16 @@ def test_registration__send_confirmation_email(
     assert msg.subject == template.subject
     body = f"<p>Potvrzení registrace: {settings.ONBOARDING_URL}/jdu-do-toho/{registration.confirmation_token}/</p>"
     assert msg.body == body
+
+
+@pytest.mark.freeze_time("2023-01-22T14:15:16")
+def test_registration__finish(registration):
+    registration.finish()
+    registration.refresh_from_db()
+    assert registration.is_finished
+    assert registration.finished_at == datetime(
+        2023, 1, 22, 14, 15, 16, tzinfo=timezone.utc
+    )
+    assert registration.person.personevent_set.filter(
+        event=PersonEvent.Event.REGISTRATION
+    ).exists()
