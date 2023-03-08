@@ -35,18 +35,7 @@
   <h2 class="head-alt-sm mt-10 mb-4">prohlášení a souhlasy</h2>
   <div class="content-block my-4">
     <p>
-      Prohlašuji že:
-      <ul>
-        <li>jsem starší 18 let,</li>
-        <li>jsem plně způsobilý k právním úkonům,</li>
-        <li>souhlasím s programovými cíli České pirátské strany.</li>
-      </ul>
-    </p>
-    <p>
-      Zavazuji se:
-      <ul>
-        <li>podporovat politické cíle strany, zejména základní programové cíle uvedené v <a href="https://wiki.pirati.cz/rules/st">čl. 2 stanov</a>.</li>
-      </ul>
+      Prohlašuji že podporuji ideové cíle České pirátské strany uvedené v <a href="https://wiki.pirati.cz/rules/st">čl. 2 stanov</a>.</li>
     </p>
     {% if not user.person.contact_by_koks %}
       <p>Souhlasím s kontaktováním s možnostmi zapojení se do aktivit Pirátů, stát se registrovaným příznivcem, členem, apod.</p>
@@ -57,7 +46,7 @@
   </div>
   <div class="flex flex-col md:flex-row-reverse">
     <div class="content-block md:pl-16 md:w-2/5">
-      <p>Registrovaní příznivci mohou hlasovat v primárních volbách pokud tak rozhodne předsednictvo oblastního sdružení.</p>
+      <p>Registrovaní příznivci mohou hlasovat v některých hlasováních.</p>
     </div>
     <div class="grid grid-cols-2 gap-2 col-gap-4 md:w-3/5">
       {% include "onboarding/_form_field.html" with field=form.sms_notifications %}
