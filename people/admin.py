@@ -10,9 +10,19 @@ from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
+from applications.models import (
+    MembershipApplication,
+    SupporterApplication,
+    VerificationApplication,
+)
 from comments.inlines import DatedNoteAddInline, DatedNoteInline
 from comments.models import DatedNote
-from octopus.utils import PersonExtrasMixin, RadioBooleanListFilter, bool_icon
+from octopus.utils import (
+    PersonExtrasMixin,
+    RadioBooleanListFilter,
+    bool_icon,
+    bool_icon_optional,
+)
 from sync.forumdb import ForumDB
 from sync.keycloakapi import KeycloakAPI
 
@@ -464,6 +474,7 @@ class NewPersonAdmin(PeopleAdmin):
         "region",
         "district",
         "forum_link",
+        "applications",
     )
 
     list_display_links = None
@@ -491,6 +502,24 @@ class NewPersonAdmin(PeopleAdmin):
                 ),
             ),
             registration_is_finished=Coalesce(F("registration__is_finished"), True),
+            verification_application_cnt=Count(
+                "verificationapplication",
+                filter=~Q(
+                    verificationapplication__status=VerificationApplication.Status.CANCELLED
+                ),
+            ),
+            supporter_application_cnt=Count(
+                "supporterapplication",
+                filter=~Q(
+                    supporterapplication__status=SupporterApplication.Status.CANCELLED
+                ),
+            ),
+            membership_application_cnt=Count(
+                "membershipapplication",
+                filter=~Q(
+                    membershipapplication__status=MembershipApplication.Status.CANCELLED
+                ),
+            ),
         )
         return qs.order_by("-registration_date", "-id")
 
@@ -500,13 +529,39 @@ class NewPersonAdmin(PeopleAdmin):
             f"{obj.registration_date} &nbsp;{bool_icon(obj.registration_is_finished)}"
         )
 
-    @admin.display(description="souhlasy")
+    @admin.display(description=mark_safe('<abbr title="(KoKs) (dary)">souhlasy</abbr>'))
     def consents(self, obj):
+        if obj.registration_is_finished:
+            koks, donations = obj.contact_by_koks, obj.contact_for_donations
+        else:
+            koks, donations = False, False
         return mark_safe(
             " ".join(
                 (
-                    bool_icon(obj.contact_by_koks, "možno kontaktovat - KoKs"),
-                    bool_icon(obj.contact_for_donations, "možno kontaktovat - dary"),
+                    bool_icon(koks, "možno kontaktovat - KoKs"),
+                    bool_icon(donations, "možno kontaktovat - dary"),
+                )
+            )
+        )
+
+    @admin.display(
+        description=mark_safe(
+            '<abbr title="(totožnost) (RegP) (členství)">žádosti</abbr>'
+        )
+    )
+    def applications(self, obj):
+        return mark_safe(
+            " ".join(
+                (
+                    bool_icon_optional(
+                        obj.verification_application_cnt > 0, "ověření totožnosti"
+                    ),
+                    bool_icon_optional(
+                        obj.supporter_application_cnt > 0, "registrace příznivcem"
+                    ),
+                    bool_icon_optional(
+                        obj.membership_application_cnt > 0, "stát se členem"
+                    ),
                 )
             )
         )

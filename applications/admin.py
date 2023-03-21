@@ -9,7 +9,7 @@ from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonExtrasMixin
+from octopus.utils import PersonExtrasMixin, bool_icon_optional
 from people.filters import PersonDistrictListFilter, PersonRegionListFilter
 from people.search import related_person_search
 
@@ -270,20 +270,17 @@ class VerificationApplicationAdmin(
 
     @admin.display(description="ihned")
     def is_ready_icon(self, obj):
-        if self.is_ready(obj):
-            return mark_safe('<img src="/static/admin/img/icon-yes.svg">')
-        return mark_safe('<img src="/static/admin/img/icon-no-grey.svg">')
+        return bool_icon_optional(self.is_ready(obj))
 
     @admin.display(description="ihned")
     def is_ready_help(self, obj):
+        icon = self.is_ready_icon(obj)
         if self.is_ready(obj):
             return mark_safe(
-                '<img src="/static/admin/img/icon-yes.svg"> &nbsp; Nemá novou žádost o '
-                "členství či RegP a lze ověřit ihned (případně se čeká jen na ověření)."
+                f"{icon} &nbsp; Nemá novou žádost o členství či RegP a lze ověřit ihned (případně se čeká jen na ověření)."
             )
         return mark_safe(
-            '<img src="/static/admin/img/icon-no-grey.svg"> &nbsp; Má novou žádost o '
-            "členství a/nebo RegP která pravděpodobně souvisí s žádostí o ověření."
+            f"{icon} &nbsp; Má novou žádost o členství a/nebo RegP která pravděpodobně souvisí s žádostí o ověření."
         )
 
 
