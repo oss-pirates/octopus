@@ -12,11 +12,11 @@ from people.models import InterestTag, Person, SkillTag
 from profiles.forms import photo_size_validator
 from profiles.models import Profile
 
-LABEL_SMS_INFORMATIONS = "Chci dostávat informační SMS"
-LABEL_SMS_NOTIFICATIONS = "Chci dostávat SMS upozornění na hlasování"
-LABEL_SMS_FOR_CF = "Chci dostávat mimořádné SMS pro členy Celostátního fóra"
-LABEL_CONTACT_BY_KOKS = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů (a stát se registrovaným příznivcem, členem, apod.)"
-LABEL_CONTACT_FOR_DONATIONS = "Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty finančním darem"
+LABEL_SMS_INFORMATIONS = "Chci dostávat informační SMS."
+LABEL_SMS_NOTIFICATIONS = "Chci dostávat SMS upozornění na hlasování."
+LABEL_SMS_FOR_CF = "Chci dostávat mimořádné SMS pro členy Celostátního fóra."
+LABEL_CONTACT_BY_KOKS = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů (a stát se registrovaným příznivcem, členem, apod.)."
+LABEL_CONTACT_FOR_DONATIONS = "Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty finančním darem."
 
 
 class InlineRadioSelect(forms.RadioSelect):
@@ -188,7 +188,7 @@ class RegistrationForm(forms.ModelForm):
     )
     captcha = CaptchaField(label="Opište písmena z obrázku")
     subscribe_newsletter = forms.BooleanField(
-        label="Chci odebírat newsletter", required=False, initial=True
+        label="Chci dostávat novinky emailem.", required=False, initial=True
     )
 
     class Meta:

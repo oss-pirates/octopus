@@ -4,7 +4,7 @@
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg mb-4">Přihláška registrovaného příznivce</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4">Registrační formulář příznivce</h1>
 
 <form method="post">
   {% csrf_token %}
@@ -39,7 +39,8 @@
       <ul>
         <li>jsem starší 15 let,</li>
         <li>jsem způsobilý k právním úkonům,</li>
-        <li>podporuji ideové cíle České pirátské strany uvedené v <a href="https://wiki.pirati.cz/rules/st">čl. 2 stanov</a>.</li>
+        <li>podporuji ideové cíle České pirátské strany uvedené v <a href="https://wiki.pirati.cz/rules/st">čl. 2 stanov</a>,</li>
+        <li>chci se stát registrovaným příznivcem dle <a href="https://wiki.pirati.cz/rules/st">čl. 4 stanov</a>.</li>
       </ul>
     </p>
     {% if not user.person.contact_by_koks %}
@@ -63,7 +64,7 @@
   </div>
 
   <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-8 mb-4">
-    <div class="btn__body">podepsat a podat přihlášku</div>
+    <div class="btn__body">podepsat a podat</div>
   </button>
 
 </form>

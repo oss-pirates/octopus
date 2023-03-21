@@ -140,7 +140,7 @@ $(function () {
               {% if not user.person.is_verified and not verification_application %}
                 <p>Nemáte ověřenou totožnost (viz níže). Žádost o její ověření bude vytvořena společně s žádostí stát se registrovaným příznivcem.</p>
               {% endif %}
-              <p>Chcete-li se stát registrovaným příznivcem, <a href="{% url "onboarding:supporter_application"%}"><b>vyplňte přihlášku registrovaného příznivce</b></a>.</p>
+              <p>Chcete-li se stát registrovaným příznivcem, <a href="{% url "onboarding:supporter_application"%}"><b>vyplňte registrační formulář příznivce</b></a>.</p>
             {% else %}
               <p class="text-red-600"><em>Nelze podat žádost dokud si nezvolíte oblastní sdružení (viz výše).</em></p>
             {% endif %}
