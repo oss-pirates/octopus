@@ -9,8 +9,14 @@ from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import PersonExtrasMixin, bool_icon_optional
+from octopus.utils import (
+    PersonExtrasMixin,
+    bool_icon_alt,
+    bool_icon_optional,
+    get_verbose_name,
+)
 from people.filters import PersonDistrictListFilter, PersonRegionListFilter
+from people.models import Person, PersonEvent
 from people.search import related_person_search
 
 from .filters import (
@@ -589,8 +595,6 @@ class MembershipApplicationAdmin(
                     "fields": (
                         "colored_status",
                         "person_link",
-                        "forum_link",
-                        "is_verified",
                         "team_name",
                         "has_payment",
                         "redmine_issue_url",
@@ -612,6 +616,28 @@ class MembershipApplicationAdmin(
             ]
 
         fieldsets += [
+            (
+                "podrobnosti osoby",
+                {
+                    "fields": (
+                        "is_verified",
+                        "has_been_expulsed",
+                        "permanent_address",
+                        "forum_link",
+                    )
+                },
+            ),
+            (
+                "důvěrné údaje z přihlášky",
+                {
+                    "description": "pro přihlášky starší 18.9.2021 jsou tyto údaje v archivu papírových přihlášek a jejich scanů",
+                    "fields": (
+                        "applying_first_time",
+                        "past_political_membership",
+                        "criminal_record",
+                    ),
+                },
+            ),
             (
                 "POS",
                 {
@@ -768,6 +794,30 @@ class MembershipApplicationAdmin(
 
     def get_rangefilter_created_at_default(self, request):
         return (lambda: date.today() - timedelta(days=7), date.today)
+
+    @admin.display(description="v minulosti vyloučena")
+    def has_been_expulsed(self, obj):
+        return bool_icon_alt(
+            obj.person.personevent_set.filter(
+                event=PersonEvent.Event.MEMBERSHIP_EXPULSED
+            ).exists()
+        )
+
+    @admin.display(description="adresa bydliště")
+    def permanent_address(self, obj):
+        return obj.person.permanent_address_in_line
+
+    @admin.display(description=get_verbose_name(Person, "criminal_record"))
+    def criminal_record(self, obj):
+        return obj.person.criminal_record
+
+    @admin.display(description=get_verbose_name(Person, "past_political_membership"))
+    def past_political_membership(self, obj):
+        return obj.person.past_political_membership
+
+    @admin.display(description=get_verbose_name(Person, "applying_first_time"))
+    def applying_first_time(self, obj):
+        return obj.person.applying_first_time
 
 
 @admin.register(PaperApplication)

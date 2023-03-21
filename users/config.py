@@ -52,7 +52,7 @@ COL_SVT = 10  # správce všech týmů
 
 person_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
-    "applying_first_time":          (R,  R,  R,  _,  _,  _,  R,  R,  _,  _,  _),
+    "applying_first_time":          (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "birth_date":                   (R,  R,  W,  R,  R,  R,  _,  _,  _,  _,  _),
     "can_be_contacted":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "can_use_smtp":                 (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
@@ -143,19 +143,24 @@ membership_application_field_persmissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
     "acceptation_link":             (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "acceptation_url":              (_,  _,  W,  _,  _,  _,  W,  W,  _,  _,  _),
+    "applying_first_time":          (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "approved_by":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "changed_at":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "colored_status":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "confirmed_by":                 (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "created_by":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "criminal_record":              (R,  _,  R,  _,  _,  _,  R,  R,  _,  _,  _),
     "deactivation_link":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "forum_link":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "has_been_expulsed":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "has_payment":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_approved_with_link":        (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_confirmed_with_link":       (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_verified":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "paper_application_status":     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "past_political_membership":    (R,  R,  R,  _,  _,  _,  R,  R,  _,  _,  _),
+    "permanent_address":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "person_link":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "redmine_issue_link":           (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "redmine_issue_link_short":     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),

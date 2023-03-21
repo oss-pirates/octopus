@@ -40,6 +40,10 @@ def change_url(obj, meta=None):
     )
 
 
+def get_verbose_name(model, field_name):
+    return model._meta.get_field(field_name).verbose_name
+
+
 class PersonExtrasMixin:
     @admin.display(description="osoba")
     def person_link(self, obj):

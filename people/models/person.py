@@ -60,11 +60,6 @@ class Person(models.Model):
         Status.DEAD: "✝",
     }
 
-    class Application(models.TextChoices):
-        NO = "no", "ne"
-        YES = "yes", "ano"
-        SCAN = "scan", "scan"
-
     class Sex(models.TextChoices):
         MALE = "M", "muž"
         FEMALE = "F", "žena"
