@@ -44,6 +44,7 @@ from people.tests.factories import (
     ProblemTagFactory,
 )
 from profiles.tests.factories import ProfileFactory
+from sync.tests.factories import MailtrainTeamShareFactory
 from users.tests.factories import UserFactory
 
 register(ApiTokenFactory)
@@ -60,6 +61,7 @@ register(EmailTemplateFactory)
 register(GroupConfigFactory)
 register(GroupFactory)
 register(GroupMembershipFactory)
+register(MailtrainTeamShareFactory)
 register(MembershipApplicationFactory)
 register(NotificationFactory)
 register(PaymentFactory)

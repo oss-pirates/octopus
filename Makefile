@@ -58,7 +58,7 @@ apirun: venv
 	DJANGO_SETTINGS_MODULE=pj_api.settings.dev ${VENV}/bin/uvicorn --port ${PORT_API} --reload pj_api.asgi:application
 
 worker: venv
-	${VENV}/bin/watchmedo auto-restart -d . -p '*.py' -R -- ${VENV}/bin/celery -A pj_octopus worker --loglevel=INFO
+	${VENV}/bin/watchmedo auto-restart -d . -p '*.py' -R -- ${VENV}/bin/celery -A pj_octopus worker --pool solo -E --loglevel=INFO
 
 shell: venv
 	${VENV}/bin/python manage.py shell_plus

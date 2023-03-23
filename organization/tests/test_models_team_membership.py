@@ -551,6 +551,22 @@ def test_save__update_auto_group_memberships__suspension(
     ).exists()
 
 
+def test_save__refresh_mailtrain_shares(
+    person, mocker, team_membership_factory, mailtrain_team_share
+):
+    m_refresh = mocker.patch("sync.tasks.refresh_mailtrain_shares")
+    team_membership_factory(person=person, team=mailtrain_team_share.team)
+    m_refresh.delay.assert_called_once_with(person.id)
+
+
+def test_save__refresh_mailtrain_shares__no_shares(
+    person, mocker, team_membership_factory
+):
+    m_refresh = mocker.patch("sync.tasks.refresh_mailtrain_shares")
+    team_membership_factory(person=person)
+    m_refresh.delay.assert_not_called()
+
+
 @pytest.mark.parametrize(
     "gender, expected",
     [

@@ -129,10 +129,6 @@ def is_valid_username(username):
     return username == make_compatible_username(username)
 
 
-def print_password(password):
-    return password[:10] + "..." + password[-5:]
-
-
 def get_registration_info(forum_user, key_user):
     key_reg_timestamp = math.floor(key_user.created_timestamp / 1000)
     if forum_user.user_regdate >= key_reg_timestamp:

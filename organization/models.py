@@ -321,6 +321,12 @@ class TeamMembership(models.Model):
 
             reset_user_auth_groups(user)
 
+        # refresh mailtrain shares
+        if self.team.mailtrainteamshare_set.exists():
+            from sync.tasks import refresh_mailtrain_shares  # circular import
+
+            refresh_mailtrain_shares.delay(self.person.id)
+
     @admin.display(description="role", ordering="role")
     def get_role_display(self):
         if self.person.gender == self.person.Gender.MALE:

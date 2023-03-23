@@ -111,6 +111,9 @@ Různé:
 | `ZULIP_DEFAULT_STREAMS` | | výchozí Zulip kanály pro nové uživatele (ID oddělené čárkou) |
 | `ZULIP_DEFAULT_STREAMS_MEMBER` | | výchozí Zulip kanály pro členy (ID oddělené čárkou) |
 | `ZULIP_DEFAULT_STREAMS_SUPPORTER` | | výchozí Zulip kanály pro RegP (ID oddělené čárkou) |
+| `MAILTRAIN_DB_DSN` | | DSN k databázi Mailtrain |
+| `MAILTRAIN_API_URL` | | URL k API Mailtrain |
+| `MAILTRAIN_API_TOKEN` | | token k API Mailtrain |
 
 ### Management commands
 

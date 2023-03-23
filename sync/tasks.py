@@ -1,0 +1,70 @@
+from celery import shared_task
+from celery.utils.log import get_task_logger
+
+from people.models import Person
+
+from .connections import mailtrain_api, mailtrain_db
+from .mailtrain import get_managed_namespaces, get_person_namespaces
+
+logger = get_task_logger(__name__)
+
+
+@shared_task
+def refresh_mailtrain_shares(person_id):
+    """
+    Aktualizuje sdílení newsletterů apod. v Mailtrainu.
+    """
+    added, removed = [], []
+    some_unmanaged = False
+
+    person = Person.objects.get(id=person_id)
+    person_namespaces = get_person_namespaces(person)
+    user = mailtrain_db.select_user_by_username(person.username_clean)
+
+    if not user:
+        logger.warning("Missing user %s in Mailtrain", person)
+        return {"person": str(person), "error": "Missing in Mailtrain"}
+
+    user_namespaces = mailtrain_db.select_user_namespaces(user.id)
+    managed_namespaces = get_managed_namespaces()
+
+    # remove extra namespaces
+    for namespace_id in user_namespaces - person_namespaces:
+        if namespace_id not in managed_namespaces:
+            some_unmanaged = True
+            continue
+        mailtrain_db.delete_shares_namespace(user.id, namespace_id)
+        removed.append(namespace_id)
+
+    # add missing namespaces
+    for namespace_id in person_namespaces - user_namespaces:
+        mailtrain_db.insert_shares_namespace(user.id, namespace_id)
+        added.append(namespace_id)
+
+    # setup other required shares etc.
+    if added:
+        if user.role == mailtrain_db.USER_ROLE_NOBODY:
+            mailtrain_db.update_user_role(
+                user.id, mailtrain_db.USER_ROLE_CAMPAIGNS_ADMIN
+            )
+        if not mailtrain_db.select_shares_mosaico_templates(user.id):
+            mailtrain_db.insert_shares_mosaico_template(user.id)
+        if not mailtrain_db.select_shares_send_configuration(user.id):
+            mailtrain_db.insert_shares_send_configuration(user.id)
+
+    # clean other required shares etc. when not necessary
+    if not person_namespaces and not some_unmanaged:
+        if user.role == mailtrain_db.USER_ROLE_CAMPAIGNS_ADMIN:
+            mailtrain_db.update_user_role(user.id, mailtrain_db.USER_ROLE_NOBODY)
+            mailtrain_db.delete_shares_mosaico_template(user.id)
+            mailtrain_db.delete_shares_send_configuration(user.id)
+
+    # refresh permissions in Mailtrain
+    mailtrain_api.rebuild_permissions()
+
+    return {
+        "person": str(person),
+        "added_namespaced": added,
+        "removed_namespaces": removed,
+        "person_namespaces": list(person_namespaces),
+    }

@@ -246,6 +246,7 @@ FORUM_DB_DSN = env.str("FORUM_DB_DSN", default="")
 KEYCLOAK_DB_DSN = env.str("KEYCLOAK_DB_DSN", default="")
 ZULIP_DB_DSN = env.str("ZULIP_DB_DSN", default="")
 NEXTCLOUD_DB_DSN = env.str("NEXTCLOUD_DB_DSN", default="")
+MAILTRAIN_DB_DSN = env.str("MAILTRAIN_DB_DSN", default="")
 
 FIO_TOKEN = env.str("FIO_TOKEN", default="")
 
@@ -359,6 +360,11 @@ SEND_ONBOARDING_EMAILS = env.bool("SEND_ONBOARDING_EMAILS", True)
 
 # temporary feature switch for new onboarding
 ONBOARDING_SWITCH = env.bool("ONBOARDING_SWITCH", False)
+
+MAILTRAIN_API_URL = env.str("MAILTRAIN_API_URL", default="")
+MAILTRAIN_API_TOKEN = env.str("MAILTRAIN_API_TOKEN", default="")
+MAILTRAIN_MOSAICO_TEMPLATE_ID = 1
+MAILTRAIN_SEND_CONFIGURATION_ID = 1
 
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------

@@ -707,6 +707,9 @@ AUTH_GROUPS = {
                     "view_emailaccount",
                     "change_emailaccount",
                     "delete_emailaccount",
+                    "add_mailtrainteamshare",
+                    "view_mailtrainteamshare",
+                    "delete_mailtrainteamshare",
                 ]
             ),
             table_column=COL_TO,
