@@ -364,9 +364,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def keycloak_id_link(self, obj):
         if obj.keycloak_id:
             return format_html(
-                '<a href="{}{}" target="_blank">{}</a>',
-                settings.KEYCLOAK_PROFILE_URL,
-                obj.keycloak_id,
+                '<a href="{}" target="_blank">{}</a>',
+                settings.KEYCLOAK_PROFILE_URL.format(obj.keycloak_id),
                 obj.keycloak_id,
             )
         return "-"
