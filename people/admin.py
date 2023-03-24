@@ -233,6 +233,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "keycloak_id",
                     "keycloak_id_link",
                     "zulip_id",
+                    "mailtrain_id",
                     "system_tags",
                     "can_use_smtp",
                     "people_db_id",

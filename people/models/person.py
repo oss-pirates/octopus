@@ -225,6 +225,9 @@ class Person(models.Model):
         "ID v databázi Lidé", unique=True, null=True, blank=True
     )
     zulip_id = models.IntegerField("Zulip ID", unique=True, null=True, blank=True)
+    mailtrain_id = models.IntegerField(
+        "Mailtrain ID", unique=True, null=True, blank=True
+    )
     can_use_smtp = models.BooleanField("SMTP povoleno", default=False)
     smtp_password = models.CharField(
         "SMTP heslo", max_length=255, null=True, blank=True

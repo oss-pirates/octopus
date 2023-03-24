@@ -19,11 +19,18 @@ def refresh_mailtrain_shares(person_id):
 
     person = Person.objects.get(id=person_id)
     person_namespaces = get_person_namespaces(person)
-    user = mailtrain_db.select_user_by_username(person.username_clean)
 
-    if not user:
-        logger.warning("Missing user %s in Mailtrain", person)
-        return {"person": str(person), "error": "Missing in Mailtrain"}
+    if person.mailtrain_id:
+        user = mailtrain_db.select_user_by_id(person.mailtrain_id)
+    else:
+        user = mailtrain_db.select_user_by_username(person.username_clean)
+
+        if not user:
+            logger.warning("Missing user %s in Mailtrain", person)
+            return {"person": str(person), "error": "Missing in Mailtrain"}
+
+        person.mailtrain_id = user.id
+        person.save()
 
     user_namespaces = mailtrain_db.select_user_namespaces(user.id)
     managed_namespaces = get_managed_namespaces()

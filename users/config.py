@@ -93,6 +93,7 @@ person_field_permissions = {
     "keycloak_id":                  (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "keycloak_id_link":             (_,  R,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "last_payment":                 (R,  W,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "mailtrain_id":                 (_,  R,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "next_payment":                 (R,  W,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "note":                         (R,  W,  W,  R,  W,  W,  W,  W,  _,  _,  _),
     "occupation":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),

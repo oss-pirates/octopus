@@ -45,6 +45,10 @@ class MailtrainDB(ExecuteMixin):
     def shares_send_configuration(self):
         return self.metadata.tables["shares_send_configuration"]
 
+    def select_user_by_id(self, user_id):
+        statement = select(self.users).where(self.users.c.id == user_id)
+        return self.to_namespace(self.fetchone(statement))
+
     def select_user_by_username(self, username):
         statement = select(self.users).where(self.users.c.username == username)
         return self.to_namespace(self.fetchone(statement))
