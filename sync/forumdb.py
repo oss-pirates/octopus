@@ -289,8 +289,13 @@ class ForumDB(ExecuteMixin):
         )
         return self.to_namespace(self.fetchone(statement))
 
-    def is_username_available(self, username):
-        return self.select_user_by_username(username.lower()) is None
+    def is_username_available(self, username, current_user_id=None):
+        user = self.select_user_by_username(username.lower())
+        if user is None:
+            return True
+        if current_user_id and user.user_id == current_user_id:
+            return True
+        return False
 
     @skip_on_dry_run
     def update_user(self, user_id, **values):

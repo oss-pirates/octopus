@@ -23,8 +23,7 @@ from octopus.utils import (
     bool_icon,
     bool_icon_optional,
 )
-from sync.forumdb import ForumDB
-from sync.keycloakapi import KeycloakAPI
+from sync.connections import forum_db, keycloak_api
 
 from .filters import (
     DistrictListFilter,
@@ -294,19 +293,17 @@ class PeopleAdmin(SimpleHistoryAdmin):
         if "username" in form.changed_data:
             username = obj.username
             try:
-                keyapi = KeycloakAPI()
-                forum = ForumDB()
-                if not keyapi.is_username_available(username):
+                if not keycloak_api.is_username_available(username, obj.keycloak_id):
                     obj.username = form.initial["username"]
                     msg = f'Uživatelské jméno "{username}" je obsazeno v Keycloaku.'
                     messages.error(request, msg)
-                elif not forum.is_username_available(username):
+                elif not forum_db.is_username_available(username, obj.forum_id):
                     obj.username = form.initial["username"]
                     msg = f'Uživatelské jméno "{username}" je obsazeno ve Fóru.'
                     messages.error(request, msg)
                 else:
-                    keyapi.update_username(obj.keycloak_id, username)
-                    forum.update_username(obj.forum_id, username)
+                    keycloak_api.update_username(obj.keycloak_id, username)
+                    forum_db.update_username(obj.forum_id, username)
                     msg = f'Uživatelské jméno "{username}" bylo změněno v Keycloaku a ve Fóru.'
                     messages.success(request, msg)
             except:
