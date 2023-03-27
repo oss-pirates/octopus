@@ -16,6 +16,7 @@ def refresh_mailtrain_shares(person_id):
     """
     added, removed = [], []
     some_unmanaged = False
+    created_in_mailtrain = False
 
     person = Person.objects.get(id=person_id)
     person_namespaces = get_person_namespaces(person)
@@ -26,8 +27,14 @@ def refresh_mailtrain_shares(person_id):
         user = mailtrain_db.select_user_by_username(person.username_clean)
 
         if not user:
-            logger.warning("Missing user %s in Mailtrain", person)
-            return {"person": str(person), "error": "Missing in Mailtrain"}
+            mailtrain_db.insert_users(
+                person.username_clean, person.registration_email, person.display_name
+            )
+            user = mailtrain_db.select_user_by_username(person.username_clean)
+            created_in_mailtrain = True
+
+            if mailtrain_db.dry_run:
+                return {"skiped": "Can't create users in dry run."}
 
         person.mailtrain_id = user.id
         person.save()
@@ -70,8 +77,9 @@ def refresh_mailtrain_shares(person_id):
     mailtrain_api.rebuild_permissions()
 
     return {
-        "person": str(person),
+        "person": person.username,
         "added_namespaced": added,
         "removed_namespaces": removed,
         "person_namespaces": list(person_namespaces),
+        "created_in_mailtrain": created_in_mailtrain,
     }

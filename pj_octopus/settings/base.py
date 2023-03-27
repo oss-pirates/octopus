@@ -294,6 +294,7 @@ OCTOPUS_APPS_ORDER = [
     "profiles",
     "octopus",
     "comments",
+    "sync",
 ]
 OCTOPUS_APP_MODELS_ORDER = {
     "people": [

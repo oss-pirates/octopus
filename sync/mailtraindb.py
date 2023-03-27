@@ -1,5 +1,6 @@
 from django.conf import settings
-from sqlalchemy import MetaData, create_engine
+from django.utils.timezone import now
+from sqlalchemy import MetaData, create_engine, func
 from sqlalchemy.sql import delete, insert, select, update
 
 from .utils import ExecuteMixin, skip_on_dry_run
@@ -12,6 +13,7 @@ class MailtrainDB(ExecuteMixin):
 
     USER_ROLE_NOBODY = "nobody"
     USER_ROLE_CAMPAIGNS_ADMIN = "campaignsAdminWithoutNamespace"
+    DEFAULT_USER_NAMESPACE = 9
 
     def __init__(self):
         if not settings.MAILTRAIN_DB_DSN:
@@ -52,6 +54,25 @@ class MailtrainDB(ExecuteMixin):
     def select_user_by_username(self, username):
         statement = select(self.users).where(self.users.c.username == username)
         return self.to_namespace(self.fetchone(statement))
+
+    def select_users(self):
+        statement = select(self.users)
+        return [self.to_namespace(row) for row in self.fetchall(statement)]
+
+    @skip_on_dry_run
+    def insert_users(self, username, email, name):
+        last_id = self.execute(select(func.max(self.users.c.id))).scalar()
+        data = {
+            "id": last_id + 1,
+            "username": username.lower(),
+            "email": email,
+            "name": name,
+            "namespace": self.DEFAULT_USER_NAMESPACE,
+            "role": self.USER_ROLE_NOBODY,
+            "created": now(),
+        }
+        statement = insert(self.users).values(**data)
+        self.execute(statement)
 
     def select_user_namespaces(self, user_id):
         statement = select(self.shares_namespace.c.entity).where(
