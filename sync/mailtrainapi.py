@@ -36,6 +36,35 @@ class MailtrainAPI(DryRunMixin):
         response.raise_for_status()
         return response.json()
 
+    def post(self, path, data):
+        url = urljoin(self.api_url, path)
+        response = self.session.post(url, data=data)
+        response.raise_for_status()
+        return response.json()
+
     @skip_on_dry_run
     def rebuild_permissions(self):
         return self.get("rebuild-permissions")
+
+    @skip_on_dry_run
+    def subscribe(
+        self,
+        list_id,
+        email,
+        first_name=None,
+        last_name=None,
+        *,
+        force_subscribe=False,
+        require_confirmation=True,
+    ):
+        path = f"subscribe/{list_id}"
+        data = {
+            "EMAIL": email,
+            "FORCE_SUBSCRIBE": force_subscribe,
+            "REQUIRE_CONFIRMATION": require_confirmation,
+        }
+        if first_name:
+            data["MERGE_FIRST_NAME"] = first_name
+        if last_name:
+            data["MERGE_LAST_NAME"] = last_name
+        return self.post(path, data)
