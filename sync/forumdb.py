@@ -1,10 +1,9 @@
 import secrets
 
 from django.conf import settings
-from sqlalchemy import MetaData, create_engine
 from sqlalchemy.sql import delete, insert, select, update
 
-from .utils import ExecuteMixin, skip_on_dry_run
+from .utils import LazyDB, skip_on_dry_run
 
 DEFAULT_GROUP = 2  # Registrovaní uživatelé
 NEW_MEMBERS_GROUP = 97  # Noví členové fóra
@@ -185,27 +184,23 @@ def exclude_forum_specific_groups(groups):
     return out
 
 
-class ForumDB(ExecuteMixin):
+class ForumDB(LazyDB):
     """
     Pomocná třída pro práci s databází fóra phpBB.
     """
 
-    def __init__(self):
+    REFLECT_TABLES = [
+        "phpbb_users",
+        "phpbb_groups",
+        "phpbb_user_group",
+        "phpbb_profile_fields_data",
+        "phpbb_oauth_accounts",
+    ]
+
+    def get_dsn(self):
         if not settings.FORUM_DB_DSN:
             raise RuntimeError("V konfiguraci chybí FORUM_DB_DSN.")
-        self.engine = create_engine(settings.FORUM_DB_DSN)
-        self.metadata = MetaData()
-        self.metadata.reflect(
-            bind=self.engine,
-            only=[
-                "phpbb_users",
-                "phpbb_groups",
-                "phpbb_user_group",
-                "phpbb_profile_fields_data",
-                "phpbb_oauth_accounts",
-            ],
-        )
-        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+        return settings.FORUM_DB_DSN
 
     @property
     def phpbb_users(self):

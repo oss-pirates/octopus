@@ -1,33 +1,35 @@
 from django.conf import settings
-from sqlalchemy import MetaData, create_engine
 from sqlalchemy.sql import func, select, update
 
-from .utils import ExecuteMixin, skip_on_dry_run
+from .utils import LazyDB, skip_on_dry_run
 
 
-class ZulipDB(ExecuteMixin):
+class ZulipDB(LazyDB):
+    """
+    Pomocná třída pro práci s databází Zulip.
+    """
+
+    REFLECT_TABLES = [
+        "zerver_userprofile",
+        "zerver_preregistrationuser",
+        "zerver_message",
+        "zerver_recipient",
+        "zerver_subscription",
+        "zerver_stream",
+    ]
+
     OWNER = 100
     ADMIN = 200
     MODERATOR = 300
     MEMBER = 400
     GUEST = 600
 
-    def __init__(self):
-        self.engine = create_engine(settings.ZULIP_DB_DSN)
-        self.realm_id = settings.ZULIP_REALM_ID
-        self.metadata = MetaData()
-        self.metadata.reflect(
-            bind=self.engine,
-            only=[
-                "zerver_userprofile",
-                "zerver_preregistrationuser",
-                "zerver_message",
-                "zerver_recipient",
-                "zerver_subscription",
-                "zerver_stream",
-            ],
-        )
-        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+    REALM_ID = settings.ZULIP_REALM_ID
+
+    def get_dsn(self):
+        if not settings.ZULIP_DB_DSN:
+            raise RuntimeError("V konfiguraci chybí ZULIP_DB_DSN.")
+        return settings.ZULIP_DB_DSN
 
     @property
     def userprofile(self):
@@ -65,7 +67,7 @@ class ZulipDB(ExecuteMixin):
                     self.userprofile.c.last_login,
                     func.count(self.message.c.id).label("message_count"),
                 )
-                .where(self.userprofile.c.realm_id == self.realm_id)
+                .where(self.userprofile.c.realm_id == self.REALM_ID)
                 .where(self.userprofile.c.is_bot == False)
                 .outerjoin(self.message)
                 .group_by(self.userprofile.c.id)
@@ -80,7 +82,7 @@ class ZulipDB(ExecuteMixin):
                     self.userprofile.c.role,
                     self.userprofile.c.last_login,
                 )
-                .where(self.userprofile.c.realm_id == self.realm_id)
+                .where(self.userprofile.c.realm_id == self.REALM_ID)
                 .where(self.userprofile.c.is_bot == False)
             )
         return [self.to_namespace(u) for u in self.fetchall(statement)]
@@ -89,7 +91,7 @@ class ZulipDB(ExecuteMixin):
         statement = (
             select(self.preregistration.c.referred_by_id)
             .where(self.preregistration.c.email.ilike(email))
-            .where(self.userprofile.c.realm_id == self.realm_id)
+            .where(self.userprofile.c.realm_id == self.REALM_ID)
         )
         return [inv[0] for inv in self.fetchall(statement)]
 

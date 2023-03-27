@@ -1,35 +1,31 @@
 from django.conf import settings
 from django.utils.timezone import now
-from sqlalchemy import MetaData, create_engine, func
+from sqlalchemy import func
 from sqlalchemy.sql import delete, insert, select, update
 
-from .utils import ExecuteMixin, skip_on_dry_run
+from .utils import LazyDB, skip_on_dry_run
 
 
-class MailtrainDB(ExecuteMixin):
+class MailtrainDB(LazyDB):
     """
     Pomocná třída pro práci s databází Mailtrain.
     """
+
+    REFLECT_TABLES = [
+        "users",
+        "shares_namespace",
+        "shares_mosaico_template",
+        "shares_send_configuration",
+    ]
 
     USER_ROLE_NOBODY = "nobody"
     USER_ROLE_CAMPAIGNS_ADMIN = "campaignsAdminWithoutNamespace"
     DEFAULT_USER_NAMESPACE = 9
 
-    def __init__(self):
+    def get_dsn(self):
         if not settings.MAILTRAIN_DB_DSN:
             raise RuntimeError("V konfiguraci chybí MAILTRAIN_DB_DSN.")
-        self.engine = create_engine(settings.MAILTRAIN_DB_DSN)
-        self.metadata = MetaData()
-        self.metadata.reflect(
-            bind=self.engine,
-            only=[
-                "users",
-                "shares_namespace",
-                "shares_mosaico_template",
-                "shares_send_configuration",
-            ],
-        )
-        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+        return settings.MAILTRAIN_DB_DSN
 
     @property
     def users(self):

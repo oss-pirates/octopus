@@ -4,12 +4,12 @@ import secrets
 from django.conf import settings
 from zulip import Client
 
-from .utils import skip_on_dry_run
+from .utils import DryRunMixin, skip_on_dry_run
 
 logger = logging.getLogger()
 
 
-class ZulipAPI:
+class ZulipAPI(DryRunMixin):
     """
     Pomocná třída pro práci s Zulip REST API.
     """
@@ -21,13 +21,15 @@ class ZulipAPI:
     GUEST = 600
     SUCCESS = "success"
 
-    def __init__(self):
-        self.client = Client(
-            email=settings.ZULIP_API_EMAIL,
-            api_key=settings.ZULIP_API_KEY,
-            site=settings.ZULIP_API_SITE,
-        )
-        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+    @property
+    def client(self):
+        if not hasattr(self, "_client"):
+            self._client = Client(
+                email=settings.ZULIP_API_EMAIL,
+                api_key=settings.ZULIP_API_KEY,
+                site=settings.ZULIP_API_SITE,
+            )
+        return self._client
 
     @skip_on_dry_run
     def send_message_to_user(self, user_id, message):

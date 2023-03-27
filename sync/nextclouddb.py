@@ -1,28 +1,23 @@
 from django.conf import settings
-from sqlalchemy import MetaData, create_engine
 from sqlalchemy.sql import delete, insert, select, update
 
-from .utils import ExecuteMixin, skip_on_dry_run
+from .utils import LazyDB, skip_on_dry_run
 
 
-class NextcloudDB(ExecuteMixin):
+class NextcloudDB(LazyDB):
     """
     Pomocná třída pro práci s databází Nextcloud.
     """
 
-    def __init__(self):
+    REFLECT_TABLES = [
+        "oc_groups",
+        "oc_group_user",
+    ]
+
+    def get_dsn(self):
         if not settings.NEXTCLOUD_DB_DSN:
             raise RuntimeError("V konfiguraci chybí NEXTCLOUD_DB_DSN.")
-        self.engine = create_engine(settings.NEXTCLOUD_DB_DSN)
-        self.metadata = MetaData()
-        self.metadata.reflect(
-            bind=self.engine,
-            only=[
-                "oc_groups",
-                "oc_group_user",
-            ],
-        )
-        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+        return settings.NEXTCLOUD_DB_DSN
 
     @property
     def oc_groups(self):

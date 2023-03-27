@@ -3,13 +3,44 @@ import logging
 import time
 from types import SimpleNamespace
 
+from django.conf import settings
+from sqlalchemy import MetaData, create_engine
+
 logger = logging.getLogger()
 
 
-class ExecuteMixin:
+class DryRunMixin:
     """
-    Mixin do tříd pracujících s databázemi pomocí SQLAlchemy.
+    Mixin pro Dry run s dekorátorem `skip_on_dry_run`.
     """
+
+    def __init__(self):
+        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+
+
+class LazyDB(DryRunMixin):
+    """
+    Základ tříd pracujících s databázemi pomocí SQLAlchemy s lazy připojením a
+    pomocnými funkcemi pro práci s DB.
+
+    Ve zděděné tříde je třeba definovat `REFLECT_TABLES` a implementovat `get_dsn`.
+    """
+
+    def get_dsn(self):
+        raise NotImplementedError()
+
+    @property
+    def engine(self):
+        if not hasattr(self, "_engine"):
+            self._engine = create_engine(self.get_dsn())
+        return self._engine
+
+    @property
+    def metadata(self):
+        if not hasattr(self, "_metadata"):
+            self._metadata = MetaData()
+            self._metadata.reflect(bind=self.engine, only=self.REFLECT_TABLES)
+        return self._metadata
 
     def execute(self, statement):
         with self.engine.connect() as conn:

@@ -5,34 +5,37 @@ from keycloak import KeycloakAdmin
 from keycloak.exceptions import KeycloakGetError, raise_error_from_response
 from keycloak.urls_patterns import URL_ADMIN_REALM
 
-from .utils import skip_on_dry_run
+from .utils import DryRunMixin, skip_on_dry_run
 
 
-class KeycloakAPI:
+class KeycloakAPI(DryRunMixin):
     """
     Pomocná třída pro práci s Keycloak REST API.
     """
 
-    def __init__(self):
-        self.realm_id = settings.KEYCLOAK_API_REALM.lower()
-        user_realm_name = (
-            settings.KEYCLOAK_API_USER_REALM.lower()
-            if settings.KEYCLOAK_API_USER_REALM
-            else None
-        )
-        self.api = KeycloakAdmin(
-            server_url=settings.KEYCLOAK_API_URL,
-            username=settings.KEYCLOAK_API_USER,
-            password=settings.KEYCLOAK_API_PASS,
-            realm_name=self.realm_id,
-            user_realm_name=user_realm_name,
-            auto_refresh_token=["get", "put", "post", "delete"],
-        )
-        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+    REALM_ID = settings.KEYCLOAK_API_REALM.lower()
+
+    @property
+    def api(self):
+        if not hasattr(self, "_api"):
+            user_realm_name = (
+                settings.KEYCLOAK_API_USER_REALM.lower()
+                if settings.KEYCLOAK_API_USER_REALM
+                else None
+            )
+            self._api = KeycloakAdmin(
+                server_url=settings.KEYCLOAK_API_URL,
+                username=settings.KEYCLOAK_API_USER,
+                password=settings.KEYCLOAK_API_PASS,
+                realm_name=self.REALM_ID,
+                user_realm_name=user_realm_name,
+                auto_refresh_token=["get", "put", "post", "delete"],
+            )
+        return self._api
 
     def get_realm(self):
         # tahle metoda chybí v KeycloakAdmin
-        params = {"realm-name": self.realm_id}
+        params = {"realm-name": self.REALM_ID}
         data_raw = self.api.raw_get(URL_ADMIN_REALM.format(**params))
         return raise_error_from_response(data_raw, KeycloakGetError)
 
@@ -43,10 +46,10 @@ class KeycloakAPI:
     def update_username(self, user_id, username):
         locked = not self.is_username_change_allowed()
         if locked:
-            self.api.update_realm(self.realm_id, {"editUsernameAllowed": True})
+            self.api.update_realm(self.REALM_ID, {"editUsernameAllowed": True})
         self.api.update_user(user_id, {"username": username.lower()})
         if locked:
-            self.api.update_realm(self.realm_id, {"editUsernameAllowed": False})
+            self.api.update_realm(self.REALM_ID, {"editUsernameAllowed": False})
 
     def select_user_by_id(self, user_id):
         return SimpleNamespace(**self.api.get_user(user_id))

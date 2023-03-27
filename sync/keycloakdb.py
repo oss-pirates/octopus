@@ -1,31 +1,28 @@
 from django.conf import settings
-from sqlalchemy import MetaData, create_engine
 from sqlalchemy.sql import not_, select
 
-from .utils import ExecuteMixin
+from .utils import LazyDB
 
 
-class KeycloakDB(ExecuteMixin):
+class KeycloakDB(LazyDB):
     """
     Pomocná třída pro práci s databází Keycloak.
     """
 
-    def __init__(self):
+    REFLECT_TABLES = [
+        "user_entity",
+        "user_attribute",
+        "keycloak_group",
+        "group_attribute",
+        "user_group_membership",
+    ]
+
+    REALM_ID = settings.KEYCLOAK_API_REALM.lower()
+
+    def get_dsn(self):
         if not settings.KEYCLOAK_DB_DSN:
             raise RuntimeError("V konfiguraci chybí KEYCLOAK_DB_DSN.")
-        self.engine = create_engine(settings.KEYCLOAK_DB_DSN)
-        self.metadata = MetaData()
-        self.metadata.reflect(
-            bind=self.engine,
-            only=[
-                "user_entity",
-                "user_attribute",
-                "keycloak_group",
-                "group_attribute",
-                "user_group_membership",
-            ],
-        )
-        self.realm_id = settings.KEYCLOAK_API_REALM.lower()
+        return settings.KEYCLOAK_DB_DSN
 
     @property
     def user_entity(self):
@@ -50,7 +47,7 @@ class KeycloakDB(ExecuteMixin):
     def select_user_by_username(self, username):
         statement = (
             select(self.user_entity)
-            .where(self.user_entity.c.realm_id.ilike(self.realm_id))
+            .where(self.user_entity.c.realm_id.ilike(self.REALM_ID))
             .where(self.user_entity.c.username == username)
         )
         return self.to_namespace(self.fetchone(statement))
@@ -58,7 +55,7 @@ class KeycloakDB(ExecuteMixin):
     def select_user_by_id(self, id):
         statement = (
             select(self.user_entity)
-            .where(self.user_entity.c.realm_id.ilike(self.realm_id))
+            .where(self.user_entity.c.realm_id.ilike(self.REALM_ID))
             .where(self.user_entity.c.id == id)
         )
         return self.to_namespace(self.fetchone(statement))
@@ -84,7 +81,7 @@ class KeycloakDB(ExecuteMixin):
     def select_registration_emails(self):
         statement = (
             select(self.user_entity.c.id, self.user_entity.c.email)
-            .where(self.user_entity.c.realm_id.ilike(self.realm_id))
+            .where(self.user_entity.c.realm_id.ilike(self.REALM_ID))
             .where(self.user_entity.c.email_verified == True)
         )
         return [tuple(u) for u in self.fetchall(statement)]
@@ -95,7 +92,7 @@ class KeycloakDB(ExecuteMixin):
         )
         statement = (
             select(self.user_entity)
-            .where(self.user_entity.c.realm_id.ilike(self.realm_id))
+            .where(self.user_entity.c.realm_id.ilike(self.REALM_ID))
             .where(self.user_entity.c.email_verified == True)
             .where(not_(self.user_entity.c.username.contains("@")))
             .where(self.user_entity.c.id.not_in(ids_query))
@@ -107,7 +104,7 @@ class KeycloakDB(ExecuteMixin):
             self.user_entity.c.id,
             self.user_entity.c.first_name,
             self.user_entity.c.last_name,
-        ).where(self.user_entity.c.realm_id.ilike(self.realm_id))
+        ).where(self.user_entity.c.realm_id.ilike(self.REALM_ID))
         return [tuple(u) for u in self.fetchall(statement)]
 
     def select_groups(self):
@@ -118,7 +115,7 @@ class KeycloakDB(ExecuteMixin):
                 self.group_attribute.c.value,
             )
             .where(
-                self.keycloak_group.c.realm_id.ilike(self.realm_id),
+                self.keycloak_group.c.realm_id.ilike(self.REALM_ID),
                 self.group_attribute.c.name == "octopus_id",
             )
             .select_from(
@@ -138,7 +135,7 @@ class KeycloakDB(ExecuteMixin):
                 self.group_attribute.c.value,
             )
             .where(
-                self.keycloak_group.c.realm_id.ilike(self.realm_id),
+                self.keycloak_group.c.realm_id.ilike(self.REALM_ID),
                 self.group_attribute.c.name == "title",
             )
             .select_from(
