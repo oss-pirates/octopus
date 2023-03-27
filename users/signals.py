@@ -3,9 +3,7 @@ import logging
 from pirates.signals import post_login
 
 from shared.utils import running_in_octopus_admin
-from sync.forumdb import ForumDB
-from sync.keycloakapi import KeycloakAPI
-from sync.keycloakdb import KeycloakDB
+from sync.connections import forum_db, keycloak_api, keycloak_db
 from sync.process import import_person
 
 from .utils import reset_user_auth_groups
@@ -18,10 +16,7 @@ def import_new_person(sender, user, **kwargs):
     Importuje Person pro nově přihlášeného uživatele.
     """
     if not user.person:
-        keydb = KeycloakDB()
-        keyapi = KeycloakAPI()
-        forum = ForumDB()
-        person = import_person(keydb, keyapi, forum, user.sso_id)
+        person = import_person(keycloak_db, keycloak_api, forum_db, user.sso_id)
         if person:
             user.person = person
             user.save()

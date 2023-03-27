@@ -1,8 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from ...forumdb import ForumDB
-from ...keycloakapi import KeycloakAPI
-from ...keycloakdb import KeycloakDB
+from ...connections import forum_db, keycloak_api, keycloak_db
 from ...process import (
     fix_wrong_usernames,
     sync_names_to_keycloak,
@@ -22,30 +20,27 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         tim = Timer(self.stdout.write)
-        keyapi = KeycloakAPI()
-        keydb = KeycloakDB()
-        forum = ForumDB()
 
         self.stdout.write("Sync registračních emailů z DB Keycloaku...")
         sync_registration_emails_from_keycloak(
-            keydb, keyapi, dry_run=options["dry"], printer=self.stdout.write
+            keycloak_db, keycloak_api, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()
 
         self.stdout.write("Sync registračních emailů do Fóra...")
         sync_registration_emails_to_forum(
-            forum, dry_run=options["dry"], printer=self.stdout.write
+            forum_db, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()
 
         self.stdout.write("Sync jmen do Keycloaku...")
         sync_names_to_keycloak(
-            keyapi, keydb, dry_run=options["dry"], printer=self.stdout.write
+            keycloak_api, keycloak_db, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()
 
         self.stdout.write("Fix chybných username...")
         fix_wrong_usernames(
-            keyapi, forum, dry_run=options["dry"], printer=self.stdout.write
+            keycloak_api, forum_db, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()

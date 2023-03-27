@@ -2,9 +2,7 @@ import logging
 
 from django.core.management.base import BaseCommand
 
-from ...forumdb import ForumDB
-from ...keycloakapi import KeycloakAPI
-from ...keycloakdb import KeycloakDB
+from ...connections import forum_db, keycloak_api, keycloak_db
 from ...process import import_person, is_email_banned, is_valid_username
 from ...utils import Timer
 
@@ -21,14 +19,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         tim = Timer(self.stdout.write)
-        keydb = KeycloakDB()
-        keyapi = KeycloakAPI()
-        forum = ForumDB()
 
         self.stdout.write("Sync nových uživatelů z Keycloaku do Chobotnice a Fóra...")
 
-        key_users = keydb.select_verified_users_without_octopus_id()
-        used_usernames = forum.select_all_clean_usernames()
+        key_users = keycloak_db.select_verified_users_without_octopus_id()
+        used_usernames = forum_db.select_all_clean_usernames()
 
         new_users = 0
         failed = 0
@@ -48,7 +43,7 @@ class Command(BaseCommand):
                 continue
 
             if user.username in used_usernames:
-                forum_user = forum.select_user_by_username(user.username)
+                forum_user = forum_db.select_user_by_username(user.username)
                 if forum_user and user.email == forum_user.user_email:
                     self.stdout.write(f" - missing forum id: {user.username}")
                     missing_forum_id += 1
@@ -59,7 +54,7 @@ class Command(BaseCommand):
 
             try:
                 if not options["dry"]:
-                    person = import_person(keydb, keyapi, forum, user.id)
+                    person = import_person(keycloak_db, keycloak_api, forum_db, user.id)
                     if person:
                         self.stdout.write(f" + imported: {person}")
                         new_users += 1

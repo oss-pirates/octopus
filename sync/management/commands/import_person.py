@@ -2,9 +2,7 @@ from django.core.management.base import BaseCommand
 
 from people.models import Person
 
-from ...forumdb import ForumDB
-from ...keycloakapi import KeycloakAPI
-from ...keycloakdb import KeycloakDB
+from ...connections import forum_db, keycloak_api, keycloak_db
 from ...process import import_person
 
 
@@ -15,10 +13,6 @@ class Command(BaseCommand):
         parser.add_argument("keycloak_id", nargs="+")
 
     def handle(self, *args, **options):
-        keydb = KeycloakDB()
-        keyapi = KeycloakAPI()
-        forum = ForumDB()
-
         for keycloak_id in options["keycloak_id"]:
             self.stdout.write(f"\nprocesing: {keycloak_id}")
 
@@ -29,7 +23,7 @@ class Command(BaseCommand):
             except Person.DoesNotExist:
                 pass
 
-            person = import_person(keydb, keyapi, forum, keycloak_id)
+            person = import_person(keycloak_db, keycloak_api, forum_db, keycloak_id)
             if person:
                 self.stdout.write(" + imported")
                 person.system_tags.add("manual import")

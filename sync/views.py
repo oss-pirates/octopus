@@ -3,9 +3,7 @@ from django.views import View
 
 from people.models import Person
 
-from .forumdb import ForumDB
-from .keycloakapi import KeycloakAPI
-from .keycloakdb import KeycloakDB
+from .connections import forum_db, keycloak_api, keycloak_db
 from .process import import_person
 
 
@@ -14,11 +12,7 @@ class ImportPersonView(View):
         if Person.objects.filter(keycloak_id=keycloak_id).exists():
             return HttpResponse("exists")
 
-        keydb = KeycloakDB()
-        keyapi = KeycloakAPI()
-        forum = ForumDB()
-
-        person = import_person(keydb, keyapi, forum, keycloak_id)
+        person = import_person(keycloak_db, keycloak_api, forum_db, keycloak_id)
         if person:
             person.system_tags.add("webhook import")
             return HttpResponse("imported")
