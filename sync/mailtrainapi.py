@@ -3,19 +3,32 @@ from urllib.parse import urljoin
 import requests
 from django.conf import settings
 
-from .utils import skip_on_dry_run
+from .utils import DryRunMixin, skip_on_dry_run
 
 
-class MailtrainAPI:
+class MailtrainAPI(DryRunMixin):
     """
     Pomocná třída pro práci s Mailtrain REST API.
     """
 
-    def __init__(self):
-        self.api_url = settings.MAILTRAIN_API_URL
-        self.session = requests.Session()
-        self.session.headers.update({"access-token": settings.MAILTRAIN_API_TOKEN})
-        self.dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+    @property
+    def api_url(self):
+        if not settings.MAILTRAIN_API_URL:
+            raise RuntimeError("V konfiguraci chybí MAILTRAIN_API_URL.")
+        return settings.MAILTRAIN_API_URL
+
+    @property
+    def api_token(self):
+        if not settings.MAILTRAIN_API_TOKEN:
+            raise RuntimeError("V konfiguraci chybí MAILTRAIN_API_TOKEN.")
+        return settings.MAILTRAIN_API_TOKEN
+
+    @property
+    def session(self):
+        if not hasattr(self, "_session"):
+            self._session = requests.Session()
+            self._session.headers.update({"access-token": self.api_token})
+        return self._session
 
     def get(self, path):
         url = urljoin(self.api_url, path)
