@@ -228,6 +228,9 @@ class Person(models.Model):
     mailtrain_id = models.IntegerField(
         "Mailtrain ID", unique=True, null=True, blank=True
     )
+    codimd_id = models.CharField(
+        "CodiMD ID", max_length=40, unique=True, null=True, blank=True
+    )
     can_use_smtp = models.BooleanField("SMTP povoleno", default=False)
     smtp_password = models.CharField(
         "SMTP heslo", max_length=255, null=True, blank=True

@@ -3,7 +3,7 @@ from celery.utils.log import get_task_logger
 
 from people.models import Person
 
-from .connections import forum_db, keycloak_api, mailtrain_api, mailtrain_db
+from .connections import codimd_db, forum_db, keycloak_api, mailtrain_api, mailtrain_db
 from .mailtrain import get_managed_namespaces, get_person_namespaces
 
 logger = get_task_logger(__name__)
@@ -104,3 +104,10 @@ def update_username_in_mailtrain(person_id):
     person = Person.objects.get(id=person_id)
     if person.mailtrain_id:
         mailtrain_db.update_username(person.mailtrain_id, person.username)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def update_username_in_codimd(person_id):
+    person = Person.objects.get(id=person_id)
+    if person.codimd_id:
+        codimd_db.update_username(person.codimd_id, person.username)

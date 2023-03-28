@@ -15,6 +15,7 @@ from people.models import Person, PersonEvent
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
 from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP, exclude_forum_specific_groups
 from .tasks import (
+    update_username_in_codimd,
     update_username_in_forum,
     update_username_in_keycloak,
     update_username_in_mailtrain,
@@ -681,5 +682,6 @@ def update_username_in_other_systems(person):
         update_username_in_forum.delay(person.id)
     if person.mailtrain_id:
         update_username_in_mailtrain.delay(person.id)
-    # TODO CodiMD
+    if person.codimd_id:
+        update_username_in_codimd.delay(person.id)
     # TODO Redmine

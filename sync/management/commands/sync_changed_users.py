@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 
-from ...connections import forum_db, keycloak_api, keycloak_db
+from ...codimd import sync_user_ids_from_codimd
+from ...connections import codimd_db, forum_db, keycloak_api, keycloak_db
 from ...process import (
     fix_wrong_usernames,
     sync_names_to_keycloak,
@@ -42,5 +43,11 @@ class Command(BaseCommand):
         self.stdout.write("Fix chybných username...")
         fix_wrong_usernames(
             keycloak_api, forum_db, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
+        self.stdout.write("Sync ID z CodiMD...")
+        sync_user_ids_from_codimd(
+            codimd_db, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()
