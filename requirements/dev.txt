@@ -26,7 +26,7 @@ click-plugins==1.1.1
     # via celery
 click-repl==0.2.0
     # via celery
-coverage[toml]==7.2.1
+coverage[toml]==7.2.2
     # via pytest-cov
 django==4.1.7
     # via
@@ -34,13 +34,13 @@ django==4.1.7
     #   django-debug-toolbar
 django-debug-toolbar==3.8.1
     # via -r dev.in
-exceptiongroup==1.1.0
+exceptiongroup==1.1.1
     # via pytest
 execnet==1.9.0
     # via pytest-xdist
 factory-boy==3.2.1
     # via pytest-factoryboy
-faker==17.4.0
+faker==18.3.1
     # via factory-boy
 fastdiff==0.3.0
     # via snapshottest
@@ -60,7 +60,7 @@ pluggy==1.0.0
     # via pytest
 prompt-toolkit==3.0.38
     # via click-repl
-pytest==7.2.1
+pytest==7.2.2
     # via
     #   -r dev.in
     #   pytest-cov
@@ -84,13 +84,13 @@ pytest-mock==3.10.0
     # via -r dev.in
 pytest-sugar==0.9.6
     # via -r dev.in
-pytest-xdist==3.2.0
+pytest-xdist==3.2.1
     # via -r dev.in
 python-dateutil==2.8.2
     # via
     #   faker
     #   freezegun
-pytz==2022.7.1
+pytz==2023.2
     # via celery
 six==1.16.0
     # via
@@ -122,7 +122,7 @@ wasmer==1.1.0
     # via fastdiff
 wasmer-compiler-cranelift==1.1.0
     # via fastdiff
-watchdog==2.3.1
+watchdog==3.0.0
     # via -r dev.in
 wcwidth==0.2.6
     # via prompt-toolkit
