@@ -1,7 +1,8 @@
 from django.core.management.base import BaseCommand
 
 from ...codimd import sync_user_ids_from_codimd
-from ...connections import codimd_db, forum_db, keycloak_api, keycloak_db
+from ...connections import codimd_db, forum_db, keycloak_api, keycloak_db, mailtrain_db
+from ...mailtrain import sync_user_ids_from_mailtrain
 from ...process import (
     fix_wrong_usernames,
     sync_names_to_keycloak,
@@ -49,5 +50,11 @@ class Command(BaseCommand):
         self.stdout.write("Sync ID z CodiMD...")
         sync_user_ids_from_codimd(
             codimd_db, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
+
+        self.stdout.write("Sync ID z Mailtrain...")
+        sync_user_ids_from_mailtrain(
+            mailtrain_db, dry_run=options["dry"], printer=self.stdout.write
         )
         tim.print_elapsed()
