@@ -14,6 +14,11 @@ from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
 from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP, exclude_forum_specific_groups
+from .tasks import (
+    update_username_in_forum,
+    update_username_in_keycloak,
+    update_username_in_mailtrain,
+)
 from .zulipapi import ZulipAPI
 
 logger = logging.getLogger()
@@ -667,3 +672,14 @@ def sync_group_members_to_keycloak(keydb, keyapi, *, dry_run=False, printer=prin
                 if not dry_run:
                     for user_id in orphaned:
                         keyapi.remove_group_user(group_id, user_id)
+
+
+def update_username_in_other_systems(person):
+    if person.keycloak_id:
+        update_username_in_keycloak.delay(person.id)
+    if person.forum_id:
+        update_username_in_forum.delay(person.id)
+    if person.mailtrain_id:
+        update_username_in_mailtrain.delay(person.id)
+    # TODO CodiMD
+    # TODO Redmine

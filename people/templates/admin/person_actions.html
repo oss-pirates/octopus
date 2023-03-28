@@ -26,20 +26,6 @@
 
 <div id="content-main">
 
-<h2>Žádost ověření totožnosti</h2>
-<form method="post">
-  {% csrf_token %}
-
-  {% if not person.home_team %}
-    <p>Nedostupné protože osoba nemá zvoleno příslušné oblastní sdružení.</p>
-  {% elif has_verification_application %}
-    <p>Již má aktvní žádost ověření totožnosti.</p>
-  {% else %}
-    <input type="submit" value="vytvořit žádost ověření totožnosti" name="_create_verification">
-  {% endif %}
-</form>
-<br>
-
 {% if transfer_form %}
   <h2>Změna domácího sdružení</h2>
   <form method="post">
@@ -61,12 +47,17 @@
         <div class="form-row field-name">
           <div>
             <label></label>
+            <p>Nezpracované žádosti (ověření, RegP, členství) budou také přesunuty.</p>
+          </div>
+        </div>
+        <div class="form-row field-name">
+          <div>
+            <label></label>
             <input type="submit" value="změnit sdružení" name="_transfer">
           </div>
         </div>
       </fieldset>
     </div>
-    <p>Nezpracované žádosti (ověření, RegP, členství) budou také přesunuty.</p>
   </form>
   <br>
 
@@ -88,19 +79,19 @@
         <fieldset class="module aligned">
           <div class="form-row field-name">
             <div>
-              <label for="">Hostující tým</label>
+              <label for="">{{ guest_membership_form.guest_team.label }}</label>
               {{ guest_membership_form.guest_team }}
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for="">Začátek hostování</label>
+              <label for="">{{ guest_membership_form.started_at.label }}</label>
               {{ guest_membership_form.started_at }}
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for="">Poznámka</label>
+              <label for="">{{ guest_membership_form.note.label }}</label>
               {{ guest_membership_form.note }}
             </div>
           </div>
@@ -122,6 +113,62 @@
     </script>
   {% endif %}
 {% endif %}
+
+{% if change_username_form %}
+  <h2>Změna uživatelského jména</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div>
+      <fieldset class="module aligned">
+        <div class="form-row field-name">
+          <div>
+            <label for="">Uživatelské jméno</label>
+            <p>{{ person.username }}</p>
+          </div>
+        </div>
+        <div class="form-row field-name">
+          <div>
+            <label for="">Nové uživatelské jméno</label>
+            {{ change_username_form.username }}
+          </div>
+        </div>
+        <div class="form-row field-name">
+          <div>
+            <label for="">{{ change_username_form.history_change_reason.label }}</label>
+            {{ change_username_form.history_change_reason }}
+          </div>
+        </div>
+        <div class="form-row field-name">
+          <div>
+            <label for="">{{ change_username_form.send_notification.label }}</label>
+            {{ change_username_form.send_notification }}
+          </div>
+        </div>
+        <div class="form-row field-name">
+          <div>
+            <label for=""></label>
+            <input type="submit" value="změnit uživatelské jméno" name="_change_username">
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </form>
+  <br>
+{% endif %}
+
+<h2>Žádost ověření totožnosti</h2>
+<form method="post">
+  {% csrf_token %}
+
+  {% if not person.home_team %}
+    <p>Nedostupné protože osoba nemá zvoleno příslušné oblastní sdružení.</p>
+  {% elif has_verification_application %}
+    <p>Již má aktvní žádost ověření totožnosti.</p>
+  {% else %}
+    <input type="submit" value="vytvořit žádost ověření totožnosti" name="_create_verification">
+  {% endif %}
+</form>
+<br>
 
 {% if running_in_test_env %}
   <br>

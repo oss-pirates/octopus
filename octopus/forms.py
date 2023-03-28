@@ -13,8 +13,11 @@ class HistoryForm(forms.ModelForm):
     )
 
     def save(self, commit=True):
-        instance = super().save(commit=commit)
+        instance = super().save(commit=False)
         instance._change_reason = self.cleaned_data.get("history_change_reason", "")
+        if commit:
+            instance.save()
+            self.save_m2m()
         return instance
 
     class Meta:

@@ -17,6 +17,7 @@ from ..process import (
     send_supporter_begin_email,
     send_suspension_payment_email,
     send_suspension_payment_end_email,
+    send_username_changed_email,
 )
 
 pytestmark = pytest.mark.django_db
@@ -109,6 +110,16 @@ def payment_repeated_email_template(email_template_factory):
     acccount: {{ payment_account }}
     """
     return email_template_factory(type=EmailTemplate.Type.PAYMENT_REPEATED, body=body)
+
+
+@pytest.fixture
+def username_changed_email_template(email_template_factory):
+    body = """
+    {% if gender == "M" %}Milý Piráte{% elif gender == "F" %}Milá Pirátko{% else %}Milý/á Piráte/tko{% endif %}
+    old username: {{ old_username }}
+    new username: {{ username }}
+    """
+    return email_template_factory(type=EmailTemplate.Type.USERNAME_CHANGED, body=body)
 
 
 def assert_email(person, template, mailoutbox, snapshot):
@@ -430,3 +441,12 @@ def test_send_person_event_notifications__payment_reminder(
     send_person_event_notifications(event)
 
     assert_email(person, payment_reminder_email_template, mailoutbox, snapshot)
+
+
+def test_send_username_changed_email(
+    person_factory, username_changed_email_template, mailoutbox, snapshot
+):
+    old_username = "pirate_boy"
+    person = person_factory(username="Tomas.Jedno")
+    send_username_changed_email(person, old_username)
+    assert_email(person, username_changed_email_template, mailoutbox, snapshot)

@@ -108,3 +108,13 @@ def send_person_event_notifications(event):
             send_payment_reminder_email(event.person)
     except EmailTemplate.DoesNotExist:
         logger.error("Missing email template.", exc_info=True)
+
+
+def send_username_changed_email(person, old_username):
+    template = EmailTemplate.objects.get(type=EmailTemplate.Type.USERNAME_CHANGED)
+    context = {
+        "gender": person.gender,
+        "old_username": old_username,
+        "username": person.username,
+    }
+    _send_email(person, template, context)

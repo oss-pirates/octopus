@@ -3,13 +3,13 @@ from celery.utils.log import get_task_logger
 
 from people.models import Person
 
-from .connections import mailtrain_api, mailtrain_db
+from .connections import forum_db, keycloak_api, mailtrain_api, mailtrain_db
 from .mailtrain import get_managed_namespaces, get_person_namespaces
 
 logger = get_task_logger(__name__)
 
 
-@shared_task
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
 def refresh_mailtrain_shares(person_id):
     """
     Aktualizuje sdílení newsletterů apod. v Mailtrainu.
@@ -83,3 +83,24 @@ def refresh_mailtrain_shares(person_id):
         "person_namespaces": list(person_namespaces),
         "created_in_mailtrain": created_in_mailtrain,
     }
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def update_username_in_keycloak(person_id):
+    person = Person.objects.get(id=person_id)
+    if person.keycloak_id:
+        keycloak_api.update_username(person.keycloak_id, person.username)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def update_username_in_forum(person_id):
+    person = Person.objects.get(id=person_id)
+    if person.forum_id:
+        forum_db.update_username(person.forum_id, person.username)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def update_username_in_mailtrain(person_id):
+    person = Person.objects.get(id=person_id)
+    if person.mailtrain_id:
+        mailtrain_db.update_username(person.mailtrain_id, person.username)

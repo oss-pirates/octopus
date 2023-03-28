@@ -8,15 +8,7 @@ from organization.models import Team
 from .models import MemberProxy, NewPersonProxy, Person, SupporterProxy
 
 
-class HelpTextMixin:
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if "username" in self.fields:
-            help_text = "Změna se uloží také do Keycloaku a do Fóra."
-            self.fields["username"].help_text = help_text
-
-
-class HistoryPersonForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm):
+class HistoryPersonForm(HistoryForm, autocomplete.FutureModelForm):
     class Meta(HistoryForm.Meta):
         model = Person
         widgets = {
@@ -29,7 +21,7 @@ class HistoryPersonForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm
         }
 
 
-class MemberProxyForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm):
+class MemberProxyForm(HistoryForm, autocomplete.FutureModelForm):
     class Meta(HistoryForm.Meta):
         model = MemberProxy
         widgets = {
@@ -42,7 +34,7 @@ class MemberProxyForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm):
         }
 
 
-class SupporterProxyForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm):
+class SupporterProxyForm(HistoryForm, autocomplete.FutureModelForm):
     class Meta(HistoryForm.Meta):
         model = SupporterProxy
         widgets = {
@@ -55,7 +47,7 @@ class SupporterProxyForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelFor
         }
 
 
-class NewPersonProxyForm(HistoryForm, HelpTextMixin, autocomplete.FutureModelForm):
+class NewPersonProxyForm(HistoryForm, autocomplete.FutureModelForm):
     class Meta(HistoryForm.Meta):
         model = NewPersonProxy
         widgets = {
@@ -90,7 +82,7 @@ class PersonTransferForm(forms.Form):
 
 class GuestMembershipForm(forms.Form):
     guest_team = TeamModelChoiceField(
-        label="hostující sdružení",
+        label="Hostující sdružení",
         queryset=Team.objects.live()
         .filter(type__in=[Team.Type.KS, Team.Type.MS])
         .select_related("region")
@@ -98,12 +90,24 @@ class GuestMembershipForm(forms.Form):
         empty_label="--- vyberte oblastní sdružení ---",
     )
     note = forms.CharField(
-        label="poznámka",
+        label="Poznámka",
         required=False,
         widget=forms.TextInput(attrs={"class": "wide-input"}),
     )
-    started_at = forms.DateField(label="datum", required=True, widget=AdminDateWidget())
+    started_at = forms.DateField(
+        label="Začátek hostování", required=True, widget=AdminDateWidget()
+    )
 
     class Media:
         css = {"all": ("/static/admin/css/vendor/select2/select2.css",)}
         js = ("/static/admin/js/vendor/select2/select2.full.js",)
+
+
+class ChangeUsernameForm(HistoryForm):
+    send_notification = forms.BooleanField(
+        label="Oznámit změnu emailem", required=False, initial=True
+    )
+
+    class Meta(HistoryForm.Meta):
+        model = Person
+        fields = ["username"]

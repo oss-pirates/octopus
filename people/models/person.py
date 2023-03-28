@@ -322,7 +322,10 @@ class Person(models.Model):
             Unaccent(Coalesce("display_first_name", "official_first_name")),
             "id",
         )
-        permissions = [("approve_display_name", "Může schválit zobrazované jméno")]
+        permissions = [
+            ("approve_display_name", "Může schválit zobrazované jméno"),
+            ("change_person_username", "Může změnit username"),
+        ]
 
     def __str__(self):
         identifier = self.username or self.registration_email

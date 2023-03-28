@@ -62,6 +62,7 @@ class EmailTemplate(models.Model):
         MEMBERSHIP_BEGIN = "membership_begin", "uvítací email pro nové členy"
         SUPPORTER_BEGIN = "supporter_begin", "uvítací email pro nové RegP"
         REGISTRATION_CONFIRMATION = "registration_confirmation", "potvrzení registrace"
+        USERNAME_CHANGED = "username_changed", "změna uživatelského jména"
 
     type = models.CharField("typ", max_length=30, choices=Type.choices, unique=True)
     subject = models.CharField("předmět", max_length=255)

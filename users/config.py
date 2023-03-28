@@ -117,7 +117,7 @@ person_field_permissions = {
     "sms_informations":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "sms_notifications":            (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "system_tags":                  (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
-    "username":                     (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  _),
+    "username":                     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "zulip_id":                     (_,  R,  _,  _,  _,  _,  _,  _,  _,  _,  _),
 }
 
@@ -711,6 +711,7 @@ AUTH_GROUPS = {
                     "add_mailtrainteamshare",
                     "view_mailtrainteamshare",
                     "delete_mailtrainteamshare",
+                    "change_person_username",
                 ]
             ),
             table_column=COL_TO,
@@ -751,6 +752,7 @@ AUTH_GROUPS = {
                     "can_pair_payments",
                     "approve_display_name",
                     "add_election",
+                    "change_person_username",
                 ]
             ),
             table_column=COL_AO,

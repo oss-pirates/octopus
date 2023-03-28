@@ -14,11 +14,14 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
+from notifications.process import send_username_changed_email
 from octopus.utils import change_url
 from organization.utils import transfer_person
 from shared.utils import running_in_test_env
+from sync.connections import forum_db, keycloak_api
+from sync.process import update_username_in_other_systems
 
-from .forms import GuestMembershipForm, PersonTransferForm
+from .forms import ChangeUsernameForm, GuestMembershipForm, PersonTransferForm
 from .models import Person, PersonEvent, ProblemTag, SystemTag
 
 
@@ -59,104 +62,160 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         else:
             context["guest_membership_form"] = None
 
+        if self.request.user.has_perm("people.change_person_username"):
+            context["change_username_form"] = ChangeUsernameForm(instance=person)
+        else:
+            context["change_username_form"] = None
+
         return context
 
     def post(self, request, *args, **kwargs):
         person = self.get_object()
 
         if "_create_verification" in request.POST:
-            VerificationApplication.create(
-                person, request.user, "vytvořena v Chobotnici"
-            )
-            messages.success(
-                request, f"Žádost ověření totožnosti osoby {person} byla vytvořena."
-            )
-            return redirect("admin:applications_verificationapplication_changelist")
+            return self._create_verification(request, person)
 
         if "_create_supporter_application" in request.POST:
-            try:
-                SupporterApplication.create(
-                    person, request.user, "vytvořena v Chobotnici"
-                )
-            except Exception as exc:
-                messages.error(request, exc)
-                return redirect("admin:person_actions", pk=person.id)
-
-            messages.success(
-                request, f"Žádost stát se RegP osoby {person} byla vytvořena."
-            )
-            return redirect("admin:applications_supporterapplication_changelist")
+            return self._create_supporter_application(request, person)
 
         if "_create_membership_application" in request.POST:
-            try:
-                MembershipApplication.create(
-                    person, request.user, "vytvořena v Chobotnici"
-                )
-            except Exception as exc:
-                messages.error(request, exc)
-                return redirect("admin:person_actions", pk=person.id)
-
-            messages.success(
-                request, f"Žádost stát se členem osoby {person} byla vytvořena."
-            )
-            return redirect("admin:applications_membershipapplication_changelist")
+            return self._create_membership_application(request, person)
 
         if "_transfer" in request.POST:
-            if self.request.user.has_perm("people.transfer_person"):
-                form = PersonTransferForm(request.POST)
-                if form.is_valid():
-                    if form.cleaned_data["home_team"] == person.home_team:
-                        messages.error(request, "Nelze přesunout do stejného sdružení.")
-                        return redirect("admin:person_actions", pk=person.id)
-                    transfer_person(
-                        person, form.cleaned_data["home_team"], request.user
-                    )
-                    messages.success(
-                        request, f"Domácí sdružení osoby {person} bylo změněno."
-                    )
-                    return redirect("admin:people_person_change", object_id=person.id)
-            messages.error(request, "Neplatná akce!")
-            return redirect("admin:person_actions", pk=person.id)
+            return self._transfer(request, person)
 
         if "_begin_guest_membership" in request.POST:
-            if (
-                person.is_member_like
-                and not person.is_guest_member
-                and request.user.has_perm("people.manage_guest_membership")
-            ):
-                form = GuestMembershipForm(request.POST)
-                if form.is_valid():
-                    guest_team = form.cleaned_data["guest_team"]
+            return self._begin_guest_membership(request, person)
 
-                    if guest_team == person.home_team:
-                        messages.error(
-                            request, "Nelze hostovat ve vlastním domácím sdružení."
-                        )
-                        return redirect("admin:person_actions", pk=person.id)
-
-                    if guest_team == person.region:
-                        messages.error(
-                            request, "Nelze hostovat ve vlastním krajském sdružení."
-                        )
-                        return redirect("admin:person_actions", pk=person.id)
-
-                    person.guest_team = guest_team
-                    person.save()
-                    PersonEvent.objects.create(
-                        event=PersonEvent.Event.GUEST_MEMBERSHIP_BEGIN,
-                        person=person,
-                        date=form.cleaned_data["started_at"],
-                        note=form.cleaned_data["note"],
-                        is_auto=False,
-                        set_by=request.user,
-                    )
-                    messages.success(
-                        request,
-                        f"Hostování osoby {person} ve sdružení {guest_team} bylo zahájeno.",
-                    )
-                    return redirect("admin:people_person_change", object_id=person.id)
+        if "_change_username" in request.POST:
+            return self._change_username(request, person)
 
         raise NotImplementedError()
+
+    def _create_verification(self, request, person):
+        VerificationApplication.create(person, request.user, "vytvořena v Chobotnici")
+        messages.success(
+            request, f"Žádost ověření totožnosti osoby {person} byla vytvořena."
+        )
+        return redirect("admin:applications_verificationapplication_changelist")
+
+    def _create_supporter_application(self, request, person):
+        try:
+            SupporterApplication.create(person, request.user, "vytvořena v Chobotnici")
+        except Exception as exc:
+            messages.error(request, exc)
+            return redirect("admin:person_actions", pk=person.id)
+
+        messages.success(request, f"Žádost stát se RegP osoby {person} byla vytvořena.")
+        return redirect("admin:applications_supporterapplication_changelist")
+
+    def _create_membership_application(self, request, person):
+        try:
+            MembershipApplication.create(person, request.user, "vytvořena v Chobotnici")
+        except Exception as exc:
+            messages.error(request, exc)
+            return redirect("admin:person_actions", pk=person.id)
+
+        messages.success(
+            request, f"Žádost stát se členem osoby {person} byla vytvořena."
+        )
+        return redirect("admin:applications_membershipapplication_changelist")
+
+    def _transfer(self, request, person):
+        if self.request.user.has_perm("people.transfer_person"):
+            form = PersonTransferForm(request.POST)
+            if form.is_valid():
+                if form.cleaned_data["home_team"] == person.home_team:
+                    messages.error(request, "Nelze přesunout do stejného sdružení.")
+                    return redirect("admin:person_actions", pk=person.id)
+                transfer_person(person, form.cleaned_data["home_team"], request.user)
+                messages.success(
+                    request, f"Domácí sdružení osoby {person} bylo změněno."
+                )
+                return redirect("admin:people_person_change", object_id=person.id)
+        messages.error(request, "Neplatná akce!")
+        return redirect("admin:person_actions", pk=person.id)
+
+    def _begin_guest_membership(self, request, person):
+        if (
+            person.is_member_like
+            and not person.is_guest_member
+            and request.user.has_perm("people.manage_guest_membership")
+        ):
+            form = GuestMembershipForm(request.POST)
+            if form.is_valid():
+                guest_team = form.cleaned_data["guest_team"]
+
+                if guest_team == person.home_team:
+                    messages.error(
+                        request, "Nelze hostovat ve vlastním domácím sdružení."
+                    )
+                    return redirect("admin:person_actions", pk=person.id)
+
+                if guest_team == person.region:
+                    messages.error(
+                        request, "Nelze hostovat ve vlastním krajském sdružení."
+                    )
+                    return redirect("admin:person_actions", pk=person.id)
+
+                person.guest_team = guest_team
+                person.save()
+                PersonEvent.objects.create(
+                    event=PersonEvent.Event.GUEST_MEMBERSHIP_BEGIN,
+                    person=person,
+                    date=form.cleaned_data["started_at"],
+                    note=form.cleaned_data["note"],
+                    is_auto=False,
+                    set_by=request.user,
+                )
+                messages.success(
+                    request,
+                    f"Hostování osoby {person} ve sdružení {guest_team} bylo zahájeno.",
+                )
+                return redirect("admin:people_person_change", object_id=person.id)
+
+    def _change_username(self, request, person):
+        if self.request.user.has_perm("people.change_person_username"):
+            old_username = person.username
+            form = ChangeUsernameForm(request.POST, instance=person)
+            if form.is_valid():
+                username = form.cleaned_data["username"]
+                if username == old_username:
+                    msg = "Nové uživatelské jméno je stejné jako původní."
+                    messages.error(request, msg)
+                    return redirect("admin:person_actions", pk=person.id)
+
+                if (
+                    Person.objects.exclude(id=person.id)
+                    .filter(username_clean=username.lower())
+                    .exists()
+                ):
+                    msg = f'Uživatelské jméno "{username}" je obsazeno.'
+                    messages.error(request, msg)
+                    return redirect("admin:person_actions", pk=person.id)
+
+                if not keycloak_api.is_username_available(username, person.keycloak_id):
+                    msg = f'Uživatelské jméno "{username}" je obsazeno v Keycloaku.'
+                    messages.error(request, msg)
+                    return redirect("admin:person_actions", pk=person.id)
+
+                if not forum_db.is_username_available(username, person.forum_id):
+                    msg = f'Uživatelské jméno "{username}" je obsazeno ve Fóru.'
+                    messages.error(request, msg)
+                    return redirect("admin:person_actions", pk=person.id)
+
+                form.save()
+                update_username_in_other_systems(person)
+
+                if form.cleaned_data["send_notification"]:
+                    send_username_changed_email(person, old_username)
+
+                msg = f"Uživatelské jméno osoby {person} bylo změněno."
+                messages.success(request, msg)
+                return redirect("admin:people_person_change", object_id=person.id)
+
+        messages.error(request, "Neplatná akce!")
+        return redirect("admin:person_actions", pk=person.id)
 
 
 class PersonApplicationsView(SingleObjectMixin, TemplateView):

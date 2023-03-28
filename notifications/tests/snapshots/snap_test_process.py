@@ -71,3 +71,7 @@ snapshots['test_send_suspension_payment_email 1'] = '''<p>Milý/á Piráte/tko<b
 
 snapshots['test_send_suspension_payment_end_email 1'] = '''<p>Milý/á Piráte/tko<br />
     next: 02.09.2021</p>'''
+
+snapshots['test_send_username_changed_email 1'] = '''<p>Milý/á Piráte/tko<br />
+    old username: pirate_boy<br />
+    new username: Tomas.Jedno</p>'''

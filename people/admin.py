@@ -2,7 +2,7 @@ import logging
 from datetime import date, timedelta
 
 from django.conf import settings
-from django.contrib import admin, messages
+from django.contrib import admin
 from django.db.models import Count, DateField, F, Max, Min, Q
 from django.db.models.functions import Cast, Coalesce
 from django.utils.html import format_html
@@ -23,7 +23,6 @@ from octopus.utils import (
     bool_icon,
     bool_icon_optional,
 )
-from sync.connections import forum_db, keycloak_api
 
 from .filters import (
     DistrictListFilter,
@@ -289,29 +288,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def get_readonly_fields(self, request, obj=None):
         gconfig = request.user.get_active_group_config()
         return gconfig.get_readonly_fields(self.model)
-
-    def save_model(self, request, obj, form, change):
-        if "username" in form.changed_data:
-            username = obj.username
-            try:
-                if not keycloak_api.is_username_available(username, obj.keycloak_id):
-                    obj.username = form.initial["username"]
-                    msg = f'Uživatelské jméno "{username}" je obsazeno v Keycloaku.'
-                    messages.error(request, msg)
-                elif not forum_db.is_username_available(username, obj.forum_id):
-                    obj.username = form.initial["username"]
-                    msg = f'Uživatelské jméno "{username}" je obsazeno ve Fóru.'
-                    messages.error(request, msg)
-                else:
-                    keycloak_api.update_username(obj.keycloak_id, username)
-                    forum_db.update_username(obj.forum_id, username)
-                    msg = f'Uživatelské jméno "{username}" bylo změněno v Keycloaku a ve Fóru.'
-                    messages.success(request, msg)
-            except:
-                obj.username = form.initial["username"]
-                logger.error("Username change failed.", exc_info=True)
-                messages.error(request, "Změna uživatelského jména selhala.")
-        super().save_model(request, obj, form, change)
 
     def save_formset(self, request, form, formset, change):
         instances = formset.save(commit=False)

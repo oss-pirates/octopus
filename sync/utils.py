@@ -75,7 +75,11 @@ def skip_on_dry_run(func):
     def wrapper(self, *args, **kwargs):
         if self.dry_run:
             logger.info(
-                "Dry run skip of method '%s.%s'", self.__class__.__name__, func.__name__
+                "Dry run skip of method '%s.%s' | args: %s | kwargs: %s",
+                self.__class__.__name__,
+                func.__name__,
+                args,
+                kwargs,
             )
             return True
         return func(self, *args, **kwargs)

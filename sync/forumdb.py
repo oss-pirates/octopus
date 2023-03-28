@@ -230,7 +230,7 @@ class ForumDB(LazyDB):
 
     def select_user_by_username(self, username):
         statement = select(self.phpbb_users).where(
-            self.phpbb_users.c.username_clean == username
+            self.phpbb_users.c.username_clean == username.lower()
         )
         return self.to_namespace(self.fetchone(statement))
 
