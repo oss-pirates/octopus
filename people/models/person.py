@@ -4,6 +4,7 @@ from functools import cached_property
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.lookups import Unaccent
 from django.db import models
 from django.db.models import Q
@@ -305,6 +306,7 @@ class Person(models.Model):
 
     # ostatní
 
+    email_accounts = GenericRelation("emails.EmailAccount")
     system_tags = TaggableManager(
         "systémové tagy", through=PersonSystemTags, blank=True
     )

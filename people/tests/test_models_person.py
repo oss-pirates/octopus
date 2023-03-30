@@ -9,7 +9,7 @@ from django.db.utils import IntegrityError
 from faker import Faker
 from passlib.hash import sha512_crypt
 
-from shared.utils import SMTP_PASS_BYTES
+from emails.utils import SMTP_PASS_BYTES
 
 from ..models import Person, PersonEvent
 from .utils import create_member, create_suspended_member_by_payment
@@ -21,6 +21,7 @@ fake = Faker()
 
 @pytest.fixture(autouse=True)
 def person_events_side_effects_mock(mocker):
+    mocker.patch("people.models.person_event.process_email_account")
     mocker.patch("people.models.person_event.process_team_membership")
     mocker.patch("people.models.person_event.send_person_event_notifications")
 

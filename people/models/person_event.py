@@ -2,6 +2,7 @@ from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.db import models
 
+from emails.automation import process_email_account
 from notifications.process import send_person_event_notifications
 from organization.automation import process_team_membership
 
@@ -273,6 +274,7 @@ class PersonEvent(models.Model):
             self._process_auto_events()
             process_team_membership(self)
             send_person_event_notifications(self)
+            process_email_account(self)
 
     @classmethod
     def get_events_list(cls, person):

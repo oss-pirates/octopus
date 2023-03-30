@@ -209,7 +209,7 @@ def process_team_membership(event):
     """
     Vyhodnotí a provede změny zařazení osoby do týmů na základě PersonEvent.
     """
-    if event.event in event.Event.SUPPORTER_BEGIN:
+    if event.event == event.Event.SUPPORTER_BEGIN:
         begin_supporter_memberships(event.person, event.date)
 
     elif event.event in [

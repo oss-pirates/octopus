@@ -13,6 +13,7 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def person_events_side_effects_mock(mocker):
+    mocker.patch("people.models.person_event.process_email_account")
     mocker.patch("people.models.person_event.process_team_membership")
     mocker.patch("people.models.person_event.send_person_event_notifications")
 
@@ -77,6 +78,7 @@ def test_no_side_effects_on_update(mocker, person_wht, person_event_factory):
     m2 = mocker.patch.object(PersonEvent, "_process_auto_events")
     m3 = mocker.patch("people.models.person_event.process_team_membership")
     m4 = mocker.patch("people.models.person_event.send_person_event_notifications")
+    m5 = mocker.patch("people.models.person_event.process_email_account")
     event = person_event_factory(
         person=person_wht, event=PersonEvent.Event.MEMBERSHIP_BEGIN
     )
@@ -85,12 +87,14 @@ def test_no_side_effects_on_update(mocker, person_wht, person_event_factory):
     m2.assert_called_once()
     m3.assert_called_once()
     m4.assert_called_once()
+    m5.assert_called_once()
     event.save()
     # no more calls on update
     m1.assert_called_once()
     m2.assert_called_once()
     m3.assert_called_once()
     m4.assert_called_once()
+    m5.assert_called_once()
 
 
 def test_guest_membership_begin_missing_guest_team(

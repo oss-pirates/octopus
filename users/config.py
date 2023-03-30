@@ -840,13 +840,10 @@ AUTH_GROUPS = {
                 + profiles_permisions
                 + dated_note_permisions
                 + deactivate_applications_permissions
-<<<<<<< HEAD
                 + person_action_log_permissions
                 + nalodeni_tag_permisions
                 + message_permissions
-=======
                 + email_account_permissions
->>>>>>> 3af5748 (emails: Refactored from notifications and improved)
                 + [
                     "add_personevent",
                     "process_verification",
