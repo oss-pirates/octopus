@@ -513,6 +513,12 @@ email_template_permissions = [
     "change_emailtemplate",
 ]
 
+email_account_permissions = [
+    "add_emailaccount",
+    "view_emailaccount",
+    "change_emailaccount",
+]
+
 news_permisions = [
     "add_news",
     "change_news",
@@ -785,6 +791,7 @@ AUTH_GROUPS = {
                 + interest_skill_tag_permisions
                 + nalodeni_tag_permisions
                 + person_action_log_permissions
+                + email_account_permissions
                 + [
                     "add_theme",
                     "view_theme",
@@ -800,10 +807,6 @@ AUTH_GROUPS = {
                     "delete_apitoken",
                     "view_taskresult",
                     "view_groupresult",
-                    "add_emailaccount",
-                    "view_emailaccount",
-                    "change_emailaccount",
-                    "delete_emailaccount",
                     "add_mailtrainteamshare",
                     "view_mailtrainteamshare",
                     "delete_mailtrainteamshare",
@@ -811,6 +814,10 @@ AUTH_GROUPS = {
                     "anonymize_person_in_systems",
                     "delete_person_from_systems",
                     "deactivate_person",
+                    "add_emaildomain",
+                    "view_emaildomain",
+                    "change_emaildomain",
+                    "delete_emaildomain",
                 ]
             ),
             table_column=COL_TO,
@@ -833,9 +840,13 @@ AUTH_GROUPS = {
                 + profiles_permisions
                 + dated_note_permisions
                 + deactivate_applications_permissions
+<<<<<<< HEAD
                 + person_action_log_permissions
                 + nalodeni_tag_permisions
                 + message_permissions
+=======
+                + email_account_permissions
+>>>>>>> 3af5748 (emails: Refactored from notifications and improved)
                 + [
                     "add_personevent",
                     "process_verification",

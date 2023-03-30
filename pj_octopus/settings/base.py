@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "comments",
     "messaging",
     "api",
+    "emails",
     # must be after onboarding so we can override widget template
     "markdownx",
 ]
@@ -310,6 +311,7 @@ OCTOPUS_APPS_ORDER = [
     "profiles",
     "comments",
     "octopus",
+    "emails",
     "sync",
 ]
 OCTOPUS_APP_MODELS_ORDER = {

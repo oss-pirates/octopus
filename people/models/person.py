@@ -13,8 +13,8 @@ from django.urls import reverse
 from django.utils.html import format_html
 from taggit.managers import TaggableManager
 
+from emails.utils import make_email_account_password
 from octopus.utils import Color, bool_icon_alt
-from shared.utils import make_smtp_password
 
 from ..managers import PersonQuerySet
 from ..utils import ProxyAwareHistoricalRecords, make_name
@@ -647,7 +647,7 @@ class Person(models.Model):
         return profile.photo if profile else None
 
     def reset_smtp_password(self):
-        password, hash = make_smtp_password()
+        password, hash = make_email_account_password()
         self.smtp_password = hash
         self._change_reason = "reset hesla na SMTP"
         self.save()

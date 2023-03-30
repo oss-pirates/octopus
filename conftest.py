@@ -22,10 +22,10 @@ from elections.tests.factories import (
 )
 from messaging.tests.factories import MessageFactory
 from notifications.tests.factories import (
-    EmailAccountFactory,
     EmailTemplateFactory,
     NotificationFactory,
 )
+from emails.tests.factories import EmailAccountFactory
 from onboarding.tests.factories import RegistrationFactory
 from organization.config import MembershipCondition
 from organization.models import Team, TeamMembership

@@ -2,9 +2,6 @@ from datetime import datetime, timezone
 
 import pytest
 from django.utils.safestring import mark_safe
-from passlib.hash import sha512_crypt
-
-from shared.utils import SMTP_PASS_BYTES
 
 pytestmark = pytest.mark.django_db
 
@@ -79,14 +76,3 @@ def test_notification__send__email__failed(mailoutbox, notification_factory):
     notification.refresh_from_db(fields=["sent_at"])
     assert notification.sent_at is None
     assert len(mailoutbox) == 0
-
-
-def test_email_account__default_unusable_password(email_account):
-    assert len(email_account.smtp_password) > 1
-
-
-def test_email_account__reset_smtp_password(email_account):
-    password = email_account.reset_smtp_password()
-    email_account.refresh_from_db(fields=["smtp_password"])
-    assert len(password) >= SMTP_PASS_BYTES
-    assert sha512_crypt.verify(password, email_account.smtp_password)
