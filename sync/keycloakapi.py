@@ -87,8 +87,11 @@ class KeycloakAPI(DryRunMixin):
         return SimpleNamespace(**self.api.get_group(group_id))
 
     def select_group_by_name(self, name):
-        group = self.api.get_group_by_path(f"/{name}")
-        return SimpleNamespace(**group) if group else None
+        try:
+            group = self.api.get_group_by_path(f"/{name}")
+        except KeycloakGetError:
+            return None
+        return SimpleNamespace(**group)
 
     @skip_on_dry_run
     def create_group(self, octopus_id, name, title):
