@@ -79,7 +79,7 @@ diff-match-patch==20200713
     # via django-import-export
 distro==1.8.0
     # via zulip
-django==4.2
+django==4.1.8
     # via
     #   -r base.in
     #   django-celery-results
@@ -247,7 +247,7 @@ pyyaml==6.0
     # via tablib
 qrcode==7.4.2
     # via qrplatba
-qrplatba==1.0.0
+qrplatba==1.1.0
     # via -r base.in
 redis==4.5.4
     # via
