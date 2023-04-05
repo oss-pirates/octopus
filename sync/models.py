@@ -1,6 +1,8 @@
+from django.contrib import admin
 from django.db import models
 
 from organization.models import Team
+from sync.connections import mailtrain_db
 
 
 class MailtrainTeamShare(models.Model):
@@ -35,3 +37,8 @@ class MailtrainTeamShare(models.Model):
             refresh_mailtrain_shares.delay(
                 person_id, extra_managed_namespaces=extra_managed_namespaces
             )
+
+    @admin.display(description="Mailtrain namespace")
+    def namespace_name(self):
+        namespace = mailtrain_db.select_namespace(self.namespace_id)
+        return namespace.name

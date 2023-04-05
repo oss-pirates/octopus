@@ -13,6 +13,7 @@ class MailtrainDB(LazyDB):
 
     REFLECT_TABLES = [
         "users",
+        "namespaces",
         "shares_namespace",
         "shares_mosaico_template",
         "shares_send_configuration",
@@ -30,6 +31,10 @@ class MailtrainDB(LazyDB):
     @property
     def users(self):
         return self.metadata.tables["users"]
+
+    @property
+    def namespaces(self):
+        return self.metadata.tables["namespaces"]
 
     @property
     def shares_namespace(self):
@@ -165,3 +170,13 @@ class MailtrainDB(LazyDB):
             == settings.MAILTRAIN_SEND_CONFIGURATION_ID,
         )
         self.execute(statement)
+
+    def select_namespaces(self):
+        statement = select(self.namespaces).order_by(
+            self.namespaces.c.namespace, self.namespaces.c.name
+        )
+        return [self.to_namespace(row) for row in self.fetchall(statement)]
+
+    def select_namespace(self, namespace_id):
+        statement = select(self.namespaces).where(self.namespaces.c.id == namespace_id)
+        return self.to_namespace(self.fetchone(statement))

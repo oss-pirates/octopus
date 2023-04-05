@@ -14,7 +14,7 @@ class MailtrainTeamShareAdmin(admin.ModelAdmin, TeamExtrasMixin):
     actions = None
     preserve_filters = True
 
-    list_display = ("namespace_id", "team_link", "team_search_icon")
+    list_display = ("namespace_name", "team_link", "team_search_icon")
 
     list_select_related = ("team",)
 
@@ -28,3 +28,8 @@ class MailtrainTeamShareAdmin(admin.ModelAdmin, TeamExtrasMixin):
         # save request for building filtering urls
         self.request = request
         return super().get_queryset(request)
+
+    def get_fields(self, request, obj=None):
+        if obj:
+            return ("namespace_name", "team_link")
+        return ("namespace_id", "team")

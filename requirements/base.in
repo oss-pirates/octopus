@@ -42,3 +42,4 @@ unidecode
 uvicorn
 whitenoise
 zulip
+anytree
