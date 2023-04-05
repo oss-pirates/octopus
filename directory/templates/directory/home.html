@@ -26,7 +26,11 @@
   <hr>
   <p>Své osobní a kontaktní informace a veřejné medailonky můžete spravovat na webu <a href="https://profil.pirati.cz">profil.pirati.cz</a></p>
   <hr>
-  <p>Aktuální počet členů: {{ members_count }}</p>
+  <p>
+    Aktuální počet členů: {{ members_count }}<br>
+    Pozastavená členství: {{ suspended_members_count }} (zejména z důvodu pozdní platby členského příspěvku)<br>
+    Aktuální počet registrovaných příznivců: {{ supporters_count }}
+  </p>
 </div>
 
 {% endblock %}

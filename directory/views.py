@@ -20,6 +20,10 @@ class HomeView(TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["members_count"] = Person.objects.members().count()
+        context["suspended_members_count"] = Person.objects.filter(
+            status=Person.Status.SUSPENDED_MEMBER
+        ).count()
+        context["supporters_count"] = Person.objects.supporters().count()
         context["search_form"] = SearchForm()
         return context
 
