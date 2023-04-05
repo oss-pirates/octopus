@@ -10,7 +10,7 @@ logger = get_task_logger(__name__)
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
-def refresh_mailtrain_shares(person_id):
+def refresh_mailtrain_shares(person_id, extra_managed_namespaces=None):
     """
     Aktualizuje sdílení newsletterů apod. v Mailtrainu.
     """
@@ -41,6 +41,8 @@ def refresh_mailtrain_shares(person_id):
 
     user_namespaces = mailtrain_db.select_user_namespaces(user.id)
     managed_namespaces = get_managed_namespaces()
+    if extra_managed_namespaces:
+        managed_namespaces.update(extra_managed_namespaces)
 
     # remove extra namespaces
     for namespace_id in user_namespaces - person_namespaces:

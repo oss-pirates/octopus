@@ -22,12 +22,16 @@ class MailtrainTeamShare(models.Model):
 
     def delete(self, *args, **kwargs):
         super().delete(*args, **kwargs)
-        self._refresh_mailtrain_shares()
+        # after delete we have to pass namespace_id because it may not be in managed
+        # namaspaces anymore and we still want to remove it from persons namespaces
+        self._refresh_mailtrain_shares(extra_managed_namespaces=[self.namespace_id])
 
-    def _refresh_mailtrain_shares(self):
+    def _refresh_mailtrain_shares(self, extra_managed_namespaces=None):
         from .tasks import refresh_mailtrain_shares  # circular import
 
         for person_id in self.team.memberships.active().values_list(
             "person_id", flat=True
         ):
-            refresh_mailtrain_shares.delay(person_id)
+            refresh_mailtrain_shares.delay(
+                person_id, extra_managed_namespaces=extra_managed_namespaces
+            )
