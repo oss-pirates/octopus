@@ -3,6 +3,8 @@ from math import ceil
 
 from captcha.fields import CaptchaField
 from django import forms
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator
 from markdownx.fields import MarkdownxWidget
 
@@ -217,6 +219,13 @@ class RegistrationForm(forms.ModelForm):
         self.initial["contact_by_koks"] = True
         self.fields["contact_for_donations"].label = LABEL_CONTACT_FOR_DONATIONS
         self.initial["contact_for_donations"] = True
+
+    def clean_registration_email(self):
+        value = self.cleaned_data["registration_email"].lower()
+        for ending in settings.BANNED_REGISTRATION_EMAILS:
+            if value.endswith(ending):
+                raise ValidationError(f"Email @{ending} nelze použít jako registrační.")
+        return value
 
 
 class ProfileForm(forms.ModelForm):
