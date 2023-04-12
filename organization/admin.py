@@ -86,7 +86,7 @@ class TeamAdmin(SimpleHistoryAdmin):
         DistrictListFilter,
     )
 
-    search_fields = ("name",)
+    search_fields = ("name", "shortcut")
 
     readonly_fields = (
         "members_count",
@@ -255,7 +255,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         TeamDistrictListFilter,
     )
 
-    search_fields = ("team__name",)
+    search_fields = ("team__name", "team__shortcut")
 
     ordering = ["-changed_at"]
 
@@ -378,7 +378,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
 
     list_select_related = ("team",)
 
-    search_fields = ("name", "team__name")
+    search_fields = ("name", "team__name", "shortcut")
 
     ordering = [Unaccent("name")]
 
@@ -571,7 +571,7 @@ class GroupMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMixin
         GroupAutocompleteFilter,
     )
 
-    search_fields = ("group__name",)
+    search_fields = ("group__name", "group__shortcut")
 
     fields = (
         "person_link",
@@ -634,7 +634,7 @@ class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMi
         GroupAutocompleteFilter,
     )
 
-    search_fields = ("group__name",)
+    search_fields = ("group__name", "group__shortcut")
 
     fields = ("colored_event", "person_link", "group", "is_auto", "created_at")
 
@@ -682,7 +682,7 @@ class GroupConfigAdmin(admin.ModelAdmin):
         ("voting", RadioBooleanListFilter),
     )
 
-    search_fields = ("shortcut_part", "name_format")
+    search_fields = ("name", "shortcut_part", "name_format")
 
     fieldsets = [
         (
