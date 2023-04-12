@@ -16,9 +16,11 @@ from octopus.utils import (
     GroupExtrasMixin,
     PersonExtrasMixin,
     RadioBooleanListFilter,
+    ReadonlyAltFieldsMixin,
     TeamExtrasMixin,
     bool_icon,
     bool_icon_alt,
+    get_verbose_name,
 )
 from people.filters import (
     DistrictListFilter,
@@ -26,6 +28,7 @@ from people.filters import (
     RegionListFilter,
 )
 from people.search import related_person_search
+from users.config import ModelPermissionsMixin
 
 from .filters import (
     ActiveMembershipFilter,
@@ -660,7 +663,7 @@ class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMi
 
 
 @admin.register(GroupConfig)
-class GroupConfigAdmin(admin.ModelAdmin):
+class GroupConfigAdmin(ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltFieldsMixin):
     form = GroupConfigForm
     actions = None
     preserve_filters = True
@@ -711,9 +714,21 @@ class GroupConfigAdmin(admin.ModelAdmin):
         ),
     ]
 
+    readonly_fields_alts = (
+        ("bound_roles_json", "bound_roles_alt"),
+        ("precondition_roles_json", "precondition_roles_alt"),
+    )
+
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.annotate(groups_count=Count("group", distinct=True))
+
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = super().get_fieldsets(request, obj)
+        return self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
+
+    def get_team_for_restrictions(self, obj):
+        return None
 
     @admin.display(description="skupin", ordering="groups_count")
     def groups_count(self, obj):
@@ -721,3 +736,24 @@ class GroupConfigAdmin(admin.ModelAdmin):
         return format_html(
             '<a href="{}?config__id__exact={}">{}</a>', url, obj.id, obj.groups_count
         )
+
+    def _print_roles(self, roles):
+        out = []
+        for item in roles:
+            out.append(
+                f"<tr><td>{item.print_type()}</td><td>{item.print_role()}</td><td>{item.print_shortcut()}</td><td>{item.print_is_suspended()}</td></tr>"
+            )
+        if out:
+            rows = "".join(out)
+            return mark_safe(
+                f"<table><tr><th>typ týmu</th><th>role</th><th>zkratka</th><th>pozastaveno</th></tr>{rows}</table>"
+            )
+        return "-"
+
+    @admin.display(description=get_verbose_name(GroupConfig, "bound_roles_json"))
+    def bound_roles_alt(self, obj):
+        return self._print_roles(obj.bound_roles)
+
+    @admin.display(description=get_verbose_name(GroupConfig, "precondition_roles_json"))
+    def precondition_roles_alt(self, obj):
+        return self._print_roles(obj.precondition_roles)

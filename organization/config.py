@@ -749,3 +749,28 @@ class MembershipCondition:
         else:
             raise ValueError("Wrong value of 'is_suspended' in membership condition.")
         return data
+
+    def print_role(self):
+        if self.role == self.ANY:
+            return JSON_ANY
+        if self.type != self.ANY:
+            return TYPE_CONFIGS[self.type].roles[self.role][0]
+        return Role(self.role)
+
+    def print_type(self):
+        if self.type == self.ANY:
+            return JSON_ANY
+        return TYPE_CONFIGS[self.type].name
+
+    def print_shortcut(self):
+        if self.shortcut == self.ANY:
+            return JSON_ANY
+        return self.shortcut
+
+    def print_is_suspended(self):
+        if self.is_suspended == self.ANY:
+            return JSON_ANY
+        if self.is_suspended is True:
+            return "ano"
+        if self.is_suspended is False:
+            return "ne"

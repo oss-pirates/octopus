@@ -14,7 +14,13 @@ from comments.models import Comment, DatedNote
 from elections.models import Candidate, CandidatesList, Election, ElectionParty
 from notifications.models import Notification
 from organization.config import MembershipCondition
-from organization.models import Group, GroupMembership, Team, TeamMembership
+from organization.models import (
+    Group,
+    GroupConfig,
+    GroupMembership,
+    Team,
+    TeamMembership,
+)
 from payments.models import Payment
 from people.models import (
     MemberProxy,
@@ -358,7 +364,7 @@ profile_field_permissions = {
 group_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
     "config":                       (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
-    "config_link":                  (_,  R,  R,  _,  _,  _,  _,  _,  _,  _,  _),
+    "config_link":                  (R,  R,  R,  _,  _,  _,  _,  _,  _,  _,  _),
     "forum_id":                     (_,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
     "forum_link":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
     "management":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
@@ -376,6 +382,21 @@ group_field_permissions = {
     "voting":                       (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  R),
 }
 
+group_config_field_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
+    "bound_roles_alt":              (R,  R,  R,  _,  _,  _,  _,  _,  _,  _,  _),
+    "bound_roles_json":             (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+    "forum_priority":               (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+    "management":                   (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+    "name":                         (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+    "name_format":                  (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+    "precondition_roles_alt":       (R,  R,  R,  _,  _,  _,  _,  _,  _,  _,  _),
+    "precondition_roles_json":      (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+    "shortcut_part":                (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+    "team_type":                    (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+    "voting":                       (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
+}
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -384,6 +405,7 @@ MODEL_PERMISSIONS = {
     Election: election_field_permissions,
     ElectionParty: election_party_field_permissions,
     Group: group_field_permissions,
+    GroupConfig: group_config_field_permissions,
     MemberProxy: person_field_permissions,
     MembershipApplication: membership_application_field_persmissions,
     NewPersonProxy: person_field_permissions,
@@ -754,6 +776,7 @@ AUTH_GROUPS = {
                     "approve_display_name",
                     "add_election",
                     "change_person_username",
+                    "view_mailtrainteamshare",
                 ]
             ),
             table_column=COL_AO,
@@ -905,7 +928,11 @@ AUTH_GROUPS = {
                 MembershipCondition(shortcut="KK", role=TeamMembership.Role.DEPUTY_1),
                 MembershipCondition(shortcut="KK", role=TeamMembership.Role.MEMBER),
             },
-            permissions=default_permissions,
+            permissions=default_permissions
+            + [
+                "view_groupconfig",
+                "view_mailtrainteamshare",
+            ],
             table_column=COL_KK,
         ),
         AuthGroupConfig(
