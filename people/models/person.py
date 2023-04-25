@@ -407,19 +407,12 @@ class Person(models.Model):
     def _update_related_user(self):
         user = self.get_user()
         if user:
-            if self.is_display_name_approved:
-                first_name = self.display_first_name or self.official_first_name
-                last_name = self.display_last_name or self.official_last_name
-            else:
-                first_name = self.official_first_name
-                last_name = self.official_last_name
-
             changed = False
-            if first_name and user.first_name != first_name:
-                user.first_name = first_name
+            if self.first_name and user.first_name != self.first_name:
+                user.first_name = self.first_name
                 changed = True
-            if last_name and user.last_name != last_name:
-                user.last_name = last_name
+            if self.last_name and user.last_name != self.last_name:
+                user.last_name = self.last_name
                 changed = True
             if changed:
                 user.save()
@@ -438,15 +431,24 @@ class Person(models.Model):
         return self.user_set.first()
 
     @property
+    def first_name(self):
+        if self.display_first_name and self.is_display_name_approved:
+            return self.display_first_name
+        return self.official_first_name
+
+    @property
+    def last_name(self):
+        if self.display_last_name and self.is_display_name_approved:
+            return self.display_last_name
+        return self.official_last_name
+
+    @property
     def display_name(self):
         """
         Uživatelem preferované jméno pro zobrazení na systémech strany. Bez titulů.
         """
-        display = make_name([self.display_first_name, self.display_last_name])
-        official = make_name([self.official_first_name, self.official_last_name])
-        if self.is_display_name_approved:
-            return display or official or f"bezejmenný {self.id}"
-        return official or f"bezejmenný {self.id}"
+        name = make_name([self.first_name, self.last_name])
+        return name or f"bezejmenný {self.id}"
 
     @property
     def official_name(self):

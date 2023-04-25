@@ -166,6 +166,8 @@ def test_is_member_like(person_factory, status, expected):
 )
 def test_display_name(person_factory, display_first_name, display_last_name, expected):
     person = person_factory(
+        official_first_name=None,
+        official_last_name=None,
         display_first_name=display_first_name,
         display_last_name=display_last_name,
         is_display_name_approved=True,
@@ -277,6 +279,42 @@ def test_display_name__same_as_official(person_factory):
     assert person.display_first_name is None
     assert person.display_last_name is None
     assert person.is_display_name_approved is False
+
+
+@pytest.mark.parametrize(
+    "official_first_name, display_first_name, approved, expected",
+    [
+        ("Bobin", "Bob", False, "Bobin"),
+        ("Francis", "Franko", True, "Franko"),
+    ],
+)
+def test_first_name(
+    person_factory, official_first_name, display_first_name, approved, expected
+):
+    person = person_factory(
+        official_first_name=official_first_name,
+        display_first_name=display_first_name,
+        is_display_name_approved=approved,
+    )
+    assert person.first_name == expected
+
+
+@pytest.mark.parametrize(
+    "official_last_name, display_last_name, approved, expected",
+    [
+        ("Blacky", "Black", False, "Blacky"),
+        ("Nostradamus", "Nostry", True, "Nostry"),
+    ],
+)
+def test_last_name(
+    person_factory, official_last_name, display_last_name, approved, expected
+):
+    person = person_factory(
+        official_last_name=official_last_name,
+        display_last_name=display_last_name,
+        is_display_name_approved=approved,
+    )
+    assert person.last_name == expected
 
 
 @pytest.mark.parametrize(
