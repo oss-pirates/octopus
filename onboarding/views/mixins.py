@@ -44,10 +44,3 @@ class AnonymousRequiredMixin:
         if request.user.is_authenticated:
             return redirect("onboarding:home")
         return super().dispatch(request, *args, **kwargs)
-
-
-class OnboardingSwitchRequiredMixin:
-    def dispatch(self, request, *args, **kwargs):
-        if not settings.ONBOARDING_SWITCH:
-            return redirect("onboarding:home")
-        return super().dispatch(request, *args, **kwargs)

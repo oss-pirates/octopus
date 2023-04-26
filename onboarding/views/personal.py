@@ -24,11 +24,7 @@ from ..forms import (
     SkillsAndInterestsForm,
     SupporterForm,
 )
-from .mixins import (
-    ActiveMembershipApplicationMixin,
-    ActiveSupporterApplicationMixin,
-    OnboardingSwitchRequiredMixin,
-)
+from .mixins import ActiveMembershipApplicationMixin, ActiveSupporterApplicationMixin
 
 logger = logging.getLogger()
 
@@ -147,9 +143,7 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
         return context
 
 
-class SkillsAndInterestsView(
-    LoginRequiredMixin, OnboardingSwitchRequiredMixin, FormView
-):
+class SkillsAndInterestsView(LoginRequiredMixin, FormView):
     template_name = "onboarding/skills_and_interests.html"
     form_class = SkillsAndInterestsForm
     success_url = reverse_lazy("onboarding:skills_and_interests")
@@ -176,7 +170,6 @@ class ConsentsView(
     LoginRequiredMixin,
     ActiveMembershipApplicationMixin,
     ActiveSupporterApplicationMixin,
-    OnboardingSwitchRequiredMixin,
     UpdateView,
 ):
     template_name = "onboarding/consents.html"

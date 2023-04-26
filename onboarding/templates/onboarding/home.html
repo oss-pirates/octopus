@@ -6,12 +6,9 @@
   {% if user.is_authenticated %}
 
     <div class="container container--default py-8 lg:py-16">
-      {% if settings.ONBOARDING_SWITCH %}
-        <h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte v Nalodění!</h1>
-      {% else %}
-        <h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte v Pirátském profilu!</h1>
-      {% endif %}
+      <h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte v Nalodění!</h1>
       <div class="content-block">
+        <p><i>Taky jsme mu říkali „Profil“. Byl ale s Naloděním sloučen do jednoho systému.</i></p>
         {% if user.person.is_member_like %}
           <p>Jako {% gender_title user.person "člen/ka" "člen" "členka" %} zde můžete:</p>
           <ul>
@@ -26,11 +23,7 @@
           <ul>
             <li>Podat <a href="{% url "onboarding:applications" %}">žádost</a> stát se registrovaným příznivcem nebo členem Pirátské strany.</li>
         {% endif %}
-          {% if settings.ONBOARDING_SWITCH %}
-            <li>Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a>, <a href="{% url "onboarding:contacts" %}">kontakty</a>, <a href="{% url "onboarding:skills_and_interests" %}">dovednosti a zájmy</a>.</li>
-          {% else %}
-            <li>Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a> a <a href="{% url "onboarding:contacts" %}">kontakty</a>.</li>
-          {% endif %}
+          <li>Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a>, <a href="{% url "onboarding:contacts" %}">kontakty</a>, <a href="{% url "onboarding:skills_and_interests" %}">dovednosti a zájmy</a>.</li>
           <li>Vytvářet a měnit osobní <a href="{% url "onboarding:profiles" %}">medailonky</a> pro veřejnost.</li>
           <li>Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.</li>
           <li>Vytvořit si Zulip účet na stránce <a href="{% url "onboarding:systems" %}">systémy</a>.</li>
@@ -40,42 +33,30 @@
 
   {% else %}
 
-    {% if settings.ONBOARDING_SWITCH %}
-      <div class="container container--default py-8 lg:pt-10 lg:pb-24 max-w-3xl">
-        <div class="flex flex-col justify-center">
-          <img src="{% static "onboarding/img/pirati-vlajky.jpg" %}">
-          <h1 class="head-alt-md md:head-alt-lg mt-8 mb-4 text-center">Naloďte se na palubu!</h1>
-          <div class="content-block">
-            <p>Ceníte si svobody a demokracie? Chcete se zapojit do dění na české politické scéně? Připojte se k nám! Členům, příznivcům i podporovatelům nabízí „Nalodění“ snadný vstup.</p>
-          </div>
-          <div class="my-5 text-center">
-            <a class="btn btn--inline-icon btn--green-400 btn--hoveractive btn--autowidth text-lg" href="{% url "onboarding:registration" %}">
-              <div class="btn__body font-bold">Přidat se k nám <i class="btn__inline-icon ico--thumbs-up ml-4 mr-0"></i></div>
-            </a>
-          </div>
-          <h1 class="head-alt-md md:head-alt-md mt-8 mb-4 text-center">Pro koho je nalodění?</h1>
-          <div class="content-block">
-            <p>Nalodění slouží jak zájemcům o spolupráci s Piráty, tak členům a příznivcům Pirátů. Můžete zde spravovat své osobní informace, kontaktní údaje, veřejné medailonky, a další. Můžete zde podat žádost stát se registrovaným příznivcem či vyplnit elektronickou přihlášku k členství u Pirátů.</p>
-            <p><a href="{% url "onboarding:registration" %}">Registrací v Nalodění</a> si vytoříte účet v Pirátské identitě, která slouží k přihlášení do všech Pirátských aplikací a systémů. Pokud již máte účet v Pirátské identitě, pokračujte přihlášením:</p>
-          </div>
-          <div class="my-5 text-center">
-            <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}">
-              <span class="btn__body">Přihlásit se Pirátskou identitou</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    {% else %}
-      <div class="container container--default py-8 lg:pt-16 lg:pb-24">
-        <h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte v Pirátském Profilu!</h1>
+    <div class="container container--default py-8 lg:pt-10 lg:pb-24 max-w-3xl">
+      <div class="flex flex-col justify-center">
+        <img src="{% static "onboarding/img/pirati-vlajky.jpg" %}">
+        <h1 class="head-alt-md md:head-alt-lg mt-8 mb-4 text-center">Naloďte se na palubu!</h1>
         <div class="content-block">
-          <p>Můžete zde zažádat o ověření totožnosti nebo podat žádost stát se registrovaným příznivcem či členem Pirátů.</p>
-          <p>Dále zde můžete spravovat své osobní informace, kontaktní údaje, veřejné medailonky, a další...</p>
-          <p class="py-8"><a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}"><span class="btn__body">Přihlásit se Pirátskou identitou</span></a></p>
-          <p>Pokud nemáte Pirátskou identitu, můžete si ji registrovat na <a href="https://auth.pirati.cz">auth.pirati.cz</a> Umožní vám přihlášení do různých Pirátských systémů.</p>
+          <p>Ceníte si svobody a demokracie? Chcete se zapojit do dění na české politické scéně? Připojte se k nám! Členům, příznivcům i podporovatelům nabízí „Nalodění“ snadný vstup.</p>
+        </div>
+        <div class="my-5 text-center">
+          <a class="btn btn--inline-icon btn--green-400 btn--hoveractive btn--autowidth text-lg" href="{% url "onboarding:registration" %}">
+            <div class="btn__body font-bold">Přidat se k nám <i class="btn__inline-icon ico--thumbs-up ml-4 mr-0"></i></div>
+          </a>
+        </div>
+        <h1 class="head-alt-md md:head-alt-md mt-8 mb-4 text-center">Pro koho je nalodění?</h1>
+        <div class="content-block">
+          <p>Nalodění slouží jak zájemcům o spolupráci s Piráty, tak členům a příznivcům Pirátů. Můžete zde spravovat své osobní informace, kontaktní údaje, veřejné medailonky, a další. Můžete zde podat žádost stát se registrovaným příznivcem či vyplnit elektronickou přihlášku k členství u Pirátů.</p>
+          <p><a href="{% url "onboarding:registration" %}">Registrací v Nalodění</a> si vytoříte účet v Pirátské identitě, která slouží k přihlášení do všech Pirátských aplikací a systémů. Pokud již máte účet v Pirátské identitě, pokračujte přihlášením:</p>
+        </div>
+        <div class="my-5 text-center">
+          <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}">
+            <span class="btn__body">Přihlásit se Pirátskou identitou</span>
+          </a>
         </div>
       </div>
-    {% endif %}
+    </div>
 
   {% endif %}
 

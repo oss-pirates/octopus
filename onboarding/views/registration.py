@@ -8,12 +8,10 @@ from people.models import Person
 
 from ..forms import RegistrationForm, SkillsAndInterestsForm
 from ..models import Registration
-from .mixins import AnonymousRequiredMixin, OnboardingSwitchRequiredMixin
+from .mixins import AnonymousRequiredMixin
 
 
-class RegistrationView(
-    OnboardingSwitchRequiredMixin, AnonymousRequiredMixin, CreateView
-):
+class RegistrationView(AnonymousRequiredMixin, CreateView):
     template_name = "onboarding/registration.html"
     model = Person
     form_class = RegistrationForm
@@ -40,9 +38,7 @@ class RegistrationView(
         return super().form_invalid(form)
 
 
-class RegistrationNextView(
-    OnboardingSwitchRequiredMixin, AnonymousRequiredMixin, FormView
-):
+class RegistrationNextView(AnonymousRequiredMixin, FormView):
     template_name = "onboarding/registration_next.html"
     form_class = SkillsAndInterestsForm
 

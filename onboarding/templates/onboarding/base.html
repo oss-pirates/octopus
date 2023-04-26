@@ -54,7 +54,7 @@
     {% include "shared/matomo_snippet.html" with matomo_id=settings.ONBOARDING_MATOMO_ID %}
   {% endif %}
 
-  <title>{% block title %}{% if settings.ONBOARDING_SWITCH %}Nalodění{% else %}Profil{% endif %}{% endblock %}</title>
+  <title>{% block title %}Nalodění{% endblock %}</title>
 </head>
 
 <body>
@@ -71,11 +71,7 @@
             <div class="navbar__brand my-4 flex items-center lg:pr-8 lg:my-0">
               <a href="/"><img src="https://styleguide.pirati.cz/2.9.x/images/logo-round-white.svg" class="w-10 pb-1"></a>
               <span class="pl-4 head-alt-md lg:border-r lg:border-grey-300 lg:pr-8">
-                {% if settings.ONBOARDING_SWITCH %}
-                  <a class="head-alt-md" href="/">Nalodění</a>
-                {% else %}
-                  <a class="head-alt-md" href="/">Profil</a>
-                {% endif %}
+                <a class="head-alt-md" href="/">Nalodění</a>
                 {% if settings.OCTOPUS_ENV == "dev" %}<sup class="text-cyan-100">(DEV)</sup>{% endif %}
               </span>
             </div>
@@ -90,34 +86,22 @@
                   {% if user.is_authenticated %}
 
                     <li class="navbar-menu__item">
-                      {% if settings.ONBOARDING_SWITCH %}
-                        <ui-navbar-subitem-replacing label="osobní" items="[
-                          [&quot;osobní údaje&quot;, &quot;{% url "onboarding:personal_details" %}&quot;],
-                          [&quot;kontakty&quot;, &quot;{% url "onboarding:contacts" %}&quot;],
-                          [&quot;dovednosti a zájmy&quot;, &quot;{% url "onboarding:skills_and_interests" %}&quot;],
-                          [&quot;souhlasy&quot;, &quot;{% url "onboarding:consents" %}&quot;]
-                        ]">
-                          <span class="navbar-menu__link navbar-menu__submenu-toggle">osobní</span>
-                          <div class="navbar-menu__submenu-wrap">
-                            <ul class="navbar-menu__submenu">
-                              <li><a href="{% url "onboarding:personal_details" %}" class="navbar-menu__link">osobní údaje</a></li>
-                              <li><a href="{% url "onboarding:contacts" %}" class="navbar-menu__link">kontakty</a></li>
-                              <li><a href="{% url "onboarding:skills_and_interests" %}" class="navbar-menu__link">dovednosti a zájmy</a></li>
-                              <li><a href="{% url "onboarding:consents" %}" class="navbar-menu__link">souhlasy</a></li>
-                            </ul>
-                          </div>
-                        </ui-navbar-subitem-replacing>
-                      {% else %}
-                        <ui-navbar-subitem-replacing label="osobní" items="[[&quot;osobní údaje&quot;, &quot;{% url "onboarding:personal_details" %}&quot;],[&quot;kontakty&quot;, &quot;{% url "onboarding:contacts" %}&quot;]]">
-                          <span class="navbar-menu__link navbar-menu__submenu-toggle">osobní</span>
-                          <div class="navbar-menu__submenu-wrap">
-                            <ul class="navbar-menu__submenu">
-                              <li><a href="{% url "onboarding:personal_details" %}" class="navbar-menu__link">osobní údaje</a></li>
-                              <li><a href="{% url "onboarding:contacts" %}" class="navbar-menu__link">kontakty</a></li>
-                            </ul>
-                          </div>
-                        </ui-navbar-subitem-replacing>
-                      {% endif %}
+                      <ui-navbar-subitem-replacing label="osobní" items="[
+                        [&quot;osobní údaje&quot;, &quot;{% url "onboarding:personal_details" %}&quot;],
+                        [&quot;kontakty&quot;, &quot;{% url "onboarding:contacts" %}&quot;],
+                        [&quot;dovednosti a zájmy&quot;, &quot;{% url "onboarding:skills_and_interests" %}&quot;],
+                        [&quot;souhlasy&quot;, &quot;{% url "onboarding:consents" %}&quot;]
+                      ]">
+                        <span class="navbar-menu__link navbar-menu__submenu-toggle">osobní</span>
+                        <div class="navbar-menu__submenu-wrap">
+                          <ul class="navbar-menu__submenu">
+                            <li><a href="{% url "onboarding:personal_details" %}" class="navbar-menu__link">osobní údaje</a></li>
+                            <li><a href="{% url "onboarding:contacts" %}" class="navbar-menu__link">kontakty</a></li>
+                            <li><a href="{% url "onboarding:skills_and_interests" %}" class="navbar-menu__link">dovednosti a zájmy</a></li>
+                            <li><a href="{% url "onboarding:consents" %}" class="navbar-menu__link">souhlasy</a></li>
+                          </ul>
+                        </div>
+                      </ui-navbar-subitem-replacing>
                     </li>
                     <li class="navbar-menu__item">
                       <a href="{% url "onboarding:profiles" %}" class="navbar-menu__link">medailonky</a>
@@ -146,14 +130,12 @@
 
                   {% else %}
 
-                    {% if settings.ONBOARDING_SWITCH %}
-                      <li class="navbar-menu__item">
-                        <a href="/" class="navbar-menu__link">co je nalodění</a>
-                      </li>
-                      <li class="navbar-menu__item">
-                        <a href="{% url "onboarding:registration" %}" class="navbar-menu__link">jdu do toho</a>
-                      </li>
-                    {% endif %}
+                    <li class="navbar-menu__item">
+                      <a href="/" class="navbar-menu__link">co je nalodění</a>
+                    </li>
+                    <li class="navbar-menu__item">
+                      <a href="{% url "onboarding:registration" %}" class="navbar-menu__link">jdu do toho</a>
+                    </li>
 
                   {% endif %}
                 </ul>
