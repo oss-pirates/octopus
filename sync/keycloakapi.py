@@ -58,6 +58,10 @@ class KeycloakAPI(DryRunMixin):
         users = self.api.get_users({"username": username.lower(), "exact": True})
         return SimpleNamespace(**users[0]) if users else None
 
+    def select_user_by_email(self, email):
+        users = self.api.get_users({"email": email, "exact": True})
+        return SimpleNamespace(**users[0]) if users else None
+
     def is_username_available(self, username, current_user_id=None):
         user = self.select_user_by_username(username)
         if user is None:
@@ -65,6 +69,10 @@ class KeycloakAPI(DryRunMixin):
         if current_user_id and user.id == current_user_id:
             return True
         return False
+
+    def is_email_available(self, email):
+        user = self.select_user_by_email(email)
+        return user is None
 
     @skip_on_dry_run
     def update_attributes(self, user_id, attributes):

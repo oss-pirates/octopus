@@ -30,8 +30,6 @@ class RegistrationView(
         registration.send_confirmation_email()
 
         # TODO create Keycloak account
-        # TODO create Forum account
-        # TODO subscribe newsletter
 
         return redirect(
             "onboarding:registration_next", token=registration.next_step_token
@@ -85,7 +83,10 @@ class RegistrationNextView(
         if is_confirmation and not registration.is_finished:
             registration.finish("potvrzena odkazem z registračního emailu")
 
+            # TODO confirm Keycloak account
             # TODO confirm reg email in keycloak
+            # TODO create Forum account
+            # TODO subscribe newsletter
 
         self.registration = registration
         return super().get(request, *args, **kwargs)

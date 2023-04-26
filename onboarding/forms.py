@@ -5,7 +5,7 @@ from captcha.fields import CaptchaField
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxLengthValidator
+from django.core.validators import MaxLengthValidator, RegexValidator
 from markdownx.fields import MarkdownxWidget
 
 from elections.models import Candidate
@@ -13,6 +13,7 @@ from organization.models import Team
 from people.models import InterestTag, Person, SkillTag
 from profiles.forms import photo_size_validator
 from profiles.models import Profile
+from sync.connections import keycloak_api
 
 LABEL_SMS_INFORMATIONS = "Chci dostávat informační SMS."
 LABEL_SMS_NOTIFICATIONS = "Chci dostávat SMS upozornění na hlasování."
@@ -175,13 +176,22 @@ class RegionChoiceField(forms.ModelChoiceField):
 
 
 class RegistrationForm(forms.ModelForm):
-    # TODO password validator
+    username = forms.CharField(
+        label="Uživatelské jméno",
+        validators=[RegexValidator(r"^[a-zA-Z\d._]{4,}$")],
+        help_text="nejméně 4 znaky, povoleny jsou písmena, čísla, tečka a podtržítko",
+    )
     password = forms.CharField(
         label="Heslo",
         widget=forms.PasswordInput,
+        validators=[RegexValidator(r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{10,}$")],
         help_text="nejméně 10 znaků, alespoň jedno velké, jedno malé písmeno a jedna číslice",
     )
-    password_copy = forms.CharField(label="Potvrzení hesla", widget=forms.PasswordInput)
+    password_copy = forms.CharField(
+        label="Potvrzení hesla",
+        widget=forms.PasswordInput,
+        validators=[RegexValidator(r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{10,}$")],
+    )
     region = RegionChoiceField(
         label="Kraj kde žijete",
         queryset=Team.objects.live().filter(type=Team.Type.KS),
@@ -209,10 +219,6 @@ class RegistrationForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         self.fields["registration_email"].required = True
-        self.fields["username"].required = True
-        self.fields[
-            "username"
-        ].help_text = "povoleny jsou písmena, čísla, tečka a podtržítko"
         self.fields["official_first_name"].label = "Jméno"
         self.fields["official_last_name"].label = "Příjmení"
         self.fields["contact_by_koks"].label = LABEL_CONTACT_BY_KOKS
@@ -225,7 +231,39 @@ class RegistrationForm(forms.ModelForm):
         for ending in settings.BANNED_REGISTRATION_EMAILS:
             if value.endswith(ending):
                 raise ValidationError(f"Email @{ending} nelze použít jako registrační.")
+
+        if Person.objects.filter(registration_email_clean=value).exists():
+            raise ValidationError("Email je již zaregistrován. Pokračujte přihlášením.")
+
+        if not keycloak_api.is_email_available(value):
+            raise ValidationError("Email je již zaregistrován. Pokračujte přihlášením.")
+
         return value
+
+    def clean_username(self):
+        value = self.cleaned_data["username"]
+
+        for char in (".", "_"):
+            if value.startswith(char) or value.endswith(char):
+                raise ValidationError(
+                    "Nemůže začínat nebo končit tečkou nebo podtržítkem."
+                )
+
+        if Person.objects.filter(username_clean=value.lower()).exists():
+            raise ValidationError("Uživatelské jméno je obsazeno.")
+
+        if not keycloak_api.is_username_available(value):
+            raise ValidationError("Uživatelské jméno je obsazeno.")
+
+        return value
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        password_copy = cleaned_data.get("password_copy")
+
+        if password != password_copy:
+            self.add_error("password_copy", "Hesla nejsou stejná.")
 
 
 class ProfileForm(forms.ModelForm):
