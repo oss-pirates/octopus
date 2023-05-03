@@ -473,6 +473,7 @@ default_permissions = [
     "view_comment",
     "delete_comment",
     "view_datednote",
+    "view_emailtemplate",
 ]
 
 teams_persmissions = [
@@ -850,6 +851,7 @@ AUTH_GROUPS = {
             permissions=(
                 default_permissions
                 + dated_note_permisions
+                + email_template_permissions
                 + [
                     "process_verification",
                 ]
