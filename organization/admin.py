@@ -272,6 +272,7 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         ActiveMembershipFilter,
         "team__level",
         ("team__type", DropdownListFilter),
+        ("role", DropdownListFilter),
         TeamRegionListFilter,
         TeamDistrictListFilter,
     )
