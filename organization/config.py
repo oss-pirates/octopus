@@ -71,7 +71,6 @@ class Role(TextChoices):
     CF_REPRESENTATIVE = "cf_representative", "zástupce CF"
     KF_REPRESENTATIVE = "kf_representative", "zástupce KF"
     CONTRACTOR = "contractor", "dodavatel"
-    EMPLOYEE = "employee", "zaměstnanec"
 
 
 # role s tituly do konfigurace týmů
@@ -135,13 +134,18 @@ roles_department = {
     ),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
     Role.CONTRACTOR: ("dodavatel/ka", "dodavatel", "dodavatelka"),
-    Role.EMPLOYEE: ("zaměstnanec/kyně", "zaměstnanec", "zaměstnankyně"),
 }
 roles_kas = roles_department
 roles_regp = {Role.MEMBER: ("příznivec/kyně", "příznivec", "příznivkyně")}
 roles_vs = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
     Role.HEAD: ("volební manažer/ka", "volební manažer", "volební manažerka"),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
+}
+roles_vv = {
+    Role.MEMBER: ("člen/ka", "člen", "členka"),
+    Role.HEAD: ("předseda/kyně", "předseda", "předsedkyně"),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
 }
 roles_rv = {
     Role.CF_REPRESENTATIVE: (
@@ -320,7 +324,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.TEAM,),
             is_singleton=True,
             shortcut_part="VV",
-            roles=roles_member_only,
+            roles=roles_vv,
         ),
         TeamTypeConfig(
             type=Type.REGP,
@@ -435,7 +439,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.KS_TEAM,),
             is_singleton=True,
             shortcut_part="VV",
-            roles=roles_member_only,
+            roles=roles_vv,
         ),
         TeamTypeConfig(
             type=Type.KS_VK,
@@ -513,7 +517,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.MS_TEAM,),
             is_singleton=True,
             shortcut_part="VV",
-            roles=roles_member_only,
+            roles=roles_vv,
         ),
         TeamTypeConfig(
             type=Type.MS_VK,
