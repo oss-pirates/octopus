@@ -62,7 +62,7 @@ from .utils import create_default_district_teams
 
 
 @admin.register(Team)
-class TeamAdmin(SimpleHistoryAdmin):
+class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
     change_form_template = "admin/team_change_form.html"
     form = HistoryTeamForm
 
@@ -91,19 +91,62 @@ class TeamAdmin(SimpleHistoryAdmin):
 
     search_fields = ("name", "shortcut")
 
-    readonly_fields = (
-        "members_count",
-        "level",
-        "people_db_id",
-        "parent_link",
-        "shortcut",
-        "is_managed_manually_alt",
-        "is_terminated_alt",
-    )
+    fieldsets = [
+        (
+            None,
+            {
+                "fields": (
+                    "name",
+                    "shortcut_part",
+                    "shortcut",
+                ),
+            },
+        ),
+        (
+            "organizační informace",
+            {
+                "fields": (
+                    "parent",
+                    "type",
+                    "level",
+                    "is_managed_manually",
+                )
+            },
+        ),
+        (
+            "evidenční údaje",
+            {
+                "fields": (
+                    "jurisdiction",
+                    "established",
+                    "documents_json",
+                    "is_terminated",
+                    "terminated",
+                )
+            },
+        ),
+        (
+            "jiné",
+            {
+                "fields": (
+                    "note",
+                    "mailtrain_list_id",
+                    "nalodeni_newsletter_id",
+                )
+            },
+        ),
+    ]
 
     autocomplete_fields = ("parent",)
 
     ordering = [Unaccent("name")]
+
+    readonly_fields_alts = (
+        ("documents_json", "documents_json_alt"),
+        ("is_managed_manually", "is_managed_manually_alt"),
+        ("is_terminated", "is_terminated_alt"),
+        ("parent", "parent_link"),
+    )
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -145,56 +188,31 @@ class TeamAdmin(SimpleHistoryAdmin):
         return inlines
 
     def get_fieldsets(self, request, obj=None):
-        org_fields = [
-            "parent",
-            "type",
-            "level",
-            "is_managed_manually_alt",
-        ]
-        evi_fields = [
-            "jurisdiction",
-            "established",
-            "documents_json_alt",
-            "is_terminated_alt",
-            "terminated",
-        ]
-        other_fields = ["note"]
-
-        if self.has_change_permission(request) or self.has_add_permission(request):
-            org_fields[
-                org_fields.index("is_managed_manually_alt")
-            ] = "is_managed_manually"
-            evi_fields[evi_fields.index("is_terminated_alt")] = "is_terminated"
-            evi_fields[evi_fields.index("documents_json_alt")] = "documents_json"
-            other_fields += ["history_change_reason"]
-
-        if obj:
-            org_fields[org_fields.index("parent")] = "parent_link"
-            if obj.type == Team.Type.PARTY:
-                org_fields.remove("parent_link")
-            if obj.available_roles:
-                other_fields = ["members_count"] + other_fields
-        else:
-            org_fields.remove("level")
-
-        return [
-            (
-                None,
-                {
-                    "fields": ("name", "shortcut_part", "shortcut"),
-                },
-            ),
-            ("organizační informace", {"fields": org_fields}),
-            ("evidenční údaje", {"fields": evi_fields}),
-            ("jiné", {"fields": other_fields}),
-        ]
+        fieldsets = super().get_fieldsets(request, obj)
+        restricted_fields = set()
+        if not obj:
+            restricted_fields |= {"level", "shortcut"}
+        if obj and obj.type == Team.Type.PARTY:
+            restricted_fields |= {"parent_link"}
+        if not obj or not obj.available_roles:
+            restricted_fields |= {"members_count"}
+        if not obj or obj.type not in [Team.Type.KS, Team.Type.MS]:
+            restricted_fields |= {"mailtrain_list_id", "nalodeni_newsletter_id"}
+        gconfig = request.user.get_active_group_config()
+        fieldsets = self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
+        return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
 
     def get_readonly_fields(self, request, obj=None):
-        fields = list(super().get_readonly_fields(request, obj))
+        gconfig = request.user.get_active_group_config()
+        fields = gconfig.get_readonly_fields(self.model)
         if obj:
-            fields += ["type"]
-        if obj and obj.type_config.shortcut_part:
-            fields += ["shortcut_part"]
+            fields |= {"type", "parent"}
+            if obj.type_config.shortcut_part:
+                fields |= {"shortcut_part"}
+            if obj.type_config.auto_members:
+                fields |= {"is_managed_manually"}
+            if not obj.available_roles:
+                fields |= {"is_managed_manually"}
         return fields
 
     def save_model(self, request, obj, form, change):

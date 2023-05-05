@@ -397,6 +397,31 @@ group_config_field_permissions = {
     "voting":                       (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _),
 }
 
+team_field_permissions = {
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
+    "documents_json":               (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "documents_json_alt":           (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
+    "established":                  (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "history_change_reason":        (_,  W,  W,  _,  _,  _,  _,  _,  _,  _,  W),
+    "is_managed_manually":          (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "is_managed_manually_alt":      (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
+    "is_terminated":                (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "is_terminated_alt":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
+    "jurisdiction":                 (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "level":                        (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
+    "mailtrain_list_id":            (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
+    "members_count":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
+    "nalodeni_newsletter_id":       (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
+    "name":                         (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "note":                         (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "parent":                       (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "parent_link":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
+    "shortcut":                     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
+    "shortcut_part":                (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "terminated":                   (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "type":                         (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+}
+
 # fmt: on
 
 MODEL_PERMISSIONS = {
@@ -415,6 +440,7 @@ MODEL_PERMISSIONS = {
     PersonEvent: person_event_field_persmissions,
     Profile: profile_field_permissions,
     SupporterProxy: person_field_permissions,
+    Team: team_field_permissions,
 }
 
 ###############################################################################
