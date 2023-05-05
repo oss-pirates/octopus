@@ -83,6 +83,16 @@ class Team(TreeNode):
         help_text="odkazy na usnesení o založení týmu, ustavující schůze, změny, zrušení, apod.",
         schema=config.DOCUMENTS_SCHEMA,
     )
+    mailtrain_list_id = models.CharField(
+        "CID Listu v databázi Mailtrain",
+        unique=True,
+        null=True,
+        blank=True,
+        max_length=20,
+    )
+    nalodeni_newsletter_id = models.IntegerField(
+        "ID newsletteru v databázi Nalodění", unique=True, null=True, blank=True
+    )
     # denormalizované KS a MS pro efektivní filtrování
     region = models.ForeignKey(
         "self",

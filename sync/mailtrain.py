@@ -1,3 +1,4 @@
+from organization.models import Team
 from people.models import Person
 
 from .models import MailtrainTeamShare
@@ -33,3 +34,25 @@ def sync_user_ids_from_mailtrain(mailtrain_db, *, dry_run=False, printer=print):
         printer(f"   + {mailtrain_id} for {person}")
         if not dry_run:
             person.save_without_historical_record()
+
+
+def sync_subs_from_nalodeni_to_mailtrain(
+    nalodeni_db, mailtrain_api, *, dry_run=False, printer=print
+):
+    for team in Team.objects.exclude(nalodeni_newsletter_id=None).exclude(
+        mailtrain_list_id=None
+    ):
+        printer(f"{team}")
+        for sub in nalodeni_db.select_subscriptions(team.nalodeni_newsletter_id):
+            email = sub[0] or sub[1]
+            first_name = sub[2]
+            last_name = sub[3]
+            printer(f"   + {email}")
+            if not dry_run:
+                mailtrain_api.subscribe(
+                    team.mailtrain_list_id,
+                    email,
+                    first_name,
+                    last_name,
+                    require_confirmation=False,
+                )

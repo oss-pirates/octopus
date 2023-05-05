@@ -114,6 +114,7 @@ Různé:
 | `MAILTRAIN_DB_DSN` | | DSN k databázi Mailtrain |
 | `MAILTRAIN_API_URL` | | URL k API Mailtrain |
 | `MAILTRAIN_API_TOKEN` | | token k API Mailtrain |
+| `NALODENI_DB_DSN` | | DSN k databázi Nalodění |
 
 ### Management commands
 
