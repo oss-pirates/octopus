@@ -719,7 +719,6 @@ class PersonContactsProxy(Person):
         proxy = True
         verbose_name = "kontakty"
         verbose_name_plural = "kontakty"
-        ordering = None
 
 
 m2m_changed.connect(
