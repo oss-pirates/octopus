@@ -78,6 +78,11 @@ roles_member_only = {Role.MEMBER: ("člen/ka", "člen", "členka")}
 roles_team = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
     Role.HEAD: ("vedoucí", "vedoucí", "vedoucí"),
+    Role.DEPUTY_1: (
+        "zástupce/kyně vedoucího",
+        "zástupce vedoucího",
+        "zástupkyně vedoucího",
+    ),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
 }
 roles_forum = {
@@ -112,16 +117,6 @@ roles_commission = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
     Role.HEAD: ("předseda/kyně", "předseda", "předsedkyně"),
     Role.DEPUTY_1: ("místopředseda/kyně", "místopředseda", "místopředsedkyně"),
-    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
-}
-roles_head = {
-    Role.MEMBER: ("člen/ka", "člen", "členka"),
-    Role.HEAD: ("vedoucí", "vedoucí", "vedoucí"),
-    Role.DEPUTY_1: (
-        "zástupce/kyně vedoucího",
-        "zástupce vedoucího",
-        "zástupkyně vedoucího",
-    ),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
 }
 roles_department = {
@@ -413,7 +408,7 @@ TYPE_CONFIGS = {
             level=Level.REGION,
             subtypes=(Type.KS_TEAM,),
             expected_end=True,
-            roles=roles_head,
+            roles=roles_team,
         ),
         TeamTypeConfig(
             type=Type.KS_COMMISSION,
