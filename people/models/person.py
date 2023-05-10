@@ -1,5 +1,7 @@
+from datetime import date
 from functools import cached_property
 
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.postgres.lookups import Unaccent
@@ -585,6 +587,7 @@ class Person(models.Model):
         return None
 
     @property
+    @admin.display(description="email")
     def first_available_email(self):
         return self.contact_email or self.pirate_email or self.registration_email
 
@@ -681,6 +684,13 @@ class Person(models.Model):
     def is_supporter_banned_alt(self):
         return bool_icon_alt(self.is_supporter_banned)
 
+    @admin.display(description="věk")
+    def age(self):
+        if self.birth_date:
+            delta = relativedelta(date.today(), self.birth_date)
+            return delta.years
+        return None
+
 
 class MemberProxy(Person):
     class Meta:
@@ -701,6 +711,14 @@ class NewPersonProxy(Person):
         proxy = True
         verbose_name = "nově registrovaný"
         verbose_name_plural = "nově registrovaní"
+        ordering = None
+
+
+class PersonContactsProxy(Person):
+    class Meta:
+        proxy = True
+        verbose_name = "kontakty"
+        verbose_name_plural = "kontakty"
         ordering = None
 
 

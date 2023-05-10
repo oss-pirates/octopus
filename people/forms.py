@@ -5,7 +5,13 @@ from django.contrib.admin.widgets import AdminDateWidget
 from octopus.forms import HistoryForm
 from organization.models import Team
 
-from .models import MemberProxy, NewPersonProxy, Person, SupporterProxy
+from .models import (
+    MemberProxy,
+    NewPersonProxy,
+    Person,
+    PersonContactsProxy,
+    SupporterProxy,
+)
 
 
 class HistoryPersonForm(HistoryForm, autocomplete.FutureModelForm):
@@ -50,6 +56,19 @@ class SupporterProxyForm(HistoryForm, autocomplete.FutureModelForm):
 class NewPersonProxyForm(HistoryForm, autocomplete.FutureModelForm):
     class Meta(HistoryForm.Meta):
         model = NewPersonProxy
+        widgets = {
+            "problem_tags": autocomplete.TaggitSelect2(
+                url="admin:person_problem_tags", attrs={"class": "wide-input"}
+            ),
+            "system_tags": autocomplete.TaggitSelect2(
+                url="admin:person_system_tags", attrs={"class": "wide-input"}
+            ),
+        }
+
+
+class PersonContactsProxyForm(HistoryForm, autocomplete.FutureModelForm):
+    class Meta(HistoryForm.Meta):
+        model = PersonContactsProxy
         widgets = {
             "problem_tags": autocomplete.TaggitSelect2(
                 url="admin:person_problem_tags", attrs={"class": "wide-input"}

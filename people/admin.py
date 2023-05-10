@@ -45,6 +45,7 @@ from .forms import (
     HistoryPersonForm,
     MemberProxyForm,
     NewPersonProxyForm,
+    PersonContactsProxyForm,
     SupporterProxyForm,
 )
 from .inlines import PersonEventInline
@@ -53,6 +54,7 @@ from .models import (
     MemberProxy,
     NewPersonProxy,
     Person,
+    PersonContactsProxy,
     PersonEvent,
     PersonEventSyncProxy,
     SkillTag,
@@ -155,6 +157,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
             {
                 "fields": (
                     "birth_date",
+                    "age",
                     "citizenship",
                     "official_sex",
                     "gender",
@@ -539,6 +542,28 @@ class NewPersonAdmin(PeopleAdmin):
                 )
             )
         )
+
+
+@admin.register(PersonContactsProxy)
+class PersonContactsProxyAdmin(PeopleAdmin):
+    form = PersonContactsProxyForm
+
+    list_display = (
+        "change_link",
+        "first_available_email",
+        "phone",
+        "age",
+        "region",
+        "district",
+        "city",
+        "forum_link",
+    )
+
+    list_display_links = None
+
+    @admin.display(description="obec")
+    def city(self, obj):
+        return obj.contact_address_city or obj.permanent_address_city
 
 
 @admin.register(PersonEvent)

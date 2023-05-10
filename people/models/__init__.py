@@ -1,5 +1,11 @@
 from .emails import EmailChangeRequest
-from .person import MemberProxy, NewPersonProxy, Person, SupporterProxy
+from .person import (
+    MemberProxy,
+    NewPersonProxy,
+    Person,
+    PersonContactsProxy,
+    SupporterProxy,
+)
 from .person_event import PersonEvent, PersonEventSyncProxy
 from .tags import (
     InterestTag,

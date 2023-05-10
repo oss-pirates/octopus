@@ -26,6 +26,7 @@ from people.models import (
     MemberProxy,
     NewPersonProxy,
     Person,
+    PersonContactsProxy,
     PersonEvent,
     PersonEventSyncProxy,
     SupporterProxy,
@@ -58,6 +59,7 @@ COL_SVT = 10  # správce všech týmů
 
 person_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
+    "age":                          (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "applying_first_time":          (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "birth_date":                   (R,  R,  W,  R,  R,  R,  _,  _,  _,  _,  _),
     "can_be_contacted":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
@@ -437,6 +439,7 @@ MODEL_PERMISSIONS = {
     PaperApplication: paper_application_field_persmissions,
     Payment: payment_field_permissions,
     Person: person_field_permissions,
+    PersonContactsProxy: person_field_permissions,
     PersonEvent: person_event_field_persmissions,
     Profile: profile_field_permissions,
     SupporterProxy: person_field_permissions,
@@ -455,6 +458,8 @@ default_permissions = [
     "change_newpersonproxy",
     "view_supporterproxy",
     "change_supporterproxy",
+    "view_personcontactsproxy",
+    "change_personcontactsproxy",
     "view_personevent",
     "view_team",
     "view_teammembership",
@@ -569,6 +574,7 @@ MODEL_VIEW_RESTRICTIONS = {
 
 MODEL_VIEW_RESTRICTIONS[MemberProxy] = MODEL_VIEW_RESTRICTIONS[Person]
 MODEL_VIEW_RESTRICTIONS[NewPersonProxy] = MODEL_VIEW_RESTRICTIONS[Person]
+MODEL_VIEW_RESTRICTIONS[PersonContactsProxy] = MODEL_VIEW_RESTRICTIONS[Person]
 MODEL_VIEW_RESTRICTIONS[SupporterProxy] = MODEL_VIEW_RESTRICTIONS[Person]
 MODEL_VIEW_RESTRICTIONS[PersonEventSyncProxy] = MODEL_VIEW_RESTRICTIONS[PersonEvent]
 
