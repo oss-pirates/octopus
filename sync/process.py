@@ -9,6 +9,7 @@ from django.db.models.functions import Coalesce
 from unidecode import unidecode
 
 from notifications.models import Notification
+from onboarding.models import Registration
 from organization.models import Group, GroupMembership, TeamMembership
 from people.models import Person, PersonEvent
 
@@ -685,3 +686,18 @@ def update_username_in_other_systems(person):
     if person.codimd_id:
         update_username_in_codimd.delay(person.id)
     # TODO Redmine
+
+
+def finish_registration_by_keycloak(keydb, *, dry_run=False, printer=print):
+    """
+    Dokončí registrace pokud uživatel potvrdil email v Keycloaku místo odkazu z
+    registračního emailu.
+    """
+    key_data = set(keydb.select_registration_emails())
+    emails = [email for uid, email in key_data]
+    for registration in Registration.objects.filter(
+        person__registration_email__in=emails, is_finished=False
+    ).select_related("person"):
+        if not dry_run:
+            registration.finish()
+        printer(f" + {registration.person}")

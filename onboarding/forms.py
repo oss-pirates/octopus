@@ -192,7 +192,7 @@ class RegistrationForm(forms.ModelForm):
         widget=forms.PasswordInput,
         validators=[RegexValidator(r"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{10,}$")],
     )
-    region = RegionChoiceField(
+    home_team = RegionChoiceField(
         label="Kraj kde žijete",
         queryset=Team.objects.live().filter(type=Team.Type.KS),
         empty_label="--- vyberte kraj ---",
@@ -213,6 +213,7 @@ class RegistrationForm(forms.ModelForm):
             "phone",
             "contact_by_koks",
             "contact_for_donations",
+            "home_team",
         ]
 
     def __init__(self, *args, **kwargs):

@@ -4,6 +4,7 @@ from ...codimd import sync_user_ids_from_codimd
 from ...connections import codimd_db, forum_db, keycloak_api, keycloak_db, mailtrain_db
 from ...mailtrain import sync_user_ids_from_mailtrain
 from ...process import (
+    finish_registration_by_keycloak,
     fix_wrong_usernames,
     sync_names_to_keycloak,
     sync_registration_emails_from_keycloak,
@@ -22,6 +23,12 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         tim = Timer(self.stdout.write)
+
+        self.stdout.write("Dokončení registračí z Keycloaku...")
+        finish_registration_by_keycloak(
+            keycloak_db, dry_run=options["dry"], printer=self.stdout.write
+        )
+        tim.print_elapsed()
 
         self.stdout.write("Sync registračních emailů z DB Keycloaku...")
         sync_registration_emails_from_keycloak(

@@ -1,3 +1,6 @@
+import math
+import time
+
 from celery import shared_task
 from celery.utils.log import get_task_logger
 
@@ -113,3 +116,55 @@ def update_username_in_codimd(person_id):
     person = Person.objects.get(id=person_id)
     if person.codimd_id:
         codimd_db.update_username(person.codimd_id, person.username)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def subscribe_newsletter(person_id, mailtrain_list_id, require_confirmation):
+    person = Person.objects.get(id=person_id)
+    mailtrain_api.subscribe(
+        mailtrain_list_id,
+        person.registration_email,
+        person.first_name,
+        person.last_name,
+        require_confirmation=require_confirmation,
+    )
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def verify_email_in_keycloak(person_id):
+    person = Person.objects.get(id=person_id)
+    user = keycloak_api.select_user_by_email(person.registration_email)
+    if user:
+        keycloak_api.update_email_verified(user.id)
+    else:
+        logger.warning(
+            "Email in Keycloak changed before verification.",
+            extra={
+                "person": str(person),
+                "person_registration_email": person.registration_email,
+            },
+        )
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def create_forum_user(person_id):
+    person = Person.objects.get(id=person_id)
+    if person.forum_id:
+        logger.warning("Forum user already exists.", extra={"person": str(person)})
+    else:
+        now = math.floor(time.time())
+        forum_user = forum_db.create_user(
+            person.username, person.registration_email, now, person.keycloak_id
+        )
+        person.forum_id = forum_user.user_id
+        person.save()
+        update_forum_id_in_keycloak.delay(person.id)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def update_forum_id_in_keycloak(person_id):
+    person = Person.objects.get(id=person_id)
+    if person.keycloak_id:
+        keycloak_api.update_attributes(
+            person.keycloak_id, {"forum_id": person.forum_id}
+        )

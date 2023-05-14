@@ -85,12 +85,12 @@ $(document).ready(function() {
 
   function setRegionRequirement() {
     if ($("#id_contact_by_koks").is(":checked")) {
-      $("#id_region").prop("required", true);
-      $("#id_region").closest(".form-field").addClass("form-field--required");
+      $("#id_home_team").prop("required", true);
+      $("#id_home_team").closest(".form-field").addClass("form-field--required");
     }
     else {
-      $("#id_region").prop("required", false);
-      $("#id_region").closest(".form-field").removeClass("form-field--required");
+      $("#id_home_team").prop("required", false);
+      $("#id_home_team").closest(".form-field").removeClass("form-field--required");
     }
   }
 

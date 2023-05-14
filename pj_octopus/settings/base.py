@@ -367,6 +367,8 @@ MAILTRAIN_API_TOKEN = env.str("MAILTRAIN_API_TOKEN", default="")
 MAILTRAIN_MOSAICO_TEMPLATE_ID = 1
 MAILTRAIN_SEND_CONFIGURATION_ID = 1
 
+MAIN_MAILTRAIN_LIST_ID = "owbQAhrDPt"
+
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------
 

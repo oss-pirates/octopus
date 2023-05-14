@@ -40,7 +40,10 @@ def test_registration__send_confirmation_email(
 
 
 @pytest.mark.freeze_time("2023-01-22T14:15:16")
-def test_registration__finish(registration):
+def test_registration__finish(registration, mocker):
+    m_verify = mocker.patch("onboarding.models.verify_email_in_keycloak")
+    m_forum = mocker.patch("onboarding.models.create_forum_user")
+    m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
     registration.finish()
     registration.refresh_from_db()
     assert registration.is_finished
@@ -50,3 +53,36 @@ def test_registration__finish(registration):
     assert registration.person.personevent_set.filter(
         event=PersonEvent.Event.REGISTRATION
     ).exists()
+    m_verify.delay.assert_called_once_with(registration.person.id)
+    m_forum.delay.assert_called_once_with(registration.person.id)
+    m_subscribe.delay.assert_not_called()
+
+
+def test_registration__finish__subscribe_main_newsletter(
+    registration_factory, mocker, settings
+):
+    mocker.patch("onboarding.models.verify_email_in_keycloak")
+    mocker.patch("onboarding.models.create_forum_user")
+    m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
+    registration = registration_factory(subscribe_newsletter=True)
+    registration.finish()
+    m_subscribe.delay.assert_called_once_with(
+        registration.person.id, settings.MAIN_MAILTRAIN_LIST_ID, False
+    )
+
+
+def test_registration__finish__subscribe_region_newsletter(
+    registration_factory, person_wht, mocker, settings
+):
+    mocker.patch("onboarding.models.verify_email_in_keycloak")
+    mocker.patch("onboarding.models.create_forum_user")
+    m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
+    person_wht.region.mailtrain_list_id = "abcdef"
+    registration = registration_factory(subscribe_newsletter=True, person=person_wht)
+    registration.finish()
+    m_subscribe.delay.assert_has_calls(
+        [
+            mocker.call(registration.person.id, settings.MAIN_MAILTRAIN_LIST_ID, False),
+            mocker.call(registration.person.id, "abcdef", False),
+        ]
+    )

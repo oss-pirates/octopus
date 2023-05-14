@@ -5,6 +5,7 @@ from django.views.generic import FormView
 from django.views.generic.edit import CreateView
 
 from people.models import Person
+from sync.connections import keycloak_api
 
 from ..forms import RegistrationForm, SkillsAndInterestsForm
 from ..models import Registration
@@ -27,7 +28,17 @@ class RegistrationView(AnonymousRequiredMixin, CreateView):
         )
         registration.send_confirmation_email()
 
-        # TODO create Keycloak account
+        keycloak_id = keycloak_api.create_user(
+            person.id,
+            person.username,
+            person.registration_email,
+            person.first_name,
+            person.last_name,
+            form.cleaned_data["password"],
+        )
+
+        person.keycloak_id = keycloak_id
+        person.save()
 
         return redirect(
             "onboarding:registration_next", token=registration.next_step_token
@@ -78,11 +89,6 @@ class RegistrationNextView(AnonymousRequiredMixin, FormView):
 
         if is_confirmation and not registration.is_finished:
             registration.finish("potvrzena odkazem z registračního emailu")
-
-            # TODO confirm Keycloak account
-            # TODO confirm reg email in keycloak
-            # TODO create Forum account
-            # TODO subscribe newsletter
 
         self.registration = registration
         return super().get(request, *args, **kwargs)

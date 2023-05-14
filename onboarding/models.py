@@ -9,6 +9,7 @@ from django.utils.timezone import now
 
 from notifications.models import EmailTemplate
 from people.models import Person, PersonEvent
+from sync.tasks import create_forum_user, subscribe_newsletter, verify_email_in_keycloak
 
 
 class Registration(models.Model):
@@ -78,3 +79,16 @@ class Registration(models.Model):
             is_auto=False,
             note=note,
         )
+
+        verify_email_in_keycloak.delay(self.person.id)
+
+        create_forum_user.delay(self.person.id)
+
+        if self.subscribe_newsletter:
+            subscribe_newsletter.delay(
+                self.person.id, settings.MAIN_MAILTRAIN_LIST_ID, False
+            )
+            if self.person.region and self.person.region.mailtrain_list_id:
+                subscribe_newsletter.delay(
+                    self.person.id, self.person.region.mailtrain_list_id, False
+                )

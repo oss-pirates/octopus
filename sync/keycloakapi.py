@@ -132,3 +132,32 @@ class KeycloakAPI(DryRunMixin):
         self.api.update_group(
             group_id, {"name": group.name, "attributes": group.attributes}
         )
+
+    @skip_on_dry_run
+    def create_user(
+        self,
+        octopus_id,
+        username,
+        email,
+        first_name,
+        last_name,
+        password,
+        email_verified=False,
+        enabled=True,
+    ):
+        return self.api.create_user(
+            {
+                "username": username,
+                "email": email,
+                "emailVerified": email_verified,
+                "enabled": enabled,
+                "firstName": first_name,
+                "lastName": last_name,
+                "attributes": {"octopus_id": [str(octopus_id)]},
+                "credentials": [{"type": "password", "value": password}],
+            }
+        )
+
+    @skip_on_dry_run
+    def update_email_verified(self, user_id, verified=True):
+        self.api.update_user(user_id, {"emailVerified": verified})
