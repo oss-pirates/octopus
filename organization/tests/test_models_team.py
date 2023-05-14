@@ -49,6 +49,7 @@ def test_available_roles_choices(team):
     assert team.available_roles_choices == [
         (TeamMembership.Role.MEMBER, "člen/ka"),
         (TeamMembership.Role.HEAD, "vedoucí"),
+        (TeamMembership.Role.DEPUTY_1, "zástupce/kyně vedoucího"),
         (TeamMembership.Role.ASSISTANT, "asistent/ka"),
     ]
 
