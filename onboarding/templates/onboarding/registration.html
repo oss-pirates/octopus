@@ -66,9 +66,23 @@
     <p>Pro zvolené možnosti kontaktování bychom uvítali také vaše <b>telefonní číslo</b> (nepovinné).</p>
   </div>
 
-  <button id="registration-submit" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
-    <div class="btn__body">nalodit se</div>
-  </button>
+  {% if settings.OCTOPUS_ENV == "test" %}
+
+    <button id="registration-submit" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4" disabled>
+      <div class="btn__body">nalodit se</div>
+    </button>
+
+    <div class="content-block mt-8">
+      <p class="alert alert--yellow-400 alert--faded"><em>Nalodění je v testovací verzi vypnuto. Naloďte se na <a href="https://nalodeni.pirati.cz">nalodeni.pirati.cz</a></em></p>
+    </div>
+
+  {% else %}
+
+    <button id="registration-submit" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+      <div class="btn__body">nalodit se</div>
+    </button>
+
+  {% endif %}
 
 </form>
 
