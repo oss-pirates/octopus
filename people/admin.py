@@ -241,7 +241,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "codimd_id",
                     "system_tags",
                     "can_use_smtp",
-                    "people_db_id",
+                    "nalodeni_db_id",
+                    "nalodeni_link",
                 ),
             },
         ),
@@ -349,6 +350,16 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 '<a href="{}" target="_blank">{}</a>',
                 settings.KEYCLOAK_PROFILE_URL.format(obj.keycloak_id),
                 obj.keycloak_id,
+            )
+        return "-"
+
+    @admin.display(description="Nalodění ID")
+    def nalodeni_link(self, obj):
+        if obj.nalodeni_db_id:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                settings.NALODENI_PROFILE_URL.format(obj.nalodeni_db_id),
+                obj.nalodeni_db_id,
             )
         return "-"
 
