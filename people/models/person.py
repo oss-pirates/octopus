@@ -233,6 +233,9 @@ class Person(models.Model):
     codimd_id = models.CharField(
         "CodiMD ID", max_length=40, unique=True, null=True, blank=True
     )
+    nalodeni_db_id = models.IntegerField(
+        "ID v databázi Nalodění", unique=True, null=True, blank=True
+    )
     can_use_smtp = models.BooleanField("SMTP povoleno", default=False)
     smtp_password = models.CharField(
         "SMTP heslo", max_length=255, null=True, blank=True
