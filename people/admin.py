@@ -99,7 +99,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
         DistrictListFilter,
         ("is_verified", RadioBooleanListFilter),
         ("has_nda", RadioBooleanListFilter),
-        ("can_be_contacted", RadioBooleanListFilter),
+        ("contact_by_koks", RadioBooleanListFilter),
+        ("contact_for_donations", RadioBooleanListFilter),
         SkillTagListFilter,
         InterestTagListFilter,
         ProblemTagListFilter,
@@ -141,7 +142,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
             "souhlasy",
             {
                 "fields": (
-                    "can_be_contacted",
+                    "contact_by_koks",
+                    "contact_for_donations",
                     "sms_notifications",
                     "sms_for_cf",
                     "sms_informations",

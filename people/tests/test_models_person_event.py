@@ -32,7 +32,8 @@ def state():
         "is_former_supporter": False,
         "active_suspension_payment": False,
         "active_suspension_other": False,
-        "can_be_contacted": True,
+        "contact_by_koks": True,
+        "contact_for_donations": True,
         "is_guest_member": False,
     }
 
@@ -457,7 +458,11 @@ def test_determine_state__supporter_suspension(events, effect, state):
     [
         (
             [PersonEvent.Event.DEATH],
-            {"status": Person.Status.DEAD, "can_be_contacted": False},
+            {
+                "status": Person.Status.DEAD,
+                "contact_by_koks": False,
+                "contact_for_donations": False,
+            },
         ),
     ],
 )
@@ -684,7 +689,8 @@ def test_determine_state__valid_payment(events, effect, state):
             {
                 "is_guest_member": False,
                 "status": Person.Status.DEAD,
-                "can_be_contacted": False,
+                "contact_by_koks": False,
+                "contact_for_donations": False,
             },
         ),
     ],
@@ -876,22 +882,32 @@ def test_person_changes__membership_expulsed(person_factory, person_event_factor
 
 
 def test_person_changes__death(person_factory, person_event_factory):
-    person = person_factory(status=Person.Status.PERSON)
+    person = person_factory(
+        status=Person.Status.PERSON, contact_by_koks=True, contact_for_donations=True
+    )
     person_event_factory(person=person, event=PersonEvent.Event.DEATH)
-    person.refresh_from_db(fields=["status", "can_be_contacted"])
+    person.refresh_from_db(
+        fields=["status", "contact_by_koks", "contact_for_donations"]
+    )
     assert person.status == Person.Status.DEAD
-    assert person.can_be_contacted is False
+    assert person.contact_by_koks is False
+    assert person.contact_for_donations is False
 
 
-def test_person_changes__can_be_contacted__persists_false(
-    person_factory, person_event_factory
+@pytest.mark.parametrize("value", [True, False])
+def test_person_changes__can_be_contacted__persists(
+    person_factory, person_event_factory, value
 ):
-    person = person_factory(status=Person.Status.PERSON, can_be_contacted=False)
-    assert person.can_be_contacted is False
+    person = person_factory(
+        status=Person.Status.PERSON, contact_by_koks=value, contact_for_donations=value
+    )
+    assert person.contact_by_koks is value
+    assert person.contact_for_donations is value
     # test with any but DEATH event
     person_event_factory(person=person, event=PersonEvent.Event.REGISTRATION)
-    person.refresh_from_db(fields=["can_be_contacted"])
-    assert person.can_be_contacted is False
+    person.refresh_from_db(fields=["contact_by_koks", "contact_for_donations"])
+    assert person.contact_by_koks is value
+    assert person.contact_for_donations is value
 
 
 def test_person_changes__membership_begin__set_payment_date(

@@ -109,8 +109,12 @@ class PersonEvent(models.Model):
             self.person.is_supporter_banned = state["is_supporter_banned"]
             changed = True
 
-        if self.person.can_be_contacted and not state["can_be_contacted"]:
-            self.person.can_be_contacted = state["can_be_contacted"]
+        if self.person.contact_by_koks and not state["contact_by_koks"]:
+            self.person.contact_by_koks = state["contact_by_koks"]
+            changed = True
+
+        if self.person.contact_for_donations and not state["contact_for_donations"]:
+            self.person.contact_for_donations = state["contact_for_donations"]
             changed = True
 
         if self.event == PersonEvent.Event.MEMBERSHIP_BEGIN:
@@ -294,7 +298,8 @@ class PersonEvent(models.Model):
             "is_former_supporter": False,
             "active_suspension_payment": False,
             "active_suspension_other": False,
-            "can_be_contacted": True,
+            "contact_by_koks": True,
+            "contact_for_donations": True,
             "is_guest_member": False,
         }
 
@@ -389,7 +394,8 @@ class PersonEvent(models.Model):
 
             elif event == PersonEvent.Event.DEATH:
                 state["status"] = Person.Status.DEAD
-                state["can_be_contacted"] = False
+                state["contact_by_koks"] = False
+                state["contact_for_donations"] = False
                 state["is_guest_member"] = False
 
             elif event == PersonEvent.Event.PAYMENT_PAIRED:
