@@ -46,3 +46,10 @@ def test_person__visible_in_directory(people):
         people["supporter"],
         people["suspended_supporter"],
     }
+
+
+def test_person__active(person_factory):
+    p1 = person_factory(is_active=True)
+    person_factory(is_active=False)
+    p3 = person_factory(is_active=True)
+    assert set(Person.objects.active()) == {p1, p3}

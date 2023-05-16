@@ -187,6 +187,7 @@ def import_person(keydb, keyapi, forum, keycloak_id):
     # vytvoření Person
 
     person = Person()
+    person.is_active = True
     person.keycloak_id = key_user.id
     person.forum_id = forum_user.user_id
     person.registration_email = key_user.email

@@ -106,6 +106,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         ProblemTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
+        ("is_active", RadioBooleanListFilter),
     )
 
     fieldsets = (
@@ -119,6 +120,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "username",
                     "registration_email",
                     "registration_email_link",
+                    "is_active",
                     "is_verified",
                     "has_nda",
                 ),
@@ -392,6 +394,7 @@ class MembersAdmin(PeopleAdmin):
         MemberProblemTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
+        ("is_active", RadioBooleanListFilter),
     )
 
     def get_queryset(self, request):
@@ -434,6 +437,7 @@ class SupportersAdmin(PeopleAdmin):
         InterestTagListFilter,
         SupporterProblemTagListFilter,
         HasZulipListFilter,
+        ("is_active", RadioBooleanListFilter),
     )
 
     def get_queryset(self, request):
@@ -479,6 +483,7 @@ class NewPersonAdmin(PeopleAdmin):
         InterestTagListFilter,
         ProblemTagListFilter,
         HasZulipListFilter,
+        ("is_active", RadioBooleanListFilter),
     )
 
     def get_queryset(self, request):
@@ -646,6 +651,7 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
         "set_by",
         "created_at",
     )
+
     list_filter = (
         ("date", DateRangeFilter),
         ("is_processed", RadioBooleanListFilter),

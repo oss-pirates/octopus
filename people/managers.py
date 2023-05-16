@@ -12,6 +12,10 @@ class PersonQuerySet(QuerySet):
     def search(self, query_string, fields=None):
         return person_search(self, query_string, fields)
 
+    def active(self):
+        """Filters active people"""
+        return self.filter(is_active=True)
+
     def members(self):
         """Filters members"""
         return self.filter(status=self.model.Status.MEMBER)

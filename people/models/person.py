@@ -89,6 +89,7 @@ class Person(models.Model):
         default=Status.PERSON,
         db_index=True,
     )
+    is_active = models.BooleanField("aktivní účet", default=False)
     is_verified = models.BooleanField("totožnost ověřena", default=False)
     is_membership_banned = models.BooleanField("zákaz žádat o členství", default=False)
     is_supporter_banned = models.BooleanField("zákaz žádat o RegP", default=False)

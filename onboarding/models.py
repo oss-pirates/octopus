@@ -72,6 +72,10 @@ class Registration(models.Model):
         self.finished_at = now()
         self.save()
 
+        self.person.is_active = True
+        self.person._change_reason = "aktivace po dokončení registrace"
+        self.person.save()
+
         PersonEvent.objects.create(
             person=self.person,
             event=PersonEvent.Event.REGISTRATION,

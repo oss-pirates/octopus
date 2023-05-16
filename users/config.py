@@ -93,6 +93,7 @@ person_field_permissions = {
     "home_team_info":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "interest_tags":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "interest_tags_alt":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "is_active":                    (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_display_name_approved":     (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_membership_banned":         (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "is_membership_banned_alt":     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),

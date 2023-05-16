@@ -40,21 +40,23 @@ def test_registration__send_confirmation_email(
 
 
 @pytest.mark.freeze_time("2023-01-22T14:15:16")
-def test_registration__finish(registration, mocker):
+def test_registration__finish(person_factory, registration_factory, mocker):
     m_verify = mocker.patch("onboarding.models.verify_email_in_keycloak")
     m_forum = mocker.patch("onboarding.models.create_forum_user")
     m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
+    person = person_factory(is_active=False)
+    registration = registration_factory(person=person)
     registration.finish()
     registration.refresh_from_db()
+    person.refresh_from_db(fields=["is_active"])
     assert registration.is_finished
     assert registration.finished_at == datetime(
         2023, 1, 22, 14, 15, 16, tzinfo=timezone.utc
     )
-    assert registration.person.personevent_set.filter(
-        event=PersonEvent.Event.REGISTRATION
-    ).exists()
-    m_verify.delay.assert_called_once_with(registration.person.id)
-    m_forum.delay.assert_called_once_with(registration.person.id)
+    assert person.is_active is True
+    assert person.personevent_set.filter(event=PersonEvent.Event.REGISTRATION).exists()
+    m_verify.delay.assert_called_once_with(person.id)
+    m_forum.delay.assert_called_once_with(person.id)
     m_subscribe.delay.assert_not_called()
 
 

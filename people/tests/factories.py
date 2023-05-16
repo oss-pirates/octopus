@@ -5,6 +5,7 @@ from ..models import EmailChangeRequest, Person, PersonEvent, PersonTagsLog, Pro
 
 
 class PersonFactory(DjangoModelFactory):
+    is_active = True
     official_first_name = Faker("first_name")
     official_last_name = Faker("last_name")
     display_first_name = Faker("first_name")
