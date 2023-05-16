@@ -48,7 +48,7 @@
         <h1 class="head-alt-md md:head-alt-md mt-8 mb-4 text-center">Pro koho je nalodění?</h1>
         <div class="content-block">
           <p>Nalodění slouží jak zájemcům o spolupráci s Piráty, tak členům a příznivcům Pirátů. Můžete zde spravovat své osobní informace, kontaktní údaje, veřejné medailonky, a další. Můžete zde podat žádost stát se registrovaným příznivcem či vyplnit elektronickou přihlášku k členství u Pirátů.</p>
-          <p><a href="{% url "onboarding:registration" %}">Registrací v Nalodění</a> si vytoříte účet v Pirátské identitě, která slouží k přihlášení do všech Pirátských aplikací a systémů. Pokud již máte účet v Pirátské identitě, pokračujte přihlášením:</p>
+          <p><a href="{% url "onboarding:registration" %}">Registrací v Nalodění</a> si vytoříte účet v <a href="https://auth.pirati.cz">Pirátské identitě</a>, která slouží k přihlášení do všech Pirátských aplikací a systémů. Pokud již máte účet v Pirátské identitě, pokračujte přihlášením:</p>
         </div>
         <div class="my-5 text-center">
           <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}">
