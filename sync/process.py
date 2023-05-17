@@ -124,11 +124,11 @@ def sync_names_to_keycloak(keyapi, keydb, *, dry_run=False, printer=print):
         )
 
 
-def make_compatible_username(username):
+def make_compatible_username(username, replacer="."):
     if re.match(r"^[a-zA-Z0-9._-]+$", username):
         return username
     username = unidecode(username)
-    username = re.sub(r"((?![a-zA-Z0-9._-]).)", ".", username)
+    username = re.sub(r"((?![a-zA-Z0-9._-]).)", replacer, username)
     return username
 
 
@@ -265,6 +265,7 @@ def username_gen(username):
         yield f"{prefix}.{suffix}"
     if " " in username:
         yield make_compatible_username(username)
+        yield make_compatible_username(username, "_")
 
 
 def is_username_available(username, keycloak_id, forum_id, keyapi, forum):
@@ -298,11 +299,10 @@ def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
             printer("   . skipping not available usernames")
             continue
 
-        char = "@" if "@" in person.username else " "
-        body = FIX_USERNAME_EMAIL_BODY.format(person.username, new_username, char)
+        body = FIX_USERNAME_EMAIL_BODY.format(person.username, new_username)
         if not dry_run:
             person.username = new_username
-            person._change_reason = f"auto fix znaku '{char}' v username"
+            person._change_reason = "auto fix username"
             person.save()
             keyapi.update_username(person.keycloak_id, new_username)
             forum.update_username(person.forum_id, new_username)
