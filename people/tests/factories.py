@@ -1,7 +1,14 @@
 from factory import Faker, SubFactory
 from factory.django import DjangoModelFactory
 
-from ..models import EmailChangeRequest, Person, PersonEvent, PersonTagsLog, ProblemTag
+from ..models import (
+    EmailChangeRequest,
+    Person,
+    PersonActionLog,
+    PersonEvent,
+    PersonTagsLog,
+    ProblemTag,
+)
 
 
 class PersonFactory(DjangoModelFactory):
@@ -53,3 +60,11 @@ class ProblemTagFactory(DjangoModelFactory):
 
     class Meta:
         model = ProblemTag
+
+
+class PersonActionLogFactory(DjangoModelFactory):
+    action = PersonActionLog.Action.CHANGE_USERNAME
+    user = SubFactory("users.tests.factories.UserFactory")
+
+    class Meta:
+        model = PersonActionLog

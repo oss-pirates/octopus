@@ -334,6 +334,8 @@ class Person(models.Model):
         permissions = [
             ("approve_display_name", "Může schválit zobrazované jméno"),
             ("change_person_username", "Může změnit username"),
+            ("anonymize_person_in_systems", "Může anonymizovat osobu v systémech"),
+            ("delete_person_from_systems", "Může smazat osobu ze systémů"),
         ]
 
     def __str__(self):
@@ -690,7 +692,7 @@ class Person(models.Model):
     def is_supporter_banned_alt(self):
         return bool_icon_alt(self.is_supporter_banned)
 
-    @admin.display(description="věk")
+    @admin.display(description="věk", empty_value="-")
     def age(self):
         if self.birth_date:
             delta = relativedelta(date.today(), self.birth_date)

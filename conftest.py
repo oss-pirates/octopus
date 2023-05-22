@@ -38,6 +38,7 @@ from organization.tests.factories import (
 from payments.tests.factories import PaymentFactory
 from people.tests.factories import (
     EmailChangeRequestFactory,
+    PersonActionLogFactory,
     PersonEventFactory,
     PersonFactory,
     PersonTagsLogFactory,
@@ -65,6 +66,7 @@ register(MailtrainTeamShareFactory)
 register(MembershipApplicationFactory)
 register(NotificationFactory)
 register(PaymentFactory)
+register(PersonActionLogFactory)
 register(PersonEventFactory)
 register(PersonFactory)
 register(PersonTagsLogFactory)

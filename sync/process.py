@@ -687,6 +687,7 @@ def update_username_in_other_systems(person):
     if person.codimd_id:
         update_username_in_codimd.delay(person.id)
     # TODO Redmine
+    # TODO Nextcloud
 
 
 def finish_registration_by_keycloak(keydb, *, dry_run=False, printer=print):

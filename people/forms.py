@@ -123,10 +123,11 @@ class GuestMembershipForm(forms.Form):
 
 
 class ChangeUsernameForm(HistoryForm):
+    new_username = forms.CharField(label="uživatelské jméno", required=True)
     send_notification = forms.BooleanField(
         label="Oznámit změnu emailem", required=False, initial=True
     )
 
     class Meta(HistoryForm.Meta):
         model = Person
-        fields = ["username"]
+        fields = ["id"]

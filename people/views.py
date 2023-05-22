@@ -20,6 +20,7 @@ from notifications.process import send_username_changed_email
 from octopus.utils import change_url
 from organization.utils import transfer_person
 from shared.utils import running_in_test_env
+from sync.actions import change_username
 from sync.connections import forum_db, keycloak_api
 from sync.process import update_username_in_other_systems
 
@@ -181,7 +182,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             old_username = person.username
             form = ChangeUsernameForm(request.POST, instance=person)
             if form.is_valid():
-                username = form.cleaned_data["username"]
+                username = form.cleaned_data["new_username"]
                 if username == old_username:
                     msg = "Nové uživatelské jméno je stejné jako původní."
                     messages.error(request, msg)
@@ -206,7 +207,13 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     messages.error(request, msg)
                     return redirect("admin:person_actions", pk=person.id)
 
-                form.save()
+                change_username(
+                    person,
+                    username,
+                    request.user,
+                    form.cleaned_data["history_change_reason"],
+                    update_in_systems=False,
+                )
                 transaction.on_commit(partial(update_username_in_other_systems, person))
 
                 if form.cleaned_data["send_notification"]:
