@@ -308,6 +308,9 @@ OCTOPUS_APP_MODELS_ORDER = {
         "PersonContactsProxy",
         "PersonEvent",
         "PersonEventSyncProxy",
+        "InterestTag",
+        "SkillTag",
+        "PersonActionLog",
     ],
     "applications": [
         "VerificationApplication",

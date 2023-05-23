@@ -54,6 +54,7 @@ from .models import (
     MemberProxy,
     NewPersonProxy,
     Person,
+    PersonActionLog,
     PersonContactsProxy,
     PersonEvent,
     PersonEventSyncProxy,
@@ -710,3 +711,75 @@ class SkillTagAdmin(admin.ModelAdmin):
     @admin.display(description="osob s tagem", ordering="person_count")
     def person_count(self, obj):
         return obj.person_count
+
+
+@admin.register(PersonActionLog)
+class PersonActionLogAdmin(admin.ModelAdmin, PersonExtrasMixin):
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "created_at",
+        "action",
+        "person_link",
+        "username",
+        "previous_username",
+        "forum_link",
+        "keycloak_link",
+        "user_info",
+    )
+
+    list_filter = ("action",)
+
+    fieldsets = [
+        (None, {"fields": ("created_at", "action", "user_info", "note")}),
+        (
+            "osoba",
+            {
+                "fields": (
+                    "person_link",
+                    "username",
+                    "previous_username",
+                )
+            },
+        ),
+        (
+            "IDčka",
+            {
+                "fields": (
+                    "octopus_id",
+                    "forum_id",
+                    "forum_link",
+                    "keycloak_id",
+                    "keycloak_link",
+                    "zulip_id",
+                    "mailtrain_id",
+                    "codimd_id",
+                )
+            },
+        ),
+    ]
+
+    search_fields = ["username", "previous_username", "keycloak_id"]
+
+    def get_search_results(self, request, queryset, search_term):
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
+        )
+        qs |= related_person_search(queryset, search_term)
+        return qs, may_have_duplicates
+
+    @admin.display(description="ID ve fóru")
+    def forum_link(self, obj):
+        return obj.person.forum_link()
+
+    @admin.display(description="Keycloak ID")
+    def keycloak_link(self, obj):
+        if obj.keycloak_id:
+            return format_html(
+                '<a href="{}" target="_blank">{}...{}</a>',
+                settings.KEYCLOAK_PROFILE_URL.format(obj.keycloak_id),
+                obj.keycloak_id[:3],
+                obj.keycloak_id[-3:],
+            )
+        return "-"
