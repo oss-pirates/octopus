@@ -156,19 +156,49 @@
   <br>
 {% endif %}
 
-<h2>Žádost ověření totožnosti</h2>
-<form method="post">
-  {% csrf_token %}
+{% if show_anonymize_delete %}
+  <h2>Anonymizace a mazání</h2>
 
-  {% if not person.home_team %}
-    <p>Nedostupné protože osoba nemá zvoleno příslušné oblastní sdružení.</p>
-  {% elif has_verification_application %}
-    <p>Již má aktvní žádost ověření totožnosti.</p>
-  {% else %}
-    <input type="submit" value="vytvořit žádost ověření totožnosti" name="_create_verification">
+  <table>
+    <tbody>
+      <tr><td>status</td><td>{{ person.colored_status }}</td></tr>
+      <tr><td>žádosti</td><td>{% if has_applications %}<a href="{% url "admin:person_applications" pk=person.id %}">ano</a>{% else %}ne{% endif %}</td></tr>
+      <tr><td>kandidát</td><td>{{ person.is_candidate|yesno:"ano,ne" }}</td></tr>
+    </tbody>
+  </table>
+  <br>
+  <br>
+
+  {% if can_be_anonymized and anonymize_person_form %}
+    <h3>Anonymizace osoby</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div>
+        <fieldset class="module aligned">
+          <div class="form-row field-name">
+            <div>
+              <label for="">{{ anonymize_person_form.history_change_reason.label }}</label>
+              {{ anonymize_person_form.history_change_reason }}
+            </div>
+          </div>
+          <div class="form-row field-name">
+            <div>
+              <label for="">{{ anonymize_person_form.confirm.label }}</label>
+              {{ anonymize_person_form.confirm }}
+            </div>
+          </div>
+          <div class="form-row field-name">
+            <div>
+              <label for=""></label>
+              <input type="submit" value="anonymizovat osobu" name="_anonymize_person">
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </form>
   {% endif %}
-</form>
-<br>
+
+{% endif %}
 
 {% if running_in_test_env %}
   <br>
@@ -180,6 +210,16 @@
   <form method="post">
     {% csrf_token %}
 
+    <h2>Žádost ověření totožnosti</h2>
+    {% if not person.home_team %}
+      <p>Nedostupné protože osoba nemá zvoleno příslušné oblastní sdružení.</p>
+    {% elif has_verification_application %}
+      <p>Již má aktvní žádost ověření totožnosti.</p>
+    {% else %}
+      <input type="submit" value="vytvořit žádost ověření totožnosti" name="_create_verification">
+    {% endif %}
+
+    <br>
     <h2>Žádost stát se RegP</h2>
     {% if person.can_apply_for_supporter %}
       {% if person.home_team %}

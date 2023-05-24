@@ -543,6 +543,9 @@ deactivate_applications_permissions = [
     "deactivate_membershipapplication",
 ]
 
+person_action_log_permissions = [
+    "view_personactionlog",
+]
 
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
@@ -748,6 +751,7 @@ AUTH_GROUPS = {
                 + email_template_permissions
                 + news_permisions
                 + interest_skill_tag_permisions
+                + person_action_log_permissions
                 + [
                     "add_theme",
                     "view_theme",
@@ -771,6 +775,8 @@ AUTH_GROUPS = {
                     "view_mailtrainteamshare",
                     "delete_mailtrainteamshare",
                     "change_person_username",
+                    "anonymize_person_in_systems",
+                    "delete_person_from_systems",
                 ]
             ),
             table_column=COL_TO,
@@ -793,6 +799,7 @@ AUTH_GROUPS = {
                 + profiles_permisions
                 + dated_note_permisions
                 + deactivate_applications_permissions
+                + person_action_log_permissions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -813,6 +820,8 @@ AUTH_GROUPS = {
                     "add_election",
                     "change_person_username",
                     "view_mailtrainteamshare",
+                    "anonymize_person_in_systems",
+                    "delete_person_from_systems",
                 ]
             ),
             table_column=COL_AO,

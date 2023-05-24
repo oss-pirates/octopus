@@ -20,11 +20,16 @@ from notifications.process import send_username_changed_email
 from octopus.utils import change_url
 from organization.utils import transfer_person
 from shared.utils import running_in_test_env
-from sync.actions import change_username
+from sync.actions import anonymize_person, change_username
 from sync.connections import forum_db, keycloak_api
 from sync.process import update_username_in_other_systems
 
-from .forms import ChangeUsernameForm, GuestMembershipForm, PersonTransferForm
+from .forms import (
+    AnonymizePersonForm,
+    ChangeUsernameForm,
+    GuestMembershipForm,
+    PersonTransferForm,
+)
 from .models import Person, PersonEvent, ProblemTag, SystemTag
 
 
@@ -53,8 +58,6 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
 
         if self.request.user.has_perm("people.transfer_person"):
             context["transfer_form"] = PersonTransferForm()
-        else:
-            context["transfer_form"] = None
 
         if (
             person.is_member_like
@@ -62,13 +65,36 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             and self.request.user.has_perm("people.manage_guest_membership")
         ):
             context["guest_membership_form"] = GuestMembershipForm()
-        else:
-            context["guest_membership_form"] = None
 
         if self.request.user.has_perm("people.change_person_username"):
             context["change_username_form"] = ChangeUsernameForm(instance=person)
-        else:
-            context["change_username_form"] = None
+
+        if self.request.user.has_perm("people.anonymize_person_in_systems"):
+            context["show_anonymize_delete"] = True
+            context["anonymize_person_form"] = AnonymizePersonForm(instance=person)
+
+        if self.request.user.has_perm("people.delete_person_from_systems"):
+            context["show_anonymize_delete"] = True
+
+        if context.get("show_anonymize_delete", False):
+            context["can_be_anonymized"] = True
+            context["can_be_deleted"] = True
+
+            if person.status not in [Person.Status.PERSON, Person.Status.DEAD]:
+                context["can_be_anonymized"] = False
+                context["can_be_deleted"] = False
+
+            if person.is_candidate:
+                context["can_be_anonymized"] = False
+                context["can_be_deleted"] = False
+
+            if (
+                person.verificationapplication_set.exists()
+                or person.supporterapplication_set.exists()
+                or person.membershipapplication_set.exists()
+            ):
+                context["has_applications"] = True
+                context["can_be_deleted"] = False
 
         return context
 
@@ -92,6 +118,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
 
         if "_change_username" in request.POST:
             return self._change_username(request, person)
+
+        if "_anonymize_person" in request.POST:
+            return self._anonymize_person(request, person)
 
         raise NotImplementedError()
 
@@ -197,11 +226,13 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     messages.error(request, msg)
                     return redirect("admin:person_actions", pk=person.id)
 
+                # TODO remove after full sync od people data
                 if not keycloak_api.is_username_available(username, person.keycloak_id):
                     msg = f'Uživatelské jméno "{username}" je obsazeno v Keycloaku.'
                     messages.error(request, msg)
                     return redirect("admin:person_actions", pk=person.id)
 
+                # TODO remove after full sync od people data
                 if not forum_db.is_username_available(username, person.forum_id):
                     msg = f'Uživatelské jméno "{username}" je obsazeno ve Fóru.'
                     messages.error(request, msg)
@@ -220,6 +251,25 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     send_username_changed_email(person, old_username)
 
                 msg = f"Uživatelské jméno osoby {person} bylo změněno."
+                messages.success(request, msg)
+                return redirect("admin:people_person_change", object_id=person.id)
+
+        messages.error(request, "Neplatná akce!")
+        return redirect("admin:person_actions", pk=person.id)
+
+    def _anonymize_person(self, request, person):
+        if self.request.user.has_perm("people.anonymize_person_in_systems"):
+            form = AnonymizePersonForm(request.POST, instance=person)
+            if form.is_valid():
+                anonymize_person(
+                    person,
+                    request.user,
+                    form.cleaned_data["history_change_reason"],
+                    update_in_systems=False,
+                )
+                transaction.on_commit(partial(update_username_in_other_systems, person))
+
+                msg = f"Osoba {person} byly anonymizována."
                 messages.success(request, msg)
                 return redirect("admin:people_person_change", object_id=person.id)
 

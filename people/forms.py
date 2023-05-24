@@ -131,3 +131,13 @@ class ChangeUsernameForm(HistoryForm):
     class Meta(HistoryForm.Meta):
         model = Person
         fields = ["id"]
+
+
+class AnonymizePersonForm(HistoryForm):
+    confirm = forms.BooleanField(
+        label="Potvrzuji, že chci provést anonymizaci", required=True, initial=False
+    )
+
+    class Meta(HistoryForm.Meta):
+        model = Person
+        fields = ["id"]
