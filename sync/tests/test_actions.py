@@ -6,7 +6,12 @@ from faker import Faker
 from organization.models import Team
 from people.models import Person, PersonActionLog
 
-from ..actions import anonymize_person, change_username, get_anonymous_username
+from ..actions import (
+    anonymize_person,
+    change_username,
+    delete_person,
+    get_anonymous_username,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -21,13 +26,14 @@ def test_change_username(person, user, mocker):
     person.refresh_from_db(fields=["username"])
     assert person.username == new_username
     assert PersonActionLog.objects.filter(
+        action=PersonActionLog.Action.CHANGE_USERNAME,
         user=user,
         person=person,
         username=new_username,
         previous_username=old_username,
         octopus_id=person.id,
         note="do it",
-    )
+    ).exists()
     m_update.assert_called_once_with(person)
 
 
@@ -144,13 +150,14 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
     assert person.sms_notifications is False
     assert person.smtp_password is None
     assert PersonActionLog.objects.filter(
+        action=PersonActionLog.Action.ANONYMIZE,
         user=user,
         person=person,
         username=person.username,
         previous_username=old_username,
         octopus_id=person.id,
         note="too late",
-    )
+    ).exists()
     m_update.assert_called_once_with(person)
 
 
@@ -158,3 +165,35 @@ def test_anonymize_person__dont_update_systems(person, user, mocker):
     m_update = mocker.patch("sync.actions.update_username_in_other_systems")
     anonymize_person(person, user, update_in_systems=False)
     m_update.assert_not_called()
+
+
+def test_delete_person(person_factory, user, mocker):
+    m_forum = mocker.patch("sync.actions.delete_forum_user")
+    m_keycloak = mocker.patch("sync.actions.delete_keycloak_user")
+    forum_id = fake.pyint()
+    keycloak_id = fake.uuid4()
+    person = person_factory(forum_id=forum_id, keycloak_id=keycloak_id)
+    username = person.username
+    octopus_id = person.id
+    delete_person(person, user, "bye")
+    assert not Person.objects.filter(id=octopus_id).exists()
+    assert PersonActionLog.objects.filter(
+        action=PersonActionLog.Action.DELETE,
+        user=user,
+        username=username,
+        octopus_id=octopus_id,
+        note="bye",
+    ).exists()
+    m_forum.delay.assert_called_once_with(forum_id)
+    m_keycloak.delay.assert_called_once_with(keycloak_id)
+
+
+def test_delete_person__dont_delete_in_systems(person_factory, user, mocker):
+    m_forum = mocker.patch("sync.actions.delete_forum_user")
+    m_keycloak = mocker.patch("sync.actions.delete_keycloak_user")
+    forum_id = fake.pyint()
+    keycloak_id = fake.uuid4()
+    person = person_factory(forum_id=forum_id, keycloak_id=keycloak_id)
+    delete_person(person, user, "bye", delete_in_systems=False)
+    m_forum.delay.assert_not_called()
+    m_keycloak.delay.assert_not_called()

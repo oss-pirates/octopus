@@ -2,6 +2,7 @@ import random
 
 from people.models import Person, PersonActionLog
 from sync.process import update_username_in_other_systems
+from sync.tasks import delete_forum_user, delete_keycloak_user
 
 
 def get_anonymous_username():
@@ -102,3 +103,27 @@ def anonymize_person(person, user, change_reason=None, *, update_in_systems=True
         update_username_in_other_systems(person)
         # TODO deactivate
         # TODO anonymize in other systems
+
+
+def delete_person(person, user, change_reason=None, *, delete_in_systems=True):
+    log = PersonActionLog(
+        action=PersonActionLog.Action.DELETE,
+        user=user,
+        username=person.username,
+        note=change_reason,
+    )
+    log.copy_person_info(person)
+
+    keycloak_id = person.keycloak_id
+    forum_id = person.forum_id
+
+    person.delete()
+
+    log.save()
+
+    if delete_in_systems:
+        if keycloak_id:
+            delete_keycloak_user.delay(keycloak_id)
+        if forum_id:
+            delete_forum_user.delay(forum_id)
+        # TODO other systems

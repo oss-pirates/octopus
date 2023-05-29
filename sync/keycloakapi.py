@@ -161,3 +161,7 @@ class KeycloakAPI(DryRunMixin):
     @skip_on_dry_run
     def update_email_verified(self, user_id, verified=True):
         self.api.update_user(user_id, {"emailVerified": verified})
+
+    @skip_on_dry_run
+    def delete_user(self, user_id):
+        self.api.delete_user(user_id)

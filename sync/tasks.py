@@ -168,3 +168,13 @@ def update_forum_id_in_keycloak(person_id):
         keycloak_api.update_attributes(
             person.keycloak_id, {"forum_id": person.forum_id}
         )
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def delete_forum_user(forum_id):
+    forum_db.delete_user(forum_id)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def delete_keycloak_user(keycloak_id):
+    keycloak_api.delete_user(keycloak_id)

@@ -769,9 +769,16 @@ class PersonActionLogAdmin(admin.ModelAdmin, PersonExtrasMixin):
         qs |= related_person_search(queryset, search_term)
         return qs, may_have_duplicates
 
-    @admin.display(description="ID ve fóru")
+    @admin.display(description="Fórum ID")
     def forum_link(self, obj):
-        return obj.person.forum_link()
+        if obj.forum_id:
+            return format_html(
+                '<a href="{}{}" target="_blank">{}</a>',
+                settings.FORUM_PROFILE_URL,
+                obj.forum_id,
+                obj.forum_id,
+            )
+        return "-"
 
     @admin.display(description="Keycloak ID")
     def keycloak_link(self, obj):

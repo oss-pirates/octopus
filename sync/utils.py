@@ -54,9 +54,16 @@ class LazyDB(DryRunMixin):
         with self.engine.connect() as conn:
             return conn.execute(statement).fetchone()
 
+    def scalar_one(self, statement):
+        with self.engine.connect() as conn:
+            return conn.execute(statement).scalar_one()
+
     @staticmethod
     def to_namespace(row):
         return SimpleNamespace(**row._mapping) if row is not None else None
+
+    def fetchall_to_namespaces(self, statement):
+        return [self.to_namespace(row) for row in self.fetchall(statement)]
 
 
 class Timer:

@@ -141,3 +141,13 @@ class AnonymizePersonForm(HistoryForm):
     class Meta(HistoryForm.Meta):
         model = Person
         fields = ["id"]
+
+
+class DeletePersonForm(HistoryForm):
+    confirm = forms.BooleanField(
+        label="Potvrzuji, že chci smazat osobu ze systémů", required=True, initial=False
+    )
+
+    class Meta(HistoryForm.Meta):
+        model = Person
+        fields = ["id"]

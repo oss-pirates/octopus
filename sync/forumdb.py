@@ -1,7 +1,8 @@
 import secrets
+from enum import IntEnum
 
 from django.conf import settings
-from sqlalchemy.sql import delete, insert, select, update
+from sqlalchemy.sql import delete, func, insert, select, update
 
 from .utils import LazyDB, skip_on_dry_run
 
@@ -189,12 +190,18 @@ class ForumDB(LazyDB):
     Pomocná třída pro práci s databází fóra phpBB.
     """
 
+    class UserType(IntEnum):
+        ACTIVE = 0
+        DISABLED = 1
+        BOT = 2
+
     REFLECT_TABLES = [
         "phpbb_users",
         "phpbb_groups",
         "phpbb_user_group",
         "phpbb_profile_fields_data",
         "phpbb_oauth_accounts",
+        "phpbb_posts",
     ]
 
     def get_dsn(self):
@@ -221,6 +228,10 @@ class ForumDB(LazyDB):
     @property
     def phpbb_oauth_accounts(self):
         return self.metadata.tables["phpbb_oauth_accounts"]
+
+    @property
+    def phpbb_posts(self):
+        return self.metadata.tables["phpbb_posts"]
 
     def select_user_by_id(self, user_id):
         statement = select(self.phpbb_users).where(
@@ -283,6 +294,12 @@ class ForumDB(LazyDB):
             self.phpbb_groups.c.group_id == group_id
         )
         return self.to_namespace(self.fetchone(statement))
+
+    def select_posts_count(self, user_id):
+        statement = select(func.count(self.phpbb_posts.c.post_id)).where(
+            self.phpbb_posts.c.poster_id == user_id
+        )
+        return self.scalar_one(statement)
 
     def is_username_available(self, username, current_user_id=None):
         user = self.select_user_by_username(username.lower())
@@ -383,3 +400,12 @@ class ForumDB(LazyDB):
     @skip_on_dry_run
     def clear_user_permissions_cache(self, user_id):
         self.update_user(user_id, user_permissions="")
+
+    @skip_on_dry_run
+    def delete_user(self, user_id):
+        statement = delete(self.phpbb_user_group).where(
+            self.phpbb_user_group.c.user_id == user_id
+        )
+        self.execute(statement)
+        statement = delete(self.phpbb_user).where(self.phpbb_user.c.user_id == user_id)
+        self.execute(statement)

@@ -164,6 +164,7 @@
       <tr><td>status</td><td>{{ person.colored_status }}</td></tr>
       <tr><td>žádosti</td><td>{% if has_applications %}<a href="{% url "admin:person_applications" pk=person.id %}">ano</a>{% else %}ne{% endif %}</td></tr>
       <tr><td>kandidát</td><td>{{ person.is_candidate|yesno:"ano,ne" }}</td></tr>
+      <tr><td>fórum</td><td>{% if person.forum_id %}<a href="https://forum.pirati.cz/search.php?author_id={{ person.forum_id }}&sr=posts">{{ forum_posts }} příspěvků</a>{% endif %}</td></tr>
     </tbody>
   </table>
   <br>
@@ -191,6 +192,29 @@
             <div>
               <label for=""></label>
               <input type="submit" value="anonymizovat osobu" name="_anonymize_person">
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+  {% endif %}
+
+  {% if can_be_deleted and delete_person_form %}
+    <h3>Smazání osoby</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div>
+        <fieldset class="module aligned">
+          <div class="form-row field-name">
+            <div>
+              <label for="">{{ delete_person_form.confirm.label }}</label>
+              {{ delete_person_form.confirm }}
+            </div>
+          </div>
+          <div class="form-row field-name">
+            <div>
+              <label for=""></label>
+              <input type="submit" value="smazat osobu" name="_delete_person">
             </div>
           </div>
         </fieldset>

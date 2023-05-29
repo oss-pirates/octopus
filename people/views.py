@@ -20,13 +20,14 @@ from notifications.process import send_username_changed_email
 from octopus.utils import change_url
 from organization.utils import transfer_person
 from shared.utils import running_in_test_env
-from sync.actions import anonymize_person, change_username
+from sync.actions import anonymize_person, change_username, delete_person
 from sync.connections import forum_db, keycloak_api
 from sync.process import update_username_in_other_systems
 
 from .forms import (
     AnonymizePersonForm,
     ChangeUsernameForm,
+    DeletePersonForm,
     GuestMembershipForm,
     PersonTransferForm,
 )
@@ -75,6 +76,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
 
         if self.request.user.has_perm("people.delete_person_from_systems"):
             context["show_anonymize_delete"] = True
+            context["delete_person_form"] = DeletePersonForm(instance=person)
 
         if context.get("show_anonymize_delete", False):
             context["can_be_anonymized"] = True
@@ -95,6 +97,11 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             ):
                 context["has_applications"] = True
                 context["can_be_deleted"] = False
+
+            if person.forum_id:
+                context["forum_posts"] = forum_db.select_posts_count(person.forum_id)
+                if context["forum_posts"] > 0:
+                    context["can_be_deleted"] = False
 
         return context
 
@@ -121,6 +128,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
 
         if "_anonymize_person" in request.POST:
             return self._anonymize_person(request, person)
+
+        if "_delete_person" in request.POST:
+            return self._delete_person(request, person)
 
         raise NotImplementedError()
 
@@ -272,6 +282,22 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                 msg = f"Osoba {person} byly anonymizována."
                 messages.success(request, msg)
                 return redirect("admin:people_person_change", object_id=person.id)
+
+        messages.error(request, "Neplatná akce!")
+        return redirect("admin:person_actions", pk=person.id)
+
+    def _delete_person(self, request, person):
+        if self.request.user.has_perm("people.delete_person_from_systems"):
+            form = DeletePersonForm(request.POST, instance=person)
+            if form.is_valid():
+                msg = f"Osoba {person} byly smazána."
+
+                delete_person(
+                    person, request.user, form.cleaned_data["history_change_reason"]
+                )
+
+                messages.success(request, msg)
+                return redirect("admin:people_person_changelist")
 
         messages.error(request, "Neplatná akce!")
         return redirect("admin:person_actions", pk=person.id)
