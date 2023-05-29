@@ -105,7 +105,7 @@ class Notification(models.Model):
     person = models.ForeignKey(
         "people.Person",
         verbose_name="osoba",
-        on_delete=models.PROTECT,
+        on_delete=models.CASCADE,
         null=True,
         blank=True,
     )
