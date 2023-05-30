@@ -1,11 +1,93 @@
 import random
 
-from people.models import Person, PersonActionLog
+from django.conf import settings
+from django.utils.html import format_html
+
+from people.models import Person, PersonActionLog, PersonEvent
 from sync.process import (
     deactivate_user_in_other_systems,
     update_username_in_other_systems,
 )
 from sync.tasks import delete_forum_user, delete_keycloak_user, delete_nalodeni_user
+
+from .connections import forum_db
+
+
+def pre_anonymize_and_delete_checks(person):
+    status_block = person.status not in [Person.Status.PERSON, Person.Status.DEAD]
+
+    is_candidate = person.is_candidate
+
+    has_applications = (
+        person.verificationapplication_set.exists()
+        or person.supporterapplication_set.exists()
+        or person.membershipapplication_set.exists()
+    )
+
+    maybe_supporter = person.personevent_set.filter(
+        event=PersonEvent.Event.SUPPORTER_BEGIN
+    ).exists()
+
+    maybe_member = person.personevent_set.filter(
+        event=PersonEvent.Event.MEMBERSHIP_BEGIN
+    ).exists()
+
+    forum_block = False
+    forum_value = "-"
+    if person.forum_id:
+        posts_count = forum_db.select_posts_count(person.forum_id)
+        if posts_count > 0:
+            forum_block = True
+        forum_value = format_html(
+            '<a href="{}" target="_blank">{} příspěvků</a>',
+            settings.FORUM_POSTS_URL.format(person.forum_id),
+            posts_count,
+        )
+
+    return [
+        {
+            "key": "status",
+            "label": "status",
+            "value": person.colored_status(),
+            "anonymize": not status_block,
+            "delete": not status_block,
+        },
+        {
+            "key": "candidate",
+            "label": "kandidát",
+            "value": "ano" if is_candidate else "ne",
+            "anonymize": not is_candidate,
+            "delete": not is_candidate,
+        },
+        {
+            "key": "applications",
+            "label": "žádosti",
+            "value": "ano" if has_applications else "ne",
+            "anonymize": True,
+            "delete": not has_applications,
+        },
+        {
+            "key": "supporter",
+            "label": "RegP (bývalý)",
+            "value": "ano" if maybe_supporter else "ne",
+            "anonymize": True,
+            "delete": not maybe_supporter,
+        },
+        {
+            "key": "member",
+            "label": "člen (bývalý)",
+            "value": "ano" if maybe_member else "ne",
+            "anonymize": True,
+            "delete": not maybe_member,
+        },
+        {
+            "key": "forum_posts",
+            "label": "fórum",
+            "value": forum_value,
+            "anonymize": True,
+            "delete": not forum_block,
+        },
+    ]
 
 
 def get_anonymous_username():

@@ -1,5 +1,6 @@
 from datetime import date
 from itertools import chain
+from operator import itemgetter
 
 from dal import autocomplete
 from django.contrib import messages
@@ -18,7 +19,12 @@ from notifications.process import send_username_changed_email
 from octopus.utils import change_url
 from organization.utils import transfer_person
 from shared.utils import running_in_test_env
-from sync.actions import anonymize_person, change_username, delete_person
+from sync.actions import (
+    anonymize_person,
+    change_username,
+    delete_person,
+    pre_anonymize_and_delete_checks,
+)
 from sync.connections import forum_db, keycloak_api
 
 from .forms import (
@@ -76,29 +82,10 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             context["delete_person_form"] = DeletePersonForm(instance=person)
 
         if context.get("show_anonymize_delete", False):
-            context["can_be_anonymized"] = True
-            context["can_be_deleted"] = True
-
-            if person.status not in [Person.Status.PERSON, Person.Status.DEAD]:
-                context["can_be_anonymized"] = False
-                context["can_be_deleted"] = False
-
-            if person.is_candidate:
-                context["can_be_anonymized"] = False
-                context["can_be_deleted"] = False
-
-            if (
-                person.verificationapplication_set.exists()
-                or person.supporterapplication_set.exists()
-                or person.membershipapplication_set.exists()
-            ):
-                context["has_applications"] = True
-                context["can_be_deleted"] = False
-
-            if person.forum_id:
-                context["forum_posts"] = forum_db.select_posts_count(person.forum_id)
-                if context["forum_posts"] > 0:
-                    context["can_be_deleted"] = False
+            checks = pre_anonymize_and_delete_checks(person)
+            context["pre_anonymize_and_delete_checks"] = checks
+            context["can_be_anonymized"] = all(map(itemgetter("anonymize"), checks))
+            context["can_be_deleted"] = all(map(itemgetter("delete"), checks))
 
         return context
 

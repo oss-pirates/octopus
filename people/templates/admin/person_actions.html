@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load static %}
+{% load static shared_extras %}
 
 {% block extrastyle %}
   {{ block.super }}
@@ -160,11 +160,23 @@
   <h2>Anonymizace a mazání</h2>
 
   <table>
+    <thead>
+      <tr>
+        <th></th>
+        <th></th>
+        <th>anonymizovat</th>
+        <th>smazat</th>
+      </tr>
+    </thead>
     <tbody>
-      <tr><td>status</td><td>{{ person.colored_status }}</td></tr>
-      <tr><td>žádosti</td><td>{% if has_applications %}<a href="{% url "admin:person_applications" pk=person.id %}">ano</a>{% else %}ne{% endif %}</td></tr>
-      <tr><td>kandidát</td><td>{{ person.is_candidate|yesno:"ano,ne" }}</td></tr>
-      <tr><td>fórum</td><td>{% if person.forum_id %}<a href="https://forum.pirati.cz/search.php?author_id={{ person.forum_id }}&sr=posts">{{ forum_posts }} příspěvků</a>{% endif %}</td></tr>
+      {% for item in pre_anonymize_and_delete_checks %}
+        <tr>
+          <td>{{ item.label }}</td>
+          <td>{{ item.value }}</td>
+          <td>{{ item.anonymize|bool_icon }}</td>
+          <td>{{ item.delete|bool_icon }}</td>
+        </tr>
+      {% endfor %}
     </tbody>
   </table>
   <br>
