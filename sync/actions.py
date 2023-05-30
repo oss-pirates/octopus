@@ -118,7 +118,7 @@ def delete_person(person, user, change_reason=None):
 
     keycloak_id = person.keycloak_id
     forum_id = person.forum_id
-    nalodeni_id = person.nalodeni_id
+    nalodeni_id = person.nalodeni_db_id
 
     person.delete()
 
