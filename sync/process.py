@@ -16,6 +16,7 @@ from people.models import Person, PersonEvent
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
 from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP, exclude_forum_specific_groups
 from .tasks import (
+    deactivate_keycloak_user,
     update_username_in_codimd,
     update_username_in_forum,
     update_username_in_keycloak,
@@ -138,7 +139,7 @@ def is_valid_username(username):
 
 def get_registration_info(forum_user, key_user):
     key_reg_timestamp = math.floor(key_user.created_timestamp / 1000)
-    if forum_user.user_regdate >= key_reg_timestamp:
+    if not forum_user or forum_user.user_regdate >= key_reg_timestamp:
         reg_date = datetime.fromtimestamp(key_reg_timestamp)
         note = None
     else:
@@ -679,13 +680,13 @@ def sync_group_members_to_keycloak(keydb, keyapi, *, dry_run=False, printer=prin
 
 def update_username_in_other_systems(person):
     if person.keycloak_id:
-        update_username_in_keycloak.delay(person.id)
+        update_username_in_keycloak.delay(person.keycloak_id, person.username)
     if person.forum_id:
-        update_username_in_forum.delay(person.id)
+        update_username_in_forum.delay(person.forum_id, person.username)
     if person.mailtrain_id:
-        update_username_in_mailtrain.delay(person.id)
+        update_username_in_mailtrain.delay(person.mailtrain_id, person.username)
     if person.codimd_id:
-        update_username_in_codimd.delay(person.id)
+        update_username_in_codimd.delay(person.codimd_id, person.username)
     # TODO Redmine
     # TODO Nextcloud
 
@@ -703,3 +704,8 @@ def finish_registration_by_keycloak(keydb, *, dry_run=False, printer=print):
         if not dry_run:
             registration.finish()
         printer(f" + {registration.person}")
+
+
+def deactivate_user_in_other_systems(person):
+    if person.keycloak_id:
+        deactivate_keycloak_user.delay(person.keycloak_id)

@@ -60,6 +60,14 @@ class KeycloakDB(LazyDB):
         )
         return self.to_namespace(self.fetchone(statement))
 
+    def select_user_by_email(self, email):
+        statement = (
+            select(self.user_entity)
+            .where(self.user_entity.c.realm_id.ilike(self.REALM_ID))
+            .where(self.user_entity.c.email.ilike(email))
+        )
+        return self.to_namespace(self.fetchone(statement))
+
     def select_forum_id(self, id):
         statement = (
             select(self.user_attribute)
@@ -94,6 +102,19 @@ class KeycloakDB(LazyDB):
             select(self.user_entity)
             .where(self.user_entity.c.realm_id.ilike(self.REALM_ID))
             .where(self.user_entity.c.email_verified == True)
+            .where(not_(self.user_entity.c.username.contains("@")))
+            .where(self.user_entity.c.id.not_in(ids_query))
+        )
+        return [self.to_namespace(p) for p in self.fetchall(statement)]
+
+    def select_users_without_octopus_id(self):
+        ids_query = select(self.user_attribute.c.user_id).where(
+            self.user_attribute.c.name.ilike("octopus_id")
+        )
+        statement = (
+            select(self.user_entity)
+            .where(self.user_entity.c.realm_id.ilike(self.REALM_ID))
+            .where(self.user_entity.c.email != None)
             .where(not_(self.user_entity.c.username.contains("@")))
             .where(self.user_entity.c.id.not_in(ids_query))
         )

@@ -37,13 +37,6 @@ def test_change_username(person, user, mocker):
     m_update.assert_called_once_with(person)
 
 
-def test_change_username__dont_update_systems(person, user, mocker):
-    m_update = mocker.patch("sync.actions.update_username_in_other_systems")
-    new_username = fake.user_name()
-    change_username(person, new_username, user, update_in_systems=False)
-    m_update.assert_not_called()
-
-
 def test_get_anonymous_username():
     username = get_anonymous_username()
     assert re.match(r"anonym[0-9]{3,5}", username)
@@ -81,6 +74,7 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
         display_last_name=fake.last_name(),
         gender=Person.Gender.MALE,
         home_team=team_factory(type=Team.Type.KS),
+        is_active=True,
         is_display_name_approved=True,
         is_verified=True,
         occupation=fake.pystr(),
@@ -130,6 +124,7 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
     assert person.gender is None
     assert person.home_team is None
     assert person.interest_tags == []
+    assert person.is_active is False
     assert person.is_display_name_approved is False
     assert person.is_verified is False
     assert person.occupation is None
@@ -161,12 +156,6 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
     m_update.assert_called_once_with(person)
 
 
-def test_anonymize_person__dont_update_systems(person, user, mocker):
-    m_update = mocker.patch("sync.actions.update_username_in_other_systems")
-    anonymize_person(person, user, update_in_systems=False)
-    m_update.assert_not_called()
-
-
 def test_delete_person(person_factory, user, mocker):
     m_forum = mocker.patch("sync.actions.delete_forum_user")
     m_keycloak = mocker.patch("sync.actions.delete_keycloak_user")
@@ -186,14 +175,3 @@ def test_delete_person(person_factory, user, mocker):
     ).exists()
     m_forum.delay.assert_called_once_with(forum_id)
     m_keycloak.delay.assert_called_once_with(keycloak_id)
-
-
-def test_delete_person__dont_delete_in_systems(person_factory, user, mocker):
-    m_forum = mocker.patch("sync.actions.delete_forum_user")
-    m_keycloak = mocker.patch("sync.actions.delete_keycloak_user")
-    forum_id = fake.pyint()
-    keycloak_id = fake.uuid4()
-    person = person_factory(forum_id=forum_id, keycloak_id=keycloak_id)
-    delete_person(person, user, "bye", delete_in_systems=False)
-    m_forum.delay.assert_not_called()
-    m_keycloak.delay.assert_not_called()

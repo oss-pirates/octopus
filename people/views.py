@@ -1,10 +1,8 @@
 from datetime import date
-from functools import partial
 from itertools import chain
 
 from dal import autocomplete
 from django.contrib import messages
-from django.db import transaction
 from django.shortcuts import redirect
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -22,7 +20,6 @@ from organization.utils import transfer_person
 from shared.utils import running_in_test_env
 from sync.actions import anonymize_person, change_username, delete_person
 from sync.connections import forum_db, keycloak_api
-from sync.process import update_username_in_other_systems
 
 from .forms import (
     AnonymizePersonForm,
@@ -253,9 +250,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     username,
                     request.user,
                     form.cleaned_data["history_change_reason"],
-                    update_in_systems=False,
                 )
-                transaction.on_commit(partial(update_username_in_other_systems, person))
 
                 if form.cleaned_data["send_notification"]:
                     send_username_changed_email(person, old_username)
@@ -271,15 +266,12 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         if self.request.user.has_perm("people.anonymize_person_in_systems"):
             form = AnonymizePersonForm(request.POST, instance=person)
             if form.is_valid():
-                anonymize_person(
-                    person,
-                    request.user,
-                    form.cleaned_data["history_change_reason"],
-                    update_in_systems=False,
-                )
-                transaction.on_commit(partial(update_username_in_other_systems, person))
-
                 msg = f"Osoba {person} byly anonymizována."
+
+                anonymize_person(
+                    person, request.user, form.cleaned_data["history_change_reason"]
+                )
+
                 messages.success(request, msg)
                 return redirect("admin:people_person_change", object_id=person.id)
 

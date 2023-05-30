@@ -1,7 +1,10 @@
 import random
 
 from people.models import Person, PersonActionLog
-from sync.process import update_username_in_other_systems
+from sync.process import (
+    deactivate_user_in_other_systems,
+    update_username_in_other_systems,
+)
 from sync.tasks import delete_forum_user, delete_keycloak_user
 
 
@@ -14,9 +17,7 @@ def get_anonymous_username():
     raise RuntimeError("Could not get free anonymous username in 100 tries.")
 
 
-def change_username(
-    person, new_username, user, change_reason=None, *, update_in_systems=True
-):
+def change_username(person, new_username, user, change_reason=None):
     log = PersonActionLog(
         action=PersonActionLog.Action.CHANGE_USERNAME,
         user=user,
@@ -33,11 +34,10 @@ def change_username(
 
     log.save()
 
-    if update_in_systems:
-        update_username_in_other_systems(person)
+    update_username_in_other_systems(person)
 
 
-def anonymize_person(person, user, change_reason=None, *, update_in_systems=True):
+def anonymize_person(person, user, change_reason=None):
     new_username = get_anonymous_username()
     log = PersonActionLog(
         action=PersonActionLog.Action.ANONYMIZE,
@@ -74,6 +74,7 @@ def anonymize_person(person, user, change_reason=None, *, update_in_systems=True
     person.gender = None
     person.home_team = None
     person.interest_tags.clear()
+    person.is_active = False
     person.is_display_name_approved = False
     person.is_verified = False
     person.occupation = None
@@ -99,13 +100,12 @@ def anonymize_person(person, user, change_reason=None, *, update_in_systems=True
 
     log.save()
 
-    if update_in_systems:
-        update_username_in_other_systems(person)
-        # TODO deactivate
-        # TODO anonymize in other systems
+    update_username_in_other_systems(person)
+    deactivate_user_in_other_systems(person)
+    # TODO anonymize in other systems
 
 
-def delete_person(person, user, change_reason=None, *, delete_in_systems=True):
+def delete_person(person, user, change_reason=None):
     log = PersonActionLog(
         action=PersonActionLog.Action.DELETE,
         user=user,
@@ -121,9 +121,8 @@ def delete_person(person, user, change_reason=None, *, delete_in_systems=True):
 
     log.save()
 
-    if delete_in_systems:
-        if keycloak_id:
-            delete_keycloak_user.delay(keycloak_id)
-        if forum_id:
-            delete_forum_user.delay(forum_id)
-        # TODO other systems
+    if keycloak_id:
+        delete_keycloak_user.delay(keycloak_id)
+    if forum_id:
+        delete_forum_user.delay(forum_id)
+    # TODO other systems

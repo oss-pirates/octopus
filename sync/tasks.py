@@ -91,31 +91,23 @@ def refresh_mailtrain_shares(person_id, extra_managed_namespaces=None):
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
-def update_username_in_keycloak(person_id):
-    person = Person.objects.get(id=person_id)
-    if person.keycloak_id:
-        keycloak_api.update_username(person.keycloak_id, person.username)
+def update_username_in_keycloak(keycloak_id, username):
+    keycloak_api.update_username(keycloak_id, username)
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
-def update_username_in_forum(person_id):
-    person = Person.objects.get(id=person_id)
-    if person.forum_id:
-        forum_db.update_username(person.forum_id, person.username)
+def update_username_in_forum(forum_id, username):
+    forum_db.update_username(forum_id, username)
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
-def update_username_in_mailtrain(person_id):
-    person = Person.objects.get(id=person_id)
-    if person.mailtrain_id:
-        mailtrain_db.update_username(person.mailtrain_id, person.username)
+def update_username_in_mailtrain(mailtrain_id, username):
+    mailtrain_db.update_username(mailtrain_id, username)
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
-def update_username_in_codimd(person_id):
-    person = Person.objects.get(id=person_id)
-    if person.codimd_id:
-        codimd_db.update_username(person.codimd_id, person.username)
+def update_username_in_codimd(codimd_id, username):
+    codimd_db.update_username(codimd_id, username)
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
@@ -158,16 +150,14 @@ def create_forum_user(person_id):
         )
         person.forum_id = forum_user.user_id
         person.save()
-        update_forum_id_in_keycloak.delay(person.id)
+
+        if person.keycloak_id:
+            update_forum_id_in_keycloak.delay(person.keycloak_id, person.forum_id)
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
-def update_forum_id_in_keycloak(person_id):
-    person = Person.objects.get(id=person_id)
-    if person.keycloak_id:
-        keycloak_api.update_attributes(
-            person.keycloak_id, {"forum_id": person.forum_id}
-        )
+def update_forum_id_in_keycloak(keycloak_id, forum_id):
+    keycloak_api.update_attributes(keycloak_id, {"forum_id": forum_id})
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
@@ -178,3 +168,8 @@ def delete_forum_user(forum_id):
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
 def delete_keycloak_user(keycloak_id):
     keycloak_api.delete_user(keycloak_id)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def deactivate_keycloak_user(keycloak_id):
+    keycloak_api.deactivate_user(keycloak_id)
