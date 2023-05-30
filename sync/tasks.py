@@ -6,7 +6,14 @@ from celery.utils.log import get_task_logger
 
 from people.models import Person
 
-from .connections import codimd_db, forum_db, keycloak_api, mailtrain_api, mailtrain_db
+from .connections import (
+    codimd_db,
+    forum_db,
+    keycloak_api,
+    mailtrain_api,
+    mailtrain_db,
+    nalodeni_db,
+)
 from .mailtrain import get_managed_namespaces, get_person_namespaces
 
 logger = get_task_logger(__name__)
@@ -173,3 +180,8 @@ def delete_keycloak_user(keycloak_id):
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
 def deactivate_keycloak_user(keycloak_id):
     keycloak_api.deactivate_user(keycloak_id)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def delete_nalodeni_user(nalodeni_id):
+    nalodeni_db.delete_user(nalodeni_id)

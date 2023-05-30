@@ -5,7 +5,7 @@ from sync.process import (
     deactivate_user_in_other_systems,
     update_username_in_other_systems,
 )
-from sync.tasks import delete_forum_user, delete_keycloak_user
+from sync.tasks import delete_forum_user, delete_keycloak_user, delete_nalodeni_user
 
 
 def get_anonymous_username():
@@ -103,6 +103,8 @@ def anonymize_person(person, user, change_reason=None):
     update_username_in_other_systems(person)
     deactivate_user_in_other_systems(person)
     # TODO anonymize in other systems
+    # TODO first name last name Keycloak
+    # TODO user info Forum
 
 
 def delete_person(person, user, change_reason=None):
@@ -116,6 +118,7 @@ def delete_person(person, user, change_reason=None):
 
     keycloak_id = person.keycloak_id
     forum_id = person.forum_id
+    nalodeni_id = person.nalodeni_id
 
     person.delete()
 
@@ -125,4 +128,6 @@ def delete_person(person, user, change_reason=None):
         delete_keycloak_user.delay(keycloak_id)
     if forum_id:
         delete_forum_user.delay(forum_id)
+    if nalodeni_id:
+        delete_nalodeni_user.delay(nalodeni_id)
     # TODO other systems
