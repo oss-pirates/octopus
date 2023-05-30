@@ -407,5 +407,7 @@ class ForumDB(LazyDB):
             self.phpbb_user_group.c.user_id == user_id
         )
         self.execute(statement)
-        statement = delete(self.phpbb_user).where(self.phpbb_user.c.user_id == user_id)
+        statement = delete(self.phpbb_users).where(
+            self.phpbb_users.c.user_id == user_id
+        )
         self.execute(statement)
