@@ -6,6 +6,12 @@
 
 {% block content %}
 
+<div id="content-main">
+
+  <ul class="object-tools">
+    {% include "admin/_person_buttons.html" %}
+  </ul>
+
 <table>
   <thead>
     <tr>
@@ -33,4 +39,5 @@
 <br>
 <p><i>* Žádosti jsou evidovány až od spuštění Chobotnice (duben 2021). Starší žádosti zde nejsou.</i></p>
 
+</div>
 {% endblock %}
