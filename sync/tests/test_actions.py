@@ -94,6 +94,7 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
         sms_notifications=True,
     )
     person.interest_tags = [fake.pystr()]
+    person.nalodeni_tags = [fake.pystr()]
     person.skill_tags = [fake.pystr()]
     old_username = person.username
     registration_email = person.registration_email
@@ -127,6 +128,7 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
     assert person.is_active is False
     assert person.is_display_name_approved is False
     assert person.is_verified is False
+    assert person.nalodeni_tags == []
     assert person.occupation is None
     assert person.official_first_name is None
     assert person.official_last_name is None

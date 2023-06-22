@@ -159,6 +159,7 @@ def anonymize_person(person, user, change_reason=None):
     person.is_active = False
     person.is_display_name_approved = False
     person.is_verified = False
+    person.nalodeni_tags.clear()
     person.occupation = None
     person.official_first_name = None
     person.official_last_name = None
