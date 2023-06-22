@@ -10,7 +10,9 @@ from .person import (
 from .person_event import PersonEvent, PersonEventSyncProxy
 from .tags import (
     InterestTag,
+    NalodeniTag,
     PersonInterestTags,
+    PersonNalodeniTags,
     PersonProblemTags,
     PersonSkillTags,
     PersonSystemTags,

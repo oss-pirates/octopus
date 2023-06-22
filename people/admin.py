@@ -31,6 +31,7 @@ from .filters import (
     IsGuestMemberListFilter,
     MemberProblemTagListFilter,
     MemberStatusListFilter,
+    NalodeniTagListFilter,
     PersonDistrictListFilter,
     PersonEventSyncEventsFilter,
     PersonRegionListFilter,
@@ -52,6 +53,7 @@ from .inlines import PersonEventInline
 from .models import (
     InterestTag,
     MemberProxy,
+    NalodeniTag,
     NewPersonProxy,
     Person,
     PersonActionLog,
@@ -105,6 +107,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         SkillTagListFilter,
         InterestTagListFilter,
         ProblemTagListFilter,
+        NalodeniTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
         ("is_active", RadioBooleanListFilter),
@@ -159,6 +162,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 "fields": (
                     "interest_tags",
                     "skill_tags",
+                    "nalodeni_tags",
                 )
             },
         ),
@@ -488,6 +492,7 @@ class NewPersonAdmin(PeopleAdmin):
         SkillTagListFilter,
         InterestTagListFilter,
         ProblemTagListFilter,
+        NalodeniTagListFilter,
         HasZulipListFilter,
         ("is_active", RadioBooleanListFilter),
     )
@@ -703,6 +708,23 @@ class InterestTagAdmin(admin.ModelAdmin):
 
 @admin.register(SkillTag)
 class SkillTagAdmin(admin.ModelAdmin):
+    actions = None
+    preserve_filters = True
+
+    list_display = ("name", "person_count")
+    fields = ("name",)
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(person_count=Count("person", distinct=True))
+
+    @admin.display(description="osob s tagem", ordering="person_count")
+    def person_count(self, obj):
+        return obj.person_count
+
+
+@admin.register(NalodeniTag)
+class NalodeniTagAdmin(admin.ModelAdmin):
     actions = None
     preserve_filters = True
 

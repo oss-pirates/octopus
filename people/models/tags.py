@@ -68,6 +68,20 @@ class PersonSkillTags(ItemBase):
     content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
 
 
+class NalodeniTag(TagBase):
+    class Meta:
+        verbose_name = "Tag z nalodění"
+        verbose_name_plural = "Tagy z nalodění"
+        ordering = (Unaccent("name"),)
+
+
+class PersonNalodeniTags(ItemBase):
+    tag = models.ForeignKey(
+        NalodeniTag, on_delete=models.CASCADE, related_name="%(app_label)s_%(class)ss"
+    )
+    content_object = models.ForeignKey("Person", on_delete=models.CASCADE)
+
+
 class PersonTagsLog(models.Model):
     """
     Model pro logování změn v tagování osob.

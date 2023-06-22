@@ -107,6 +107,8 @@ person_field_permissions = {
     "codimd_id":                    (_,  R,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "nalodeni_db_id":               (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "nalodeni_link":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
+    "nalodeni_tags":                (R,  W,  W,  R,  W,  W,  R,  R,  _,  _,  _),
+    "nalodeni_tags_alt":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "next_payment":                 (R,  W,  R,  R,  R,  R,  R,  R,  _,  _,  _),
     "note":                         (R,  W,  W,  R,  W,  W,  W,  W,  _,  _,  _),
     "occupation":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _),
@@ -537,6 +539,13 @@ interest_skill_tag_permisions = [
     "delete_skilltag",
 ]
 
+nalodeni_tag_permisions = [
+    "add_nalodenitag",
+    "view_nalodenitag",
+    "change_nalodenitag",
+    "delete_nalodenitag",
+]
+
 deactivate_applications_permissions = [
     "deactivate_verificationapplication",
     "deactivate_supporterapplication",
@@ -751,6 +760,7 @@ AUTH_GROUPS = {
                 + email_template_permissions
                 + news_permisions
                 + interest_skill_tag_permisions
+                + nalodeni_tag_permisions
                 + person_action_log_permissions
                 + [
                     "add_theme",
@@ -800,6 +810,7 @@ AUTH_GROUPS = {
                 + dated_note_permisions
                 + deactivate_applications_permissions
                 + person_action_log_permissions
+                + nalodeni_tag_permisions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -870,6 +881,7 @@ AUTH_GROUPS = {
                 default_permissions
                 + dated_note_permisions
                 + email_template_permissions
+                + nalodeni_tag_permisions
                 + [
                     "process_verification",
                 ]
@@ -889,6 +901,7 @@ AUTH_GROUPS = {
                 + profiles_permisions
                 + dated_note_permisions
                 + deactivate_applications_permissions
+                + nalodeni_tag_permisions
                 + [
                     "add_paperapplication",
                     "change_membershipapplication",

@@ -34,7 +34,7 @@ from .forms import (
     GuestMembershipForm,
     PersonTransferForm,
 )
-from .models import Person, PersonEvent, ProblemTag, SystemTag
+from .models import NalodeniTag, Person, PersonEvent, ProblemTag, SystemTag
 
 
 class PersonActionsView(SingleObjectMixin, TemplateView):
@@ -325,6 +325,14 @@ class SystemTagAutocomplete(autocomplete.Select2QuerySetView):
 class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = ProblemTag.objects.all()
+        if self.q:
+            qs = qs.filter(name__istartswith=self.q)
+        return qs
+
+
+class NalodeniTagAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = NalodeniTag.objects.all()
         if self.q:
             qs = qs.filter(name__istartswith=self.q)
         return qs

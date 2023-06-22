@@ -311,6 +311,7 @@ OCTOPUS_APP_MODELS_ORDER = {
         "PersonEventSyncProxy",
         "InterestTag",
         "SkillTag",
+        "NalodeniTag",
         "PersonActionLog",
     ],
     "applications": [

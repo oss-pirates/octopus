@@ -9,7 +9,7 @@ from octopus.utils import (
 )
 from organization.models import Team
 
-from .models import InterestTag, Person, ProblemTag, SkillTag
+from .models import InterestTag, NalodeniTag, Person, ProblemTag, SkillTag
 
 NONE = "none"
 NO_TEAM_LABEL = "bez zařazení"
@@ -191,6 +191,20 @@ class SkillTagListFilter(admin.SimpleListFilter):
     def queryset(self, request, queryset):
         if self.value():
             return queryset.filter(skill_tags__slug__exact=self.value())
+        return queryset
+
+
+class NalodeniTagListFilter(admin.SimpleListFilter):
+    title = "tagy z nalodění"
+    parameter_name = "nalodeni_tag"
+    template = "admin_interface/dropdown_filter.html"
+
+    def lookups(self, request, model_admin):
+        return NalodeniTag.objects.values_list("slug", "name")
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(nalodeni_tags__slug__exact=self.value())
         return queryset
 
 

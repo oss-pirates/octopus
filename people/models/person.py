@@ -20,6 +20,7 @@ from ..managers import PersonQuerySet
 from ..utils import ProxyAwareHistoricalRecords, make_name
 from .tags import (
     PersonInterestTags,
+    PersonNalodeniTags,
     PersonProblemTags,
     PersonSkillTags,
     PersonSystemTags,
@@ -315,6 +316,9 @@ class Person(models.Model):
     )
     skill_tags = TaggableManager(
         "dovednosti", through=PersonSkillTags, blank=True, help_text=""
+    )
+    nalodeni_tags = TaggableManager(
+        "tagy z nalodění", through=PersonNalodeniTags, blank=True, help_text=""
     )
 
     history = ProxyAwareHistoricalRecords(

@@ -38,6 +38,7 @@ from payments.models import Payment
 from payments.views import PaymentIgnoreView, PaymentPairingView, PaymentReturnView
 from people.models import Person
 from people.views import (
+    NalodeniTagAutocomplete,
     PersonActionsView,
     PersonApplicationsView,
     PersonExtendedAutocomplete,
@@ -215,6 +216,11 @@ class OctopusAdminSite(AdminSite):
                 "_tags/person_problem_tags/",
                 ProblemTagAutocomplete,
                 "person_problem_tags",
+            ),
+            self.make_url(
+                "_tags/person_nalodeni_tags/",
+                NalodeniTagAutocomplete,
+                "person_nalodeni_tags",
             ),
             self.make_url(
                 "_autocomplete/person_with_team/",
