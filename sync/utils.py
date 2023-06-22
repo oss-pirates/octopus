@@ -65,6 +65,9 @@ class LazyDB(DryRunMixin):
     def fetchall_to_namespaces(self, statement):
         return [self.to_namespace(row) for row in self.fetchall(statement)]
 
+    def fetchone_to_namespace(self, statement):
+        return self.to_namespace(self.fetchone(statement))
+
 
 class Timer:
     def __init__(self, printer=print):

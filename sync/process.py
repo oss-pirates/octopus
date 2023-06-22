@@ -159,13 +159,8 @@ def import_person(keydb, keyapi, forum, keycloak_id):
         logger.warning("SSO ID '%s' not found in Keycloak.", keycloak_id)
         return None
 
-    if not key_user.email_verified:
-        logger.warning(
-            "Can't import person '%s' without verified email in Keycloak.", keycloak_id
-        )
-        return None
-
     username = key_user.username
+    key_is_active = key_user.email_verified and key_user.enabled
 
     # získání nebo vytvoření usera ve fóru
 
@@ -180,21 +175,32 @@ def import_person(keydb, keyapi, forum, keycloak_id):
                 username,
             )
         else:
-            reg_date = math.floor(key_user.created_timestamp / 1000)
-            forum_user = forum.create_user(
-                username, key_user.email, reg_date, keycloak_id
-            )
+            if key_is_active:
+                reg_date = math.floor(key_user.created_timestamp / 1000)
+                forum_user = forum.create_user(
+                    username, key_user.email, reg_date, keycloak_id
+                )
+
+    if key_is_active and forum_user.user_type == forum.UserType.DISABLED:
+        logger.warning(
+            "Deactivated user in Forum who should be active '%s'", forum_user.username
+        )
+        forum.update_user(forum_user.user_id, user_type=forum.UserType.ACTIVE.value)
 
     # vytvoření Person
 
     person = Person()
-    person.is_active = True
     person.keycloak_id = key_user.id
-    person.forum_id = forum_user.user_id
     person.registration_email = key_user.email
-    person.username = forum_user.username
     person.official_first_name = key_user.first_name
     person.official_last_name = key_user.last_name
+    if key_is_active:
+        person.is_active = True
+    if forum_user:
+        person.forum_id = forum_user.user_id
+        person.username = forum_user.username
+    else:
+        person.username = username
     person.save()
 
     # zpracování eventů
@@ -209,9 +215,12 @@ def import_person(keydb, keyapi, forum, keycloak_id):
         is_auto=False,
     )
 
-    keyapi.update_attributes(
-        keycloak_id, {"octopus_id": person.id, "forum_id": person.forum_id}
-    )
+    if person.forum_id:
+        keyapi.update_attributes(
+            keycloak_id, {"octopus_id": person.id, "forum_id": person.forum_id}
+        )
+    else:
+        keyapi.update_attributes(keycloak_id, {"octopus_id": person.id})
 
     return person
 

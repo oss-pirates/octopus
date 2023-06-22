@@ -22,7 +22,7 @@ class Command(BaseCommand):
 
         self.stdout.write("Sync nových uživatelů z Keycloaku do Chobotnice a Fóra...")
 
-        key_users = keycloak_db.select_verified_users_without_octopus_id()
+        key_users = keycloak_db.select_users_without_octopus_id()
         used_usernames = forum_db.select_all_clean_usernames()
 
         new_users = 0
@@ -33,9 +33,10 @@ class Command(BaseCommand):
         missing_forum_id = 0
 
         for user in key_users:
-            if not is_valid_username(user.username):
-                invalid_username += 1
-                continue
+            # if not is_valid_username(user.username):
+            #     self.stdout.write(f" - invalid username: {user.username}")
+            #     invalid_username += 1
+            #     continue
 
             if is_email_banned(user.email):
                 self.stdout.write(f" - banned email: {user.email}")

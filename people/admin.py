@@ -154,8 +154,13 @@ class PeopleAdmin(SimpleHistoryAdmin):
             },
         ),
         (
-            "tagy a zájmy",
-            {"fields": ("interest_tags",)},
+            "tagy, dovednosti a zájmy",
+            {
+                "fields": (
+                    "interest_tags",
+                    "skill_tags",
+                )
+            },
         ),
         (
             "osobní údaje",
