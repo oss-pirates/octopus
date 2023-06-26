@@ -1,12 +1,9 @@
-from django.conf import settings
-from django.contrib import admin
 from django.db import models
-from django.utils.html import format_html
 
-from octopus.utils import Color
+from octopus.models import UserAsRoleMixin
 
 
-class PersonActionLog(models.Model):
+class PersonActionLog(UserAsRoleMixin):
     class Action(models.TextChoices):
         CHANGE_USERNAME = "change_username", "změna username"
         ANONYMIZE = "anonymize", "anonymizace"
@@ -21,10 +18,6 @@ class PersonActionLog(models.Model):
         null=False,
         blank=False,
     )
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, verbose_name="uživatel", on_delete=models.PROTECT
-    )
-    as_role = models.CharField("v roli", max_length=255)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     person = models.ForeignKey(
         "people.Person", on_delete=models.SET_NULL, null=True, blank=True
@@ -47,21 +40,6 @@ class PersonActionLog(models.Model):
         verbose_name = "log akce osoby"
         verbose_name_plural = "log akcí osob"
         ordering = ("-created_at",)
-
-    def save(self, *args, **kwargs):
-        group = self.user.get_active_group()
-        if group:
-            self.as_role = group.name
-        super().save(*args, **kwargs)
-
-    @admin.display(description="uživatel")
-    def user_info(self):
-        return format_html(
-            '{} <span style="color: #{};">({})</span>',
-            self.user,
-            Color.GREY,
-            self.as_role or "",
-        )
 
     def copy_person_info(self, person):
         self.octopus_id = person.id
