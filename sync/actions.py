@@ -8,7 +8,12 @@ from sync.process import (
     deactivate_user_in_other_systems,
     update_username_in_other_systems,
 )
-from sync.tasks import delete_forum_user, delete_keycloak_user, delete_nalodeni_user
+from sync.tasks import (
+    deactivate_keycloak_user,
+    delete_forum_user,
+    delete_keycloak_user,
+    delete_nalodeni_user,
+)
 
 from .connections import forum_db
 
@@ -112,6 +117,7 @@ def change_username(person, new_username, user, change_reason=None):
 
     person.username = new_username
     person._change_reason = change_reason or ""
+    person._history_user = user
     person.save()
 
     log.save()
@@ -179,6 +185,7 @@ def anonymize_person(person, user, change_reason=None):
     person.username = new_username
 
     person._change_reason = change_reason or ""
+    person._history_user = user
     person.save()
 
     log.save()
@@ -214,3 +221,23 @@ def delete_person(person, user, change_reason=None):
     if nalodeni_id:
         delete_nalodeni_user.delay(nalodeni_id)
     # TODO other systems
+
+
+def deactivate_person(person, user, change_reason=None):
+    log = PersonActionLog(
+        action=PersonActionLog.Action.DEACTIVATE,
+        user=user,
+        username=person.username,
+        note=change_reason,
+    )
+    log.copy_person_info(person)
+
+    person.is_active = False
+    person._change_reason = change_reason or ""
+    person._history_user = user
+    person.save()
+
+    log.save()
+
+    if person.keycloak_id:
+        deactivate_keycloak_user.delay(person.keycloak_id)

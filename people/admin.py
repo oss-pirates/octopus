@@ -2,7 +2,7 @@ import logging
 from datetime import date, timedelta
 
 from django.conf import settings
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.db.models import Count, DateField, F, Max, Min, Q
 from django.db.models.functions import Cast, Coalesce
 from django.utils.html import format_html
@@ -23,11 +23,13 @@ from octopus.utils import (
     bool_icon,
     bool_icon_optional,
 )
+from sync.actions import deactivate_person
 
 from .filters import (
     DistrictListFilter,
     HasZulipListFilter,
     InterestTagListFilter,
+    IsActiveFilter,
     IsGuestMemberListFilter,
     MemberProblemTagListFilter,
     MemberStatusListFilter,
@@ -110,7 +112,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         NalodeniTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
-        ("is_active", RadioBooleanListFilter),
+        IsActiveFilter,
     )
 
     fieldsets = (
@@ -404,7 +406,7 @@ class MembersAdmin(PeopleAdmin):
         MemberProblemTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
-        ("is_active", RadioBooleanListFilter),
+        IsActiveFilter,
     )
 
     def get_queryset(self, request):
@@ -447,7 +449,7 @@ class SupportersAdmin(PeopleAdmin):
         InterestTagListFilter,
         SupporterProblemTagListFilter,
         HasZulipListFilter,
-        ("is_active", RadioBooleanListFilter),
+        IsActiveFilter,
     )
 
     def get_queryset(self, request):
@@ -485,6 +487,7 @@ class NewPersonAdmin(PeopleAdmin):
 
     list_filter = (
         RegistrationFinishedFilter,
+        IsActiveFilter,
         RegionListFilter,
         DistrictListFilter,
         ("contact_by_koks", RadioBooleanListFilter),
@@ -494,8 +497,9 @@ class NewPersonAdmin(PeopleAdmin):
         ProblemTagListFilter,
         NalodeniTagListFilter,
         HasZulipListFilter,
-        ("is_active", RadioBooleanListFilter),
     )
+
+    actions = ["deactivate"]
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -528,6 +532,15 @@ class NewPersonAdmin(PeopleAdmin):
             ),
         )
         return qs.order_by("-registration_date", "-id")
+
+    @admin.action(permissions=["deactivate_person"], description="Deaktivovat účet")
+    def deactivate(self, request, queryset):
+        for person in queryset:
+            deactivate_person(person, request.user, "deaktivace nově registrovaných")
+            messages.success(request, f"Osoba „{person}“ byla deaktivována")
+
+    def has_deactivate_person_permission(self, request):
+        return request.user.has_perm("people.deactivate_person")
 
     @admin.display(description="registrace", ordering="registration_date")
     def registration_date(self, obj):

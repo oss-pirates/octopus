@@ -340,6 +340,7 @@ class Person(models.Model):
             ("change_person_username", "Může změnit username"),
             ("anonymize_person_in_systems", "Může anonymizovat osobu v systémech"),
             ("delete_person_from_systems", "Může smazat osobu ze systémů"),
+            ("deactivate_person", "Může daktivovat osobu"),
         ]
 
     def __str__(self):

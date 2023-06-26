@@ -9,6 +9,7 @@ from people.models import Person, PersonActionLog
 from ..actions import (
     anonymize_person,
     change_username,
+    deactivate_person,
     delete_person,
     get_anonymous_username,
 )
@@ -176,4 +177,22 @@ def test_delete_person(person_factory, user, mocker):
         note="bye",
     ).exists()
     m_forum.delay.assert_called_once_with(forum_id)
+    m_keycloak.delay.assert_called_once_with(keycloak_id)
+
+
+def test_deactivate_person(person_factory, user, mocker):
+    m_keycloak = mocker.patch("sync.actions.deactivate_keycloak_user")
+    keycloak_id = fake.uuid4()
+    person = person_factory(keycloak_id=keycloak_id)
+    username = person.username
+    deactivate_person(person, user, "idk")
+    person.refresh_from_db()
+    assert person.is_active is False
+    assert PersonActionLog.objects.filter(
+        action=PersonActionLog.Action.DEACTIVATE,
+        user=user,
+        username=username,
+        octopus_id=person.id,
+        note="idk",
+    ).exists()
     m_keycloak.delay.assert_called_once_with(keycloak_id)

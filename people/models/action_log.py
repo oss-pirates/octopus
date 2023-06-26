@@ -11,6 +11,7 @@ class PersonActionLog(models.Model):
         CHANGE_USERNAME = "change_username", "změna username"
         ANONYMIZE = "anonymize", "anonymizace"
         DELETE = "delete", "smazání"
+        DEACTIVATE = "deactivate", "deaktivace"
 
     action = models.CharField(
         "akce",

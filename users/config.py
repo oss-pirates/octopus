@@ -787,6 +787,7 @@ AUTH_GROUPS = {
                     "change_person_username",
                     "anonymize_person_in_systems",
                     "delete_person_from_systems",
+                    "deactivate_person",
                 ]
             ),
             table_column=COL_TO,
@@ -833,6 +834,7 @@ AUTH_GROUPS = {
                     "view_mailtrainteamshare",
                     "anonymize_person_in_systems",
                     "delete_person_from_systems",
+                    "deactivate_person",
                 ]
             ),
             table_column=COL_AO,
@@ -906,6 +908,7 @@ AUTH_GROUPS = {
                     "add_paperapplication",
                     "change_membershipapplication",
                     "process_verification",
+                    "deactivate_person",
                 ]
             ),
             table_column=COL_KOKS,

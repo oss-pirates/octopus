@@ -293,3 +293,15 @@ class RegistrationFinishedFilter(DefaultYesRadioListFilter):
         return queryset.filter(
             Q(registration__is_finished=True) | Q(registration__isnull=True)
         )
+
+
+class IsActiveFilter(DefaultYesRadioListFilter):
+    title = "aktivní účet"
+    parameter_name = "is_active"
+
+    def queryset(self, request, queryset):
+        if self.value() == "all":
+            return queryset
+        if self.value() == "no":
+            return queryset.filter(is_active=False)
+        return queryset.filter(is_active=True)
