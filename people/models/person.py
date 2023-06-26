@@ -697,12 +697,12 @@ class Person(models.Model):
     def is_supporter_banned_alt(self):
         return bool_icon_alt(self.is_supporter_banned)
 
-    @admin.display(description="věk", empty_value="-")
+    @admin.display(description="věk")
     def age(self):
         if self.birth_date:
             delta = relativedelta(date.today(), self.birth_date)
             return delta.years
-        return None
+        return "-"
 
 
 class MemberProxy(Person):

@@ -3,10 +3,11 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import admin, messages
-from django.db.models import Count, DateField, F, Max, Min, Q
+from django.db.models import Count, DateField, F, Func, IntegerField, Max, Min, Q, Value
 from django.db.models.functions import Cast, Coalesce
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django.utils.timezone import now
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
@@ -603,6 +604,24 @@ class PersonContactsProxyAdmin(PeopleAdmin):
     )
 
     list_display_links = None
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        qs = qs.annotate(
+            age=Func(
+                Value("year"),
+                Func(Value(now().date()), F("birth_date"), function="age"),
+                function="date_part",
+                output_field=IntegerField(),
+            )
+        )
+        return qs
+
+    @admin.display(description="věk", ordering="age")
+    def age(self, obj):
+        if obj.birth_date:
+            return obj.age
+        return "-"
 
     @admin.display(description="obec")
     def city(self, obj):
