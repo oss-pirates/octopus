@@ -61,7 +61,7 @@ class Type(TextChoices):
 # role v týmu
 class Role(TextChoices):
     MEMBER = "member", "člen"
-    GUEST_MEMBER = "guest_member", "hostující člen"
+    GUEST_MEMBER = "guest_member", "spolupracovník / hostující člen"
     HEAD = "head", "předseda / vedoucí"
     DEPUTY_1 = "deputy_1", "1. místopředseda / zástupce vedoucího"
     DEPUTY_2 = "deputy_2", "2. místopředseda"
@@ -84,6 +84,7 @@ roles_team = {
         "zástupkyně vedoucího",
     ),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
+    Role.GUEST_MEMBER: ("spolupracovník/nice", "spolupracovník", "spolupracovnice"),
 }
 roles_forum = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
@@ -129,6 +130,7 @@ roles_department = {
     ),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
     Role.CONTRACTOR: ("dodavatel/ka", "dodavatel", "dodavatelka"),
+    Role.GUEST_MEMBER: ("spolupracovník/nice", "spolupracovník", "spolupracovnice"),
 }
 roles_kas = roles_department
 roles_regp = {Role.MEMBER: ("příznivec/kyně", "příznivec", "příznivkyně")}

@@ -51,6 +51,7 @@ def test_available_roles_choices(team):
         (TeamMembership.Role.HEAD, "vedoucí"),
         (TeamMembership.Role.DEPUTY_1, "zástupce/kyně vedoucího"),
         (TeamMembership.Role.ASSISTANT, "asistent/ka"),
+        (TeamMembership.Role.GUEST_MEMBER, "spolupracovník/nice"),
     ]
 
 
