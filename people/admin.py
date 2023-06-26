@@ -113,6 +113,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
         HasZulipListFilter,
         IsGuestMemberListFilter,
         IsActiveFilter,
+        ("can_use_smtp", RadioBooleanListFilter),
     )
 
     fieldsets = (
