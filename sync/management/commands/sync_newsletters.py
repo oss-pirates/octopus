@@ -12,6 +12,8 @@ class Command(BaseCommand):
         parser.add_argument(
             "--dry", action="store_true", help="Dry run without modyfying data."
         )
+        parser.add_argument("nalodeni_news_id", type=int)
+        parser.add_argument("mailtrain_cid", type=str)
 
     def handle(self, *args, **options):
         dry_run = options["dry"]
@@ -19,6 +21,11 @@ class Command(BaseCommand):
 
         self.stdout.write("\nSync odběratelů newsletterů z Nalodění do Mailtrainu...")
         sync_subs_from_nalodeni_to_mailtrain(
-            nalodeni_db, mailtrain_api, dry_run=dry_run, printer=self.stdout.write
+            nalodeni_db,
+            mailtrain_api,
+            options["nalodeni_news_id"],
+            options["mailtrain_cid"],
+            dry_run=dry_run,
+            printer=self.stdout.write,
         )
         tim.print_elapsed()
