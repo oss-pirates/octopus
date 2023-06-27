@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class SyncConfig(AppConfig):
+class NotificationsConfig(AppConfig):
     name = "notifications"
     verbose_name = "notifikace"

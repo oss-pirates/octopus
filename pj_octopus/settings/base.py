@@ -78,6 +78,7 @@ INSTALLED_APPS = [
     "directory",
     "elections",
     "comments",
+    "messaging",
     "api",
     # must be after onboarding so we can override widget template
     "markdownx",
