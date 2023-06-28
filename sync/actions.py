@@ -227,6 +227,7 @@ def deactivate_person(person, user, change_reason=None):
     log = PersonActionLog(
         action=PersonActionLog.Action.DEACTIVATE,
         user=user,
+        person=person,
         username=person.username,
         note=change_reason,
     )

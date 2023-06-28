@@ -191,6 +191,7 @@ def test_deactivate_person(person_factory, user, mocker):
     assert PersonActionLog.objects.filter(
         action=PersonActionLog.Action.DEACTIVATE,
         user=user,
+        person=person,
         username=username,
         octopus_id=person.id,
         note="idk",
