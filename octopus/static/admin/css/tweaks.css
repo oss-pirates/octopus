@@ -46,9 +46,6 @@ fieldset.module {
 .text-quiet {
     color: #888888;
 }
-.select2-results__option--highlighted .text-quiet {
-    color: #FFFFFF;
-}
 .wide-drop {
     width: 415px !important;
     margin-left: -200px;
