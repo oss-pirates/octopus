@@ -1,5 +1,7 @@
 from datetime import date
 
+from django.db.models import Count, Q
+
 from applications.models import (
     MembershipApplication,
     SupporterApplication,
@@ -80,4 +82,44 @@ def create_default_district_teams(district):
         type=Team.Type.MS_REGP,
         parent=district,
         name=f"{TYPE_CONFIGS[Team.Type.MS_REGP].name_prefix}{name}",
+    )
+
+
+def team_members_count(when=None):
+    """
+    Query expression vrací počet aktivních členů týmu.
+
+    Používá se v anotacích modelu Team.
+    """
+    if when is None:
+        when = date.today()
+
+    return Count(
+        "membership__person",
+        filter=(
+            Q(membership__is_suspended=False)
+            & (Q(membership__started_at=None) | Q(membership__started_at__lte=when))
+            & (Q(membership__ended_at=None) | Q(membership__ended_at__gte=when))
+        ),
+        distinct=True,
+    )
+
+
+def team_suspended_count(when=None):
+    """
+    Query expression vrací počet pozastavených členů týmu.
+
+    Používá se v anotacích modelu Team.
+    """
+    if when is None:
+        when = date.today()
+
+    return Count(
+        "membership__person",
+        filter=(
+            Q(membership__is_suspended=True)
+            & (Q(membership__started_at=None) | Q(membership__started_at__lte=when))
+            & (Q(membership__ended_at=None) | Q(membership__ended_at__gte=when))
+        ),
+        distinct=True,
     )

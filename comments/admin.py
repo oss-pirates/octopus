@@ -184,7 +184,7 @@ class DatedNoteAdmin(admin.ModelAdmin, ReadonlyAltFieldsMixin, PersonExtrasMixin
 
     def save_model(self, request, obj, form, change):
         if not obj.pk:
-            # Only set added_by during the first save.
+            # only set author during the first save
             obj.author = request.user
         super().save_model(request, obj, form, change)
 

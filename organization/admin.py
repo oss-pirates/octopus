@@ -58,7 +58,11 @@ from .models import (
     Team,
     TeamMembership,
 )
-from .utils import create_default_district_teams
+from .utils import (
+    create_default_district_teams,
+    team_members_count,
+    team_suspended_count,
+)
 
 
 @admin.register(Team)
@@ -150,33 +154,8 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
-        now = date.today()
-        return qs.annotate(
-            members_count=Count(
-                "membership__person",
-                filter=(
-                    Q(membership__is_suspended=False)
-                    & (
-                        Q(membership__started_at=None)
-                        | Q(membership__started_at__lte=now)
-                    )
-                    & (Q(membership__ended_at=None) | Q(membership__ended_at__gte=now))
-                ),
-                distinct=True,
-            )
-        ).annotate(
-            suspended_count=Count(
-                "membership__person",
-                filter=(
-                    Q(membership__is_suspended=True)
-                    & (
-                        Q(membership__started_at=None)
-                        | Q(membership__started_at__lte=now)
-                    )
-                    & (Q(membership__ended_at=None) | Q(membership__ended_at__gte=now))
-                ),
-                distinct=True,
-            )
+        return qs.annotate(members_count=team_members_count()).annotate(
+            suspended_count=team_suspended_count()
         )
 
     def get_inlines(self, request, obj=None):
