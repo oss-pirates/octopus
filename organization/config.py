@@ -138,6 +138,7 @@ roles_vs = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
     Role.HEAD: ("volební manažer/ka", "volební manažer", "volební manažerka"),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
+    Role.GUEST_MEMBER: ("spolupracovník/nice", "spolupracovník", "spolupracovnice"),
 }
 roles_vv = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
