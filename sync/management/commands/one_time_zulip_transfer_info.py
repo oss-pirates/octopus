@@ -1,11 +1,7 @@
-import warnings
-
 from django.core.mail import send_mail
 from django.core.management.base import BaseCommand
-from sqlalchemy import exc as sa_exc
 
-from ...zulipapi import ZulipAPI
-from ...zulipdb import ZulipDB
+from ...connections import zulip_api, zulip_db
 
 TRANSFER_SUBJECT = "Převeďte si prosím Zulip účet na Pirátskou identitu"
 TRANSFER_EMAIL = """Dobrý den,
@@ -38,16 +34,12 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", category=sa_exc.SAWarning)
-            zdb = ZulipDB()
-        zapi = ZulipAPI()
-        users = zdb.select_users()
+        users = zulip_db.select_users()
 
         users = [u for u in users if not u.delivery_email.endswith("@zulip.pirati.cz")]
         users.sort(key=lambda u: u.id)
         for user in users:
             if not options["dry"]:
-                zapi.send_message_to_user(user.id, TRANSFER_MESSAGE)
+                zulip_api.send_message_to_user(user.id, TRANSFER_MESSAGE)
                 send_mail(TRANSFER_SUBJECT, TRANSFER_EMAIL, None, [user.delivery_email])
             self.stdout.write(f" + notified {user.id:4d} | {user.delivery_email}")
