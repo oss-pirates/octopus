@@ -15,6 +15,7 @@ from simple_history.models import HistoricalRecords
 from tree_queries.models import TreeNode, TreeNodeForeignKey
 
 from octopus.utils import bool_icon_alt
+from sync.connections import zulip_api
 
 from . import config
 from .config import MembershipCondition
@@ -93,6 +94,7 @@ class Team(TreeNode):
     nalodeni_newsletter_id = models.IntegerField(
         "ID newsletteru v databázi Nalodění", unique=True, null=True, blank=True
     )
+    zulip_id = models.IntegerField("Zulip kanál", null=True, blank=True)
     # denormalizované KS a MS pro efektivní filtrování
     region = models.ForeignKey(
         "self",
@@ -250,6 +252,18 @@ class Team(TreeNode):
     @admin.display(description="ručně spravovaný", ordering="is_managed_manually")
     def is_managed_manually_alt(self):
         return bool_icon_alt(self.is_managed_manually)
+
+    @admin.display(description="Zulip kanál", ordering="is_terminated")
+    def zulip_id_link(self):
+        if self.zulip_id:
+            stream = zulip_api.get_stream(self.zulip_id)
+            if stream:
+                return format_html(
+                    '<a href="{}" target="_blank"># {}</a>',
+                    settings.ZULIP_CHANNEL_URL.format(self.zulip_id),
+                    stream.name,
+                )
+        return "-"
 
     def full_name_links(self):
         if self.type == Team.Type.MS:

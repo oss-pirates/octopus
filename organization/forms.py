@@ -3,12 +3,21 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from octopus.forms import HistoryForm
+from octopus.utils import get_verbose_name
+from sync.zulip_utils import get_zulip_streams_choices
 
 from . import config
 from .models import Group, GroupConfig, Team, TeamMembership
 
 
 class HistoryTeamForm(HistoryForm):
+    zulip_id = autocomplete.Select2ListChoiceField(
+        label=get_verbose_name(Team, "zulip_id"),
+        choice_list=get_zulip_streams_choices,
+        widget=autocomplete.ListSelect2(url="admin:zulip_channels_autocomplete"),
+        required=False,
+    )
+
     class Meta(HistoryForm.Meta):
         model = Team
         widgets = {
@@ -49,6 +58,9 @@ class HistoryTeamForm(HistoryForm):
         if parent and parent.type not in config.VALID_PARENT_TYPES[type]:
             msg = f'Tým typu "{type}" nemůže být zařazen pod "{parent.name}"'
             self.add_error("type", msg)
+
+    def clean_zulip_id(self):
+        return self.cleaned_data["zulip_id"] or None
 
 
 class TeamMembershipForm(forms.ModelForm):

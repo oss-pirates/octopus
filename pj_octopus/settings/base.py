@@ -283,6 +283,7 @@ FORUM_GROUP_URL = "https://forum.pirati.cz/memberlist.php?mode=group&g="
 FORUM_POSTS_URL = "https://forum.pirati.cz/search.php?author_id={}&sr=posts"
 KEYCLOAK_PROFILE_URL = "https://keycloak.intranet.pirati.cz/auth/admin/master/console/#/pirati/users/{}/settings"
 NALODENI_PROFILE_URL = "https://nalodeni.pir-test.eu/person/{}/"
+ZULIP_CHANNEL_URL = "https://zulip.pirati.cz/#narrow/stream/{}"
 
 BANNED_REGISTRATION_EMAILS = env.list(
     "BANNED_REGISTRATION_EMAILS", default=["pirati.cz"]

@@ -47,6 +47,7 @@ from people.views import (
     ProblemTagAutocomplete,
     SystemTagAutocomplete,
 )
+from sync.views import ZulipChannelsAutocomplete
 
 from .models import News
 from .views import HelpView, UserAuthGroupChangeView
@@ -344,6 +345,14 @@ class OctopusAdminSite(AdminSite):
                 "notifications/emailaccount/<int:id>/smtp_reset/",
                 ResetEmailAccountSmtpPasswordView,
                 "email_account_smtp_reset",
+            ),
+            ###################################################################
+            # sync
+            ###################################################################
+            self.make_url(
+                "_autocomplete/zulip_channels/",
+                ZulipChannelsAutocomplete,
+                "zulip_channels_autocomplete",
             ),
             ###################################################################
             # redirects from old url patterns

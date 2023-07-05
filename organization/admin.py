@@ -130,6 +130,10 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
             },
         ),
         (
+            "kontakty",
+            {"fields": ("zulip_id", "zulip_id_link")},
+        ),
+        (
             "jiné",
             {
                 "fields": (

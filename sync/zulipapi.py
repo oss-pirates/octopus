@@ -1,5 +1,6 @@
 import logging
 import secrets
+from types import SimpleNamespace
 
 from django.conf import settings
 from zulip import Client
@@ -86,6 +87,16 @@ class ZulipAPI(DryRunMixin):
             )
             raise RuntimeError
 
+    def get_public_streams(self):
+        result = self.client.get_streams()
+        if result["result"] == ZulipAPI.SUCCESS:
+            return [
+                SimpleNamespace(**s) for s in result["streams"] if not s["invite_only"]
+            ]
+        else:
+            logger.error("ZulipAPI get_streams failed", extra={"result": result})
+            raise RuntimeError
+
     @skip_on_dry_run
     def add_subscriptions(self, user_id, stream_names):
         streams = [{"name": name, "description": ""} for name in stream_names]
@@ -120,3 +131,9 @@ class ZulipAPI(DryRunMixin):
                 },
             )
             raise RuntimeError
+
+    def get_stream(self, stream_id):
+        for stream in self.get_public_streams():
+            if stream.stream_id == stream_id:
+                return stream
+        return None

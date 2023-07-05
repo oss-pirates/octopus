@@ -427,6 +427,8 @@ team_field_permissions = {
     "shortcut_part":                (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
     "terminated":                   (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
     "type":                         (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "zulip_id":                     (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W),
+    "zulip_id_link":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R),
 }
 
 # fmt: on
