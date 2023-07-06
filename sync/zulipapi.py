@@ -46,6 +46,24 @@ class ZulipAPI(DryRunMixin):
             return False
 
     @skip_on_dry_run
+    def send_message_to_stream(self, stream_id, message):
+        payload = {
+            "type": "stream",
+            "to": stream_id,
+            "topic": "oznámení",
+            "content": message,
+        }
+        result = self.client.send_message(payload)
+        if result["result"] == ZulipAPI.SUCCESS:
+            return True
+        else:
+            logger.warning(
+                "ZulipAPI send_message_to_stream failed",
+                extra={"payload": payload, "result": result},
+            )
+            return False
+
+    @skip_on_dry_run
     def create_user(self, email, name):
         payload = {
             "email": email,
