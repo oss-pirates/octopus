@@ -1,5 +1,6 @@
 from functools import partial
 
+from django import forms
 from django.contrib import admin
 from django.db.models import Q
 from django.http import JsonResponse
@@ -219,6 +220,10 @@ class ReadonlyAltFieldsMixin:
 
 class OctopusAdminMarkdownxWidget(AdminMarkdownxWidget):
     template_name = "markdownx/admin_widget.html"
+
+
+class ToastUiWidget(forms.Widget):
+    template_name = "shared/toast_ui_widget.html"
 
 
 class AutocompleteCheckMixin:

@@ -203,6 +203,95 @@ fieldset.module {
 }
 
 /****************************************************************************/
+/* ToastUI                                                                  */
+
+.toastui-editor-contents ul,
+.toastui-editor-contents ol,
+.markdown-preview ul,
+.markdown-preview ol {
+    padding-left: 24px !important;
+    margin: 10px 0 !important;
+}
+.toastui-editor-contents ul p,
+.toastui-editor-contents ol p{
+    margin: 0 !important;
+    padding: 0 !important;
+}
+.toastui-editor-popup-add-heading ul {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+.markdown-preview ul li {
+    list-style: disc !important;
+}
+.markdown-preview ol li {
+    list-style: decimal !important;
+}
+.toastui-editor-contents p,
+.markdown-preview p {
+    margin: 10px 0 !important;
+    padding: 0 !important;
+}
+.markdown-preview ul li p,
+.markdown-preview ol li p {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.toastui-editor-contents h1,
+.toastui-editor-contents h2,
+.toastui-editor-contents h3,
+.toastui-editor-contents h4,
+.toastui-editor-contents h5,
+.toastui-editor-popup-add-heading h1,
+.toastui-editor-popup-add-heading h2,
+.toastui-editor-popup-add-heading h3,
+.toastui-editor-popup-add-heading h4,
+.toastui-editor-popup-add-heading h5,
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4,
+.markdown-preview h5 {
+    border: 0 !important;
+    background: transparent !important;
+    text-transform: initial !important;
+    letter-spacing: normal !important;
+    font-weight: bold !important;
+    color: var(--admin-interface-module-text-color);
+    padding: 0 !important;
+}
+
+.toastui-editor-contents h1,
+.toastui-editor-contents h2,
+.toastui-editor-contents h3,
+.toastui-editor-contents h4,
+.toastui-editor-contents h5,
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4,
+.markdown-preview h5 {
+    line-height: 1.5 !important;
+    margin: 0 0 0.5rem 0 !important;
+}
+.markdown-preview h1 {
+    font-size: 180%;
+}
+.markdown-preview h2 {
+    font-size: 165%;
+}
+.markdown-preview h3 {
+    font-size: 150%;
+}
+.markdown-preview h4 {
+    font-size: 135%;
+}
+.markdown-preview h5 {
+    font-size: 120%;
+}
+
+/****************************************************************************/
 /* Comments                                                                 */
 
 .dynamic-comments-comment-content_type-object_id .field-author_info,

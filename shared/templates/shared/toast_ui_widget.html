@@ -1,0 +1,32 @@
+<div id="editor"></div>
+
+<textarea name="{{ widget.name }}" id="editor_text" style="display: none">
+{% if widget.value %}{{ widget.value }}{% endif %}</textarea>
+
+<script type="text/javascript">
+
+$(document).ready(function() {
+  const textarea = django.jQuery('#editor_text');
+  const editor = new toastui.Editor({
+    el: document.querySelector('#editor'),
+    height: '500px',
+    initialEditType: 'markdown',
+    previewStyle: 'vertical',
+    initialValue: textarea.val(),
+    toolbarItems: [
+        ['heading', 'bold', 'italic', 'strike'],
+        ['ul', 'ol'],
+        ['hr', 'quote'],
+        ['link', 'table'],
+    ]
+  });
+
+  editor.getMarkdown();
+
+  django.jQuery('#message_form').on('submit', function() {
+    textarea.val(editor.getMarkdown());
+    return true;
+  });
+});
+
+</script>

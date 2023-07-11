@@ -220,6 +220,10 @@ if SENTRY_DSN:
 CELERY_BROKER_URL = env("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = "django-db"
 CELERY_RESULT_EXTENDED = True
+CELERY_TASK_ANNOTATIONS = {
+    "messaging.tasks.send_message_by_emails": {"rate_limit": "6/h"}
+}
+CELERY_TASK_ROUTES = {"messaging.tasks.send_message_by_emails": {"queue": "emails"}}
 
 # 3RD PARTY APPS SETTINGS
 # ------------------------------------------------------------------------------
@@ -296,10 +300,11 @@ OCTOPUS_APPS_ORDER = [
     "applications",
     "elections",
     "payments",
+    "messaging",
     "notifications",
     "profiles",
-    "octopus",
     "comments",
+    "octopus",
     "sync",
 ]
 OCTOPUS_APP_MODELS_ORDER = {

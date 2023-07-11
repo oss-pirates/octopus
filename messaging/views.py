@@ -1,0 +1,39 @@
+from dal import autocomplete
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.shortcuts import redirect
+from django.views.generic import TemplateView
+from django.views.generic.detail import SingleObjectMixin
+
+from .models import Message
+
+
+class MessageSendView(SingleObjectMixin, TemplateView):
+    template_name = "admin/message_send.html"
+    model = Message
+
+    def get(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "zpráva: odeslání"
+        context["message"] = self.object
+        return context
+
+    def post(self, request, *args, **kwargs):
+        message = self.get_object()
+        if "_send" in request.POST:
+            message.send()
+            messages.success(request, "Zpráva byla odeslána.")
+        return redirect("admin:messaging_message_change", object_id=message.id)
+
+
+class MessageUserAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = get_user_model().objects.exclude(message=None)
+        if self.q:
+            qs = qs.search(self.q)
+        return qs

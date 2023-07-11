@@ -486,6 +486,7 @@ default_permissions = [
     "delete_comment",
     "view_datednote",
     "view_emailtemplate",
+    "view_message",
 ]
 
 teams_persmissions = [
@@ -558,6 +559,12 @@ person_action_log_permissions = [
     "view_personactionlog",
 ]
 
+message_permissions = [
+    "add_message",
+    "change_message",
+    "delete_message",
+]
+
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
 
@@ -614,6 +621,11 @@ MODEL_DEACTIVATE_RESTRICTIONS = {
     MembershipApplication:          (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _),
     SupporterApplication:           (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _),
     VerificationApplication:        (_,  _,  A,  _,  _,  RA, RA, RA, _,  _,  _),
+}
+
+MODEL_MESSAGING_RESTRICTIONS = {
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
+    Team:                           (_,  _,  A,  _,  _,  RA, RA, DA, _,  _,  _),
 }
 
 # fmt: on
@@ -741,6 +753,15 @@ class AuthGroupConfig:
     limit_deactivation_by_district = partialmethod(
         limit_by, MODEL_DEACTIVATE_RESTRICTIONS, DA
     )
+    limit_messaging_by_region = partialmethod(
+        limit_by, MODEL_MESSAGING_RESTRICTIONS, RA
+    )
+    limit_messaging_by_region_only = partialmethod(
+        limit_by, MODEL_MESSAGING_RESTRICTIONS, RO
+    )
+    limit_messaging_by_district = partialmethod(
+        limit_by, MODEL_MESSAGING_RESTRICTIONS, DA
+    )
 
 
 # skupina se identifikuje podle `name`, tak je neměň!!!
@@ -814,6 +835,7 @@ AUTH_GROUPS = {
                 + deactivate_applications_permissions
                 + person_action_log_permissions
                 + nalodeni_tag_permisions
+                + message_permissions
                 + [
                     "add_personevent",
                     "process_verification",
@@ -886,6 +908,7 @@ AUTH_GROUPS = {
                 + dated_note_permisions
                 + email_template_permissions
                 + nalodeni_tag_permisions
+                + message_permissions
                 + [
                     "process_verification",
                 ]
@@ -906,6 +929,7 @@ AUTH_GROUPS = {
                 + dated_note_permisions
                 + deactivate_applications_permissions
                 + nalodeni_tag_permisions
+                + message_permissions
                 + [
                     "add_paperapplication",
                     "change_membershipapplication",
@@ -939,6 +963,7 @@ AUTH_GROUPS = {
                 + profiles_permisions
                 + dated_note_permisions
                 + deactivate_applications_permissions
+                + message_permissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -973,6 +998,7 @@ AUTH_GROUPS = {
                 + profiles_permisions
                 + dated_note_permisions
                 + deactivate_applications_permissions
+                + message_permissions
                 + [
                     "process_verification",
                     "process_supporter",

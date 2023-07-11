@@ -24,11 +24,14 @@ from elections.views import (
     ElectionAutocomplete,
     NominatedByAutocomplete,
 )
+from messaging.views import MessageSendView, MessageUserAutocomplete
 from notifications.views import ResetEmailAccountSmtpPasswordView
 from organization.views import (
     GroupAutocomplete,
     GroupConfigAutocomplete,
+    GroupForMessagingAutocomplete,
     RegionsAndDistrictsAutocomplete,
+    TeamForMessagingAutocomplete,
     TeamHasEditableMembersAutocomplete,
     TeamMembershipRoleAutocomplete,
     TeamSubtypesAutocomplete,
@@ -303,6 +306,11 @@ class OctopusAdminSite(AdminSite):
                 "team_has_editable_members_autocomplete",
             ),
             self.make_url(
+                "_autocomplete/team_for_messaging/",
+                TeamForMessagingAutocomplete,
+                "team_for_messaging_autocomplete",
+            ),
+            self.make_url(
                 "_autocomplete/regions_and_districts/",
                 RegionsAndDistrictsAutocomplete,
                 "regions_and_districts_autocomplete",
@@ -319,6 +327,11 @@ class OctopusAdminSite(AdminSite):
             ),
             self.make_url(
                 "_autocomplete/group/", GroupAutocomplete, "group_autocomplete"
+            ),
+            self.make_url(
+                "_autocomplete/group_for_messaging/",
+                GroupForMessagingAutocomplete,
+                "group_for_messaging_autocomplete",
             ),
             self.make_url(
                 "_autocomplete/group_config/",
@@ -345,6 +358,19 @@ class OctopusAdminSite(AdminSite):
                 "notifications/emailaccount/<int:id>/smtp_reset/",
                 ResetEmailAccountSmtpPasswordView,
                 "email_account_smtp_reset",
+            ),
+            ###################################################################
+            # messaging
+            ###################################################################
+            self.make_url(
+                "messaging/message/<int:pk>/send/",
+                MessageSendView,
+                "messaging_message_send",
+            ),
+            self.make_url(
+                "_autocomplete/message_user/",
+                MessageUserAutocomplete,
+                "message_user_autocomplete",
             ),
             ###################################################################
             # sync

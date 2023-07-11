@@ -1,11 +1,13 @@
 from dal import autocomplete
-from django.db.models import Q
+from django.contrib.postgres.lookups import Unaccent
+from django.db.models import Count, Q
 from django.utils.html import format_html
 
 from elections.models import CandidatesList
 from octopus.utils import AutocompleteCheckMixin
 
 from .models import Group, GroupConfig, Team
+from .utils import team_members_count
 
 
 class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
@@ -65,6 +67,51 @@ class RegionsAndDistrictsAutocomplete(TeamWithParentAutocomplete):
         return qs
 
 
+class TeamForMessagingAutocomplete(TeamWithParentAutocomplete):
+    def get_queryset(self):
+        qs = super().get_queryset()
+        qs = qs.live()
+
+        gconfig = self.request.user.get_active_group_config()
+
+        if gconfig.limit_messaging_by_region(Team):
+            ids = [t.id for t in self.request.user.get_active_regions()]
+            qs = qs.filter(Q(id__in=ids) | Q(region_id__in=ids))
+
+        elif gconfig.limit_messaging_by_region_only(Team):
+            ids = [t.id for t in self.request.user.get_active_regions()]
+            qs = qs.filter(id__in=ids)
+
+        elif gconfig.limit_messaging_by_district(Team):
+            ids = [t.id for t in self.request.user.get_active_districts()]
+            qs = qs.filter(id__in=ids)
+
+        qs = qs.annotate(members_count=team_members_count())
+
+        qs = [t for t in qs if t.available_roles]
+        return qs
+
+    def get_result_label(self, item):
+        label = super().get_result_label(item)
+
+        if item.members_count == 1:
+            people_label = "osoba"
+        elif item.members_count <= 4:
+            people_label = "osoby"
+        else:
+            people_label = "osob"
+
+        return format_html(
+            '{} &nbsp;&nbsp; <span class="text-quiet">({} {})</span>',
+            label,
+            item.members_count,
+            people_label,
+        )
+
+    def get_selected_result_label(self, item):
+        return str(item)
+
+
 class TeamMembershipRoleAutocomplete(
     AutocompleteCheckMixin, autocomplete.Select2ListView
 ):
@@ -91,6 +138,51 @@ class GroupAutocomplete(autocomplete.Select2QuerySetView):
         if self.q:
             qs = qs.filter(name__icontains=self.q)
         return qs
+
+
+class GroupForMessagingAutocomplete(GroupAutocomplete):
+    def get_queryset(self):
+        qs = super().get_queryset()
+        qs = qs.annotate(members_count=Count("membership", distinct=True)).filter(
+            members_count__gt=0
+        )
+
+        gconfig = self.request.user.get_active_group_config()
+
+        if gconfig.limit_messaging_by_region(Team):
+            ids = [t.id for t in self.request.user.get_active_regions()]
+            qs = qs.filter(Q(team__id__in=ids) | Q(team__region_id__in=ids))
+
+        elif gconfig.limit_messaging_by_region_only(Team):
+            ids = [t.id for t in self.request.user.get_active_regions()]
+            qs = qs.filter(team__id__in=ids)
+
+        elif gconfig.limit_messaging_by_district(Team):
+            ids = [t.id for t in self.request.user.get_active_districts()]
+            qs = qs.filter(team__id__in=ids)
+
+        qs = qs.order_by(Unaccent("name"))
+        return qs
+
+    def get_result_label(self, item):
+        label = super().get_result_label(item)
+
+        if item.members_count == 1:
+            people_label = "osoba"
+        elif item.members_count <= 4:
+            people_label = "osoby"
+        else:
+            people_label = "osob"
+
+        return format_html(
+            '{} &nbsp;&nbsp; <span class="text-quiet">({} {})</span>',
+            label,
+            item.members_count,
+            people_label,
+        )
+
+    def get_selected_result_label(self, item):
+        return str(item)
 
 
 class GroupConfigAutocomplete(autocomplete.Select2QuerySetView):
