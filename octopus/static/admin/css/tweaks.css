@@ -60,6 +60,10 @@ fieldset.module {
 .admin-interface .tabbed-changeform-tabs .tabbed-changeform-tablink.active {
     color: var(--admin-interface-module-text-color);
 }
+.related-widget-wrapper-link {
+    display: none;
+}
+
 /****************************************************************************/
 /* Dashboard                                                                */
 
@@ -217,6 +221,9 @@ fieldset.module {
     margin: 0 !important;
     padding: 0 !important;
 }
+.toastui-editor-contents p {
+    padding: 0 !important;
+}
 .toastui-editor-popup-add-heading ul {
     margin-left: 0 !important;
     padding-left: 0 !important;
@@ -227,7 +234,6 @@ fieldset.module {
 .markdown-preview ol li {
     list-style: decimal !important;
 }
-.toastui-editor-contents p,
 .markdown-preview p {
     margin: 10px 0 !important;
     padding: 0 !important;
@@ -289,6 +295,26 @@ fieldset.module {
 }
 .markdown-preview h5 {
     font-size: 120%;
+}
+
+.toastui-editor-contents table th,
+.toastui-editor-contents table td {
+    vertical-align: middle !important;
+    text-transform: initial !important;
+    font-size: 100% !important;
+}
+
+.markdown-preview table,
+.markdown-preview th,
+.markdown-preview td {
+    text-transform: initial !important;
+    font-size: 100% !important;
+    border: 1px solid var(--border-color);
+}
+.toastui-editor-contents table th,
+.toastui-editor table th p,
+.markdown-preview th {
+    font-weight: bold !important;
 }
 
 /****************************************************************************/

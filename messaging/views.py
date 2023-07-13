@@ -5,6 +5,8 @@ from django.shortcuts import redirect
 from django.views.generic import TemplateView
 from django.views.generic.detail import SingleObjectMixin
 
+from shared.utils import running_in_test_env
+
 from .models import Message
 
 
@@ -21,6 +23,7 @@ class MessageSendView(SingleObjectMixin, TemplateView):
         context.update(self.kwargs["admin_site"].each_context(self.request))
         context["title"] = "zpráva: odeslání"
         context["message"] = self.object
+        context["running_in_test_env"] = running_in_test_env()
         return context
 
     def post(self, request, *args, **kwargs):

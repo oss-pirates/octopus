@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.shortcuts import redirect
 from rangefilter.filters import DateRangeFilter
 
@@ -123,10 +123,22 @@ class MessageAdmin(admin.ModelAdmin):
 
     def response_post_save_add(self, request, obj):
         if "_save_and_send" in request.POST:
-            return redirect("admin:messaging_message_send", pk=obj.id)
+            if obj.has_any_recipient():
+                return redirect("admin:messaging_message_send", pk=obj.id)
+            messages.warning(
+                request,
+                "Pro vybrané příjemce a způsoby doručení nevychází žádní výslední příjemci.",
+            )
+            return redirect("admin:messaging_message_change", object_id=obj.id)
         return super().response_post_save_add(request, obj)
 
     def response_post_save_change(self, request, obj):
         if "_save_and_send" in request.POST:
-            return redirect("admin:messaging_message_send", pk=obj.id)
+            if obj.has_any_recipient():
+                return redirect("admin:messaging_message_send", pk=obj.id)
+            messages.warning(
+                request,
+                "Pro vybrané příjemce a způsoby doručení nevychází žádní výslední příjemci.",
+            )
+            return redirect("admin:messaging_message_change", object_id=obj.id)
         return super().response_post_save_change(request, obj)

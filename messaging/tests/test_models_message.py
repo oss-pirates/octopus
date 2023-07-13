@@ -19,14 +19,16 @@ def test_save_role(user, message_factory):
     assert message.as_role == group.name
 
 
-def test_get_recipients__people(person_factory, message):
+def test_get_person_recipients__people(person_factory, message):
     p1 = person_factory()
     p2 = person_factory()
     message.people.set([p1, p2])
-    assert set(message.get_recipients()) == {p1, p2}
+    assert set(message.get_person_recipients()) == {p1, p2}
 
 
-def test_get_recipients__teams(person_factory, team, team_membership_factory, message):
+def test_get_person_recipients__teams(
+    person_factory, team, team_membership_factory, message
+):
     p1 = person_factory()
     p2 = person_factory()
     p3 = person_factory()
@@ -36,10 +38,10 @@ def test_get_recipients__teams(person_factory, team, team_membership_factory, me
     team_membership_factory(team=team, person=p3, is_suspended=True)
     team_membership_factory(team=team, person=p4, ended_at=fake.past_date())
     message.teams.add(team)
-    assert set(message.get_recipients()) == {p1, p2}
+    assert set(message.get_person_recipients()) == {p1, p2}
 
 
-def test_get_recipients__groups(
+def test_get_person_recipients__groups(
     person_factory, group, group_membership_factory, message
 ):
     p1 = person_factory()
@@ -47,10 +49,10 @@ def test_get_recipients__groups(
     group_membership_factory(group=group, person=p1)
     group_membership_factory(group=group, person=p2)
     message.groups.add(group)
-    assert set(message.get_recipients()) == {p1, p2}
+    assert set(message.get_person_recipients()) == {p1, p2}
 
 
-def test_get_recipients__combined(
+def test_get_person_recipients__combined(
     person_factory,
     team_factory,
     team_membership_factory,
@@ -79,10 +81,10 @@ def test_get_recipients__combined(
     message.people.add(p1, p2)
     message.teams.add(t1, t2)
     message.groups.add(g1, g2)
-    assert set(message.get_recipients()) == {p1, p2, p3, p4, p5, p6}
+    assert set(message.get_person_recipients()) == {p1, p2, p3, p4, p5, p6}
 
 
-def test_get_recipients__no_duplicates(
+def test_get_person_recipients__no_duplicates(
     person_factory,
     team_factory,
     team_membership_factory,
@@ -101,18 +103,21 @@ def test_get_recipients__no_duplicates(
     message.people.add(p1, p2)
     message.teams.add(t1)
     message.groups.add(g1)
-    assert message.get_recipients().count() == 2
+    assert message.get_person_recipients().count() == 2
 
 
-def test_send__save_recipients(
+def test_send(
     person_factory,
     team_factory,
     team_membership_factory,
     group_factory,
     group_membership_factory,
-    message,
+    message_factory,
     mocker,
 ):
+    m_send = mocker.patch("messaging.tasks.send_message")
+
+    message = message_factory(by_email=True)
     p1 = person_factory()
     p2 = person_factory()
     p3 = person_factory()
@@ -128,18 +133,24 @@ def test_send__save_recipients(
 
     message.refresh_from_db()
     assert message.sent_at is not None
-    assert set(message.get_recipients()) == {p1, p2, p3}
-    assert set(message.recipients.all()) == {p1, p2, p3}
+    assert set(message.get_person_recipients()) == {p1, p2, p3}
+    assert set(message.person_recipients.all()) == {p1, p2, p3}
+    assert set(message.team_recipients.all()) == {t1}
+    m_send.delay.assert_called_once_with(message.id)
 
 
-def test_get_recipients__after_send(
+def test_get_person_recipients__after_send(
     person_factory,
     team_factory,
     team_membership_factory,
     group_factory,
     group_membership_factory,
-    message,
+    message_factory,
+    mocker,
 ):
+    mocker.patch("messaging.tasks.send_message")
+
+    message = message_factory(by_email=True)
     p1 = person_factory()
     p2 = person_factory()
     p3 = person_factory()
@@ -157,4 +168,60 @@ def test_get_recipients__after_send(
     message.refresh_from_db()
     message.people.add(p4)
 
-    assert set(message.get_recipients()) == {p1, p2, p3}
+    assert set(message.get_person_recipients()) == {p1, p2, p3}
+
+
+@pytest.mark.parametrize("by_email", [True, False])
+def test_has_any_recipient__email(person_factory, message_factory, by_email):
+    person = person_factory()
+    message = message_factory(by_email=by_email)
+    message.people.add(person)
+    assert message.has_any_recipient() == by_email
+
+
+@pytest.mark.parametrize("by_zulip", [True, False])
+def test_has_any_recipient__zulip(person_factory, message_factory, by_zulip):
+    person = person_factory(zulip_id=fake.pyint())
+    message = message_factory(by_zulip=by_zulip)
+    message.people.add(person)
+    assert message.has_any_recipient() == by_zulip
+
+
+@pytest.mark.parametrize("by_team_zulip", [True, False])
+def test_has_any_recipient__team_zulip(
+    team_factory, team_membership_factory, message_factory, by_team_zulip
+):
+    team = team_factory(zulip_id=fake.pyint())
+    team_membership_factory(team=team)
+    message = message_factory(by_team_zulip=by_team_zulip)
+    message.teams.add(team)
+    assert message.has_any_recipient() == by_team_zulip
+
+
+def test_has_any_recipient__none(
+    person_factory, team_factory, team_membership_factory, message_factory
+):
+    person = person_factory(zulip_id=None)
+    team = team_factory(zulip_id=None)
+    team_membership_factory(team=team, person=person)
+    message = message_factory(by_email=False, by_zulip=True, by_team_zulip=True)
+    message.teams.add(team)
+    assert message.has_any_recipient() is False
+
+
+def test_send__no_recipients(
+    person,
+    message_factory,
+    mocker,
+):
+    m_send = mocker.patch("messaging.tasks.send_message")
+
+    message = message_factory(by_email=False, by_zulip=False, by_team_zulip=True)
+    message.people.add(person)
+
+    with pytest.raises(ValueError):
+        message.send()
+
+    message.refresh_from_db()
+    assert message.is_sent is False
+    m_send.assert_not_called()

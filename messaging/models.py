@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.db import models
 from django.db.models import Q, Subquery
@@ -51,10 +52,18 @@ class Message(UserAsRoleMixin):
     groups = models.ManyToManyField(
         "organization.Group", verbose_name="skupiny", related_name="+", blank=True
     )
-    # TODO
-    # recipients = models.ManyToManyField(
-    #     "people.Person", verbose_name="všichni příjemci", blank=True
-    # )
+    person_recipients = models.ManyToManyField(
+        "people.Person",
+        verbose_name="příjemci osoby",
+        blank=True,
+        through="MessagePersonRecipient",
+    )
+    team_recipients = models.ManyToManyField(
+        "organization.Team",
+        verbose_name="příjemci týmy",
+        blank=True,
+        through="MessageTeamRecipient",
+    )
 
     class Meta:
         verbose_name = "zpráva"
@@ -68,10 +77,9 @@ class Message(UserAsRoleMixin):
     def is_sent(self):
         return self.sent_at is not None
 
-    def get_recipients(self):
-        # TODO
-        # if self.is_sent:
-        #     return self.recipients.all()
+    def get_person_recipients(self):
+        if self.is_sent:
+            return self.person_recipients.all()
 
         condition = Q(message_target=self)
 
@@ -87,30 +95,44 @@ class Message(UserAsRoleMixin):
 
         return Person.objects.filter(condition)
 
+    def has_any_recipient(self):
+        person_recipients = self.get_person_recipients()
+
+        if self.by_email and person_recipients.count() > 0:
+            return True
+
+        if self.by_zulip and person_recipients.exclude(zulip_id=None).count() > 0:
+            return True
+
+        if self.by_team_zulip and self.teams.exclude(zulip_id=None).count() > 0:
+            return True
+
+        return False
+
     def send(self):
+        from .tasks import send_message  # NOQA circular import
+
         if self.is_sent:
             return
 
-        # TODO
-        # self.recipients.set(self.get_recipients())
+        if not self.has_any_recipient():
+            raise ValueError(f"No recipients for Message ID {self.id}: {self}")
+
+        self.person_recipients.set(self.get_person_recipients())
+        self.team_recipients.set(self.teams.all())
 
         self.sent_at = now()
         self.save()
 
-        if self.by_email:
-            # TODO
-            pass
-
-        if self.by_zulip:
-            # TODO
-            pass
-
-        if self.by_team_zulip:
-            # TODO
-            pass
+        if settings.SEND_MESSAGES:
+            send_message.delay(self.id)
 
     def body_html(self):
-        return markdown(self.body)
+        content = markdown(self.body, extensions=["nl2br", "sane_lists", "tables"])
+        content = content.replace(
+            "<table>", '<table cellpadding="3" cellspacing="0" border="1">'
+        )
+        return content
 
     @property
     def body_with_subject_and_user(self):
@@ -122,7 +144,7 @@ class Message(UserAsRoleMixin):
 
     @admin.display(description="osoby")
     def recipients_info(self):
-        recipients = self.get_recipients()
+        recipients = self.get_person_recipients()
         count = recipients.count()
         zulip_count = recipients.exclude(zulip_id=None).count()
         zulip_ratio = round(zulip_count / count * 100) if count else 0
@@ -150,3 +172,32 @@ class Message(UserAsRoleMixin):
         if self.by_team_zulip:
             return mark_safe(value)
         return mark_safe(f"<s>{value}</s>")
+
+
+class MessagePersonRecipient(models.Model):
+    message = models.ForeignKey(
+        Message, on_delete=models.PROTECT, verbose_name="zpráva"
+    )
+    person = models.ForeignKey(
+        "people.Person", on_delete=models.CASCADE, verbose_name="osoba"
+    )
+    sent_by_email = models.BooleanField("posláno e-mailem", default=False)
+    sent_by_zulip = models.BooleanField("posláno Zulipem", default=False)
+
+    class Meta:
+        verbose_name = "příjemce zprávy osoba"
+        verbose_name_plural = "příjemci zpráv osoby"
+
+
+class MessageTeamRecipient(models.Model):
+    message = models.ForeignKey(
+        Message, on_delete=models.PROTECT, verbose_name="zpráva"
+    )
+    team = models.ForeignKey(
+        "organization.Team", on_delete=models.CASCADE, verbose_name="tým"
+    )
+    sent_by_zulip = models.BooleanField("posláno Zulipem", default=False)
+
+    class Meta:
+        verbose_name = "příjemce zprávy tým"
+        verbose_name_plural = "příjemci zpráv týmy"

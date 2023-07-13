@@ -169,8 +169,13 @@ X_FRAME_OPTIONS = "SAMEORIGIN"
 EMAIL_CONFIG = env.email("EMAIL_URL", default="consolemail://")
 vars().update(EMAIL_CONFIG)
 
-DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="clenstvi@pirati.cz")
+DEFAULT_FROM_EMAIL = env.str(
+    "DEFAULT_FROM_EMAIL", default="Členství <clenstvi@pirati.cz>"
+)
 NOREPLY_FROM_EMAIL = env.str("NOREPLY_FROM_EMAIL", default="noreply@pirati.cz")
+MESSAGES_FROM_EMAIL = env.str(
+    "MESSAGES_FROM_EMAIL", default="Zprávy od Pirátů <zpravy@pirati.cz>"
+)
 
 # LOGGING
 # ------------------------------------------------------------------------------
@@ -221,9 +226,9 @@ CELERY_BROKER_URL = env("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = "django-db"
 CELERY_RESULT_EXTENDED = True
 CELERY_TASK_ANNOTATIONS = {
-    "messaging.tasks.send_message_by_emails": {"rate_limit": "6/h"}
+    "messaging.tasks.send_message_by_email": {"rate_limit": "20/m"}
 }
-CELERY_TASK_ROUTES = {"messaging.tasks.send_message_by_emails": {"queue": "emails"}}
+CELERY_TASK_ROUTES = {"messaging.tasks.send_message_by_email": {"queue": "emails"}}
 
 # 3RD PARTY APPS SETTINGS
 # ------------------------------------------------------------------------------
@@ -374,6 +379,7 @@ COMMENT_EDIT_TIME = 3600
 
 SEND_NOTIFICATIONS = env.bool("SEND_NOTIFICATIONS", True)
 SEND_ONBOARDING_EMAILS = env.bool("SEND_ONBOARDING_EMAILS", True)
+SEND_MESSAGES = env.bool("SEND_MESSAGES", True)
 
 MAILTRAIN_API_URL = env.str("MAILTRAIN_API_URL", default="")
 MAILTRAIN_API_TOKEN = env.str("MAILTRAIN_API_TOKEN", default="")
@@ -390,4 +396,5 @@ SETTINGS_EXPORT = [
     "ONBOARDING_MATOMO_ID",
     "DIRECTORY_MATOMO_ID",
     "OCTOPUS_MATOMO_ID",
+    "SEND_MESSAGES",
 ]

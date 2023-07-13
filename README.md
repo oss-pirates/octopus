@@ -99,10 +99,12 @@ Různé:
 | `OCTOPUS_URL` | https://chobotnice.pirati.cz | URL kde běží chobotnice |
 | `ONBOARDING_URL` | https://profil.pirati.cz | URL kde běží nalodění |
 | `DIRECTORY_URL` | https://lide.pirati.cz | URL kde běží adresář |
-| `DEFAULT_FROM_EMAIL` | clenstvi@pirati.cz | Adresa odesílatele emailů z chobotnice |
-| `NOREPLY_FROM_EMAIL` | noreply@pirati.cz | Adresa odesílatele emailů bez odpovědi |
+| `DEFAULT_FROM_EMAIL` | `Členství <clenstvi@pirati.cz>` | Adresa odesílatele emailů z chobotnice |
+| `NOREPLY_FROM_EMAIL` | `noreply@pirati.cz` | Adresa odesílatele emailů bez odpovědi |
+| `MESSAGES_FROM_EMAIL` | `Zprávy od Pirátů <zpravy@pirati.cz>` | Adresa odesílatele emailů zpráv |
 | `SEND_NOTIFICATIONS` | True | Posílat notifikační zprávy/emaily |
 | `SEND_ONBOARDING_EMAILS` | True | Posílat emaily z nalodění (registrace apod.) |
+| `SEND_MESSAGES` | True | Posílat zprávy |
 | `ZULIP_DB_DSN` | | DSN k databázi Zulip |
 | `ZULIP_API_KEY` | | API klíč k Zulipu |
 | `ZULIP_API_EMAIL` | | email bota či uživatele s API klíčem |
