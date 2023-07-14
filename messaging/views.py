@@ -1,6 +1,7 @@
 from dal import autocomplete
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
 from django.views.generic.detail import SingleObjectMixin
@@ -38,5 +39,8 @@ class MessageUserAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = get_user_model().objects.exclude(message=None)
         if self.q:
-            qs = qs.search(self.q)
+            qs = qs.filter(
+                Q(first_name__unaccent__icontains=self.q)
+                | Q(last_name__unaccent__icontains=self.q)
+            )
         return qs
