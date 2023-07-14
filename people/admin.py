@@ -32,6 +32,7 @@ from .filters import (
     InterestTagListFilter,
     IsActiveFilter,
     IsGuestMemberListFilter,
+    IsProcessedFilter,
     MemberProblemTagListFilter,
     MemberStatusListFilter,
     NalodeniTagListFilter,
@@ -698,7 +699,7 @@ class PersonEventSyncProxyAdmin(PersonEventAdmin):
 
     list_filter = (
         ("date", DateRangeFilter),
-        ("is_processed", RadioBooleanListFilter),
+        IsProcessedFilter,
         PersonEventSyncEventsFilter,
         ("is_auto", RadioBooleanListFilter),
     )

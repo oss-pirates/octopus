@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.db.models import Count, Q
 
 from octopus.utils import (
+    DefaultNoRadioListFilter,
     DefaultYesRadioListFilter,
     RadioListFilter,
     RelatedPrefixFieldLookupMixin,
@@ -305,3 +306,15 @@ class IsActiveFilter(DefaultYesRadioListFilter):
         if self.value() == "no":
             return queryset.filter(is_active=False)
         return queryset.filter(is_active=True)
+
+
+class IsProcessedFilter(DefaultNoRadioListFilter):
+    title = "zpracována"
+    parameter_name = "is_processed"
+
+    def queryset(self, request, queryset):
+        if self.value() == "all":
+            return queryset
+        if self.value() == "yes":
+            return queryset.filter(is_processed=True)
+        return queryset.filter(is_processed=False)
