@@ -2,6 +2,7 @@ from datetime import date
 from urllib.parse import urlencode
 
 from django.contrib import admin, messages
+from django.contrib.postgres.lookups import Unaccent
 from django.db.models import Count
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -145,6 +146,8 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
     ]
 
     autocomplete_fields = ("parent",)
+
+    ordering = [Unaccent("name")]
 
     readonly_fields_alts = (
         ("documents_json", "documents_json_alt"),
@@ -424,6 +427,8 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     inlines = (GroupMembershipReadInline,)
 
     actions = ["merge_groups"]
+
+    ordering = [Unaccent("name")]
 
     @admin.action(permissions=["merge_groups"], description="Sloučit skupiny")
     def merge_groups(self, request, queryset):
@@ -710,6 +715,8 @@ class GroupConfigAdmin(ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltField
             },
         ),
     ]
+
+    ordering = ["forum_priority", Unaccent("name")]
 
     readonly_fields_alts = (
         ("bound_roles_json", "bound_roles_alt"),
