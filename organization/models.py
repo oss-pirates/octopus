@@ -5,6 +5,7 @@ from operator import or_
 
 from django.conf import settings
 from django.contrib import admin
+from django.contrib.postgres.lookups import Unaccent
 from django.db import models
 from django.urls import reverse
 from django.utils.html import format_html
@@ -120,7 +121,7 @@ class Team(TreeNode):
     class Meta:
         verbose_name = "tým"
         verbose_name_plural = "týmy"
-        ordering = ("name",)
+        ordering = (Unaccent("name"),)
 
     def __str__(self):
         return self.name
@@ -531,7 +532,7 @@ class Group(models.Model):
     class Meta:
         verbose_name = "skupina"
         verbose_name_plural = "skupiny"
-        ordering = ("name",)
+        ordering = (Unaccent("name"),)
         permissions = [("merge_groups", "Může slučovat skupiny")]
 
     def __str__(self):
@@ -814,7 +815,7 @@ class GroupConfig(models.Model):
         verbose_name = "konfigurace skupiny"
         verbose_name_plural = "konfigurace skupin"
         unique_together = (("team_type", "shortcut_part"),)
-        ordering = ("forum_priority",)
+        ordering = ("forum_priority", Unaccent("name"))
 
     def __str__(self):
         return self.name

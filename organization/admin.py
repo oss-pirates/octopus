@@ -2,8 +2,7 @@ from datetime import date
 from urllib.parse import urlencode
 
 from django.contrib import admin, messages
-from django.contrib.postgres.lookups import Unaccent
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.html import format_html
@@ -146,8 +145,6 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
     ]
 
     autocomplete_fields = ("parent",)
-
-    ordering = [Unaccent("name")]
 
     readonly_fields_alts = (
         ("documents_json", "documents_json_alt"),
@@ -384,8 +381,6 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     list_select_related = ("team",)
 
     search_fields = ("name", "team__name", "shortcut")
-
-    ordering = [Unaccent("name")]
 
     fieldsets = [
         (
