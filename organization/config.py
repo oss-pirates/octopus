@@ -32,6 +32,7 @@ class Type(TextChoices):
     VS = "vs", "(ce) volební štáb"
     VV = "vv", "(ce) volební výbor"
     REGP = "regp", "(ce) registrovaní příznivci"
+    CLUB = "club", "(ce) klub"
     TEAM = "team", "(ce) tým"
 
     # typy na krajské úrovni
@@ -45,6 +46,7 @@ class Type(TextChoices):
     KS_VS = "ks_vs", "(ks) volební štáb"
     KS_VV = "ks_vv", "(ks) volební výbor"
     KS_VK = "ks_vk", "(ks) volební komise"
+    KS_CLUB = "ks_club", "(ks) klub"
     KS_TEAM = "ks_team", "(ks) tým"
 
     # typy na místní úrovni
@@ -55,6 +57,7 @@ class Type(TextChoices):
     MS_VS = "ms_vs", "(ms) volební štáb"
     MS_VV = "ms_vv", "(ms) volební výbor"
     MS_VK = "ms_vk", "(ms) volební komise"
+    MS_CLUB = "ms_club", "(ms) klub"
     MS_TEAM = "ms_team", "(ms) tým"
 
 
@@ -163,6 +166,13 @@ roles_jrv = {
     Role.HEAD: ("vedoucí jednatel/ka", "vedoucí jednatel", "vedoucí jednatelka"),
 }
 roles_koks = {Role.MEMBER: ("koordinátor/ka", "koordinátor", "koordinátorka")}
+roles_club = {
+    Role.MEMBER: ("člen/ka", "člen", "členka"),
+    Role.HEAD: ("předseda/kyně", "předseda", "předsedkyně"),
+    Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
+    Role.CONTRACTOR: ("dodavatel/ka", "dodavatel", "dodavatelka"),
+    Role.GUEST_MEMBER: ("spolupracovník/nice", "spolupracovník", "spolupracovnice"),
+}
 
 
 @dataclass(frozen=True)
@@ -215,6 +225,7 @@ TYPE_CONFIGS = {
                 Type.DEPARTMENT,
                 Type.COMMISSION,
                 Type.KAS,
+                Type.CLUB,
                 Type.TEAM,
             ),
             is_singleton=True,
@@ -336,6 +347,13 @@ TYPE_CONFIGS = {
             suspendable=True,
         ),
         TeamTypeConfig(
+            type=Type.CLUB,
+            name=Type.CLUB.label,
+            level=Level.ROOT,
+            subtypes=(Type.TEAM,),
+            roles=roles_club,
+        ),
+        TeamTypeConfig(
             type=Type.TEAM,
             name=Type.TEAM.label,
             level=Level.ROOT,
@@ -357,6 +375,7 @@ TYPE_CONFIGS = {
                 Type.PKS,
                 Type.KS_DEPARTMENT,
                 Type.KS_COMMISSION,
+                Type.KS_CLUB,
                 Type.KS_TEAM,
             ),
             name_prefix="KS ",
@@ -449,6 +468,13 @@ TYPE_CONFIGS = {
             roles=roles_member_only,
         ),
         TeamTypeConfig(
+            type=Type.KS_CLUB,
+            name=Type.KS_CLUB.label,
+            level=Level.REGION,
+            subtypes=(Type.KS_TEAM,),
+            roles=roles_club,
+        ),
+        TeamTypeConfig(
             type=Type.KS_TEAM,
             name=Type.KS_TEAM.label,
             level=Level.REGION,
@@ -525,6 +551,13 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="VK",
             roles=roles_member_only,
+        ),
+        TeamTypeConfig(
+            type=Type.MS_CLUB,
+            name=Type.MS_CLUB.label,
+            level=Level.DISTRICT,
+            subtypes=(Type.MS_TEAM,),
+            roles=roles_club,
         ),
         TeamTypeConfig(
             type=Type.MS_TEAM,
