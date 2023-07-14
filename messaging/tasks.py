@@ -1,3 +1,5 @@
+from smtplib import SMTPRecipientsRefused
+
 from celery import shared_task
 from celery.utils.log import get_task_logger
 from django.conf import settings
@@ -12,9 +14,15 @@ from .models import Message, MessagePersonRecipient, MessageTeamRecipient
 logger = get_task_logger(__name__)
 
 
-@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
-def send_message(message_id):
+@shared_task(
+    bind=True, autoretry_for=(Exception,), max_retries=None, retry_backoff=True
+)
+def send_message(self, message_id):
     message = Message.objects.get(id=message_id)
+
+    # sometimes the task is faster than message send transaction finish
+    if not message.is_sent:
+        self.retry()
 
     if message.by_email:
         for person_id in (
@@ -55,6 +63,13 @@ def send_message_by_email(self, message_id, person_id):
     email.content_subtype = "html"
     try:
         email.send()
+    except SMTPRecipientsRefused:
+        logger.warning(
+            "Can't deliver email. SMTP recipient refused.",
+            extra={"person": str(person), "message_id": message_id},
+            exc_info=True,
+        )
+        return
     except:
         logger.warning(
             "Email message for Person failed. Retrying.",
