@@ -611,7 +611,7 @@ MODEL_CHANGE_RESTRICTIONS = {
 
 MODEL_PROCESS_RESTRICTIONS = {
     # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
-    MembershipApplication:          (_,  _,  A,  _,  _,  _,  RO, DA, _,  _,  _),
+    MembershipApplication:          (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _),
     SupporterApplication:           (_,  _,  A,  _,  _,  _,  RO, DA, _,  _,  _),
     VerificationApplication:        (_,  _,  A,  _,  A,  A,  RA, RA, _,  _,  _),
 }
@@ -936,6 +936,7 @@ AUTH_GROUPS = {
                     "add_paperapplication",
                     "change_membershipapplication",
                     "process_verification",
+                    "process_membership",
                     "deactivate_person",
                 ]
             ),

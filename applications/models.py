@@ -684,10 +684,9 @@ class MembershipApplication(
         gconfig = user.get_active_group_config()
 
         if gconfig.limit_process_by_region(MembershipApplication):
-            raise NotImplementedError("No use case. No tests.")
-            # regions = user.get_active_regions()
-            # # porovnáváme self.team pro KS a self.team.region pro MS
-            # return self.team in regions or self.team.region in regions
+            regions = user.get_active_regions()
+            # porovnáváme self.team pro KS a self.team.region pro MS
+            return self.team in regions or self.team.region in regions
 
         if gconfig.limit_process_by_region_only(MembershipApplication):
             return self.team in user.get_active_regions()

@@ -297,6 +297,38 @@ def test_can_process__pms(
     assert membership_application.can_process(approver) is expected
 
 
+@pytest.mark.parametrize(
+    "team_key, expected",
+    [
+        ("kf_a", True),
+        ("kf_b", False),
+        ("mf_a", True),
+        ("mf_b", False),
+    ],
+)
+def test_can_process__koks(
+    membership_application_factory,
+    approver,
+    team_membership_factory,
+    person_factory,
+    teams_set,
+    team_key,
+    expected,
+):
+    person = person_factory(home_team=teams_set[team_key].parent)
+    team_membership_factory(
+        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+    )
+    membership_application = membership_application_factory(person=person)
+    team_membership_factory(
+        person=approver.person,
+        team=teams_set["koks_a"],
+        role=TeamMembership.Role.MEMBER,
+    )
+    approver.set_active_group(AuthGroup.objects.get(name="KoKs"))
+    assert membership_application.can_process(approver) is expected
+
+
 def test_can_deactivate__no_permission(membership_application, approver):
     assert membership_application.can_deactivate(approver) is False
 
