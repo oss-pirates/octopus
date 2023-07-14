@@ -901,7 +901,9 @@ AUTH_GROUPS = {
             name="Správce PO",
             bound_roles={
                 MembershipCondition(shortcut="PO", role=TeamMembership.Role.HEAD),
-                MembershipCondition(shortcut="PO", role=TeamMembership.Role.DEPUTY_1),
+                MembershipCondition(
+                    shortcut="PO-admin", role=TeamMembership.Role.MEMBER
+                ),
             },
             permissions=(
                 default_permissions
