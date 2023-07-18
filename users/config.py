@@ -487,6 +487,9 @@ default_permissions = [
     "view_datednote",
     "view_emailtemplate",
     "view_message",
+    "view_interesttag",
+    "view_skilltag",
+    "view_nalodenitag",
 ]
 
 teams_persmissions = [
@@ -533,18 +536,15 @@ dated_note_permisions = [
 
 interest_skill_tag_permisions = [
     "add_interesttag",
-    "view_interesttag",
     "change_interesttag",
     "delete_interesttag",
     "add_skilltag",
-    "view_skilltag",
     "change_skilltag",
     "delete_skilltag",
 ]
 
 nalodeni_tag_permisions = [
     "add_nalodenitag",
-    "view_nalodenitag",
     "change_nalodenitag",
     "delete_nalodenitag",
 ]
@@ -911,6 +911,7 @@ AUTH_GROUPS = {
                 + email_template_permissions
                 + nalodeni_tag_permisions
                 + message_permissions
+                + interest_skill_tag_permisions
                 + [
                     "process_verification",
                 ]
