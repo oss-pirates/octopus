@@ -1,5 +1,6 @@
 from dal_admin_filters import AutocompleteFilter
 from django.contrib import admin
+from django.contrib.postgres.lookups import Unaccent
 from django.db.models import Count, Q
 
 from octopus.utils import (
@@ -7,6 +8,7 @@ from octopus.utils import (
     DefaultYesRadioListFilter,
     RadioListFilter,
     RelatedPrefixFieldLookupMixin,
+    TagListFilter,
 )
 from organization.models import Team
 
@@ -150,93 +152,43 @@ class PersonEventSyncEventsFilter(admin.SimpleListFilter):
         return queryset
 
 
-class ProblemTagListFilter(admin.SimpleListFilter):
+class ProblemTagListFilter(TagListFilter):
     title = "administrativní problém"
+    model = ProblemTag
     parameter_name = "problem_tag"
-    template = "admin_interface/dropdown_filter.html"
 
     def get_tags(self):
-        return ProblemTag.objects.annotate(count=Count("person")).filter(count__gt=0)
-
-    def lookups(self, request, model_admin):
-        return [(t.slug, f"{t.name} ({t.count})") for t in self.get_tags()]
-
-    def queryset(self, request, queryset):
-        if self.value():
-            return queryset.filter(problem_tags__slug__exact=self.value())
-        return queryset
+        return super().get_tags().filter(count__gt=0)
 
 
-class InterestTagListFilter(admin.SimpleListFilter):
+class InterestTagListFilter(TagListFilter):
     title = "zájmy"
+    model = InterestTag
     parameter_name = "interest_tag"
-    template = "admin_interface/dropdown_filter.html"
-
-    def lookups(self, request, model_admin):
-        return InterestTag.objects.values_list("slug", "name")
-
-    def queryset(self, request, queryset):
-        if self.value():
-            return queryset.filter(interest_tags__slug__exact=self.value())
-        return queryset
 
 
-class SkillTagListFilter(admin.SimpleListFilter):
+class SkillTagListFilter(TagListFilter):
     title = "dovednosti"
+    model = SkillTag
     parameter_name = "skill_tag"
-    template = "admin_interface/dropdown_filter.html"
-
-    def lookups(self, request, model_admin):
-        return SkillTag.objects.values_list("slug", "name")
-
-    def queryset(self, request, queryset):
-        if self.value():
-            return queryset.filter(skill_tags__slug__exact=self.value())
-        return queryset
 
 
-class NalodeniTagListFilter(admin.SimpleListFilter):
+class NalodeniTagListFilter(TagListFilter):
     title = "tagy z nalodění"
+    model = NalodeniTag
     parameter_name = "nalodeni_tag"
-    template = "admin_interface/dropdown_filter.html"
-
-    def lookups(self, request, model_admin):
-        return NalodeniTag.objects.values_list("slug", "name")
-
-    def queryset(self, request, queryset):
-        if self.value():
-            return queryset.filter(nalodeni_tags__slug__exact=self.value())
-        return queryset
 
 
 class MemberProblemTagListFilter(ProblemTagListFilter):
-    def get_tags(self):
-        return ProblemTag.objects.annotate(
-            count=Count(
-                "person",
-                filter=Q(
-                    person__status__in=[
-                        Person.Status.MEMBER,
-                        Person.Status.SUSPENDED_MEMBER,
-                    ]
-                ),
-            )
-        ).filter(count__gt=0)
+    count_filter = Q(
+        person__status__in=[Person.Status.MEMBER, Person.Status.SUSPENDED_MEMBER]
+    )
 
 
 class SupporterProblemTagListFilter(ProblemTagListFilter):
-    def get_tags(self):
-        return ProblemTag.objects.annotate(
-            count=Count(
-                "person",
-                filter=Q(
-                    person__status__in=[
-                        Person.Status.SUPPORTER,
-                        Person.Status.SUSPENDED_SUPPORTER,
-                    ]
-                ),
-            )
-        ).filter(count__gt=0)
+    count_filter = Q(
+        person__status__in=[Person.Status.SUPPORTER, Person.Status.SUSPENDED_SUPPORTER]
+    )
 
 
 class HasZulipListFilter(RadioListFilter):

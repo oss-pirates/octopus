@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import admin, messages
 from django.db.models import Count, DateField, F, Func, IntegerField, Max, Min, Q, Value
 from django.db.models.functions import Cast, Coalesce
+from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
@@ -110,8 +111,8 @@ class PeopleAdmin(SimpleHistoryAdmin):
         ("contact_for_donations", RadioBooleanListFilter),
         SkillTagListFilter,
         InterestTagListFilter,
-        ProblemTagListFilter,
         NalodeniTagListFilter,
+        ProblemTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
         IsActiveFilter,
@@ -406,6 +407,7 @@ class MembersAdmin(PeopleAdmin):
         ("sms_notifications", RadioBooleanListFilter),
         SkillTagListFilter,
         InterestTagListFilter,
+        NalodeniTagListFilter,
         MemberProblemTagListFilter,
         HasZulipListFilter,
         IsGuestMemberListFilter,
@@ -450,6 +452,7 @@ class SupportersAdmin(PeopleAdmin):
         ("has_nda", RadioBooleanListFilter),
         SkillTagListFilter,
         InterestTagListFilter,
+        NalodeniTagListFilter,
         SupporterProblemTagListFilter,
         HasZulipListFilter,
         IsActiveFilter,
@@ -497,8 +500,8 @@ class NewPersonAdmin(PeopleAdmin):
         ("contact_for_donations", RadioBooleanListFilter),
         SkillTagListFilter,
         InterestTagListFilter,
-        ProblemTagListFilter,
         NalodeniTagListFilter,
+        ProblemTagListFilter,
         HasZulipListFilter,
     )
 
@@ -729,7 +732,8 @@ class InterestTagAdmin(admin.ModelAdmin):
     preserve_filters = True
 
     list_display = ("name", "person_count")
-    fields = ("name",)
+    fields = ("name", "person_count")
+    readonly_fields = ("person_count",)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -737,7 +741,10 @@ class InterestTagAdmin(admin.ModelAdmin):
 
     @admin.display(description="osob s tagem", ordering="person_count")
     def person_count(self, obj):
-        return obj.person_count
+        url = reverse("admin:people_person_changelist")
+        return format_html(
+            '<a href="{}?interest_tag={}">{}</a>', url, obj.slug, obj.person_count
+        )
 
 
 @admin.register(SkillTag)
@@ -746,7 +753,8 @@ class SkillTagAdmin(admin.ModelAdmin):
     preserve_filters = True
 
     list_display = ("name", "person_count")
-    fields = ("name",)
+    fields = ("name", "person_count")
+    readonly_fields = ("person_count",)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -754,7 +762,10 @@ class SkillTagAdmin(admin.ModelAdmin):
 
     @admin.display(description="osob s tagem", ordering="person_count")
     def person_count(self, obj):
-        return obj.person_count
+        url = reverse("admin:people_person_changelist")
+        return format_html(
+            '<a href="{}?skill_tag={}">{}</a>', url, obj.slug, obj.person_count
+        )
 
 
 @admin.register(NalodeniTag)
@@ -763,7 +774,8 @@ class NalodeniTagAdmin(admin.ModelAdmin):
     preserve_filters = True
 
     list_display = ("name", "person_count")
-    fields = ("name",)
+    fields = ("name", "person_count")
+    readonly_fields = ("person_count",)
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -771,7 +783,10 @@ class NalodeniTagAdmin(admin.ModelAdmin):
 
     @admin.display(description="osob s tagem", ordering="person_count")
     def person_count(self, obj):
-        return obj.person_count
+        url = reverse("admin:people_person_changelist")
+        return format_html(
+            '<a href="{}?nalodeni_tag={}">{}</a>', url, obj.slug, obj.person_count
+        )
 
 
 @admin.register(PersonActionLog)

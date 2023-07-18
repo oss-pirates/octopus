@@ -2,7 +2,8 @@ from functools import partial
 
 from django import forms
 from django.contrib import admin
-from django.db.models import Q
+from django.contrib.postgres.lookups import Unaccent
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.templatetags.static import static
 from django.urls import reverse
@@ -302,3 +303,25 @@ class DefaultNoRadioListFilter(RadioListFilter):
                     ),
                     "display": title,
                 }
+
+
+class TagListFilter(admin.SimpleListFilter):
+    template = "admin_interface/dropdown_filter.html"
+    count_filter = None
+
+    def get_tags(self):
+        if self.count_filter:
+            cnt = Count("person", filter=self.count_filter)
+        else:
+            cnt = Count("person")
+        return self.model.objects.all().annotate(count=cnt).order_by(Unaccent("name"))
+
+    def lookups(self, request, model_admin):
+        return [(t.slug, t.name) for t in self.get_tags()]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(
+                **{f"{self.parameter_name}s__slug__exact": self.value()}
+            )
+        return queryset
