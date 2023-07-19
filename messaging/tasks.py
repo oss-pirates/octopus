@@ -132,6 +132,14 @@ def send_message_by_team_zulip(self, message_id, team_id):
     if recipient.sent_by_zulip:
         return
 
+    # other team may have the same channel
+    if MessageTeamRecipient.objects.filter(
+        message=message, team__zulip_id=team.zulip_id, sent_by_zulip=True
+    ).exists():
+        recipient.sent_by_zulip = True
+        recipient.save()
+        return
+
     success = zulip_api.send_message_to_stream(
         team.zulip_id, message.body_with_subject_and_user
     )

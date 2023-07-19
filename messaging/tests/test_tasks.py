@@ -205,3 +205,31 @@ def test_send_message_by_team_zulip__retry_on_error(
     assert MessageTeamRecipient.objects.filter(
         message=message, team=team, sent_by_zulip=False
     ).exists()
+
+
+def test_send_message_by_team_zulip__already_sent_to_same_channel(
+    team_factory, message_factory, mocker
+):
+    zulip_id = fake.pyint()
+    t1 = team_factory(zulip_id=zulip_id)
+    t2 = team_factory(zulip_id=zulip_id)
+    m_api = mocker.patch(
+        "messaging.tasks.zulip_api", **{"send_message_to_stream.return_value": True}
+    )
+
+    message = message_factory(by_team_zulip=True)
+    message.teams.add(t1, t2)
+
+    with mocker.patch("messaging.tasks.send_message"):
+        message.send()
+
+    r1 = MessageTeamRecipient.objects.get(message=message, team=t1)
+    r1.sent_by_zulip = True
+    r1.save()
+
+    send_message_by_team_zulip(message.id, t2.id)
+
+    r2 = MessageTeamRecipient.objects.get(message=message, team=t2)
+    assert r2.sent_by_zulip is True
+
+    m_api.send_message_to_stream.assert_not_called()
