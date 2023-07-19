@@ -44,3 +44,4 @@ uvicorn
 whitenoise
 zulip
 anytree
+weasyprint==58.0  # https://github.com/fdemmer/django-weasyprint/issues/71

@@ -337,6 +337,10 @@ class MembershipApplicationForm(forms.ModelForm):
         label="doplňující informace k členství v jiných stranách a hnutích",
         required=False,
     )
+    criminal_record_details = forms.CharField(
+        label="doplňující informace k trestnímu stíhání a trestným činům",
+        required=False,
+    )
 
     class Meta:
         model = Person
@@ -413,6 +417,13 @@ class MembershipApplicationForm(forms.ModelForm):
         value = self.cleaned_data["past_political_membership"]
         if value == "ano":
             details = self.data.get("past_political_membership_details", "")
+            return f"{value} - {details}"
+        return value
+
+    def clean_criminal_record(self):
+        value = self.cleaned_data["criminal_record"]
+        if value == "ano":
+            details = self.data.get("criminal_record_details", "")
             return f"{value} - {details}"
         return value
 

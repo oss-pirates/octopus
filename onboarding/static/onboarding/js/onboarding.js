@@ -81,6 +81,32 @@ $(document).ready(function() {
     hidePoliticalMembershipDetails();
   }
 
+  // criminal record details
+
+  function showCriminalRecordDetails() {
+    $("#id_criminal_record_details").parents(".form-field").removeClass("hidden");
+    $("#id_criminal_record_details").attr("required", true);
+  }
+
+  function hideCriminalRecordDetails() {
+    $("#id_criminal_record_details").parents(".form-field").addClass("hidden");
+    $("#id_criminal_record_details").attr("required", false);
+  }
+
+  $("input[name=criminal_record]").change(function(event) {
+    if ($(this).val() == "ano") {
+      showCriminalRecordDetails();
+    }
+    else {
+      hideCriminalRecordDetails();
+    }
+  });
+
+  // hide on load
+  if ($("input[name=criminal_record]:checked").val() != "ano") {
+    hideCriminalRecordDetails();
+  }
+
   // registration form tweaks
 
   function setRegionRequirement() {
