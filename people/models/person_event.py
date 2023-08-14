@@ -80,6 +80,10 @@ class PersonEvent(models.Model):
         ordering = ("-date", "-created_at")
         permissions = [
             ("transfer_person", "Může přesunout osobu do jiného sdružení"),
+            (
+                "transfer_person_limited",
+                "Může přesunout osobu pouze se statusem osoba do jiného sdružení",
+            ),
             ("manage_guest_membership", "Může nastavit a rušit hostující členy"),
         ]
 

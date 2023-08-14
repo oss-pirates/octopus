@@ -939,6 +939,7 @@ AUTH_GROUPS = {
                     "process_verification",
                     "process_membership",
                     "deactivate_person",
+                    "transfer_person_limited",
                 ]
             ),
             table_column=COL_KOKS,
@@ -974,6 +975,7 @@ AUTH_GROUPS = {
                     "process_membership",
                     "change_membershipapplication",
                     "add_paperapplication",
+                    "transfer_person_limited",
                 ]
             ),
             table_column=COL_PKS,
@@ -1009,6 +1011,7 @@ AUTH_GROUPS = {
                     "process_membership",
                     "change_membershipapplication",
                     "add_paperapplication",
+                    "transfer_person_limited",
                 ]
             ),
             table_column=COL_PMS,

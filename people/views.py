@@ -64,6 +64,12 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             context["transfer_form"] = PersonTransferForm()
 
         if (
+            self.request.user.has_perm("people.transfer_person_limited")
+            and person.status == Person.Status.PERSON
+        ):
+            context["transfer_form"] = PersonTransferForm()
+
+        if (
             person.is_member_like
             and not person.is_guest_member
             and self.request.user.has_perm("people.manage_guest_membership")
@@ -148,7 +154,11 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         return redirect("admin:applications_membershipapplication_changelist")
 
     def _transfer(self, request, person):
-        if self.request.user.has_perm("people.transfer_person"):
+        if (
+            self.request.user.has_perm("people.transfer_person")
+            or self.request.user.has_perm("people.transfer_person_limited")
+            and person.status == Person.Status.PERSON
+        ):
             form = PersonTransferForm(request.POST)
             if form.is_valid():
                 if form.cleaned_data["home_team"] == person.home_team:
