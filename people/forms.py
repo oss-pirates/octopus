@@ -166,3 +166,9 @@ class DeletePersonForm(HistoryForm):
     class Meta(HistoryForm.Meta):
         model = Person
         fields = ["id"]
+
+
+class PersonReactivateForm(HistoryForm):
+    class Meta(HistoryForm.Meta):
+        model = Person
+        fields = ["id"]

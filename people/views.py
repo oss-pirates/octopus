@@ -24,6 +24,7 @@ from sync.actions import (
     change_username,
     delete_person,
     pre_anonymize_and_delete_checks,
+    reactivate_person,
 )
 from sync.connections import forum_db, keycloak_api
 
@@ -32,6 +33,7 @@ from .forms import (
     ChangeUsernameForm,
     DeletePersonForm,
     GuestMembershipForm,
+    PersonReactivateForm,
     PersonTransferForm,
 )
 from .models import NalodeniTag, Person, PersonEvent, ProblemTag, SystemTag
@@ -68,6 +70,12 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             and person.status == Person.Status.PERSON
         ):
             context["transfer_form"] = PersonTransferForm()
+
+        if (
+            self.request.user.has_perm("people.deactivate_person")
+            and not person.is_active
+        ):
+            context["reactivate_form"] = PersonReactivateForm()
 
         if (
             person.is_member_like
@@ -121,6 +129,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
 
         if "_delete_person" in request.POST:
             return self._delete_person(request, person)
+
+        if "_reactivate_person" in request.POST:
+            return self._reactivate_person(request, person)
 
         raise NotImplementedError()
 
@@ -287,6 +298,22 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
 
                 messages.success(request, msg)
                 return redirect("admin:people_person_changelist")
+
+        messages.error(request, "Neplatná akce!")
+        return redirect("admin:person_actions", pk=person.id)
+
+    def _reactivate_person(self, request, person):
+        if self.request.user.has_perm("people.deactivate_person"):
+            form = PersonReactivateForm(request.POST, instance=person)
+            if form.is_valid():
+                msg = f"Osoba {person} byly aktivována."
+
+                reactivate_person(
+                    person, request.user, form.cleaned_data["history_change_reason"]
+                )
+
+                messages.success(request, msg)
+                return redirect("admin:people_person_change", object_id=person.id)
 
         messages.error(request, "Neplatná akce!")
         return redirect("admin:person_actions", pk=person.id)

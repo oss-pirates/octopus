@@ -9,6 +9,7 @@ from sync.process import (
     update_username_in_other_systems,
 )
 from sync.tasks import (
+    activate_keycloak_user,
     deactivate_keycloak_user,
     delete_forum_user,
     delete_keycloak_user,
@@ -242,3 +243,24 @@ def deactivate_person(person, user, change_reason=None):
 
     if person.keycloak_id:
         deactivate_keycloak_user.delay(person.keycloak_id)
+
+
+def reactivate_person(person, user, change_reason=None):
+    log = PersonActionLog(
+        action=PersonActionLog.Action.REACTIVATE,
+        user=user,
+        person=person,
+        username=person.username,
+        note=change_reason,
+    )
+    log.copy_person_info(person)
+
+    person.is_active = True
+    person._change_reason = change_reason or ""
+    person._history_user = user
+    person.save()
+
+    log.save()
+
+    if person.keycloak_id:
+        activate_keycloak_user.delay(person.keycloak_id)

@@ -183,5 +183,10 @@ def deactivate_keycloak_user(keycloak_id):
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def activate_keycloak_user(keycloak_id):
+    keycloak_api.activate_user(keycloak_id)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
 def delete_nalodeni_user(nalodeni_id):
     nalodeni_db.delete_user(nalodeni_id)

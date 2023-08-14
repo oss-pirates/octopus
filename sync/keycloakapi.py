@@ -169,3 +169,7 @@ class KeycloakAPI(DryRunMixin):
     @skip_on_dry_run
     def deactivate_user(self, user_id):
         self.api.update_user(user_id, {"enabled": False})
+
+    @skip_on_dry_run
+    def activate_user(self, user_id):
+        self.api.update_user(user_id, {"enabled": True})

@@ -9,6 +9,7 @@ class PersonActionLog(UserAsRoleMixin):
         ANONYMIZE = "anonymize", "anonymizace"
         DELETE = "delete", "smazání"
         DEACTIVATE = "deactivate", "deaktivace"
+        REACTIVATE = "reactivate", "reaktivace"
 
     action = models.CharField(
         "akce",

@@ -246,6 +246,30 @@
 
 {% endif %}
 
+{% if reactivate_form %}
+  <h2>Aktivace osoby</h2>
+  <form method="post">
+    {% csrf_token %}
+    <div>
+      <fieldset class="module aligned">
+        <div class="form-row field-name">
+          <div>
+            <label for="">{{ reactivate_form.history_change_reason.label }}</label>
+            {{ reactivate_form.history_change_reason }}
+          </div>
+        </div>
+        <div class="form-row field-name">
+          <div>
+            <label for=""></label>
+            <input type="submit" value="aktivovat osobu" name="_reactivate_person">
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </form>
+  <br>
+{% endif %}
+
 {% if running_in_test_env %}
   <br>
   <hr>
