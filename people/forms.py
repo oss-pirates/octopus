@@ -1,6 +1,9 @@
+from datetime import date
+
 from dal import autocomplete
 from django import forms
 from django.contrib.admin.widgets import AdminDateWidget
+from django.core.exceptions import ValidationError
 
 from octopus.forms import HistoryForm
 from organization.models import Team
@@ -10,6 +13,7 @@ from .models import (
     NewPersonProxy,
     Person,
     PersonContactsProxy,
+    PersonEvent,
     SupporterProxy,
 )
 
@@ -172,3 +176,15 @@ class PersonReactivateForm(HistoryForm):
     class Meta(HistoryForm.Meta):
         model = Person
         fields = ["id"]
+
+
+class PersonEventForm(forms.ModelForm):
+    class Meta:
+        model = PersonEvent
+        fields = "__all__"
+
+    def clean_date(self):
+        value = self.cleaned_data["date"]
+        if value > date.today():
+            raise ValidationError("Nelze zadávat události osoby v budoucnosti.")
+        return value

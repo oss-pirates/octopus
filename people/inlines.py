@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from .forms import PersonEventForm
 from .models import Person, PersonEvent
 
 MANUAL_EVENTS = [
@@ -23,6 +24,7 @@ MANUAL_EVENTS = [
 
 class PersonEventInline(admin.TabularInline):
     model = PersonEvent
+    form = PersonEventForm
     verbose_name_plural = "události"
     extra = 0
     ordering = ("date", "created_at")
