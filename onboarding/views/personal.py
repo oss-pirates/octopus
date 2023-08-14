@@ -182,16 +182,22 @@ class ConsentsView(
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["hide_contact_by_koks"] = self.hide_contact_by_koks()
+        return context
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["hide_contact_by_koks"] = self.hide_contact_by_koks()
+        return kwargs
+
+    def hide_contact_by_koks(self):
         person = self.get_object()
-        context["show_contact_by_koks"] = True
-        if (
+        return (
             person.is_member_like
             or person.is_supporter_like
             or self.active_membership_application
             or self.active_supporter_application
-        ):
-            context["show_contact_by_koks"] = False
-        return context
+        )
 
 
 class EmailChangeRequestResendView(LoginRequiredMixin, View):

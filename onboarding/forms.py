@@ -555,10 +555,13 @@ class ConsentsForm(forms.ModelForm):
             "sms_for_cf",
         ]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, hide_contact_by_koks=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sms_notifications"].label = LABEL_SMS_NOTIFICATIONS
         self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
         self.fields["sms_for_cf"].label = LABEL_SMS_FOR_CF
         self.fields["contact_by_koks"].label = LABEL_CONTACT_BY_KOKS
         self.fields["contact_for_donations"].label = LABEL_CONTACT_FOR_DONATIONS
+
+        if hide_contact_by_koks:
+            self.fields["contact_by_koks"].widget = forms.HiddenInput()
