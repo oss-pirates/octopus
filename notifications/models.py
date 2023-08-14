@@ -33,7 +33,7 @@ class EmailTemplate(models.Model):
         )
         OVERDUE_PAYMENTS_TO_KOKS = (
             "overdue_payments_to_koks",
-            "upozornění na členy s příspěvkem po splatnosti pro KoKs",
+            "upozornění na členy s příspěvkem po splatnosti pro KoKS",
         )
         OVERDUE_PAYMENTS_TO_POS = (
             "overdue_payments_to_pos",
@@ -53,7 +53,7 @@ class EmailTemplate(models.Model):
         )
         APPLICATIONS_SUMMARY_TO_KOKS = (
             "applications_summary_to_koks",
-            "přehled žádostí pro KoKs",
+            "přehled žádostí pro KoKS",
         )
         APPLICATIONS_SUMMARY_TO_POS = (
             "applications_summary_to_pos",

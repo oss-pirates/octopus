@@ -187,7 +187,7 @@ class Command(BaseCommand):
         regions = {t for t in teams if t.type == Team.Type.KS}
         regions |= {t.region for t in teams if t.type == Team.Type.MS}
 
-        # pro KoKs
+        # pro KoKS
         if weekday in settings.APPLICATIONS_EMAIL_KOKS_WEEKDAYS:
             for region in regions:
                 mark = f"applications-summary_koks_team-{region.id}_y-{year}_w-{week}_d-{weekday}"

@@ -25,7 +25,7 @@ class Migration(migrations.Migration):
                     ),
                     (
                         "overdue_payments_to_koks",
-                        "upozornění na členy s příspěvkem po splatnosti pro KoKs",
+                        "upozornění na členy s příspěvkem po splatnosti pro KoKS",
                     ),
                     (
                         "overdue_payments_to_pos",
@@ -40,7 +40,7 @@ class Migration(migrations.Migration):
                         "oznámení o obnovení členství (po zaplacení)",
                     ),
                     ("email_change_request", "požadavek na změnu emailové adresy"),
-                    ("applications_summary_to_koks", "přehled žádostí pro KoKs"),
+                    ("applications_summary_to_koks", "přehled žádostí pro KoKS"),
                     ("applications_summary_to_pos", "přehled žádostí pro POS"),
                     ("membership_begin", "uvítací email pro nové členy"),
                     ("supporter_begin", "uvítací email pro nové RegP"),
@@ -66,7 +66,7 @@ class Migration(migrations.Migration):
                     ),
                     (
                         "overdue_payments_to_koks",
-                        "upozornění na členy s příspěvkem po splatnosti pro KoKs",
+                        "upozornění na členy s příspěvkem po splatnosti pro KoKS",
                     ),
                     (
                         "overdue_payments_to_pos",
@@ -81,7 +81,7 @@ class Migration(migrations.Migration):
                         "oznámení o obnovení členství (po zaplacení)",
                     ),
                     ("email_change_request", "požadavek na změnu emailové adresy"),
-                    ("applications_summary_to_koks", "přehled žádostí pro KoKs"),
+                    ("applications_summary_to_koks", "přehled žádostí pro KoKS"),
                     ("applications_summary_to_pos", "přehled žádostí pro POS"),
                     ("membership_begin", "uvítací email pro nové členy"),
                     ("supporter_begin", "uvítací email pro nové RegP"),

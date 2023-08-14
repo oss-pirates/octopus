@@ -46,7 +46,7 @@ class Migration(migrations.Migration):
             model_name="historicalperson",
             name="contact_by_koks",
             field=models.BooleanField(
-                default=False, verbose_name="možno kontaktovat - KoKs"
+                default=False, verbose_name="možno kontaktovat - KoKS"
             ),
         ),
         migrations.AddField(
@@ -60,7 +60,7 @@ class Migration(migrations.Migration):
             model_name="person",
             name="contact_by_koks",
             field=models.BooleanField(
-                default=False, verbose_name="možno kontaktovat - KoKs"
+                default=False, verbose_name="možno kontaktovat - KoKS"
             ),
         ),
         migrations.AddField(

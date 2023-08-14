@@ -41,7 +41,7 @@ class Migration(migrations.Migration):
                             ),
                             (
                                 "late_payments_to_koks",
-                                "upozornění na členy s příspěvkem po splatnosti pro KoKs",
+                                "upozornění na členy s příspěvkem po splatnosti pro KoKS",
                             ),
                             (
                                 "late_payments_to_presidium",
@@ -94,7 +94,7 @@ class Migration(migrations.Migration):
                             ),
                             (
                                 "late_payments_to_koks",
-                                "upozornění na členy s příspěvkem po splatnosti pro KoKs",
+                                "upozornění na členy s příspěvkem po splatnosti pro KoKS",
                             ),
                             (
                                 "late_payments_to_presidium",

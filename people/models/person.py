@@ -102,7 +102,7 @@ class Person(models.Model):
     )
     has_nda = models.BooleanField("má podepsanou NDA", default=False)
     can_be_contacted = models.BooleanField("možno kontaktovat", default=True)
-    contact_by_koks = models.BooleanField("možno kontaktovat - KoKs", default=False)
+    contact_by_koks = models.BooleanField("možno kontaktovat - KoKS", default=False)
     contact_for_donations = models.BooleanField(
         "možno kontaktovat - dary", default=False
     )

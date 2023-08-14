@@ -25,7 +25,7 @@ class Migration(migrations.Migration):
                     ),
                     (
                         "overdue_payments_to_koks",
-                        "upozornění na členy s příspěvkem po splatnosti pro KoKs",
+                        "upozornění na členy s příspěvkem po splatnosti pro KoKS",
                     ),
                     (
                         "overdue_payments_to_pos",
@@ -62,7 +62,7 @@ class Migration(migrations.Migration):
                     ),
                     (
                         "overdue_payments_to_koks",
-                        "upozornění na členy s příspěvkem po splatnosti pro KoKs",
+                        "upozornění na členy s příspěvkem po splatnosti pro KoKS",
                     ),
                     (
                         "overdue_payments_to_pos",

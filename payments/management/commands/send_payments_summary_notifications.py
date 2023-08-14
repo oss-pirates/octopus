@@ -115,7 +115,7 @@ class Command(BaseCommand):
             if not Notification.objects.filter(mark=mark).exists():
                 emails.append(create_summary_email_to_ao(mark))
 
-        # pro KoKs
+        # pro KoKS
         if weekday in settings.PAYMENT_EMAIL_KOKS_WEEKDAYS:
             all_people = people_with_overdue_payment()
 

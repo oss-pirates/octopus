@@ -554,7 +554,7 @@ class NewPersonAdmin(PeopleAdmin):
             f"{obj.registration_date} &nbsp;{bool_icon(obj.registration_is_finished)}"
         )
 
-    @admin.display(description=mark_safe('<abbr title="(KoKs) (dary)">souhlasy</abbr>'))
+    @admin.display(description=mark_safe('<abbr title="(KoKS) (dary)">souhlasy</abbr>'))
     def consents(self, obj):
         if obj.registration_is_finished:
             koks, donations = obj.contact_by_koks, obj.contact_for_donations
@@ -563,7 +563,7 @@ class NewPersonAdmin(PeopleAdmin):
         return mark_safe(
             " ".join(
                 (
-                    bool_icon(koks, "možno kontaktovat - KoKs"),
+                    bool_icon(koks, "možno kontaktovat - KoKS"),
                     bool_icon(donations, "možno kontaktovat - dary"),
                 )
             )

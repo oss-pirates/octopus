@@ -147,7 +147,7 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 * `fetch_payments` - stahuje platby členských příspěvků z API Fio banky
 * `process_payments` - zpracovává notifikace a události plateb
 * `background_tasks` - různé úlohy na pozadí (úklid, odesílání emailů které selhaly, ...)
-* `send_payments_summary_notifications` - notifikace AO, KoKs a POS na členy po
+* `send_payments_summary_notifications` - notifikace AO, KoKS a POS na členy po
   splatnosti
 * `sync_zulip` - synchronizace se Zulipem
 * `refresh_groups` - aktualizace skupin (pouštět po přidání nových konfigurací skupin)

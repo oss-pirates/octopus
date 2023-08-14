@@ -76,7 +76,7 @@ class Migration(migrations.Migration):
                 (
                     "contact_by_koks",
                     models.BooleanField(
-                        default=False, verbose_name="možno kontaktovat - KoKs"
+                        default=False, verbose_name="možno kontaktovat - KoKS"
                     ),
                 ),
                 (
