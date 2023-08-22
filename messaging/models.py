@@ -6,6 +6,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
 from markdown import markdown
+from simple_history.models import HistoricalRecords
 
 from octopus.models import UserAsRoleMixin
 from people.models import Person
@@ -64,6 +65,8 @@ class Message(UserAsRoleMixin):
         blank=True,
         through="MessageTeamRecipient",
     )
+
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "zpráva"
