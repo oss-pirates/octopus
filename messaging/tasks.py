@@ -107,6 +107,10 @@ def send_message_by_zulip(self, message_id, person_id):
         recipient.sent_by_zulip = True
         recipient.save()
     else:
+        user = zulip_api.get_user_by_id(person.zulip_id)
+        if user and not user["is_active"]:
+            return
+
         logger.warning(
             "Zulip message for Person failed. Retrying.",
             extra={"person": str(person), "message_id": message_id},

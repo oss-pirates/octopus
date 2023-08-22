@@ -63,6 +63,17 @@ class ZulipAPI(DryRunMixin):
             )
             return False
 
+    def get_user(self, user_id):
+        result = self.client.get_user_by_id(user_id)
+        if result["result"] == ZulipAPI.SUCCESS:
+            return result["user"]
+        else:
+            logger.warning(
+                "ZulipAPI get_user_by_id failed",
+                extra={"user_id": user_id, "result": result},
+            )
+            return None
+
     @skip_on_dry_run
     def create_user(self, email, name):
         payload = {
