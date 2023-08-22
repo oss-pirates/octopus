@@ -20,12 +20,9 @@ from elections.tests.factories import (
     ElectionFactory,
     ElectionPartyFactory,
 )
+from emails.tests.factories import EmailAccountFactory, EmailDomainFactory
 from messaging.tests.factories import MessageFactory
-from notifications.tests.factories import (
-    EmailTemplateFactory,
-    NotificationFactory,
-)
-from emails.tests.factories import EmailAccountFactory
+from notifications.tests.factories import EmailTemplateFactory, NotificationFactory
 from onboarding.tests.factories import RegistrationFactory
 from organization.config import MembershipCondition
 from organization.models import Team, TeamMembership
@@ -59,6 +56,7 @@ register(ElectionFactory)
 register(ElectionPartyFactory)
 register(EmailAccountFactory)
 register(EmailChangeRequestFactory)
+register(EmailDomainFactory)
 register(EmailTemplateFactory)
 register(GroupConfigFactory)
 register(GroupFactory)

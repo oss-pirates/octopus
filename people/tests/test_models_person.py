@@ -804,3 +804,16 @@ def test_reset_smtp_password(person):
     person.refresh_from_db(fields=["smtp_password"])
     assert len(password) >= SMTP_PASS_BYTES
     assert sha512_crypt.verify(password, person.smtp_password)
+
+
+def test_update_email_accounts__registration_email_not_changed(person, mocker):
+    m_update = mocker.patch("people.models.person.update_person_email_aliases")
+    person.save()
+    m_update.assert_not_called()
+
+
+def test_update_email_accounts__registration_email_changed(person, mocker):
+    m_update = mocker.patch("people.models.person.update_person_email_aliases")
+    person.registration_email = fake.ascii_email()
+    person.save()
+    m_update.assert_called_once_with(person)

@@ -2,7 +2,10 @@ from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import RadioBooleanListFilter
+from people.filters import PersonAutocompleteFilter
 
+from .filters import ActiveAccountFilter
+from .forms import EmailAccountForm
 from .models import EmailAccount, EmailDomain
 
 
@@ -18,6 +21,7 @@ class EmailDomainAdmin(admin.ModelAdmin):
 
 @admin.register(EmailAccount)
 class EmailAccountAdmin(SimpleHistoryAdmin):
+    form = EmailAccountForm
     actions = None
     preserve_filters = True
 
@@ -28,25 +32,63 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
         "has_smtp",
         "is_active",
         "is_auto",
+        "is_empty",
+        "target",
     )
-    readonly_fields = ("reset_password_link", "create_password_info")
+
+    list_filter = (
+        "type",
+        ActiveAccountFilter,
+        ("is_auto", RadioBooleanListFilter),
+        PersonAutocompleteFilter,
+    )
+
+    readonly_fields = (
+        "reset_password_link",
+        "create_password_info",
+        "created_at",
+        "changed_at",
+        "alias_targets",
+        "target",
+        "maildir",
+    )
 
     def get_fields(self, request, obj=None):
         # if obj:
         #     return ["email", "reset_password_link"]
         # return ["email", "create_password_info"]
-        fields = [
-            "email",
-            "type",
-            "has_smtp",
-            "is_active",
-        ]
+        fields = ["email", "type"]
         if obj:
-            if obj.type == EmailAccount.Type.ALIAS:
-                fields += ["alias_targets"]
-            fields += ["is_auto", "created_at", "changed_at"]
+            fields += ["target"]
+        else:
+            # TODO accounts for groups
+            fields += ["person"]
+            # fields += ["person", "group"]
+        fields += ["has_smtp", "is_empty"]
+        if obj:
+            fields += ["is_active", "is_auto", "created_at", "changed_at"]
         fields += ["note"]
+        if obj and obj.type == EmailAccount.Type.ALIAS:
+            fields += ["alias_targets"]
+        if obj and obj.type == EmailAccount.Type.MAILBOX:
+            fields += ["maildir"]
+        if obj:
+            fields += ["history_change_reason"]
         return fields
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = list(super().get_readonly_fields(request, obj))
+        if obj and obj.type == EmailAccount.Type.MAILBOX:
+            fields += ["has_smtp"]
+        return fields
+
+    @admin.display(description="pro osobu či skupinu")
+    def target(self, obj):
+        if obj.person:
+            return obj.person.change_link()
+        if obj.group:
+            return obj.group.change_link()
+        return "-"
 
     @admin.display(description="SMTP heslo")
     def create_password_info(self, obj):

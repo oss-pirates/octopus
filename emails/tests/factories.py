@@ -1,7 +1,7 @@
 from factory import Faker
 from factory.django import DjangoModelFactory
 
-from ..models import EmailAccount
+from ..models import EmailAccount, EmailDomain
 
 
 class EmailAccountFactory(DjangoModelFactory):
@@ -10,3 +10,10 @@ class EmailAccountFactory(DjangoModelFactory):
 
     class Meta:
         model = EmailAccount
+
+
+class EmailDomainFactory(DjangoModelFactory):
+    name = Faker("domain")
+
+    class Meta:
+        model = EmailDomain

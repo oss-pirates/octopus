@@ -4,7 +4,6 @@ from functools import cached_property
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import admin
-from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.lookups import Unaccent
 from django.db import models
 from django.db.models import Q
@@ -14,8 +13,10 @@ from django.urls import reverse
 from django.utils.html import format_html
 from taggit.managers import TaggableManager
 
-from emails.utils import make_email_account_password
+from emails.automation import update_person_email_aliases
+from emails.utils import make_email_account_password, make_pirate_email
 from octopus.utils import Color, bool_icon_alt
+from shared.utils import FieldChangeMixin
 
 from ..managers import PersonQuerySet
 from ..utils import ProxyAwareHistoricalRecords, make_name
@@ -29,7 +30,7 @@ from .tags import (
 )
 
 
-class Person(models.Model):
+class Person(models.Model, FieldChangeMixin):
     """
     Model reprezentující (meta)fyzickou osobu.
 
@@ -306,7 +307,6 @@ class Person(models.Model):
 
     # ostatní
 
-    email_accounts = GenericRelation("emails.EmailAccount")
     system_tags = TaggableManager(
         "systémové tagy", through=PersonSystemTags, blank=True
     )
@@ -409,6 +409,9 @@ class Person(models.Model):
         self._update_related_candidates()
         self._update_related_agents()
         self._update_related_user()
+
+        if self.field_has_changed("registration_email"):
+            update_person_email_aliases(self)
 
     def save_without_historical_record(self, *args, **kwargs):
         self.skip_history_when_saving = True
@@ -598,7 +601,7 @@ class Person(models.Model):
     @property
     def pirate_email(self):
         if self.is_member_like:
-            return f"{self.username_clean}@{settings.EMAIL_DOMAIN}"
+            return make_pirate_email(self)
         return None
 
     @property

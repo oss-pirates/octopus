@@ -1,5 +1,4 @@
-from django.contrib.contenttypes.fields import GenericForeignKey
-from django.contrib.contenttypes.models import ContentType
+from django.conf import settings
 from django.db import models
 from django_jsonform.models.fields import ArrayField
 from simple_history.models import HistoricalRecords
@@ -15,6 +14,13 @@ class EmailDomain(models.Model):
         verbose_name = "emailová doména"
         verbose_name_plural = "emailové domény"
         ordering = ("name",)
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        self.name = self.name.lower()
+        super().save(*args, **kwargs)
 
 
 class EmailAccount(models.Model):
@@ -34,15 +40,26 @@ class EmailAccount(models.Model):
     has_smtp = models.BooleanField("SMTP přístup", default=False)
     is_auto = models.BooleanField("auto", default=False)
     is_active = models.BooleanField("aktivní", default=True)
+    is_empty = models.BooleanField("prázdný", default=False)
+    quota = models.BigIntegerField("kvóta", default=settings.DEFAULT_MAILBOX_QUOTA)
     note = models.TextField("poznámka", null=True, blank=True)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
     changed_at = models.DateTimeField("změněno", auto_now=True)
-    # generic relation for Person, Team, Group
-    object_id = models.PositiveIntegerField(null=True, blank=True)
-    content_type = models.ForeignKey(
-        ContentType, null=True, blank=True, on_delete=models.PROTECT
+    person = models.ForeignKey(
+        "people.Person",
+        verbose_name="osoba",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
     )
-    content_object = GenericForeignKey("content_type", "object_id")
+    group = models.ForeignKey(
+        "organization.Group",
+        verbose_name="skupina",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+    )
+    maildir = models.CharField("maildir", max_length=255, null=True, blank=True)
 
     history = HistoricalRecords()
 
@@ -62,8 +79,11 @@ class EmailAccount(models.Model):
         return self.email
 
     def save(self, *args, **kwargs):
+        self.email = self.email.lower()
+
         if self.type == EmailAccount.Type.MAILBOX:
             self.has_smtp = True
+            self.alias_targets = None
 
         if (
             self.type == EmailAccount.Type.MAILBOX or self.has_smtp
@@ -71,7 +91,24 @@ class EmailAccount(models.Model):
             _, hash = make_email_account_password()
             self.password = hash
 
+        if self.type == EmailAccount.Type.ALIAS:
+            if self.person:
+                self.alias_targets = [self.person.registration_email]
+            if self.group:
+                self.alias_targets = list(
+                    self.group.memberships.values_list(
+                        "person__registration_email", flat=True
+                    )
+                )
+
         super().save(*args, **kwargs)
+
+        if self.type == EmailAccount.Type.MAILBOX and not self.maildir:
+            if self.is_empty:
+                self.maildir = "/dev/null"
+            else:
+                self.maildir = f"mailbox/{self.id}"
+            self.save()
 
     def reset_password(self):
         password, hash = make_email_account_password()

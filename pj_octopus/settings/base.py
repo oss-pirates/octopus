@@ -390,6 +390,8 @@ MAILTRAIN_SEND_CONFIGURATION_ID = 1
 
 MAIN_MAILTRAIN_LIST_ID = "owbQAhrDPt"
 
+DEFAULT_MAILBOX_QUOTA = 104857600  # 100MB
+
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------
 

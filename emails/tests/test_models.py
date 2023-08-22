@@ -1,11 +1,19 @@
 import pytest
 from django.db.utils import IntegrityError
+from faker import Faker
 from passlib.hash import sha512_crypt
 
 from ..models import EmailAccount
 from ..utils import SMTP_PASS_BYTES
 
 pytestmark = pytest.mark.django_db
+
+fake = Faker()
+
+
+def test_email_domain__save__lower_name(email_domain_factory):
+    email_domain = email_domain_factory(name="Pirati.CZ")
+    assert email_domain.name == "pirati.cz"
 
 
 def test_email_account__save__mailbox__password_not_empty(email_account_factory):
@@ -41,3 +49,59 @@ def test_email_account__reset_password(email_account):
     email_account.refresh_from_db(fields=["password"])
     assert len(password) >= SMTP_PASS_BYTES
     assert sha512_crypt.verify(password, email_account.password)
+
+
+def test_email_account__save__lower_email(email_account_factory):
+    email_account = email_account_factory(email="BigLetters@Pirati.CZ")
+    assert email_account.email == "bigletters@pirati.cz"
+
+
+def test_email_account__save__person_alias(person, email_account_factory):
+    email_account = email_account_factory(type=EmailAccount.Type.ALIAS, person=person)
+    assert email_account.alias_targets == [person.registration_email]
+
+
+def test_email_account__save__person_mailbox(person, email_account_factory):
+    email_account = email_account_factory(
+        type=EmailAccount.Type.MAILBOX,
+        person=person,
+        alias_targets=[fake.ascii_email()],
+    )
+    assert email_account.alias_targets is None
+
+
+def test_email_account__save__group_alias(
+    group, group_membership_factory, email_account_factory
+):
+    gm1 = group_membership_factory(group=group)
+    gm2 = group_membership_factory(group=group)
+    email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
+    assert set(email_account.alias_targets) == {
+        gm1.person.registration_email,
+        gm2.person.registration_email,
+    }
+
+
+def test_email_account__save__group_mailbox(
+    group, group_membership_factory, email_account_factory
+):
+    group_membership_factory(group=group)
+    group_membership_factory(group=group)
+    email_account = email_account_factory(
+        type=EmailAccount.Type.MAILBOX,
+        group=group,
+        alias_targets=[fake.ascii_email(), fake.ascii_email()],
+    )
+    assert email_account.alias_targets is None
+
+
+def test_email_account__save__mailbox__maildir(email_account_factory):
+    email_account = email_account_factory(type=EmailAccount.Type.MAILBOX)
+    email_account.refresh_from_db()
+    assert email_account.maildir == f"mailbox/{email_account.id}"
+
+
+def test_email_account__save__mailbox__maildir__is_empty(email_account_factory):
+    email_account = email_account_factory(type=EmailAccount.Type.MAILBOX, is_empty=True)
+    email_account.refresh_from_db()
+    assert email_account.maildir == "/dev/null"
