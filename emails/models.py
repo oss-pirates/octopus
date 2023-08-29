@@ -60,6 +60,12 @@ class EmailAccount(models.Model):
         on_delete=models.PROTECT,
     )
     maildir = models.CharField("maildir", max_length=255, null=True, blank=True)
+    allowed_send_as = ArrayField(
+        models.EmailField(max_length=255),
+        verbose_name="může odesílat jako",
+        null=True,
+        blank=True,
+    )
 
     history = HistoricalRecords()
 
