@@ -1,6 +1,7 @@
 from django.contrib import admin, messages
 from django.shortcuts import redirect
 from rangefilter.filters import DateRangeFilter
+from simple_history.admin import SimpleHistoryAdmin
 
 from .filters import IsSentListFilter, MessageUserFilter
 from .forms import MessageForm
@@ -8,8 +9,10 @@ from .models import Message
 
 
 @admin.register(Message)
-class MessageAdmin(admin.ModelAdmin):
+class MessageAdmin(SimpleHistoryAdmin):
+    change_form_template = "admin/message_change_form.html"
     form = MessageForm
+
     actions = None
     preserve_filters = True
 
@@ -120,6 +123,13 @@ class MessageAdmin(admin.ModelAdmin):
         if obj.is_sent:
             return False
         return request.user == obj.user
+
+    def get_changeform_initial_data(self, request):
+        copy_id = request.GET.get("copy_id")
+        if copy_id:
+            original = Message.objects.get(id=copy_id)
+            return {"body": original.body}
+        return None
 
     def response_post_save_add(self, request, obj):
         if "_save_and_send" in request.POST:

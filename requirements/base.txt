@@ -129,7 +129,7 @@ django-settings-export==1.2.1
     # via -r base.in
 django-simple-captcha==0.5.17
     # via -r base.in
-django-simple-history==3.3.0
+django-simple-history==3.4.0
     # via -r base.in
 django-taggit==4.0.0
     # via -r base.in
