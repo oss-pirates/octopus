@@ -38,6 +38,20 @@
         </div>
       </fieldset>
       <fieldset class="module aligned">
+        <div class="form-row field-name">
+          <div>
+            <label></label>
+            {% if settings.SEND_MESSAGES %}
+              <input class="button-grey" type="submit" value="pošli mi test na email" name="_send_test_email" style="margin-right: 20px">
+              <input class="button-grey" type="submit" value="pošli mi test na Zulip" name="_send_test_zulip" style="margin-right: 20px">
+            {% else %}
+              <input class="button-grey" type="submit" value="pošli mi test na email" name="_send_test_email" style="margin-right: 20px" disabled>
+              <input class="button-grey" type="submit" value="pošli mi test na Zulip" name="_send_test_zulip" style="margin-right: 20px" disabled>
+            {% endif %}
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="module aligned">
         <h2>příjemci</h2>
         <div class="form-row field-name">
           <div>
