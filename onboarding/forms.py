@@ -1,7 +1,6 @@
 from itertools import zip_longest
 from math import ceil
 
-from captcha.fields import CaptchaField
 from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -198,7 +197,7 @@ class RegistrationForm(forms.ModelForm):
         empty_label="--- vyberte kraj ---",
         required=False,
     )
-    captcha = CaptchaField(label="Opište písmena z obrázku")
+    captcha = forms.CharField(label="Příjmení prvního Československého prezidenta?")
     subscribe_newsletter = forms.BooleanField(
         label="Chci dostávat novinky emailem.", required=False, initial=True
     )
@@ -256,6 +255,13 @@ class RegistrationForm(forms.ModelForm):
         if not keycloak_api.is_username_available(value):
             raise ValidationError("Uživatelské jméno je obsazeno.")
 
+        return value
+
+    def clean_captcha(self):
+        value = self.cleaned_data["captcha"]
+        answer = value.lower()
+        if not answer in ["masaryk", "masarik"]:
+            raise ValidationError("Chybná odpověď.")
         return value
 
     def clean(self):
