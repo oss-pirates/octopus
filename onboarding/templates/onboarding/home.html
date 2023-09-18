@@ -33,6 +33,19 @@
       </div>
     </div>
 
+    {% if not user.person.contact_by_koks %}
+      <div class="container container--default mt-2 mb-8">
+        <div class="alert alert--warning bg-opacity-25 text-black">
+          <div class="content-block">
+            Nemáme od vás <a href="{% url "onboarding:consents" %}">souhlas</a> s kontaktováním
+            s možnostmi zapojení se do aktivit Pirátů (pomáhat jako dobrovolník, stát se
+            registrovaným příznivcem, členem, apod.). Můžete is ho doplnit na stránce
+            <a href="{% url "onboarding:consents" %}">souhlasy</a>.
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
   {% else %}
 
     <div class="container container--default py-8 lg:pt-10 lg:pb-24 max-w-3xl">
