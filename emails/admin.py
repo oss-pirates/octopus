@@ -31,11 +31,11 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
     list_display = (
         "email",
         "type",
+        "target",
         "alias_targets_short",
         "has_smtp",
         "is_active",
         "is_auto",
-        "target",
     )
 
     list_filter = (
@@ -56,6 +56,8 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
         "maildir",
         "alias_targets_short",
     )
+
+    search_fields = ("email", "alias_targets")
 
     def get_fieldsets(self, request, obj=None):
         fieldsets = [(None, {"fields": ("email", "type")})]
