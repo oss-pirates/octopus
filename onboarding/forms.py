@@ -18,7 +18,7 @@ from sync.connections import keycloak_api
 LABEL_SMS_INFORMATIONS = "Chci dostávat informační SMS."
 LABEL_SMS_NOTIFICATIONS = "Chci dostávat SMS upozornění na hlasování."
 LABEL_SMS_FOR_CF = "Chci dostávat mimořádné SMS pro členy Celostátního fóra."
-LABEL_CONTACT_BY_KOKS = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů (a stát se registrovaným příznivcem, členem, apod.)."
+LABEL_CONTACT_BY_KOKS = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů (pomáhat jako dobrovolník, stát se registrovaným příznivcem, členem, apod.)."
 LABEL_CONTACT_FOR_DONATIONS = "Můžete mě kontaktovat s možnostmi podpořit Piráty a pirátské projekty finančním darem."
 
 
