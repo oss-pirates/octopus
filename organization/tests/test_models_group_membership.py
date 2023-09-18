@@ -36,3 +36,25 @@ def test_delete__log(person, group, auto):
     assert GroupMembershipLog.objects.filter(
         event=GroupMembershipLog.REMOVE, person=person, group=group, is_auto=auto
     ).exists()
+
+
+def test_save__update_email_alias_targets(person, group, mocker):
+    m_update = mocker.patch.object(group, "update_email_alias_targets")
+    GroupMembership.objects.create(person=person, group=group)
+    m_update.assert_called_once()
+
+
+def test_save__update_email_alias_targets__not_on_update(person, group, mocker):
+    m_update = mocker.patch.object(group, "update_email_alias_targets")
+    gm = GroupMembership.objects.create(person=person, group=group)
+    m_update.reset_mock()
+    gm.save()
+    m_update.assert_not_called()
+
+
+def test_delete__update_email_alias_targets(person, group, mocker):
+    m_update = mocker.patch.object(group, "update_email_alias_targets")
+    gm = GroupMembership.objects.create(person=person, group=group)
+    m_update.reset_mock()
+    gm.delete()
+    m_update.assert_called_once()

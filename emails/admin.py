@@ -1,10 +1,13 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import RadioBooleanListFilter
+from organization.filters import GroupAutocompleteFilter
 from people.filters import PersonAutocompleteFilter
 
-from .filters import ActiveAccountFilter
+from .filters import ActiveAccountFilter, ForWhoListFilter
 from .forms import EmailAccountForm
 from .models import EmailAccount, EmailDomain
 
@@ -28,75 +31,156 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
     list_display = (
         "email",
         "type",
-        "alias_targets",
+        "alias_targets_short",
         "has_smtp",
         "is_active",
         "is_auto",
-        "is_empty",
         "target",
     )
 
     list_filter = (
         "type",
+        ForWhoListFilter,
         ActiveAccountFilter,
         ("is_auto", RadioBooleanListFilter),
+        ("has_smtp", RadioBooleanListFilter),
         PersonAutocompleteFilter,
+        GroupAutocompleteFilter,
     )
 
     readonly_fields = (
         "reset_password_link",
-        "create_password_info",
         "created_at",
         "changed_at",
-        "alias_targets",
         "target",
         "maildir",
+        "alias_targets_short",
     )
 
-    def get_fields(self, request, obj=None):
-        # if obj:
-        #     return ["email", "reset_password_link"]
-        # return ["email", "create_password_info"]
-        fields = ["email", "type"]
-        if obj:
-            fields += ["target"]
+    def get_fieldsets(self, request, obj=None):
+        fieldsets = [(None, {"fields": ("email", "type")})]
+
+        if not obj:
+            fieldsets += [
+                (
+                    "pro koho",
+                    {"fields": ("person", "group", "is_system")},
+                ),
+                (
+                    "nastavení",
+                    {"fields": ("is_active", "has_smtp")},
+                ),
+                (
+                    "jiné",
+                    {"fields": ("note",)},
+                ),
+            ]
+
         else:
-            # TODO accounts for groups
-            fields += ["person"]
-            # fields += ["person", "group"]
-        fields += ["has_smtp", "is_empty"]
-        if obj:
-            fields += ["is_active", "is_auto", "created_at", "changed_at"]
-        fields += ["note"]
-        if obj and obj.type == EmailAccount.Type.ALIAS:
-            fields += ["alias_targets"]
-        if obj and obj.type == EmailAccount.Type.MAILBOX:
-            fields += ["maildir"]
-        if obj:
-            fields += ["history_change_reason"]
-        return fields
+            if obj.is_system:
+                for_who = ("is_system",)
+            elif obj.is_for_person:
+                for_who = ("person", "target")
+            elif obj.is_for_group:
+                for_who = ("group", "target")
+            fieldsets += [("pro koho", {"fields": for_who})]
+
+            fieldsets += [
+                (
+                    "nastavení",
+                    {"fields": ("is_active", "has_smtp")},
+                )
+            ]
+
+            if obj.type == EmailAccount.Type.ALIAS:
+                if not obj.is_system and len(obj.alias_targets) > 50:
+                    fieldsets += [
+                        (
+                            "detaily aliasu",
+                            {"fields": ("alias_targets",), "classes": ("collapse",)},
+                        )
+                    ]
+                else:
+                    fieldsets += [("detaily aliasu", {"fields": ("alias_targets",)})]
+
+                if obj.has_smtp:
+                    fieldsets += [
+                        (
+                            "nastavení SMTP",
+                            {"fields": ("reset_password_link", "allowed_send_as")},
+                        )
+                    ]
+
+            if obj.type == EmailAccount.Type.MAILBOX:
+                fieldsets += [
+                    (
+                        "detaily schránky",
+                        {
+                            "fields": (
+                                "quota",
+                                "is_empty",
+                                "maildir",
+                                "reset_password_link",
+                            )
+                        },
+                    ),
+                    (
+                        "nastavení SMTP",
+                        {"fields": ("allowed_send_as",)},
+                    ),
+                ]
+
+            fieldsets += [
+                (
+                    "jiné",
+                    {
+                        "fields": (
+                            "created_at",
+                            "changed_at",
+                            "note",
+                            "history_change_reason",
+                        )
+                    },
+                )
+            ]
+
+        return fieldsets
 
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))
-        if obj and obj.type == EmailAccount.Type.MAILBOX:
-            fields += ["has_smtp"]
+        if obj:
+            if obj.is_system:
+                fields += ["is_system"]
+
+            if obj.type == EmailAccount.Type.MAILBOX:
+                fields += ["has_smtp", "type"]
+
+            if obj.type == EmailAccount.Type.ALIAS and not obj.is_system:
+                fields += ["alias_targets"]
+
         return fields
 
-    @admin.display(description="pro osobu či skupinu")
+    @admin.display(description="pro koho")
     def target(self, obj):
         if obj.person:
             return obj.person.change_link()
         if obj.group:
             return obj.group.change_link()
+        if obj.is_system:
+            return "systémový účet"
         return "-"
 
-    @admin.display(description="SMTP heslo")
-    def create_password_info(self, obj):
-        return "Bude vygenerováno nefunkční heslo. Funkční lze vygenerovat po uložení."
-
-    @admin.display(description="SMTP heslo")
+    @admin.display(description="heslo")
     def reset_password_link(self, obj):
         return format_html(
             '<a href="{}">vygenerovat nové heslo</a>',
             reverse("admin:reset_email_account_password", args=(obj.id,)),
         )
+
+    @admin.display(description="cíle pro alias")
+    def alias_targets_short(self, obj):
+        if obj.alias_targets:
+            if len(obj.alias_targets) > 5:
+                return f"({len(obj.alias_targets)} emailů)"
+            return ", ".join(obj.alias_targets)
+        return "-"

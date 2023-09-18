@@ -14,6 +14,7 @@ from django_jsonform.models.fields import JSONField
 from simple_history.models import HistoricalRecords
 from tree_queries.models import TreeNode, TreeNodeForeignKey
 
+from emails.models import EmailAccount
 from octopus.utils import bool_icon_alt
 from sync.connections import zulip_api
 
@@ -646,6 +647,12 @@ class Group(models.Model):
             self.name = name
             self.save()
 
+    def update_email_alias_targets(self):
+        for account in self.emailaccount_set.filter(
+            type=EmailAccount.Type.ALIAS, is_active=True
+        ):
+            account.refresh_group_alias_targets()
+
     # pomocné funkce pro admin
 
     @admin.display(description="ID ve fóru", ordering="forum_id")
@@ -706,7 +713,8 @@ class GroupMembership(models.Model):
         return f"{self.person} ~~ {self.group}"
 
     def save(self, *args, **kwargs):
-        if self._state.adding is True:
+        adding = self._state.adding is True
+        if adding:
             GroupMembershipLog.objects.create(
                 event=GroupMembershipLog.ADD,
                 person_id=self.person_id,
@@ -714,6 +722,8 @@ class GroupMembership(models.Model):
                 is_auto=self.is_auto,
             )
         super().save(*args, **kwargs)
+        if adding:
+            self.group.update_email_alias_targets()
 
     def delete(self, *args, **kwargs):
         GroupMembershipLog.objects.create(
@@ -722,7 +732,9 @@ class GroupMembership(models.Model):
             group_id=self.group_id,
             is_auto=self.is_auto,
         )
-        return super().delete(*args, **kwargs)
+        result = super().delete(*args, **kwargs)
+        self.group.update_email_alias_targets()
+        return result
 
     # pomocné funkce pro admin
 

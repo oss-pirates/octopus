@@ -5,6 +5,8 @@ Tests of model organization.Group
 import pytest
 from faker import Faker
 
+from emails.models import EmailAccount
+
 from ..config import TEAM_NAME_PLACEHOLDER
 from ..models import Group, GroupMembership, Team, TeamMembership
 
@@ -257,3 +259,38 @@ def test_update_name__no_config(group_factory, team_factory, mocker):
     with mocker.patch.object(group, "save", side_effect=pytest.fail):
         group.update_name()
     assert group.name == "Strawberries"
+
+
+def test_update_email_alias_targets(
+    group, group_membership_factory, email_account_factory, mocker
+):
+    email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
+    m_update = mocker.patch.object(group, "update_email_alias_targets")
+    gm1 = group_membership_factory(group=group)
+    gm2 = group_membership_factory(group=group)
+    mocker.stop(m_update)
+    email_account.refresh_from_db(fields=["alias_targets"])
+    assert not email_account.alias_targets
+    group.update_email_alias_targets()
+    email_account.refresh_from_db(fields=["alias_targets"])
+    assert set(email_account.alias_targets) == {
+        gm1.person.registration_email,
+        gm2.person.registration_email,
+    }
+
+
+def test_update_email_alias_targets__active_only(
+    group, group_membership_factory, email_account_factory, mocker
+):
+    email_account = email_account_factory(
+        type=EmailAccount.Type.ALIAS, group=group, is_active=False
+    )
+    m_update = mocker.patch.object(group, "update_email_alias_targets")
+    group_membership_factory(group=group)
+    group_membership_factory(group=group)
+    mocker.stop(m_update)
+    email_account.refresh_from_db(fields=["alias_targets"])
+    assert not email_account.alias_targets
+    group.update_email_alias_targets()
+    email_account.refresh_from_db(fields=["alias_targets"])
+    assert not email_account.alias_targets

@@ -82,6 +82,21 @@ def test_email_account__save__group_alias(
     }
 
 
+def test_email_account__save__group_alias__clean_targets_for_inactive_account(
+    group, group_membership_factory, email_account_factory
+):
+    gm1 = group_membership_factory(group=group)
+    gm2 = group_membership_factory(group=group)
+    email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
+    assert set(email_account.alias_targets) == {
+        gm1.person.registration_email,
+        gm2.person.registration_email,
+    }
+    email_account.is_active = False
+    email_account.save()
+    assert not email_account.alias_targets
+
+
 def test_email_account__save__group_mailbox(
     group, group_membership_factory, email_account_factory
 ):
@@ -105,3 +120,38 @@ def test_email_account__save__mailbox__maildir__is_empty(email_account_factory):
     email_account = email_account_factory(type=EmailAccount.Type.MAILBOX, is_empty=True)
     email_account.refresh_from_db()
     assert email_account.maildir == "/dev/null"
+
+
+def test_email_account__refresh_group_alias_targets(
+    group, group_membership_factory, email_account_factory, mocker
+):
+    mocker.patch.object(group, "update_email_alias_targets")
+    gm1 = group_membership_factory(group=group)
+    gm2 = group_membership_factory(group=group)
+    email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
+    assert set(email_account.alias_targets) == {
+        gm1.person.registration_email,
+        gm2.person.registration_email,
+    }
+    gm3 = group_membership_factory(group=group)
+    email_account.refresh_group_alias_targets()
+    email_account.refresh_from_db(fields=["alias_targets"])
+    assert set(email_account.alias_targets) == {
+        gm1.person.registration_email,
+        gm2.person.registration_email,
+        gm3.person.registration_email,
+    }
+
+
+def test_email_account__refresh_group_alias_targets__not_for_mailbox(
+    group, group_membership_factory, email_account_factory, mocker
+):
+    mocker.patch.object(group, "update_email_alias_targets")
+    group_membership_factory(group=group)
+    group_membership_factory(group=group)
+    email_account = email_account_factory(type=EmailAccount.Type.MAILBOX, group=group)
+    assert not email_account.alias_targets
+    group_membership_factory(group=group)
+    email_account.refresh_group_alias_targets()
+    email_account.refresh_from_db(fields=["alias_targets"])
+    assert not email_account.alias_targets

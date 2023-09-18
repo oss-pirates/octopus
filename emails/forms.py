@@ -23,21 +23,38 @@ class EmailAccountForm(HistoryForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if "has_smtp" in self.fields:
+        if not self.instance.id and "has_smtp" in self.fields:
             self.fields["has_smtp"].help_text = "schránky dostanou přístup na SMTP vždy"
 
     def clean(self):
         cleaned_data = super().clean()
-        person = cleaned_data.get("person")
-        group = cleaned_data.get("group")
 
-        if person is None and group is None:
-            self.add_error("person", "Vyber osobu nebo skupinu.")
-            self.add_error("group", "Vyber osobu nebo skupinu.")
+        if not self.instance.id:
+            person = cleaned_data.get("person")
+            group = cleaned_data.get("group")
+            is_system = cleaned_data.get("is_system")
 
-        if person is not None and group is not None:
-            self.add_error("person", "Vyber osobu nebo skupinu, ale ne zároveň.")
-            self.add_error("group", "Vyber osobu nebo skupinu, ale ne zároveň.")
+            if not any((person, group, is_system)):
+                self.add_error("person", "Vyber osobu, skupinu nebo systémový účet.")
+                self.add_error("group", "Vyber osobu, skupinu nebo systémový účet.")
+                self.add_error("is_system", "Vyber osobu, skupinu nebo systémový účet.")
+
+            if (
+                all((person, group))
+                or all((person, is_system))
+                or all((group, is_system))
+            ):
+                self.add_error(
+                    "person",
+                    "Vyber osobu, skupinu nebo systémový účet, ale ne zároveň.",
+                )
+                self.add_error(
+                    "group", "Vyber osobu, skupinu nebo systémový účet, ale ne zároveň."
+                )
+                self.add_error(
+                    "is_system",
+                    "Vyber osobu, skupinu nebo systémový účet, ale ne zároveň.",
+                )
 
     def clean_email(self):
         value = self.cleaned_data["email"].lower()
@@ -50,3 +67,11 @@ class EmailAccountForm(HistoryForm):
         else:
             raise ValidationError("Doména neodpovídá námi spravovaným doménám.")
         return value
+
+    def clean_allowed_send_as(self):
+        value = self.cleaned_data["allowed_send_as"]
+        return [email for email in value if email.strip()]
+
+    def clean_alias_targets(self):
+        value = self.cleaned_data["alias_targets"]
+        return [email for email in value if email.strip()]

@@ -27,7 +27,7 @@ def test_process_email_account__membership_begin__new_account(
     assert account.alias_targets == [person.registration_email]
     assert account.is_active
     assert account.is_auto
-    assert not account.has_smtp
+    assert account.has_smtp
 
 
 @pytest.mark.parametrize(
@@ -67,7 +67,7 @@ def test_process_email_account__membership_begin__has_alias_with_old_username(
     assert account2.alias_targets == [person.registration_email]
     assert account2.is_active
     assert account2.is_auto
-    assert not account2.has_smtp
+    assert account2.has_smtp
 
 
 @pytest.mark.parametrize(

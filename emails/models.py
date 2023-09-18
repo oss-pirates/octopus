@@ -3,7 +3,7 @@ from django.db import models
 from django_jsonform.models.fields import ArrayField
 from simple_history.models import HistoricalRecords
 
-from .utils import make_email_account_password
+from .utils import make_email_account_password, make_pirate_email
 
 
 class EmailDomain(models.Model):
@@ -32,15 +32,16 @@ class EmailAccount(models.Model):
     email = models.EmailField("emailová adresa", max_length=255)
     password = models.CharField("heslo", max_length=255, null=True, blank=True)
     alias_targets = ArrayField(
-        models.EmailField(max_length=255),
+        models.EmailField(max_length=255, blank=True),
         verbose_name="cíle pro alias",
         null=True,
         blank=True,
     )
-    has_smtp = models.BooleanField("SMTP přístup", default=False)
+    has_smtp = models.BooleanField("SMTP přístup", default=True)
     is_auto = models.BooleanField("auto", default=False)
     is_active = models.BooleanField("aktivní", default=True)
-    is_empty = models.BooleanField("prázdný", default=False)
+    is_empty = models.BooleanField("prázdná", default=False)
+    is_system = models.BooleanField("systémový účet", default=False)
     quota = models.BigIntegerField("kvóta", default=settings.DEFAULT_MAILBOX_QUOTA)
     note = models.TextField("poznámka", null=True, blank=True)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
@@ -61,7 +62,7 @@ class EmailAccount(models.Model):
     )
     maildir = models.CharField("maildir", max_length=255, null=True, blank=True)
     allowed_send_as = ArrayField(
-        models.EmailField(max_length=255),
+        models.EmailField(max_length=255, blank=True),
         verbose_name="může odesílat jako",
         null=True,
         blank=True,
@@ -101,23 +102,56 @@ class EmailAccount(models.Model):
             if self.person:
                 self.alias_targets = [self.person.registration_email]
             if self.group:
-                self.alias_targets = list(
-                    self.group.memberships.values_list(
-                        "person__registration_email", flat=True
+                if self.is_active:
+                    self.alias_targets = list(
+                        self.group.memberships.values_list(
+                            "person__registration_email", flat=True
+                        )
                     )
-                )
+                else:
+                    self.alias_targets = None
 
         super().save(*args, **kwargs)
 
-        if self.type == EmailAccount.Type.MAILBOX and not self.maildir:
+        if self.type == EmailAccount.Type.MAILBOX:
             if self.is_empty:
-                self.maildir = "/dev/null"
+                expected_maildir = "/dev/null"
             else:
-                self.maildir = f"mailbox/{self.id}"
-            self.save()
+                expected_maildir = f"mailbox/{self.id}"
+
+            if self.maildir != expected_maildir:
+                self.maildir = expected_maildir
+                self.save()
+
+    @property
+    def is_for_person(self):
+        return self.person_id is not None
+
+    @property
+    def is_for_group(self):
+        return self.group_id is not None
 
     def reset_password(self):
         password, hash = make_email_account_password()
         self.password = hash
+        self._change_reason = "reset hesla na SMTP"
         self.save()
+
+        # TODO remove after migration to email accounts
+        if self.person:
+            if self.email == make_pirate_email(self.person):
+                self.person.smtp_password = hash
+                self.person._change_reason = "reset hesla na SMTP"
+                self.person.save()
+
         return password
+
+    def refresh_group_alias_targets(self):
+        if self.type == EmailAccount.Type.ALIAS:
+            emails = self.group.memberships.values_list(
+                "person__registration_email", flat=True
+            )
+            if set(emails) != set(self.alias_targets):
+                self.alias_targets = emails
+                self._change_reason = "update cílů pro alias"
+                self.save()

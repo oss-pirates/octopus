@@ -656,6 +656,15 @@ class Person(models.Model, FieldChangeMixin):
         self.smtp_password = hash
         self._change_reason = "reset hesla na SMTP"
         self.save()
+
+        # TODO remove after migration to email accounts
+        for account in self.emailaccount_set.filter(
+            is_active=True, has_smtp=True, email=make_pirate_email(self)
+        ):
+            account.password = hash
+            account._change_reason = "reset hesla na SMTP"
+            account.save()
+
         return password
 
     # pomocné funkce pro admin
