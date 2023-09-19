@@ -323,9 +323,7 @@ class Person(models.Model, FieldChangeMixin):
         "tagy z nalodění", through=PersonNalodeniTags, blank=True, help_text=""
     )
 
-    history = ProxyAwareHistoricalRecords(
-        inherit=True, table_name="people_historicalperson"
-    )
+    history = ProxyAwareHistoricalRecords(table_name="people_historicalperson")
 
     objects = PersonQuerySet.as_manager()
 
@@ -720,6 +718,8 @@ class Person(models.Model, FieldChangeMixin):
 
 
 class MemberProxy(Person):
+    history = ProxyAwareHistoricalRecords(table_name="people_historicalperson")
+
     class Meta:
         proxy = True
         verbose_name = "člen"
@@ -727,6 +727,8 @@ class MemberProxy(Person):
 
 
 class SupporterProxy(Person):
+    history = ProxyAwareHistoricalRecords(table_name="people_historicalperson")
+
     class Meta:
         proxy = True
         verbose_name = "RegP"
@@ -734,6 +736,8 @@ class SupporterProxy(Person):
 
 
 class NewPersonProxy(Person):
+    history = ProxyAwareHistoricalRecords(table_name="people_historicalperson")
+
     class Meta:
         proxy = True
         verbose_name = "nově registrovaný"
@@ -742,6 +746,8 @@ class NewPersonProxy(Person):
 
 
 class PersonContactsProxy(Person):
+    history = ProxyAwareHistoricalRecords(table_name="people_historicalperson")
+
     class Meta:
         proxy = True
         verbose_name = "kontakty"
