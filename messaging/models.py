@@ -20,6 +20,11 @@ class Message(UserAsRoleMixin):
     # meta
     created_at = models.DateTimeField("vytvořena", auto_now_add=True)
     sent_at = models.DateTimeField("odeslána", null=True, blank=True)
+    is_private = models.BooleanField(
+        "důvěrná",
+        default=False,
+        help_text="v Chobotnici ji vidí jen autor (a KK, AO a TO)",
+    )
     # channels
     by_email = models.BooleanField(
         "e-mailem",
@@ -72,6 +77,9 @@ class Message(UserAsRoleMixin):
         verbose_name = "zpráva"
         verbose_name_plural = "zprávy"
         ordering = ("-created_at",)
+        permissions = [
+            ("view_all_messages", "Vidí všechny zprávy"),
+        ]
 
     def __str__(self):
         return self.subject

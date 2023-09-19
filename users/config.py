@@ -818,6 +818,7 @@ AUTH_GROUPS = {
                     "view_emaildomain",
                     "change_emaildomain",
                     "delete_emaildomain",
+                    "view_all_messages",
                 ]
             ),
             table_column=COL_TO,
@@ -867,6 +868,7 @@ AUTH_GROUPS = {
                     "anonymize_person_in_systems",
                     "delete_person_from_systems",
                     "deactivate_person",
+                    "view_all_messages",
                 ]
             ),
             table_column=COL_AO,
@@ -1037,6 +1039,7 @@ AUTH_GROUPS = {
             + [
                 "view_groupconfig",
                 "view_mailtrainteamshare",
+                "view_all_messages",
             ],
             table_column=COL_KK,
         ),

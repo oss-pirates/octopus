@@ -1,7 +1,10 @@
 from django.contrib import admin, messages
+from django.db.models import Q
 from django.shortcuts import redirect
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
+
+from octopus.utils import RadioBooleanListFilter, bool_icon_optional
 
 from .filters import IsSentListFilter, MessageUserFilter
 from .forms import MessageForm
@@ -21,6 +24,7 @@ class MessageAdmin(SimpleHistoryAdmin):
         "user_info",
         "created_at",
         "sent_at",
+        "is_private_icon",
     )
 
     list_display_links = ("subject",)
@@ -29,6 +33,7 @@ class MessageAdmin(SimpleHistoryAdmin):
         ("created_at", DateRangeFilter),
         IsSentListFilter,
         MessageUserFilter,
+        ("is_private", RadioBooleanListFilter),
     )
 
     search_fields = ("subject", "body")
@@ -36,11 +41,11 @@ class MessageAdmin(SimpleHistoryAdmin):
     def get_fieldsets(self, request, obj=None):
         if self.has_change_permission(request, obj):
             fieldsets = [
-                (None, {"fields": ("subject", "body")}),
+                (None, {"fields": ("subject", "body", "is_private")}),
             ]
         else:
             fieldsets = [
-                (None, {"fields": ("subject", "body_preview")}),
+                (None, {"fields": ("subject", "body_preview", "is_private_icon")}),
             ]
 
         fieldsets += [
@@ -83,6 +88,12 @@ class MessageAdmin(SimpleHistoryAdmin):
 
         return fieldsets
 
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        if request.user.has_perm("messaging.view_all_messages"):
+            return qs
+        return qs.filter(Q(is_private=False) | Q(is_private=True, user=request.user))
+
     def save_model(self, request, obj, form, change):
         if not obj.pk:
             # only set user during the first save
@@ -97,6 +108,7 @@ class MessageAdmin(SimpleHistoryAdmin):
             "user_info",
             "created_at",
             "sent_at",
+            "is_private_icon",
         ]
         if not self.has_change_permission(request, obj):
             fields += [
@@ -109,6 +121,15 @@ class MessageAdmin(SimpleHistoryAdmin):
                 "groups",
             ]
         return fields
+
+    def has_view_permission(self, request, obj=None):
+        can_view = super().has_view_permission(request, obj)
+        if can_view and obj:
+            if request.user.has_perm("messaging.view_all_messages"):
+                return True
+            if obj.is_private and obj.user != request.user:
+                return False
+        return can_view
 
     def has_change_permission(self, request, obj=None):
         if not obj:
@@ -152,3 +173,7 @@ class MessageAdmin(SimpleHistoryAdmin):
             )
             return redirect("admin:messaging_message_change", object_id=obj.id)
         return super().response_post_save_change(request, obj)
+
+    @admin.display(description="důvěrná")
+    def is_private_icon(self, obj):
+        return bool_icon_optional(obj.is_private)
