@@ -74,7 +74,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
                 ),
                 (
                     "jiné",
-                    {"fields": ("note",)},
+                    {"fields": ("note", "is_restricted")},
                 ),
             ]
 
@@ -141,6 +141,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
                             "created_at",
                             "changed_at",
                             "note",
+                            "is_restricted",
                             "history_change_reason",
                         )
                     },
@@ -162,6 +163,16 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
                 fields += ["alias_targets"]
 
         return fields
+
+    def has_change_permission(self, request, obj=None):
+        can_change = super().has_change_permission(request, obj)
+        if (
+            obj
+            and obj.is_restricted
+            and request.user.get_active_group().name != "Admin TO"
+        ):
+            return False
+        return can_change
 
     @admin.display(description="pro koho")
     def target(self, obj):

@@ -44,6 +44,7 @@ class EmailAccount(models.Model):
     is_auto = models.BooleanField("auto", default=False)
     is_active = models.BooleanField("aktivní", default=True)
     is_system = models.BooleanField("systémový účet", default=False)
+    is_restricted = models.BooleanField("spravuje TO", default=False)
     quota = models.BigIntegerField("kvóta", default=settings.DEFAULT_MAILBOX_QUOTA)
     note = models.TextField("poznámka", null=True, blank=True)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
