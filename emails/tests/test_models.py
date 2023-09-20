@@ -110,14 +110,16 @@ def test_email_account__save__group_mailbox(
     assert email_account.alias_targets is None
 
 
-def test_email_account__save__mailbox__maildir(email_account_factory):
-    email_account = email_account_factory(type=EmailAccount.Type.MAILBOX)
+def test_email_account__save__maildir__mailbox(email_account_factory, email_domain):
+    email_account = email_account_factory(
+        type=EmailAccount.Type.MAILBOX, domain=email_domain
+    )
     email_account.refresh_from_db()
-    assert email_account.maildir == f"mailbox/{email_account.id}"
+    assert email_account.maildir == f"{email_domain.name}/{email_account.id}"
 
 
-def test_email_account__save__mailbox__maildir__is_empty(email_account_factory):
-    email_account = email_account_factory(type=EmailAccount.Type.MAILBOX, is_empty=True)
+def test_email_account__save__maildir__alias(email_account_factory):
+    email_account = email_account_factory(type=EmailAccount.Type.ALIAS)
     email_account.refresh_from_db()
     assert email_account.maildir == "/dev/null"
 
@@ -155,3 +157,10 @@ def test_email_account__refresh_group_alias_targets__not_for_mailbox(
     email_account.refresh_group_alias_targets()
     email_account.refresh_from_db(fields=["alias_targets"])
     assert not email_account.alias_targets
+
+
+def test_email_account__save__domain(email_account_factory, email_domain_factory):
+    domain = email_domain_factory(name="pirati.cz")
+    email_account = email_account_factory(email="info@pirati.cz", domain=None)
+    email_account.refresh_from_db()
+    assert email_account.domain == domain

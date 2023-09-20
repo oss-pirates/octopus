@@ -3,7 +3,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import RadioBooleanListFilter
+from octopus.utils import DropdownRelatedListFilter, RadioBooleanListFilter
 from organization.filters import GroupAutocompleteFilter
 from people.filters import PersonAutocompleteFilter
 
@@ -40,6 +40,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
 
     list_filter = (
         "type",
+        ("domain", DropdownRelatedListFilter),
         ForWhoListFilter,
         ActiveAccountFilter,
         ("is_auto", RadioBooleanListFilter),
@@ -60,10 +61,9 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
     search_fields = ("email", "alias_targets")
 
     def get_fieldsets(self, request, obj=None):
-        fieldsets = [(None, {"fields": ("email", "type")})]
-
         if not obj:
-            fieldsets += [
+            fieldsets = [
+                (None, {"fields": ("email", "type")}),
                 (
                     "pro koho",
                     {"fields": ("person", "group", "is_system")},
@@ -79,6 +79,8 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
             ]
 
         else:
+            fieldsets = [(None, {"fields": ("email", "type")})]
+
             if obj.is_system:
                 for_who = ("is_system",)
             elif obj.is_for_person:
@@ -120,7 +122,6 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
                         {
                             "fields": (
                                 "quota",
-                                "is_empty",
                                 "maildir",
                                 "reset_password_link",
                             )

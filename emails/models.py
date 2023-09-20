@@ -28,6 +28,9 @@ class EmailAccount(models.Model):
         ALIAS = "alias", "alias"
         MAILBOX = "mailbox", "schránka"
 
+    domain = models.ForeignKey(
+        EmailDomain, on_delete=models.PROTECT, verbose_name="doména"
+    )
     type = models.CharField("typ", max_length=10, choices=Type.choices, db_index=True)
     email = models.EmailField("emailová adresa", max_length=255)
     password = models.CharField("heslo", max_length=255, null=True, blank=True)
@@ -40,7 +43,6 @@ class EmailAccount(models.Model):
     has_smtp = models.BooleanField("SMTP přístup", default=True)
     is_auto = models.BooleanField("auto", default=False)
     is_active = models.BooleanField("aktivní", default=True)
-    is_empty = models.BooleanField("prázdná", default=False)
     is_system = models.BooleanField("systémový účet", default=False)
     quota = models.BigIntegerField("kvóta", default=settings.DEFAULT_MAILBOX_QUOTA)
     note = models.TextField("poznámka", null=True, blank=True)
@@ -60,7 +62,7 @@ class EmailAccount(models.Model):
         blank=True,
         on_delete=models.PROTECT,
     )
-    maildir = models.CharField("maildir", max_length=255, null=True, blank=True)
+    maildir = models.CharField("maildir", max_length=255, default="/dev/null")
     allowed_send_as = ArrayField(
         models.EmailField(max_length=255, blank=True),
         verbose_name="může odesílat jako",
@@ -88,6 +90,13 @@ class EmailAccount(models.Model):
     def save(self, *args, **kwargs):
         self.email = self.email.lower()
 
+        if not self.domain_id:
+            domain_name = self.email.split("@")[1]
+            try:
+                self.domain = EmailDomain.objects.get(name=domain_name)
+            except EmailDomain.DoesNotExist:
+                raise ValueError("Unknown email domain.")
+
         if self.type == EmailAccount.Type.MAILBOX:
             self.has_smtp = True
             self.alias_targets = None
@@ -114,11 +123,7 @@ class EmailAccount(models.Model):
         super().save(*args, **kwargs)
 
         if self.type == EmailAccount.Type.MAILBOX:
-            if self.is_empty:
-                expected_maildir = "/dev/null"
-            else:
-                expected_maildir = f"mailbox/{self.id}"
-
+            expected_maildir = f"{self.domain.name}/{self.id}"
             if self.maildir != expected_maildir:
                 self.maildir = expected_maildir
                 self.save()
