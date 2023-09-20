@@ -37,17 +37,47 @@ class MessageAdmin(SimpleHistoryAdmin):
         ("is_private", RadioBooleanListFilter),
     )
 
+    readonly_fields = (
+        "recipients_info",
+        "recipient_teams_info",
+        "body_preview",
+        "user_info",
+        "created_at",
+        "sent_at",
+        "is_private_icon",
+    )
+
     search_fields = ("subject", "body")
 
     def get_fieldsets(self, request, obj=None):
         if self.has_change_permission(request, obj):
-            fieldsets = [
-                (None, {"fields": ("subject", "body", "is_private")}),
-            ]
+            if Message.can_send_sms(request.user):
+                fields = ("subject", "body", "sms_body", "is_private")
+            else:
+                fields = ("subject", "body", "is_private")
+            fieldsets = [(None, {"fields": fields})]
         else:
             fieldsets = [
-                (None, {"fields": ("subject", "body_preview", "is_private_icon")}),
+                (
+                    None,
+                    {
+                        "fields": (
+                            "subject",
+                            "body_preview",
+                            "sms_body",
+                            "is_private_icon",
+                        )
+                    },
+                ),
             ]
+
+        channels = ["by_email", "by_zulip", "by_team_zulip"]
+        if request.user.has_perm("messaging.send_sms_informations") or (
+            obj and obj.is_sent
+        ):
+            channels.append("by_sms_informations")
+        if request.user.has_perm("messaging.send_sms_for_cf") or (obj and obj.is_sent):
+            channels.append("by_sms_for_cf")
 
         fieldsets += [
             (
@@ -64,7 +94,7 @@ class MessageAdmin(SimpleHistoryAdmin):
             ),
             (
                 "způsob doručení",
-                {"fields": ("by_email", "by_zulip", "by_team_zulip")},
+                {"fields": channels},
             ),
             (
                 "další nastavení",
@@ -108,29 +138,6 @@ class MessageAdmin(SimpleHistoryAdmin):
             # only set user during the first save
             obj.user = request.user
         super().save_model(request, obj, form, change)
-
-    def get_readonly_fields(self, request, obj=None):
-        fields = [
-            "recipients_info",
-            "recipient_teams_info",
-            "body_preview",
-            "user_info",
-            "created_at",
-            "sent_at",
-            "is_private_icon",
-        ]
-        if not self.has_change_permission(request, obj):
-            fields += [
-                "subject",
-                "body",
-                "by_email",
-                "by_zulip",
-                "by_team_zulip",
-                "teams",
-                "groups",
-                "people",
-            ]
-        return fields
 
     def has_view_permission(self, request, obj=None):
         can_view = super().has_view_permission(request, obj)

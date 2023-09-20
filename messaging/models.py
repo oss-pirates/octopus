@@ -3,11 +3,11 @@ from django.contrib import admin
 from django.core.mail import EmailMessage
 from django.db import models
 from django.db.models import Q, Subquery
-from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
 from markdown import markdown
 from simple_history.models import HistoricalRecords
+from unidecode import unidecode
 
 from octopus.models import UserAsRoleMixin
 from people.models import Person
@@ -42,9 +42,20 @@ class Message(UserAsRoleMixin):
         default=False,
         help_text="přijde do týmového Zulip kanálu (pokud má tým vyplněn Zulip kanál)",
     )
+    by_sms_informations = models.BooleanField(
+        "informační SMS",
+        default=False,
+        help_text="přijde členům strany a RegP, kteří mají nastaven příjem informačních SMS",
+    )
+    by_sms_for_cf = models.BooleanField(
+        "mimořádná SMS",
+        default=False,
+        help_text="přijde členům strany, kteří mají nastaven příjem mimořádných SMS pro CF",
+    )
     # content
     subject = models.CharField("předmět", max_length=255)
-    body = models.TextField("obsah")
+    body = models.TextField("obsah", null=True, blank=True)
+    sms_body = models.TextField("obsah SMS", max_length=160, null=True, blank=True)
     user_as_email_sender = models.BooleanField(
         "E-mail poslat mým jménem",
         default=False,
@@ -85,14 +96,30 @@ class Message(UserAsRoleMixin):
         ordering = ("-created_at",)
         permissions = [
             ("view_all_messages", "Vidí všechny zprávy"),
+            ("send_sms_for_cf", "Může poslat mimořádnou SMS"),
+            ("send_sms_informations", "Může poslat informační SMS"),
         ]
 
     def __str__(self):
         return self.subject
 
+    def save(self, *args, **kwargs):
+        if self.sms_body and len(self.sms_body) > 70:
+            self.sms_body = unidecode(self.sms_body)
+        super().save(*args, **kwargs)
+
     @property
     def is_sent(self):
         return self.sent_at is not None
+
+    @staticmethod
+    def can_send_sms(user):
+        return any(
+            (
+                user.has_perm("messaging.send_sms_informations"),
+                user.has_perm("messaging.send_sms_for_cf"),
+            )
+        )
 
     def get_person_recipients(self):
         if self.is_sent:
@@ -112,16 +139,43 @@ class Message(UserAsRoleMixin):
 
         return Person.objects.filter(condition)
 
+    def get_sms_for_cf_recipients(self):
+        recipients = self.get_person_recipients()
+        return recipients.filter(status=Person.Status.MEMBER, sms_for_cf=True).exclude(
+            phone=None
+        )
+
+    def get_sms_informations_recipients(self):
+        recipients = self.get_person_recipients()
+        return recipients.filter(
+            status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER],
+            sms_informations=True,
+        ).exclude(phone=None)
+
     def has_any_recipient(self):
         person_recipients = self.get_person_recipients()
 
-        if self.by_email and person_recipients.count() > 0:
+        if self.by_email and person_recipients.exists():
             return True
 
-        if self.by_zulip and person_recipients.exclude(zulip_id=None).count() > 0:
+        if self.by_zulip and person_recipients.exclude(zulip_id=None).exists():
             return True
 
-        if self.by_team_zulip and self.teams.exclude(zulip_id=None).count() > 0:
+        if self.by_team_zulip and self.teams.exclude(zulip_id=None).exists():
+            return True
+
+        if (
+            self.by_sms_informations
+            and person_recipients.filter(sms_informations=True)
+            .exclude(phone=None)
+            .exists()
+        ):
+            return True
+
+        if (
+            self.by_sms_for_cf
+            and person_recipients.filter(sms_for_cf=True).exclude(phone=None).exists()
+        ):
             return True
 
         return False
@@ -192,22 +246,37 @@ class Message(UserAsRoleMixin):
     def recipients_info(self):
         recipients = self.get_person_recipients()
         count = recipients.count()
+
         zulip_count = recipients.exclude(zulip_id=None).count()
         zulip_ratio = round(zulip_count / count * 100) if count else 0
 
-        msg_email = "e-maily: {}"
+        msg_email = f"e-maily: {count}"
         if not self.by_email:
             msg_email = f"<s>{msg_email}</s>"
 
-        msg_zulip = (
-            'přímé zprávy v Zulipu: {} <span style="color: #888888">({} %)</span>'
-        )
+        msg_zulip = f'přímé zprávy v Zulipu: {zulip_count} <span style="color: #888888">({zulip_ratio} %)</span>'
         if not self.by_zulip:
             msg_zulip = f"<s>{msg_zulip}</s>"
 
-        return format_html(
-            f"<p>{msg_email}<br>{msg_zulip}</p>", count, zulip_count, zulip_ratio
-        )
+        lines = [msg_email, msg_zulip]
+
+        if self.by_sms_informations:
+            sms_informations_count = self.get_sms_informations_recipients().count()
+            sms_informations_ratio = (
+                round(sms_informations_count / count * 100) if count else 0
+            )
+            lines.append(
+                f'informační SMS: {sms_informations_count} <span style="color: #888888">({sms_informations_ratio} %)</span>'
+            )
+
+        if self.by_sms_for_cf:
+            sms_for_cf_count = self.get_sms_for_cf_recipients().count()
+            sms_for_cf_ratio = round(sms_for_cf_count / count * 100) if count else 0
+            lines.append(
+                f'mimořádné SMS: {sms_for_cf_count} <span style="color: #888888">({sms_for_cf_ratio} %)</span>'
+            )
+
+        return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
 
     @admin.display(description="týmové kanály v Zulipu")
     def recipient_teams_info(self):
@@ -229,6 +298,10 @@ class MessagePersonRecipient(models.Model):
     )
     sent_by_email = models.BooleanField("posláno e-mailem", default=False)
     sent_by_zulip = models.BooleanField("posláno Zulipem", default=False)
+    sent_by_sms_for_cf = models.BooleanField("posláno mimořádnou SMS", default=False)
+    sent_by_sms_informations = models.BooleanField(
+        "posláno informační SMS", default=False
+    )
 
     class Meta:
         verbose_name = "příjemce zprávy osoba"

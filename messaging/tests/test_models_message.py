@@ -3,7 +3,6 @@ Tests of model messsaging.Message
 """
 
 import pytest
-from django.conf import settings
 from django.contrib.auth.models import Group as AuthGroup
 from faker import Faker
 
@@ -199,13 +198,39 @@ def test_has_any_recipient__team_zulip(
     assert message.has_any_recipient() == by_team_zulip
 
 
+@pytest.mark.parametrize("by_sms_for_cf", [True, False])
+def test_has_any_recipient__sms_for_cf(person_factory, message_factory, by_sms_for_cf):
+    person = person_factory(phone=fake.pyint(), sms_for_cf=True)
+    message = message_factory(by_sms_for_cf=by_sms_for_cf)
+    message.people.add(person)
+    assert message.has_any_recipient() == by_sms_for_cf
+
+
+@pytest.mark.parametrize("by_sms_informations", [True, False])
+def test_has_any_recipient__sms_informations(
+    person_factory, message_factory, by_sms_informations
+):
+    person = person_factory(phone=fake.pyint(), sms_informations=True)
+    message = message_factory(by_sms_informations=by_sms_informations)
+    message.people.add(person)
+    assert message.has_any_recipient() == by_sms_informations
+
+
 def test_has_any_recipient__none(
     person_factory, team_factory, team_membership_factory, message_factory
 ):
-    person = person_factory(zulip_id=None)
+    person = person_factory(
+        zulip_id=None, phone=fake.pyint(), sms_informations=False, sms_for_cf=False
+    )
     team = team_factory(zulip_id=None)
     team_membership_factory(team=team, person=person)
-    message = message_factory(by_email=False, by_zulip=True, by_team_zulip=True)
+    message = message_factory(
+        by_email=False,
+        by_zulip=True,
+        by_team_zulip=True,
+        by_sms_informations=True,
+        by_sms_for_cf=True,
+    )
     message.teams.add(team)
     assert message.has_any_recipient() is False
 
@@ -264,3 +289,22 @@ def test_make_email_message__user_as_email_sender(
     message = message_factory(user=user, user_as_email_sender=True)
     email = message.make_email_message(person)
     assert email.from_email == "Bilbo Pytlík <zpravy@pirati.cz>"
+
+
+@pytest.mark.parametrize(
+    "sms_body, expected",
+    [
+        (
+            "Krátký zprávy zůstanou s diakritikou že ano.",
+            "Krátký zprávy zůstanou s diakritikou že ano.",
+        ),
+        (
+            "Delší zprávy nad 70 znaků o diakritiku přijdou. Je to limit v kódování SMS.",
+            "Delsi zpravy nad 70 znaku o diakritiku prijdou. Je to limit v kodovani SMS.",
+        ),
+    ],
+)
+def test_save__clean_sms_body(sms_body, expected, message_factory):
+    message = message_factory(sms_body=sms_body)
+    message.refresh_from_db()
+    assert message.sms_body == expected

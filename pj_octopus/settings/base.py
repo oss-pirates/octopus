@@ -396,6 +396,8 @@ DEFAULT_MAILBOX_QUOTA = 2 * 1024 * 1024 * 1024  # 2GB
 
 EMPTY_ALIAS_EMAIL = env.str("EMPTY_ALIAS_EMAIL", default="ztraceno@pirati.cz")
 
+SMS_MESSAGE_PRICE = 0.8
+
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------
 
