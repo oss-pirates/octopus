@@ -121,7 +121,7 @@ def test_email_account__save__maildir__mailbox(email_account_factory, email_doma
 def test_email_account__save__maildir__alias(email_account_factory):
     email_account = email_account_factory(type=EmailAccount.Type.ALIAS)
     email_account.refresh_from_db()
-    assert email_account.maildir == "/dev/null"
+    assert email_account.maildir == None
 
 
 def test_email_account__refresh_group_alias_targets(

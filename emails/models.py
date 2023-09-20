@@ -63,7 +63,7 @@ class EmailAccount(models.Model):
         blank=True,
         on_delete=models.PROTECT,
     )
-    maildir = models.CharField("maildir", max_length=255, default="/dev/null")
+    maildir = models.CharField("maildir", max_length=255, null=True, blank=True)
     allowed_send_as = ArrayField(
         models.EmailField(max_length=255, blank=True),
         verbose_name="může odesílat jako",
