@@ -177,8 +177,6 @@ def exclude_forum_specific_groups(groups):
             continue
         if group.group_id in SPECIFIC_GROUP_IDS:
             continue
-        if group.group_name.startswith("@"):
-            continue
         if group.group_name.startswith("[archiv] "):
             continue
         out.append(group)
