@@ -598,9 +598,19 @@ class Person(models.Model, FieldChangeMixin):
 
     @property
     def pirate_email(self):
-        if self.is_member_like:
-            return make_pirate_email(self)
-        return None
+        accounts = list(
+            self.emailaccount_set.filter(
+                domain__name=settings.EMAIL_DOMAIN, is_active=True
+            )
+        )
+        if not accounts:
+            return None
+        if len(accounts) == 1:
+            return accounts[0].email
+        for acc in accounts:
+            if acc.email == make_pirate_email(self):
+                return acc.email
+        return accounts[0].email
 
     @property
     @admin.display(description="email")

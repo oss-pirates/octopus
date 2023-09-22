@@ -5,10 +5,11 @@ from ..models import EmailAccount, EmailDomain
 
 
 class EmailDomainFactory(DjangoModelFactory):
-    name = Faker("domain_name")
+    name = "pirati.cz"
 
     class Meta:
         model = EmailDomain
+        django_get_or_create = ("name",)
 
 
 class EmailAccountFactory(DjangoModelFactory):

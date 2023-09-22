@@ -503,65 +503,28 @@ def test_home_team_full_name__district(person_factory, teams_set):
     assert person.home_team_full_name() == "KS A – MS A"
 
 
-@pytest.mark.parametrize(
-    "status, expected",
-    [
-        (Person.Status.PERSON, None),
-        (Person.Status.SUPPORTER, None),
-        (Person.Status.MEMBER, "blackbeard@pirati.cz"),
-        (Person.Status.SUSPENDED_MEMBER, "blackbeard@pirati.cz"),
-        (Person.Status.SUSPENDED_SUPPORTER, None),
-        (Person.Status.DEAD, None),
-    ],
-)
-def test_pirate_email(person_factory, status, expected):
-    person = person_factory(status=status, username="Blackbeard")
-    assert person.pirate_email == expected
+def test_pirate_email(person_factory, email_account_factory):
+    person = person_factory(username="Blackbeard")
+    email_account_factory(person=person, email="blackbeard@pirati.cz")
+    assert person.pirate_email == "blackbeard@pirati.cz"
 
 
-@pytest.mark.parametrize(
-    "status, registration_email, contact_email, username, expected",
-    [
-        (
-            Person.Status.PERSON,
-            "captain@barbarosa.pi",
-            None,
-            "Captain.Barbarosa",
-            "captain@barbarosa.pi",
-        ),
-        (
-            Person.Status.SUPPORTER,
-            "captain.hook@pirate.sea",
-            "hook@innocent.sailor",
-            "Captain.Hook",
-            "hook@innocent.sailor",
-        ),
-        (
-            Person.Status.MEMBER,
-            "long.john.silver@pirates.co",
-            None,
-            "Long.John.Silver",
-            "long.john.silver@pirati.cz",
-        ),
-        (
-            Person.Status.MEMBER,
-            "jack.sparrow@swimming.fun",
-            "jack@sparrow.name",
-            "Jack.Sparrow",
-            "jack@sparrow.name",
-        ),
-    ],
-)
-def test_first_available_email(
-    person_factory, status, registration_email, contact_email, username, expected
-):
-    person = person_factory(
-        status=status,
-        registration_email=registration_email,
-        contact_email=contact_email,
-        username=username,
-    )
-    assert person.first_available_email == expected
+def test_pirate_email__has_old_alias(person_factory, email_account_factory):
+    person = person_factory(username="Blackbeard")
+    email_account_factory(person=person, email="old.username@pirati.cz")
+    email_account_factory(person=person, email="blackbeard@pirati.cz")
+    assert person.pirate_email == "blackbeard@pirati.cz"
+
+
+def test_pirate_email__has_non_username_email(person_factory, email_account_factory):
+    person = person_factory(username="Blackbeard")
+    email_account_factory(person=person, email="old.username@pirati.cz")
+    assert person.pirate_email == "old.username@pirati.cz"
+
+
+def test_pirate_email__none(person_factory):
+    person = person_factory(username="Blackbeard")
+    assert person.pirate_email is None
 
 
 def test_contact_addresses_is_same(person_factory):
