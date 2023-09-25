@@ -1,7 +1,9 @@
 from dal import autocomplete
+from django.conf import settings
 from django.core.exceptions import ValidationError
 
 from octopus.forms import HistoryForm
+from people.models import Person
 
 from .models import EmailAccount, EmailDomain
 
@@ -28,9 +30,10 @@ class EmailAccountForm(HistoryForm):
 
     def clean(self):
         cleaned_data = super().clean()
+        person = cleaned_data.get("person")
+        email = cleaned_data.get("email")
 
         if not self.instance.id:
-            person = cleaned_data.get("person")
             group = cleaned_data.get("group")
             is_system = cleaned_data.get("is_system")
 
@@ -54,6 +57,15 @@ class EmailAccountForm(HistoryForm):
                 self.add_error(
                     "is_system",
                     "Vyber osobu, skupinu nebo systémový účet, ale ne zároveň.",
+                )
+
+        if email.endswith(settings.EMAIL_DOMAIN):
+            username = email.split("@")[0]
+            owner = Person.objects.filter(username_clean=username.lower()).first()
+            if owner and owner != person:
+                self.add_error(
+                    "email",
+                    "Email obsahuje uživatelské jméno, které nepatří vybrané osobě.",
                 )
 
     def clean_email(self):
