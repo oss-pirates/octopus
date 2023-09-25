@@ -21,3 +21,4 @@ from .tags import (
     SkillTag,
     SystemTag,
 )
+from .username_lock import UsernameLock

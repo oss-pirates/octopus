@@ -41,6 +41,7 @@ from people.tests.factories import (
     PersonFactory,
     PersonTagsLogFactory,
     ProblemTagFactory,
+    UsernameLockFactory,
 )
 from profiles.tests.factories import ProfileFactory
 from sync.tests.factories import MailtrainTeamShareFactory
@@ -77,6 +78,7 @@ register(SupporterApplicationFactory)
 register(TeamFactory)
 register(TeamMembershipFactory)
 register(UserFactory)
+register(UsernameLockFactory)
 register(VerificationApplicationFactory)
 
 

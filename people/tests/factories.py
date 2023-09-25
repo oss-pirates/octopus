@@ -8,6 +8,7 @@ from ..models import (
     PersonEvent,
     PersonTagsLog,
     ProblemTag,
+    UsernameLock,
 )
 
 
@@ -68,3 +69,10 @@ class PersonActionLogFactory(DjangoModelFactory):
 
     class Meta:
         model = PersonActionLog
+
+
+class UsernameLockFactory(DjangoModelFactory):
+    username = Faker("user_name")
+
+    class Meta:
+        model = UsernameLock
