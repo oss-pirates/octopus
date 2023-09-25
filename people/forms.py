@@ -15,6 +15,7 @@ from .models import (
     PersonContactsProxy,
     PersonEvent,
     SupporterProxy,
+    UsernameLock,
 )
 
 
@@ -188,3 +189,15 @@ class PersonEventForm(forms.ModelForm):
         if value > date.today():
             raise ValidationError("Nelze zadávat události osoby v budoucnosti.")
         return value
+
+
+class UsernameLockForm(forms.ModelForm):
+    class Meta:
+        model = UsernameLock
+        fields = "__all__"
+        widgets = {
+            "person": autocomplete.ModelSelect2(
+                url="admin:person_with_team_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            )
+        }

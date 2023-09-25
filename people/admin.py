@@ -37,6 +37,7 @@ from .filters import (
     MemberProblemTagListFilter,
     MemberStatusListFilter,
     NalodeniTagListFilter,
+    PersonAutocompleteFilter,
     PersonDistrictListFilter,
     PersonEventSyncEventsFilter,
     PersonRegionListFilter,
@@ -53,6 +54,7 @@ from .forms import (
     NewPersonProxyForm,
     PersonContactsProxyForm,
     SupporterProxyForm,
+    UsernameLockForm,
 )
 from .inlines import PersonEventInline
 from .models import (
@@ -67,6 +69,7 @@ from .models import (
     PersonEventSyncProxy,
     SkillTag,
     SupporterProxy,
+    UsernameLock,
 )
 from .search import related_person_search
 
@@ -866,3 +869,36 @@ class PersonActionLogAdmin(admin.ModelAdmin, PersonExtrasMixin):
                 obj.keycloak_id[-3:],
             )
         return "-"
+
+
+@admin.register(UsernameLock)
+class UsernameLockAdmin(admin.ModelAdmin, PersonExtrasMixin):
+    form = UsernameLockForm
+
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "username",
+        "created_at",
+        "person_link",
+    )
+
+    list_filter = (PersonAutocompleteFilter,)
+
+    fields = ("username", "person", "note", "created_at")
+
+    search_fields = ["username"]
+
+    def get_search_results(self, request, queryset, search_term):
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
+        )
+        qs |= related_person_search(queryset, search_term)
+        return qs, may_have_duplicates
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly_fields = ["created_at"]
+        if obj:
+            readonly_fields += ["username", "person"]
+        return readonly_fields

@@ -571,6 +571,13 @@ message_permissions = [
     "delete_message",
 ]
 
+username_lock_permissions = [
+    "add_usernamelock",
+    "change_usernamelock",
+    "delete_usernamelock",
+    "view_usernamelock",
+]
+
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
 
@@ -792,6 +799,7 @@ AUTH_GROUPS = {
                 + nalodeni_tag_permisions
                 + person_action_log_permissions
                 + email_account_permissions
+                + username_lock_permissions
                 + [
                     "add_theme",
                     "view_theme",
@@ -845,6 +853,7 @@ AUTH_GROUPS = {
                 + nalodeni_tag_permisions
                 + message_permissions
                 + email_account_permissions
+                + username_lock_permissions
                 + [
                     "add_personevent",
                     "process_verification",

@@ -22,6 +22,9 @@ class UsernameLock(models.Model):
         verbose_name_plural = "obsazená username"
         ordering = ("username_clean",)
 
+    def __str__(self):
+        return self.username
+
     def save(self, *args, **kwargs):
         self.username_clean = self.username.lower()
         super().save(*args, **kwargs)
