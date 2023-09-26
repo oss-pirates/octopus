@@ -63,6 +63,9 @@ fieldset.module {
 .related-widget-wrapper-link {
     display: none;
 }
+.field-text_html {
+    white-space: normal !important;
+}
 
 /****************************************************************************/
 /* Dashboard                                                                */
