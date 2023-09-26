@@ -12,6 +12,10 @@ def test_make_email_account_password():
     assert sha512_crypt.verify(password, hash)
 
 
-def test_make_pirate_email(person_factory):
+def test_make_pirate_email__person(person_factory):
     person = person_factory(username="Lola.Montez")
     assert make_pirate_email(person) == "lola.montez@pirati.cz"
+
+
+def test_make_pirate_email__username():
+    assert make_pirate_email(username="Hikaru.Nakamura") == "hikaru.nakamura@pirati.cz"

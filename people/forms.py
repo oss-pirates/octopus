@@ -147,10 +147,34 @@ class ChangeUsernameForm(HistoryForm):
     send_notification = forms.BooleanField(
         label="Oznámit změnu emailem", required=False, initial=True
     )
+    lock_old_username = forms.BooleanField(
+        label="Obsadit původní uživatelské jméno",
+        required=False,
+        initial=False,
+    )
 
     class Meta(HistoryForm.Meta):
         model = Person
         fields = ["id"]
+
+
+class ChangeUsernameWithAliasForm(ChangeUsernameForm):
+    create_alias = forms.BooleanField(
+        label="Vytvořit emailový alias na původní uživatelské jméno",
+        required=False,
+        initial=True,
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        lock_old_username = cleaned_data.get("lock_old_username")
+        create_alias = cleaned_data.get("create_alias")
+
+        if create_alias and not lock_old_username:
+            self.add_error(
+                "lock_old_username",
+                "Při vytváření aliasu na staré uživatelské jméno je třeba ho obsadit.",
+            )
 
 
 class AnonymizePersonForm(HistoryForm):

@@ -15,6 +15,8 @@ from applications.models import (
     SupporterApplication,
     VerificationApplication,
 )
+from emails.models import EmailAccount
+from emails.utils import make_pirate_email
 from notifications.process import send_username_changed_email
 from octopus.utils import change_url
 from organization.utils import transfer_person
@@ -31,12 +33,20 @@ from sync.connections import forum_db, keycloak_api
 from .forms import (
     AnonymizePersonForm,
     ChangeUsernameForm,
+    ChangeUsernameWithAliasForm,
     DeletePersonForm,
     GuestMembershipForm,
     PersonReactivateForm,
     PersonTransferForm,
 )
-from .models import NalodeniTag, Person, PersonEvent, ProblemTag, SystemTag
+from .models import (
+    NalodeniTag,
+    Person,
+    PersonEvent,
+    ProblemTag,
+    SystemTag,
+    UsernameLock,
+)
 
 
 class PersonActionsView(SingleObjectMixin, TemplateView):
@@ -85,7 +95,12 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
             context["guest_membership_form"] = GuestMembershipForm()
 
         if self.request.user.has_perm("people.change_person_username"):
-            context["change_username_form"] = ChangeUsernameForm(instance=person)
+            if person.pirate_email:
+                context["change_username_form"] = ChangeUsernameWithAliasForm(
+                    instance=person
+                )
+            else:
+                context["change_username_form"] = ChangeUsernameForm(instance=person)
 
         if self.request.user.has_perm("people.anonymize_person_in_systems"):
             context["show_anonymize_delete"] = True
@@ -123,6 +138,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
 
         if "_change_username" in request.POST:
             return self._change_username(request, person)
+
+        if "_change_username_with_alias" in request.POST:
+            return self._change_username(request, person, with_alias=True)
 
         if "_anonymize_person" in request.POST:
             return self._anonymize_person(request, person)
@@ -221,10 +239,15 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                 )
                 return redirect("admin:people_person_change", object_id=person.id)
 
-    def _change_username(self, request, person):
+    def _change_username(self, request, person, with_alias=False):
         if self.request.user.has_perm("people.change_person_username"):
             old_username = person.username
-            form = ChangeUsernameForm(request.POST, instance=person)
+
+            if with_alias:
+                form = ChangeUsernameWithAliasForm(request.POST, instance=person)
+            else:
+                form = ChangeUsernameForm(request.POST, instance=person)
+
             if form.is_valid():
                 username = form.cleaned_data["new_username"]
                 if username == old_username:
@@ -237,21 +260,32 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     .filter(username_clean=username.lower())
                     .exists()
                 ):
+                    msg = (
+                        f'Uživatelské jméno "{username}" je obsazeno jiným uživatelem.'
+                    )
+                    messages.error(request, msg)
+                    return redirect("admin:person_actions", pk=person.id)
+
+                if UsernameLock.objects.filter(
+                    username_clean=username.lower()
+                ).exists():
                     msg = f'Uživatelské jméno "{username}" je obsazeno.'
                     messages.error(request, msg)
                     return redirect("admin:person_actions", pk=person.id)
 
-                # TODO remove after full sync od people data
+                # TODO remove after full sync of people data
                 if not keycloak_api.is_username_available(username, person.keycloak_id):
                     msg = f'Uživatelské jméno "{username}" je obsazeno v Keycloaku.'
                     messages.error(request, msg)
                     return redirect("admin:person_actions", pk=person.id)
 
-                # TODO remove after full sync od people data
+                # TODO remove after full sync of people data
                 if not forum_db.is_username_available(username, person.forum_id):
                     msg = f'Uživatelské jméno "{username}" je obsazeno ve Fóru.'
                     messages.error(request, msg)
                     return redirect("admin:person_actions", pk=person.id)
+
+                email_account = person.get_pirate_email_account()
 
                 change_username(
                     person,
@@ -259,6 +293,27 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     request.user,
                     form.cleaned_data["history_change_reason"],
                 )
+
+                if form.cleaned_data["lock_old_username"]:
+                    UsernameLock.objects.create(
+                        username=old_username,
+                        person=person,
+                        note="Vytvořeno při změně username v akcích osoby.",
+                    )
+
+                if email_account:
+                    email_account.email = make_pirate_email(person)
+                    email_account._change_reason = "změna username"
+                    email_account.save()
+
+                if form.cleaned_data["create_alias"]:
+                    EmailAccount.objects.create(
+                        email=make_pirate_email(username=old_username),
+                        type=EmailAccount.Type.ALIAS,
+                        person=person,
+                        has_smtp=False,
+                        note="Alias vytvořený při změně username osoby.",
+                    )
 
                 if form.cleaned_data["send_notification"]:
                     send_username_changed_email(person, old_username)

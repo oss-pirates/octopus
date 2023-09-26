@@ -596,8 +596,7 @@ class Person(models.Model, FieldChangeMixin):
             "account_number": settings.PAYMENTS_ACCOUNT_NUMBER,
         }
 
-    @property
-    def pirate_email(self):
+    def get_pirate_email_account(self):
         accounts = list(
             self.emailaccount_set.filter(
                 domain__name=settings.EMAIL_DOMAIN, is_active=True
@@ -606,11 +605,16 @@ class Person(models.Model, FieldChangeMixin):
         if not accounts:
             return None
         if len(accounts) == 1:
-            return accounts[0].email
+            return accounts[0]
         for acc in accounts:
             if acc.email == make_pirate_email(self):
-                return acc.email
-        return accounts[0].email
+                return acc
+        return accounts[0]
+
+    @property
+    def pirate_email(self):
+        account = self.get_pirate_email_account()
+        return account.email if account else None
 
     @property
     @admin.display(description="email")

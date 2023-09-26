@@ -14,5 +14,6 @@ def make_email_account_password():
     return password, hash
 
 
-def make_pirate_email(person):
-    return f"{person.username_clean}@{settings.EMAIL_DOMAIN}"
+def make_pirate_email(person=None, username=None):
+    username = person.username_clean if person else username.lower()
+    return f"{username}@{settings.EMAIL_DOMAIN}"

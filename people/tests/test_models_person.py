@@ -527,6 +527,32 @@ def test_pirate_email__none(person_factory):
     assert person.pirate_email is None
 
 
+def test_get_pirate_email_account(person_factory, email_account_factory):
+    person = person_factory(username="Blackbeard")
+    account = email_account_factory(person=person, email="blackbeard@pirati.cz")
+    assert person.get_pirate_email_account() == account
+
+
+def test_get_pirate_email_account__has_old_alias(person_factory, email_account_factory):
+    person = person_factory(username="Blackbeard")
+    email_account_factory(person=person, email="old.username@pirati.cz")
+    account = email_account_factory(person=person, email="blackbeard@pirati.cz")
+    assert person.get_pirate_email_account() == account
+
+
+def test_get_pirate_email_account__has_non_username_email(
+    person_factory, email_account_factory
+):
+    person = person_factory(username="Blackbeard")
+    account = email_account_factory(person=person, email="old.username@pirati.cz")
+    assert person.get_pirate_email_account() == account
+
+
+def test_get_pirate_email_account__none(person_factory):
+    person = person_factory(username="Blackbeard")
+    assert person.get_pirate_email_account() is None
+
+
 def test_contact_addresses_is_same(person_factory):
     person = person_factory(
         permanent_address_name=fake.company(),

@@ -120,7 +120,7 @@
 
 {% if change_username_form %}
   <h2>Změna uživatelského jména</h2>
-  <form method="post">
+  <form method="post" id="change_username_form">
     {% csrf_token %}
     <div>
       <fieldset class="module aligned">
@@ -150,10 +150,53 @@
         </div>
         <div class="form-row field-name">
           <div>
-            <label for=""></label>
-            <input type="submit" value="změnit uživatelské jméno" name="_change_username">
+            <label for="">{{ change_username_form.lock_old_username.label }}</label>
+            {{ change_username_form.lock_old_username }}
           </div>
         </div>
+
+        {% if change_username_form.create_alias %}
+
+          <div class="form-row field-name">
+            <div>
+              <p>Uživatel má Pirátský email <tt>{{ person.pirate_email }}</tt> Bude změněn podle nového uživatelského jména. Chcete na původní uživatelské jméno vytvořit emailový alias?</p>
+            </div>
+          </div>
+          <div class="form-row field-name">
+            <div>
+              <label for="">{{ change_username_form.create_alias.label }}</label>
+              {{ change_username_form.create_alias }}
+            </div>
+          </div>
+          <div class="form-row field-name">
+            <div>
+              <label for=""></label>
+              <input type="submit" value="změnit uživatelské jméno" name="_change_username_with_alias">
+            </div>
+          </div>
+
+          <script type="text/javascript">
+            $(document).ready(function() {
+              $("#change_username_form").on("submit", function(event) {
+                if ($("#id_create_alias").is(":checked") && !$("#id_lock_old_username").is(":checked")) {
+                  $("#id_lock_old_username").after('<ul class="errorlist"><li>Při vytváření aliasu na staré uživatelské jméno je třeba ho obsadit.</li></ul>');
+                  event.preventDefault();
+                }
+              });
+            });
+          </script>
+
+        {% else %}
+
+          <div class="form-row field-name">
+            <div>
+              <label for=""></label>
+              <input type="submit" value="změnit uživatelské jméno" name="_change_username">
+            </div>
+          </div>
+
+        {% endif %}
+
       </fieldset>
     </div>
   </form>
