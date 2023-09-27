@@ -294,8 +294,9 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     form.cleaned_data["history_change_reason"],
                 )
 
+                username_lock = None
                 if form.cleaned_data["lock_old_username"]:
-                    UsernameLock.objects.create(
+                    username_lock = UsernameLock.objects.create(
                         username=old_username,
                         person=person,
                         note="Vytvořeno při změně username v akcích osoby.",
@@ -307,13 +308,17 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     email_account.save()
 
                 if form.cleaned_data["create_alias"]:
-                    EmailAccount.objects.create(
+                    acc = EmailAccount.objects.create(
                         email=make_pirate_email(username=old_username),
                         type=EmailAccount.Type.ALIAS,
                         person=person,
                         has_smtp=False,
                         note="Alias vytvořený při změně username osoby.",
                     )
+
+                    if username_lock:
+                        username_lock.email_account = acc
+                        username_lock.save()
 
                 if form.cleaned_data["send_notification"]:
                     send_username_changed_email(person, old_username)

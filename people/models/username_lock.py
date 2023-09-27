@@ -16,6 +16,13 @@ class UsernameLock(models.Model):
         blank=True,
         on_delete=models.SET_NULL,
     )
+    email_account = models.ForeignKey(
+        "emails.EmailAccount",
+        verbose_name="emailový účet",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+    )
 
     class Meta:
         verbose_name = "obsazený username"

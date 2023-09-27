@@ -882,11 +882,10 @@ class UsernameLockAdmin(admin.ModelAdmin, PersonExtrasMixin):
         "username",
         "created_at",
         "person_link",
+        "email_account_link",
     )
 
     list_filter = (PersonAutocompleteFilter,)
-
-    fields = ("username", "person", "note", "created_at")
 
     search_fields = ["username"]
 
@@ -897,8 +896,22 @@ class UsernameLockAdmin(admin.ModelAdmin, PersonExtrasMixin):
         qs |= related_person_search(queryset, search_term)
         return qs, may_have_duplicates
 
+    def get_fields(self, request, obj=None):
+        if obj:
+            return ("username", "person", "email_account_link", "note", "created_at")
+        return ("username", "person", "note")
+
     def get_readonly_fields(self, request, obj=None):
-        readonly_fields = ["created_at"]
+        readonly_fields = ["created_at", "email_account_link"]
         if obj:
             readonly_fields += ["username", "person"]
         return readonly_fields
+
+    @admin.display(description="Emailový účet")
+    def email_account_link(self, obj):
+        if obj.email_account:
+            url = reverse(
+                "admin:emails_emailaccount_change", args=(obj.email_account.id,)
+            )
+            return format_html('<a href="{}">{}</a>', url, obj.email_account)
+        return "-"
