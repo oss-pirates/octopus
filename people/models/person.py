@@ -611,12 +611,12 @@ class Person(models.Model, FieldChangeMixin):
                 return acc
         return accounts[0]
 
-    @property
+    @cached_property
     def pirate_email(self):
         account = self.get_pirate_email_account()
         return account.email if account else None
 
-    @property
+    @cached_property
     @admin.display(description="email")
     def first_available_email(self):
         return self.contact_email or self.pirate_email or self.registration_email

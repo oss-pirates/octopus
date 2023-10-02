@@ -40,13 +40,15 @@ suspended:
 def prepare_person(person_factory, teams_set, person_event_factory, date_gen):
     def fun(name, home_team, forum_id, next_payment, suspended=False):
         first_name, last_name = name.split(" ")
+        username = f"{first_name.lower()}.{last_name.lower()}"
         person = person_factory(
             id=forum_id,
             home_team=teams_set[home_team],
             forum_id=forum_id,
             display_first_name=first_name,
             display_last_name=last_name,
-            username=f"{first_name.lower()}.{last_name.lower()}",
+            username=username,
+            contact_email=f"{username}@pirati.cz",
         )
         create_member(person, person_event_factory, date_gen)
         person.next_payment = next_payment
@@ -163,7 +165,7 @@ def test_create_summary_email_to_pos__region(
         role=TeamMembership.Role.HEAD,
         team=teams_set["pks_b"],
         person=person_factory(
-            status=Person.Status.MEMBER, contact_email=None, username="mew"
+            status=Person.Status.MEMBER, contact_email="mew@pirati.cz", username="mew"
         ),
     )
     mark = fake.word()
@@ -203,7 +205,9 @@ def test_create_summary_email_to_pos__district(
         role=TeamMembership.Role.HEAD,
         team=teams_set["pms_b"],
         person=person_factory(
-            status=Person.Status.MEMBER, contact_email=None, username="onix"
+            status=Person.Status.MEMBER,
+            contact_email="onix@pirati.cz",
+            username="onix",
         ),
     )
     mark = fake.word()

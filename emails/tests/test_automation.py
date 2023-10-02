@@ -17,8 +17,9 @@ def person_events_side_effects_mock(mocker):
 
 
 def test_process_email_account__membership_begin__new_account(
-    person_factory, person_event_factory
+    person_factory, person_event_factory, email_domain_factory
 ):
+    email_domain_factory(name="pirati.cz")
     person = person_factory(status=Person.Status.PERSON, username="John.Wick")
     person_event_factory(person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN)
     account = person.emailaccount_set.get()

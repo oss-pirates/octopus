@@ -175,13 +175,16 @@ def test_group_email__pms(team_factory):
     assert team.group_email == "dabelskeody@pirati.cz"
 
 
-def test_members_emails(team, person_factory, team_membership_factory):
+def test_members_emails(
+    team, person_factory, team_membership_factory, email_account_factory
+):
     p1 = person_factory(
         status=Person.Status.MEMBER,
         registration_email="pikachu@pokemon.jp",
         contact_email=None,
         username="pikachu",
     )
+    email_account_factory(person=p1, email="pikachu@pirati.cz")
     p2 = person_factory(
         status=Person.Status.MEMBER,
         registration_email="charmander@pokemon.jp",
