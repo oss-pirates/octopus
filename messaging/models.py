@@ -139,26 +139,28 @@ class Message(UserAsRoleMixin):
 
         return Person.objects.filter(condition)
 
-    def get_sms_for_cf_recipients(self):
-        recipients = self.get_person_recipients()
+    def get_sms_for_cf_recipients(self, recipients=None):
+        if recipients is None:
+            recipients = self.get_person_recipients()
         return recipients.filter(status=Person.Status.MEMBER, sms_for_cf=True).exclude(
             phone=None
         )
 
-    def get_sms_informations_recipients(self):
-        recipients = self.get_person_recipients()
+    def get_sms_informations_recipients(self, recipients=None):
+        if recipients is None:
+            recipients = self.get_person_recipients()
         return recipients.filter(
             status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER],
             sms_informations=True,
         ).exclude(phone=None)
 
     def has_any_recipient(self):
-        person_recipients = self.get_person_recipients()
+        recipients = self.get_person_recipients()
 
-        if self.by_email and person_recipients.exists():
+        if self.by_email and recipients.exists():
             return True
 
-        if self.by_zulip and person_recipients.exclude(zulip_id=None).exists():
+        if self.by_zulip and recipients.exclude(zulip_id=None).exists():
             return True
 
         if self.by_team_zulip and self.teams.exclude(zulip_id=None).exists():
@@ -166,16 +168,11 @@ class Message(UserAsRoleMixin):
 
         if (
             self.by_sms_informations
-            and person_recipients.filter(sms_informations=True)
-            .exclude(phone=None)
-            .exists()
+            and self.get_sms_informations_recipients(recipients).exists()
         ):
             return True
 
-        if (
-            self.by_sms_for_cf
-            and person_recipients.filter(sms_for_cf=True).exclude(phone=None).exists()
-        ):
+        if self.by_sms_for_cf and self.get_sms_for_cf_recipients(recipients).exists():
             return True
 
         return False

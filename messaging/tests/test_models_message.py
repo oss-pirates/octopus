@@ -6,6 +6,8 @@ import pytest
 from django.contrib.auth.models import Group as AuthGroup
 from faker import Faker
 
+from people.models import Person
+
 pytestmark = pytest.mark.django_db
 
 fake = Faker()
@@ -106,6 +108,36 @@ def test_get_person_recipients__no_duplicates(
     assert message.get_person_recipients().count() == 2
 
 
+def test_get_sms_informations_recipients(person_factory, message):
+    p1 = person_factory(phone=fake.pyint(), sms_informations=True)
+    p2 = person_factory(
+        status=Person.Status.MEMBER, phone=fake.pyint(), sms_informations=False
+    )
+    p3 = person_factory(
+        status=Person.Status.MEMBER, phone=fake.pyint(), sms_informations=True
+    )
+    p4 = person_factory(
+        status=Person.Status.SUPPORTER, phone=fake.pyint(), sms_informations=True
+    )
+    message.people.add(p1, p2, p3, p4)
+    assert set(message.get_sms_informations_recipients()) == {p3, p4}
+
+
+def test_get_sms_for_cf_recipients(person_factory, message):
+    p1 = person_factory(phone=fake.pyint(), sms_for_cf=True)
+    p2 = person_factory(
+        status=Person.Status.MEMBER, phone=fake.pyint(), sms_for_cf=True
+    )
+    p3 = person_factory(
+        status=Person.Status.MEMBER, phone=fake.pyint(), sms_for_cf=False
+    )
+    p4 = person_factory(
+        status=Person.Status.SUPPORTER, phone=fake.pyint(), sms_for_cf=True
+    )
+    message.people.add(p1, p2, p3, p4)
+    assert set(message.get_sms_for_cf_recipients()) == {p2}
+
+
 def test_send(
     person_factory,
     team_factory,
@@ -200,7 +232,9 @@ def test_has_any_recipient__team_zulip(
 
 @pytest.mark.parametrize("by_sms_for_cf", [True, False])
 def test_has_any_recipient__sms_for_cf(person_factory, message_factory, by_sms_for_cf):
-    person = person_factory(phone=fake.pyint(), sms_for_cf=True)
+    person = person_factory(
+        status=Person.Status.MEMBER, phone=fake.pyint(), sms_for_cf=True
+    )
     message = message_factory(by_sms_for_cf=by_sms_for_cf)
     message.people.add(person)
     assert message.has_any_recipient() == by_sms_for_cf
@@ -210,7 +244,9 @@ def test_has_any_recipient__sms_for_cf(person_factory, message_factory, by_sms_f
 def test_has_any_recipient__sms_informations(
     person_factory, message_factory, by_sms_informations
 ):
-    person = person_factory(phone=fake.pyint(), sms_informations=True)
+    person = person_factory(
+        status=Person.Status.MEMBER, phone=fake.pyint(), sms_informations=True
+    )
     message = message_factory(by_sms_informations=by_sms_informations)
     message.people.add(person)
     assert message.has_any_recipient() == by_sms_informations
@@ -220,7 +256,7 @@ def test_has_any_recipient__none(
     person_factory, team_factory, team_membership_factory, message_factory
 ):
     person = person_factory(
-        zulip_id=None, phone=fake.pyint(), sms_informations=False, sms_for_cf=False
+        zulip_id=None, phone=fake.pyint(), sms_informations=True, sms_for_cf=True
     )
     team = team_factory(zulip_id=None)
     team_membership_factory(team=team, person=person)
