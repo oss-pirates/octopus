@@ -307,7 +307,7 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
                     email_account._change_reason = "změna username"
                     email_account.save()
 
-                if form.cleaned_data["create_alias"]:
+                if form.cleaned_data.get("create_alias", False):
                     acc = EmailAccount.objects.create(
                         email=make_pirate_email(username=old_username),
                         type=EmailAccount.Type.ALIAS,
