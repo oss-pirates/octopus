@@ -1,3 +1,5 @@
+from itertools import combinations
+
 from dal import autocomplete
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -21,6 +23,10 @@ class EmailAccountForm(HistoryForm):
                 url="admin:group_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
             ),
+            "account": autocomplete.ModelSelect2(
+                url="admin:email_account_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -32,32 +38,28 @@ class EmailAccountForm(HistoryForm):
         cleaned_data = super().clean()
         person = cleaned_data.get("person")
         email = cleaned_data.get("email")
+        account = cleaned_data.get("account")
+        type = cleaned_data.get("type")
 
         if not self.instance.id:
             group = cleaned_data.get("group")
             is_system = cleaned_data.get("is_system")
 
-            if not any((person, group, is_system)):
-                self.add_error("person", "Vyber osobu, skupinu nebo systémový účet.")
-                self.add_error("group", "Vyber osobu, skupinu nebo systémový účet.")
-                self.add_error("is_system", "Vyber osobu, skupinu nebo systémový účet.")
+            if not any((person, group, is_system, account)):
+                msg = "Vyber osobu, skupinu, systémový účet nebo emailový účet."
+                self.add_error("person", msg)
+                self.add_error("group", msg)
+                self.add_error("is_system", msg)
+                self.add_error("account", msg)
 
-            if (
-                all((person, group))
-                or all((person, is_system))
-                or all((group, is_system))
+            if any(
+                a and b for a, b in combinations((person, group, is_system, account), 2)
             ):
-                self.add_error(
-                    "person",
-                    "Vyber osobu, skupinu nebo systémový účet, ale ne zároveň.",
-                )
-                self.add_error(
-                    "group", "Vyber osobu, skupinu nebo systémový účet, ale ne zároveň."
-                )
-                self.add_error(
-                    "is_system",
-                    "Vyber osobu, skupinu nebo systémový účet, ale ne zároveň.",
-                )
+                msg = "Vyber osobu, skupinu, systémový účet nebo emailový účet, ale ne zároveň."
+                self.add_error("person", msg)
+                self.add_error("group", msg)
+                self.add_error("is_system", msg)
+                self.add_error("account", msg)
 
         if email.endswith(settings.EMAIL_DOMAIN):
             username = email.split("@")[0]
@@ -67,6 +69,9 @@ class EmailAccountForm(HistoryForm):
                     "email",
                     "Email obsahuje uživatelské jméno, které nepatří vybrané osobě.",
                 )
+
+        if account and type == EmailAccount.Type.MAILBOX:
+            self.add_error("type", "Nelze vytvářet schránky pro jiné emailové účty.")
 
     def clean_email(self):
         value = self.cleaned_data["email"].lower()

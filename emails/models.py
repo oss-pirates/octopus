@@ -1,7 +1,14 @@
+from itertools import combinations
+
 from django.conf import settings
+from django.contrib import admin
 from django.db import models
+from django.urls import reverse
+from django.utils.html import format_html
 from django_jsonform.models.fields import ArrayField
 from simple_history.models import HistoricalRecords
+
+from shared.utils import FieldChangeMixin
 
 from .utils import make_email_account_password, make_pirate_email
 
@@ -23,7 +30,7 @@ class EmailDomain(models.Model):
         super().save(*args, **kwargs)
 
 
-class EmailAccount(models.Model):
+class EmailAccount(models.Model, FieldChangeMixin):
     class Type(models.TextChoices):
         ALIAS = "alias", "alias"
         MAILBOX = "mailbox", "schránka"
@@ -62,6 +69,14 @@ class EmailAccount(models.Model):
         null=True,
         blank=True,
         on_delete=models.PROTECT,
+    )
+    account = models.ForeignKey(
+        "self",
+        verbose_name="emailový účet",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="child_accounts",
     )
     maildir = models.CharField("maildir", max_length=255, null=True, blank=True)
     allowed_send_as = ArrayField(
@@ -102,6 +117,9 @@ class EmailAccount(models.Model):
             self.has_smtp = True
             self.alias_targets = None
 
+            if self.account:
+                raise ValueError("Can't create malibox for another email account.")
+
         if (
             self.type == EmailAccount.Type.MAILBOX or self.has_smtp
         ) and self.password is None:
@@ -111,6 +129,7 @@ class EmailAccount(models.Model):
         if self.type == EmailAccount.Type.ALIAS:
             if self.person:
                 self.alias_targets = [self.person.registration_email]
+
             if self.group:
                 if self.is_active:
                     self.alias_targets = list(
@@ -121,6 +140,17 @@ class EmailAccount(models.Model):
                 else:
                     self.alias_targets = None
 
+            if self.account:
+                self.alias_targets = [self.account.email]
+
+        if any(
+            a and b
+            for a, b in combinations(
+                (self.person, self.group, self.is_system, self.account), 2
+            )
+        ):
+            raise ValueError("Pick only one of person, group, account or is_system.")
+
         super().save(*args, **kwargs)
 
         if self.type == EmailAccount.Type.MAILBOX:
@@ -129,6 +159,11 @@ class EmailAccount(models.Model):
                 self.maildir = expected_maildir
                 self.save()
 
+        # denormalize alias_targets in child accounts
+        if self.field_has_changed("email"):
+            for acc in self.child_accounts.all():
+                acc.save()
+
     @property
     def is_for_person(self):
         return self.person_id is not None
@@ -136,6 +171,10 @@ class EmailAccount(models.Model):
     @property
     def is_for_group(self):
         return self.group_id is not None
+
+    @property
+    def is_for_account(self):
+        return self.account is not None
 
     def reset_password(self):
         password, hash = make_email_account_password()
@@ -161,3 +200,8 @@ class EmailAccount(models.Model):
                 self.alias_targets = emails
                 self._change_reason = "update cílů pro alias"
                 self.save()
+
+    @admin.display(description="název")
+    def change_link(self):
+        url = reverse("admin:emails_emailaccount_change", args=(self.id,))
+        return format_html('<a href="{}">{}</a>', url, self.email)

@@ -40,7 +40,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
 
     list_filter = (
         "type",
-        ("domain", DropdownRelatedListFilter),
+        ("domain", admin.RelatedFieldListFilter),
         ForWhoListFilter,
         ActiveAccountFilter,
         ("is_auto", RadioBooleanListFilter),
@@ -66,7 +66,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
                 (None, {"fields": ("email", "type")}),
                 (
                     "pro koho",
-                    {"fields": ("person", "group", "is_system")},
+                    {"fields": ("person", "group", "is_system", "account")},
                 ),
                 (
                     "nastavení",
@@ -87,6 +87,8 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
                 for_who = ("person", "target")
             elif obj.is_for_group:
                 for_who = ("group", "target")
+            elif obj.is_for_account:
+                for_who = ("account", "target")
             fieldsets += [("pro koho", {"fields": for_who})]
 
             fieldsets += [
@@ -182,6 +184,8 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
             return obj.group.change_link()
         if obj.is_system:
             return "systémový účet"
+        if obj.account:
+            return obj.account.change_link()
         return "-"
 
     @admin.display(description="heslo")

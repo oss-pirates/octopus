@@ -24,6 +24,7 @@ class ForWhoListFilter(admin.SimpleListFilter):
             ("person", "osoba"),
             ("group", "skupina"),
             ("system", "systémový účet"),
+            ("account", "emailový účet"),
         ]
 
     def queryset(self, request, queryset):
@@ -33,4 +34,6 @@ class ForWhoListFilter(admin.SimpleListFilter):
             return queryset.exclude(group=None)
         if self.value() == "system":
             return queryset.filter(is_system=True)
+        if self.value() == "account":
+            return queryset.exclude(account=None)
         return queryset

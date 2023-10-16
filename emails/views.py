@@ -1,3 +1,4 @@
+from dal import autocomplete
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
@@ -15,3 +16,11 @@ class ResetEmailAccountPasswordView(View):
             request, mark_safe(f"heslo bylo změněno na: <b><tt>{password}</tt></b>")
         )
         return redirect(reverse("admin:emails_emailaccount_change", args=(id,)))
+
+
+class EmailAccountAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = EmailAccount.objects.all()
+        if self.q:
+            qs = qs.filter(email__icontains=self.q)
+        return qs

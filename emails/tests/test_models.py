@@ -110,6 +110,23 @@ def test_email_account__save__group_mailbox(
     assert email_account.alias_targets is None
 
 
+@pytest.mark.parametrize(
+    "target_type", [EmailAccount.Type.ALIAS, EmailAccount.Type.MAILBOX]
+)
+def test_email_account__save__account_alias(target_type, person, email_account_factory):
+    target_account = email_account_factory(type=target_type, person=person)
+    email_account = email_account_factory(
+        type=EmailAccount.Type.ALIAS, account=target_account
+    )
+    assert email_account.alias_targets == [target_account.email]
+
+
+def test_email_account__save__account_mailbox(person, email_account_factory):
+    target_account = email_account_factory(person=person)
+    with pytest.raises(ValueError):
+        email_account_factory(type=EmailAccount.Type.MAILBOX, account=target_account)
+
+
 def test_email_account__save__maildir__mailbox(email_account_factory, email_domain):
     email_account = email_account_factory(
         type=EmailAccount.Type.MAILBOX, domain=email_domain
@@ -121,7 +138,24 @@ def test_email_account__save__maildir__mailbox(email_account_factory, email_doma
 def test_email_account__save__maildir__alias(email_account_factory):
     email_account = email_account_factory(type=EmailAccount.Type.ALIAS)
     email_account.refresh_from_db()
-    assert email_account.maildir == None
+    assert email_account.maildir is None
+
+
+def test_email_account__save__wrong_target(
+    email_account_factory, person, group, email_account
+):
+    with pytest.raises(ValueError):
+        email_account_factory(person=person, group=group)
+    with pytest.raises(ValueError):
+        email_account_factory(person=person, account=email_account)
+    with pytest.raises(ValueError):
+        email_account_factory(person=person, is_system=True)
+    with pytest.raises(ValueError):
+        email_account_factory(group=group, account=email_account)
+    with pytest.raises(ValueError):
+        email_account_factory(group=group, is_system=True)
+    with pytest.raises(ValueError):
+        email_account_factory(account=email_account, is_system=True)
 
 
 def test_email_account__refresh_group_alias_targets(
@@ -164,3 +198,16 @@ def test_email_account__save__domain(email_account_factory, email_domain_factory
     email_account = email_account_factory(email="info@pirati.cz", domain=None)
     email_account.refresh_from_db()
     assert email_account.domain == domain
+
+
+def test_email_account__save__update_related_account(person, email_account_factory):
+    parent_account = email_account_factory(person=person)
+    child_account = email_account_factory(
+        type=EmailAccount.Type.ALIAS, account=parent_account
+    )
+    assert child_account.alias_targets == [parent_account.email]
+    new_email = fake.ascii_email()
+    parent_account.email = new_email
+    parent_account.save()
+    child_account.refresh_from_db()
+    assert child_account.alias_targets == [new_email]

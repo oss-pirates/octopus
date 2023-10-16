@@ -24,8 +24,8 @@ from elections.views import (
     ElectionAutocomplete,
     NominatedByAutocomplete,
 )
+from emails.views import EmailAccountAutocomplete, ResetEmailAccountPasswordView
 from messaging.views import MessageSendView, MessageUserAutocomplete
-from emails.views import ResetEmailAccountPasswordView
 from organization.views import (
     GroupAutocomplete,
     GroupConfigAutocomplete,
@@ -352,12 +352,17 @@ class OctopusAdminSite(AdminSite):
                 "dated_note_author_autocomplete",
             ),
             ###################################################################
-            # notifications
+            # emails
             ###################################################################
             self.make_url(
-                "notifications/emailaccount/<int:id>/smtp_reset/",
+                "emails/emailaccount/<int:id>/smtp_reset/",
                 ResetEmailAccountPasswordView,
                 "reset_email_account_password",
+            ),
+            self.make_url(
+                "_autocomplete/email_account/",
+                EmailAccountAutocomplete,
+                "email_account_autocomplete",
             ),
             ###################################################################
             # messaging
