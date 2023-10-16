@@ -1,3 +1,5 @@
+import re
+
 from dal import autocomplete
 from django import forms
 from django.core.exceptions import ValidationError
@@ -61,6 +63,14 @@ class HistoryTeamForm(HistoryForm):
 
     def clean_zulip_id(self):
         return self.cleaned_data["zulip_id"] or None
+
+    def clean_shortcut_part(self):
+        value = self.cleaned_data["shortcut_part"]
+        if value and not re.fullmatch(r"[a-zA-Z0-9]+", value):
+            raise ValidationError(
+                "Specifická část zkratky může obsahovat pouze písmena a čísla."
+            )
+        return value
 
 
 class TeamMembershipForm(forms.ModelForm):
@@ -192,3 +202,20 @@ class GroupConfigForm(forms.ModelForm):
                     "precondition_roles_json",
                     f"Tým typu „{team_config.name}“ nemá roli „{r['role']}“.",
                 )
+
+    def clean_shortcut_part(self):
+        value = self.cleaned_data["shortcut_part"]
+        if value:
+            value = value.lower()
+
+            if not re.fullmatch(r"[a-z0-9-]+", value):
+                raise ValidationError(
+                    "Specifická část zkratky může obsahovat pouze písmena, čísla a „-“."
+                )
+
+            if value.startswith("-") or value.endswith("-"):
+                raise ValidationError(
+                    "Specifická část zkratky nemůže začínat nebo končit znakem „-“."
+                )
+
+        return value

@@ -1,4 +1,5 @@
 import logging
+import re
 from datetime import date
 from functools import reduce
 from operator import or_
@@ -161,6 +162,9 @@ class Team(TreeNode):
             self.shortcut_part = self.type_config.shortcut_part
 
         if self.shortcut_part:
+            if not re.fullmatch(r"[a-zA-Z0-9]+", self.shortcut_part):
+                raise ValueError("Shortcut part may contain only letters and numbers.")
+
             self.shortcut = self.make_shortcut()
 
         if self.terminated:
@@ -831,11 +835,22 @@ class GroupConfig(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
+        if self.shortcut_part:
+            self.shortcut_part = self.shortcut_part.lower()
+
+            if not re.fullmatch(r"[a-z0-9-]+", self.shortcut_part):
+                raise ValueError(
+                    "Shortcut part may contain only letters, numbers or minus."
+                )
+
+            if self.shortcut_part.startswith("-") or self.shortcut_part.endswith("-"):
+                raise ValueError("Shortcut part can't start or end with minus.")
+
+        super().save(*args, **kwargs)
+
         from .tasks import refresh_groups  # circular import
 
         refresh_groups.delay()
-
-        super().save(*args, **kwargs)
 
     @property
     def bound_roles(self):

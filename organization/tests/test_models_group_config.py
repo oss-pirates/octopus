@@ -126,3 +126,16 @@ def test_make_name__with_placeholders(
     name_format = f"Cool {TEAM_NAME_PLACEHOLDER} | {TEAM_SHORTCUT_PLACEHOLDER} | {REGION_NAME_PLACEHOLDER} | {REGION_SHORTCUT_PLACEHOLDER} | {DISTRICT_NAME_PLACEHOLDER} | {DISTRICT_SHORTCUT_PLACEHOLDER}"
     group_config = group_config_factory(name_format=name_format)
     assert group_config.make_name(teams_set[team_id]) == expected
+
+
+def test_save__shortcut_part__lower(group_config_factory):
+    group_config = group_config_factory(shortcut_part="BIG")
+    assert group_config.shortcut_part == "big"
+
+
+@pytest.mark.parametrize(
+    "shortcut_part", ["_asd", "asd_", "a_b", "-asd", "asd-", "@a", "!cd"]
+)
+def test_save__shortcut_part__wrong(group_config_factory, shortcut_part):
+    with pytest.raises(ValueError):
+        group_config_factory(shortcut_part=shortcut_part)
