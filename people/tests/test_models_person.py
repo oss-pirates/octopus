@@ -9,6 +9,7 @@ from django.db.utils import IntegrityError
 from faker import Faker
 from passlib.hash import sha512_crypt
 
+from emails.models import EmailAccount
 from emails.utils import SMTP_PASS_BYTES
 
 from ..models import Person, PersonEvent
@@ -545,6 +546,15 @@ def test_get_pirate_email_account__has_non_username_email(
 ):
     person = person_factory(username="Blackbeard")
     account = email_account_factory(person=person, email="old.username@pirati.cz")
+    assert person.get_pirate_email_account() == account
+
+
+def test_get_pirate_email_account__has_mailbox_and_alias(person, email_account_factory):
+    email_account_factory(person=person, email="aaa@pirati.cz")
+    account = email_account_factory(
+        person=person, email="bbb@pirati.cz", type=EmailAccount.Type.MAILBOX
+    )
+    email_account_factory(person=person, email="ccc@pirati.cz")
     assert person.get_pirate_email_account() == account
 
 

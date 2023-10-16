@@ -609,6 +609,9 @@ class Person(models.Model, FieldChangeMixin):
         for acc in accounts:
             if acc.email == make_pirate_email(self):
                 return acc
+        for acc in accounts:
+            if acc.type == acc.Type.MAILBOX:
+                return acc
         return accounts[0]
 
     @cached_property
