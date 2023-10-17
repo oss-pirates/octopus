@@ -9,7 +9,7 @@ from markdownx.fields import MarkdownxWidget
 
 from elections.models import Candidate
 from organization.models import Team
-from people.models import InterestTag, Person, SkillTag
+from people.models import InterestTag, Person, SkillTag, UsernameLock
 from profiles.forms import photo_size_validator
 from profiles.models import Profile
 from sync.connections import keycloak_api
@@ -250,6 +250,9 @@ class RegistrationForm(forms.ModelForm):
                 )
 
         if Person.objects.filter(username_clean=value.lower()).exists():
+            raise ValidationError("Uživatelské jméno je obsazeno.")
+
+        if UsernameLock.objects.filter(username_clean=value.lower()).exists():
             raise ValidationError("Uživatelské jméno je obsazeno.")
 
         if not keycloak_api.is_username_available(value):
