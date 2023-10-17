@@ -47,7 +47,7 @@ class EmailAccount(models.Model, FieldChangeMixin):
         null=True,
         blank=True,
     )
-    has_smtp = models.BooleanField("SMTP přístup", default=True)
+    has_smtp = models.BooleanField("SMTP přístup", default=False)
     is_auto = models.BooleanField("auto", default=False)
     is_active = models.BooleanField("aktivní", default=True)
     is_system = models.BooleanField("systémový účet", default=False)

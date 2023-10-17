@@ -23,6 +23,7 @@ def process_email_account(event):
                 alias_targets=[person.registration_email],
                 is_active=True,
                 is_auto=True,
+                has_smtp=True,
             )
 
     elif event.event in [event.Event.MEMBERSHIP_END, event.Event.MEMBERSHIP_EXPULSED]:
