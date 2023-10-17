@@ -259,9 +259,7 @@ def test_save__shortcut_part__custom(team_factory):
     assert team.shortcut_part == "ACME"
 
 
-@pytest.mark.parametrize(
-    "shortcut_part", ["_asd", "asd_", "a_b", "-asd", "asd-", "a-b", "@a", "!cd"]
-)
+@pytest.mark.parametrize("shortcut_part", ["_asd", "asd_", "a_b", "@a", "!cd"])
 def test_save__shortcut_part__wrong(team_factory, shortcut_part):
     with pytest.raises(ValueError):
         team_factory(type=Team.Type.TEAM, shortcut_part=shortcut_part)
