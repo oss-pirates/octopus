@@ -459,6 +459,11 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         )
         group.voting = group.voting or forum_group.voting
 
+        for acc in forum_group.emailaccount_set.all():
+            acc.group = group
+            acc._change_reason = "změna skupiny po sloučení skupin"
+            acc.save()
+
         forum_group.delete()
         group.save()
         messages.success(request, "Skupiny byly sloučeny")
