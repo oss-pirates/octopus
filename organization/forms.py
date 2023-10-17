@@ -66,10 +66,17 @@ class HistoryTeamForm(HistoryForm):
 
     def clean_shortcut_part(self):
         value = self.cleaned_data["shortcut_part"]
-        if value and not re.fullmatch(r"[a-zA-Z0-9]+", value):
+
+        if value and not re.fullmatch(r"[a-zA-Z0-9-]+", value):
             raise ValidationError(
-                "Specifická část zkratky může obsahovat pouze písmena a čísla."
+                "Specifická část zkratky může obsahovat pouze písmena, čísla a „-“."
             )
+
+        if value.startswith("-") or value.endswith("-"):
+            raise ValidationError(
+                "Specifická část zkratky nemůže začínat nebo končit znakem „-“."
+            )
+
         return value
 
 

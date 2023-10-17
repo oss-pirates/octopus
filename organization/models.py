@@ -162,8 +162,10 @@ class Team(TreeNode):
             self.shortcut_part = self.type_config.shortcut_part
 
         if self.shortcut_part:
-            if not re.fullmatch(r"[a-zA-Z0-9]+", self.shortcut_part):
-                raise ValueError("Shortcut part may contain only letters and numbers.")
+            if not re.fullmatch(r"[a-zA-Z0-9-]+", self.shortcut_part):
+                raise ValueError(
+                    "Shortcut part may contain only letters, numbers and minus."
+                )
 
             self.shortcut = self.make_shortcut()
 
