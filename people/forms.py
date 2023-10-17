@@ -223,5 +223,9 @@ class UsernameLockForm(forms.ModelForm):
             "person": autocomplete.ModelSelect2(
                 url="admin:person_with_team_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
-            )
+            ),
+            "email_account": autocomplete.ModelSelect2(
+                url="admin:email_account_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            ),
         }

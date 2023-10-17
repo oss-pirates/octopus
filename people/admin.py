@@ -899,7 +899,7 @@ class UsernameLockAdmin(admin.ModelAdmin, PersonExtrasMixin):
     def get_fields(self, request, obj=None):
         if obj:
             return ("username", "person", "email_account_link", "note", "created_at")
-        return ("username", "person", "note")
+        return ("username", "person", "email_account", "note")
 
     def get_readonly_fields(self, request, obj=None):
         readonly_fields = ["created_at", "email_account_link"]
