@@ -1,5 +1,7 @@
 from django.db import models
 
+from .person import Person
+
 
 class UsernameLock(models.Model):
     username = models.CharField("uživatelské jméno", max_length=255, unique=True)
@@ -34,4 +36,8 @@ class UsernameLock(models.Model):
 
     def save(self, *args, **kwargs):
         self.username_clean = self.username.lower()
+
+        if Person.objects.filter(username_clean=self.username_clean).exists():
+            raise ValueError("Username already taken by Person.")
+
         super().save(*args, **kwargs)

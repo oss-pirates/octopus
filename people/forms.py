@@ -229,3 +229,9 @@ class UsernameLockForm(forms.ModelForm):
                 attrs={"data-html": True, "class": "wide-input"},
             ),
         }
+
+    def clean_username(self):
+        value = self.cleaned_data["username"]
+        if Person.objects.filter(username_clean=value.lower()).exists():
+            raise ValidationError("Užvatelské jméno používá nějaká osoba.")
+        return value
