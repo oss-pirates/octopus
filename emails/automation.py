@@ -1,3 +1,8 @@
+from django.conf import settings
+from unidecode import unidecode
+
+from organization.models import Group
+
 from .models import EmailAccount
 from .utils import make_pirate_email
 
@@ -34,3 +39,41 @@ def update_person_email_aliases(person):
         account.alias_targets = [person.registration_email]
         account._change_reason = "změna registračního emailu uživatele"
         account.save()
+
+
+def create_email_accounts_for_pms():
+    groups = Group.objects.filter(shortcut__endswith="_pms_clenove")
+    for group in groups:
+        name = unidecode(group.name[4:]).lower().replace(" ", "").replace("-", "")
+        main_email = f"predsednictvo-{name}@{settings.EMAIL_DOMAIN}"
+        if EmailAccount.objects.filter(email=main_email).exists():
+            continue
+
+        main_account = EmailAccount.objects.create(
+            type=EmailAccount.Type.ALIAS,
+            email=main_email,
+            group=group,
+            has_smtp=False,
+            is_auto=True,
+        )
+        EmailAccount.objects.create(
+            type=EmailAccount.Type.ALIAS,
+            email=f"predsednictvo-ms{name}@pirati.cz",
+            account=main_account,
+            has_smtp=False,
+            is_auto=True,
+        )
+        ms_account = EmailAccount.objects.create(
+            type=EmailAccount.Type.ALIAS,
+            email=f"{name}@pirati.cz",
+            account=main_account,
+            has_smtp=False,
+            is_auto=True,
+        )
+        EmailAccount.objects.create(
+            type=EmailAccount.Type.ALIAS,
+            email=f"ms{name}@pirati.cz",
+            account=ms_account,
+            has_smtp=False,
+            is_auto=True,
+        )

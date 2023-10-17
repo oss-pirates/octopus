@@ -545,10 +545,13 @@ class Group(models.Model):
     def save(self, *args, **kwargs):
         if self.management == Group.Management.FORUM and self.sync_to_forum:
             raise ValueError("Can't sync to Forum group that is managed in Forum.")
+
         if self.sync_to_nextcloud and not self.rejman_code:
             raise ValueError("Can't sync to Nextcloud group without Rejman code.")
+
         if self.sync_to_keycloak and not self.rejman_code:
             raise ValueError("Can't sync to Keycloak group without Rejman code.")
+
         super().save(*args, **kwargs)
 
     @classmethod
