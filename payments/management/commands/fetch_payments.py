@@ -45,7 +45,12 @@ class Command(BaseCommand):
         self.stdout.write(f"Fetching payments from {date_from} to {date_to}")
 
         fio = FioBank(token=settings.FIO_TOKEN)
-        transactions = fio.period(date_from, date_to)
+
+        # Fio dnes nějak zlobí a na první pokus selže spojení, tak to zkusíme ještě jednou
+        try:
+            transactions = fio.period(date_from, date_to)
+        except OSError:
+            transactions = fio.period(date_from, date_to)
 
         payments = []
 
