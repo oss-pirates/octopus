@@ -17,6 +17,7 @@ from people.filters import (
     PersonRegionListFilter,
 )
 from people.search import related_person_search
+from shared.search import search
 
 from .filters import PaymentStatusListFilter
 from .forms import HistoryPaymentForm
@@ -117,10 +118,10 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
     )
 
     search_fields = [
-        "transaction_id__exact",
-        "variable_symbol__exact",
-        "specific_symbol__exact",
-        "account_number_full__exact",
+        "transaction_id",
+        "variable_symbol",
+        "specific_symbol",
+        "account_number_full",
         "recipient_message",
         "account_name",
         "bank_name",
@@ -131,17 +132,23 @@ class PaymentAdmin(SimpleHistoryAdmin, PersonExtrasMixin):
         "reference",
         "note",
     ]
+    exact_search_fields = [
+        "transaction_id",
+        "variable_symbol",
+        "specific_symbol",
+        "account_number_full",
+    ]
 
     formfield_overrides = {
         models.CharField: {"widget": TextInput(attrs={"class": "wide-input"})},
     }
 
     def get_search_results(self, request, queryset, search_term):
-        qs, may_have_duplicates = super().get_search_results(
-            request, queryset.all(), search_term
+        qs = search(
+            queryset.all(), search_term, self.search_fields, self.exact_search_fields
         )
         qs |= related_person_search(queryset.all(), search_term)
-        return qs, may_have_duplicates
+        return qs, True
 
     def get_queryset(self, request):
         # save request for building filtering urls

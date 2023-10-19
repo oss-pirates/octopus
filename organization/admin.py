@@ -28,6 +28,7 @@ from people.filters import (
     RegionListFilter,
 )
 from people.search import related_person_search
+from shared.search import search
 from users.config import ModelPermissionsMixin
 
 from .filters import (
@@ -93,8 +94,6 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
         DistrictListFilter,
     )
 
-    search_fields = ("name", "shortcut")
-
     fieldsets = [
         (
             None,
@@ -149,12 +148,18 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
 
     ordering = [Unaccent("name")]
 
+    search_fields = ("name", "shortcut")
+
     readonly_fields_alts = (
         ("documents_json", "documents_json_alt"),
         ("is_managed_manually", "is_managed_manually_alt"),
         ("is_terminated", "is_terminated_alt"),
         ("parent", "parent_link"),
     )
+
+    def get_search_results(self, request, queryset, search_term):
+        qs = search(queryset.all(), search_term, self.search_fields)
+        return qs, True
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -282,11 +287,9 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
     readonly_fields = ("is_suspended_alt", "created_at", "changed_at", "is_active")
 
     def get_search_results(self, request, queryset, search_term):
-        qs, may_have_duplicates = super().get_search_results(
-            request, queryset.all(), search_term
-        )
+        qs = search(queryset.all(), search_term, self.search_fields)
         qs |= related_person_search(queryset.all(), search_term)
-        return qs, may_have_duplicates
+        return qs, True
 
     def get_queryset(self, request):
         # save request for building filtering urls
@@ -471,6 +474,10 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
     def has_merge_groups_permission(self, request):
         return request.user.has_perm("organization.merge_groups")
 
+    def get_search_results(self, request, queryset, search_term):
+        qs = search(queryset.all(), search_term, self.search_fields)
+        return qs, True
+
     def get_queryset(self, request):
         # save request for building filtering urls
         self.request = request
@@ -594,11 +601,9 @@ class GroupMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMixin
     )
 
     def get_search_results(self, request, queryset, search_term):
-        qs, may_have_duplicates = super().get_search_results(
-            request, queryset.all(), search_term
-        )
+        qs = search(queryset.all(), search_term, self.search_fields)
         qs |= related_person_search(queryset.all(), search_term)
-        return qs, may_have_duplicates
+        return qs, True
 
     def get_queryset(self, request):
         # save request for building filtering urls
@@ -649,11 +654,9 @@ class GroupMembershipLogAdmin(admin.ModelAdmin, PersonExtrasMixin, GroupExtrasMi
     fields = ("colored_event", "person_link", "group", "is_auto", "created_at")
 
     def get_search_results(self, request, queryset, search_term):
-        qs, may_have_duplicates = super().get_search_results(
-            request, queryset.all(), search_term
-        )
+        qs = search(queryset.all(), search_term, self.search_fields)
         qs |= related_person_search(queryset.all(), search_term)
-        return qs, may_have_duplicates
+        return qs, True
 
     def get_queryset(self, request):
         # save request for building filtering urls
@@ -727,6 +730,10 @@ class GroupConfigAdmin(ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltField
         ("bound_roles_json", "bound_roles_alt"),
         ("precondition_roles_json", "precondition_roles_alt"),
     )
+
+    def get_search_results(self, request, queryset, search_term):
+        qs = search(queryset.all(), search_term, self.search_fields)
+        return qs, True
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

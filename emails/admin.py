@@ -2,10 +2,13 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
+from unidecode import unidecode
 
-from octopus.utils import DropdownRelatedListFilter, RadioBooleanListFilter
+from octopus.utils import RadioBooleanListFilter
 from organization.filters import GroupAutocompleteFilter
 from people.filters import PersonAutocompleteFilter
+from people.search import related_person_search
+from shared.search import search
 
 from .filters import ActiveAccountFilter, ForWhoListFilter
 from .forms import EmailAccountForm
@@ -58,7 +61,18 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
         "alias_targets_short",
     )
 
-    search_fields = ("email", "alias_targets")
+    search_fields = ("alias_targets",)
+
+    def get_search_results(self, request, queryset, search_term):
+        search_term = unidecode(search_term)
+        qs, may_have_duplicates = super().get_search_results(
+            request, queryset.all(), search_term
+        )
+        qs |= search(
+            queryset.all(), search_term, ["email", "group__name", "group__shortcut"]
+        )
+        qs |= related_person_search(queryset.all(), search_term)
+        return qs, True
 
     def get_fieldsets(self, request, obj=None):
         if not obj:

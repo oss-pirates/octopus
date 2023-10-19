@@ -5,6 +5,7 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import RadioBooleanListFilter, bool_icon_optional
+from shared.search import search
 
 from .filters import IsSentListFilter, MessageUserFilter
 from .forms import MessageForm
@@ -87,6 +88,10 @@ class MessageAdmin(SimpleHistoryAdmin):
             ]
 
         return fieldsets
+
+    def get_search_results(self, request, queryset, search_term):
+        qs = search(queryset.all(), search_term, self.search_fields)
+        return qs, True
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

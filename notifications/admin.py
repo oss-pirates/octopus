@@ -8,6 +8,7 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from people.search import related_person_search
+from shared.search import search
 
 from .filters import (
     NotificationDistrictListFilter,
@@ -79,11 +80,9 @@ class NotificationAdmin(admin.ModelAdmin):
     )
 
     def get_search_results(self, request, queryset, search_term):
-        qs, may_have_duplicates = super().get_search_results(
-            request, queryset.all(), search_term
-        )
+        qs = search(queryset.all(), search_term, self.search_fields)
         qs |= related_person_search(queryset.all(), search_term)
-        return qs, may_have_duplicates
+        return qs, True
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
