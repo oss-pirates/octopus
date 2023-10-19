@@ -10,6 +10,7 @@ from organization.models import Team, TeamMembership
 from people.models import Person
 from profiles.models import Profile
 from shared.sanitizers import extract_text
+from shared.search import search
 
 from .forms import SearchForm
 
@@ -230,7 +231,8 @@ class SearchView(TemplateView):
         if form.is_valid():
             people = Person.objects.filter(
                 status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER]
-            ).search(form.cleaned_data["q"], self.PERSON_SEARCH_FIELDS)
+            )
+            people = search(people, form.cleaned_data["q"], self.PERSON_SEARCH_FIELDS)
 
             if page_num == 1:
                 teams = Team.objects.live().filter(

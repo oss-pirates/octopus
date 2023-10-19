@@ -9,8 +9,8 @@ class PersonQuerySet(QuerySet):
         objects = PersonQuerySet.as_manager()
     """
 
-    def search(self, query_string, fields=None):
-        return person_search(self, query_string, fields)
+    def search(self, query_string):
+        return person_search(self, query_string)
 
     def active(self):
         """Filters active people"""

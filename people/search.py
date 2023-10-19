@@ -1,8 +1,6 @@
-from functools import partial, reduce
-from operator import and_, or_
+from functools import partial
 
-from django.db.models import CharField, Q
-from django.db.models.functions import Cast
+from shared.search import search
 
 PERSON_SEARCH_FIELDS = (
     "official_first_name",
@@ -12,38 +10,21 @@ PERSON_SEARCH_FIELDS = (
     "registration_email",
     "username",
     "forum_id",
+    "keycloak_id",
 )
+PERSON_EXACT_SEARCH_FIELDS = ("forum_id", "keycloak_id")
 
 RELATED_PERSON_SEARCH_FIELDS = [f"person__{field}" for field in PERSON_SEARCH_FIELDS]
+RELATED_PERSON_EXACT_SEARCH_FIELDS = [
+    f"person__{field}" for field in PERSON_EXACT_SEARCH_FIELDS
+]
 
-# fields that are compared exactly and casted to string
-EXACT_STRING_CAST_FIELDS = ("forum_id", "person__forum_id")
+person_search = partial(
+    search, fields=PERSON_SEARCH_FIELDS, exact_fields=PERSON_EXACT_SEARCH_FIELDS
+)
 
-
-def _lookup(field):
-    if field in EXACT_STRING_CAST_FIELDS:
-        return f"{field}_as_char"
-    return f"{field}__unaccent__icontains"
-
-
-def person_search(qs, query_string, fields=None):
-    fields = fields or PERSON_SEARCH_FIELDS
-
-    for field in fields:
-        if field in EXACT_STRING_CAST_FIELDS:
-            name = _lookup(field)
-            qs = qs.annotate(**{name: Cast(field, CharField())})
-
-    words = str(query_string).split(" ")
-    condition = reduce(
-        and_,
-        (
-            reduce(or_, (Q(**{_lookup(field): word}) for field in fields))
-            for word in words
-        ),
-    )
-
-    return qs.filter(condition)
-
-
-related_person_search = partial(person_search, fields=RELATED_PERSON_SEARCH_FIELDS)
+related_person_search = partial(
+    search,
+    fields=RELATED_PERSON_SEARCH_FIELDS,
+    exact_fields=RELATED_PERSON_EXACT_SEARCH_FIELDS,
+)
