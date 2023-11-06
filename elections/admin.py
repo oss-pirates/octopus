@@ -683,7 +683,9 @@ class CandidateAdmin(
 
         gconfig = request.user.get_active_group_config()
         restricted_fields = None
-        if obj and not self.has_change_permission(request, obj):
+        if obj and not (
+            self.has_change_permission(request, obj) or gconfig.name == "Člen KK"
+        ):
             restricted_fields = [
                 "official_sex_alt",
                 "permanent_address",
