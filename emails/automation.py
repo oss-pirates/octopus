@@ -26,6 +26,11 @@ def process_email_account(event):
                 has_smtp=True,
             )
 
+        # TODO remove after migration to email accounts
+        if not person.can_use_smtp:
+            person.can_use_smtp = True
+            person.save()
+
     elif event.event in [event.Event.MEMBERSHIP_END, event.Event.MEMBERSHIP_EXPULSED]:
         for account in person.emailaccount_set.filter(is_auto=True, is_active=True):
             account.is_active = False
