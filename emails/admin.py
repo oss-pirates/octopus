@@ -197,7 +197,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
         if obj.group:
             return obj.group.change_link()
         if obj.is_system:
-            return "systémový účet"
+            return "manuální účet"
         if obj.account:
             return obj.account.change_link()
         return "-"

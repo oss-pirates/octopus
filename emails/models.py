@@ -34,6 +34,7 @@ class EmailAccount(models.Model, FieldChangeMixin):
     class Type(models.TextChoices):
         ALIAS = "alias", "alias"
         MAILBOX = "mailbox", "schránka"
+        SENDER = "sender", "odesílací"
 
     domain = models.ForeignKey(
         EmailDomain, on_delete=models.PROTECT, verbose_name="doména"
@@ -50,7 +51,7 @@ class EmailAccount(models.Model, FieldChangeMixin):
     has_smtp = models.BooleanField("SMTP přístup", default=False)
     is_auto = models.BooleanField("auto", default=False)
     is_active = models.BooleanField("aktivní", default=True)
-    is_system = models.BooleanField("systémový účet", default=False)
+    is_system = models.BooleanField("manuální účet", default=False)
     is_restricted = models.BooleanField("spravuje TO", default=False)
     quota = models.BigIntegerField("kvóta", default=settings.DEFAULT_MAILBOX_QUOTA)
     note = models.TextField("poznámka", null=True, blank=True)
@@ -119,6 +120,19 @@ class EmailAccount(models.Model, FieldChangeMixin):
 
             if self.account:
                 raise ValueError("Can't create malibox for another email account.")
+
+        if self.type == EmailAccount.Type.SENDER:
+            self.has_smtp = True
+            self.alias_targets = None
+
+            if self.account:
+                raise ValueError("Can't create sender account for email account.")
+
+            if self.person:
+                raise ValueError("Can't create sender account for person.")
+
+            if self.group:
+                raise ValueError("Can't create sender account for group.")
 
         if (
             self.type == EmailAccount.Type.MAILBOX or self.has_smtp

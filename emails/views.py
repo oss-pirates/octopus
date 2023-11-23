@@ -20,7 +20,7 @@ class ResetEmailAccountPasswordView(View):
 
 class EmailAccountAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        qs = EmailAccount.objects.all()
+        qs = EmailAccount.objects.exclude(type=EmailAccount.Type.SENDER)
         if self.q:
             qs = qs.filter(email__icontains=self.q)
         return qs

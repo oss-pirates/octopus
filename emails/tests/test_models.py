@@ -35,6 +35,16 @@ def test_email_account__save__has_smtp__password_not_empty(email_account_factory
     assert len(email_account.password) > SMTP_PASS_BYTES
 
 
+def test_email_account__save__sender__password_not_empty(email_account_factory):
+    email_account = email_account_factory(type=EmailAccount.Type.SENDER, password=None)
+    assert len(email_account.password) > SMTP_PASS_BYTES
+
+
+def test_email_account__save__sender__has_smtp(email_account_factory):
+    email_account = email_account_factory(type=EmailAccount.Type.SENDER, has_smtp=False)
+    assert email_account.has_smtp
+
+
 def test_email_account__unique_active_email(email_account_factory):
     email = "please@mail.me"
     email_account_factory(email=email, is_active=False)
@@ -125,6 +135,22 @@ def test_email_account__save__account_mailbox(person, email_account_factory):
     target_account = email_account_factory(person=person)
     with pytest.raises(ValueError):
         email_account_factory(type=EmailAccount.Type.MAILBOX, account=target_account)
+
+
+def test_email_account__save__sender__account(person, email_account_factory):
+    target_account = email_account_factory(person=person)
+    with pytest.raises(ValueError):
+        email_account_factory(type=EmailAccount.Type.SENDER, account=target_account)
+
+
+def test_email_account__save__sender__person(person, email_account_factory):
+    with pytest.raises(ValueError):
+        email_account_factory(type=EmailAccount.Type.SENDER, person=person)
+
+
+def test_email_account__save__sender__group(group, email_account_factory):
+    with pytest.raises(ValueError):
+        email_account_factory(type=EmailAccount.Type.SENDER, group=group)
 
 
 def test_email_account__save__maildir__mailbox(email_account_factory, email_domain):

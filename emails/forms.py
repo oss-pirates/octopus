@@ -31,8 +31,11 @@ class EmailAccountForm(HistoryForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         if not self.instance.id and "has_smtp" in self.fields:
-            self.fields["has_smtp"].help_text = "schránky dostanou přístup na SMTP vždy"
+            self.fields[
+                "has_smtp"
+            ].help_text = "schránky a odesílací účty dostanou přístup na SMTP vždy"
 
     def clean(self):
         cleaned_data = super().clean()

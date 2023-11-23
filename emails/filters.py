@@ -23,7 +23,7 @@ class ForWhoListFilter(admin.SimpleListFilter):
         return [
             ("person", "osoba"),
             ("group", "skupina"),
-            ("system", "systémový účet"),
+            ("system", "manuální účet"),
             ("account", "emailový účet"),
         ]
 
