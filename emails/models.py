@@ -12,6 +12,8 @@ from shared.utils import FieldChangeMixin
 
 from .utils import make_email_account_password, make_pirate_email
 
+NO_REPLY_TARGETS = ["no-reply"]
+
 
 class EmailDomain(models.Model):
     name = models.CharField("název", max_length=255, unique=True)
@@ -114,6 +116,12 @@ class EmailAccount(models.Model, FieldChangeMixin):
             except EmailDomain.DoesNotExist:
                 raise ValueError("Unknown email domain.")
 
+        if (
+            self.type != EmailAccount.Type.SENDER
+            and self.alias_targets == NO_REPLY_TARGETS
+        ):
+            self.alias_targets = None
+
         if self.type == EmailAccount.Type.MAILBOX:
             self.has_smtp = True
             self.alias_targets = None
@@ -123,7 +131,7 @@ class EmailAccount(models.Model, FieldChangeMixin):
 
         if self.type == EmailAccount.Type.SENDER:
             self.has_smtp = True
-            self.alias_targets = None
+            self.alias_targets = NO_REPLY_TARGETS
 
             if self.account:
                 raise ValueError("Can't create sender account for email account.")

@@ -3,7 +3,7 @@ from django.db.utils import IntegrityError
 from faker import Faker
 from passlib.hash import sha512_crypt
 
-from ..models import EmailAccount
+from ..models import NO_REPLY_TARGETS, EmailAccount
 from ..utils import SMTP_PASS_BYTES
 
 pytestmark = pytest.mark.django_db
@@ -237,3 +237,26 @@ def test_email_account__save__update_related_account(person, email_account_facto
     parent_account.save()
     child_account.refresh_from_db()
     assert child_account.alias_targets == [new_email]
+
+
+def test_email_account__save__sender__no_reply_targets(email_account_factory):
+    email_account = email_account_factory(type=EmailAccount.Type.SENDER, is_system=True)
+    assert email_account.alias_targets == NO_REPLY_TARGETS
+
+
+def test_email_account__save__alias__clear_no_reply_targets(email_account_factory):
+    email_account = email_account_factory(
+        type=EmailAccount.Type.SENDER, is_system=True, alias_targets=NO_REPLY_TARGETS
+    )
+    email_account.type = EmailAccount.Type.ALIAS
+    email_account.save()
+    assert email_account.alias_targets is None
+
+
+def test_email_account__save__mailbox__clear_no_reply_targets(email_account_factory):
+    email_account = email_account_factory(
+        type=EmailAccount.Type.SENDER, is_system=True, alias_targets=NO_REPLY_TARGETS
+    )
+    email_account.type = EmailAccount.Type.MAILBOX
+    email_account.save()
+    assert email_account.alias_targets is None
