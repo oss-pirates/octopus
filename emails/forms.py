@@ -43,26 +43,25 @@ class EmailAccountForm(HistoryForm):
         email = cleaned_data.get("email")
         account = cleaned_data.get("account")
         type = cleaned_data.get("type")
+        group = cleaned_data.get("group")
+        is_system = cleaned_data.get("is_system")
+        alias_targets = cleaned_data.get("alias_targets")
 
-        if not self.instance.id:
-            group = cleaned_data.get("group")
-            is_system = cleaned_data.get("is_system")
+        if not any((person, group, is_system, account)):
+            msg = "Vyber osobu, skupinu, manuální účet nebo emailový účet."
+            self.add_error("person", msg)
+            self.add_error("group", msg)
+            self.add_error("is_system", msg)
+            self.add_error("account", msg)
 
-            if not any((person, group, is_system, account)):
-                msg = "Vyber osobu, skupinu, systémový účet nebo emailový účet."
-                self.add_error("person", msg)
-                self.add_error("group", msg)
-                self.add_error("is_system", msg)
-                self.add_error("account", msg)
-
-            if any(
-                a and b for a, b in combinations((person, group, is_system, account), 2)
-            ):
-                msg = "Vyber osobu, skupinu, systémový účet nebo emailový účet, ale ne zároveň."
-                self.add_error("person", msg)
-                self.add_error("group", msg)
-                self.add_error("is_system", msg)
-                self.add_error("account", msg)
+        if any(
+            a and b for a, b in combinations((person, group, is_system, account), 2)
+        ):
+            msg = "Vyber osobu, skupinu, manuální účet nebo emailový účet, ale ne zároveň."
+            self.add_error("person", msg)
+            self.add_error("group", msg)
+            self.add_error("is_system", msg)
+            self.add_error("account", msg)
 
         if email.endswith(settings.EMAIL_DOMAIN):
             username = email.split("@")[0]
@@ -74,7 +73,27 @@ class EmailAccountForm(HistoryForm):
                 )
 
         if account and type == EmailAccount.Type.MAILBOX:
-            self.add_error("type", "Nelze vytvářet schránky pro jiné emailové účty.")
+            self.add_error("account", "Nelze vytvářet schránky pro jiné emailové účty.")
+
+        if type == EmailAccount.Type.SENDER and not is_system:
+            msg = "Odesílací účty mohou být jen manuální."
+            if person:
+                self.add_error("person", msg)
+            if group:
+                self.add_error("group", msg)
+            if account:
+                self.add_error("account", msg)
+
+        if (
+            type == EmailAccount.Type.ALIAS
+            and is_system
+            and "alias_targets" in self.fields
+            and not alias_targets
+        ):
+            self.add_error("alias_targets", "Je třeba vyplnit cíle pro alias.")
+
+        if account and account.id == self.instance.id:
+            self.add_error("account", "Nelze vytvářet účty pro sebe sama.")
 
     def clean_email(self):
         value = self.cleaned_data["email"].lower()

@@ -82,7 +82,7 @@ class EmailAccount(models.Model, FieldChangeMixin):
     maildir = models.CharField("maildir", max_length=255, null=True, blank=True)
     allowed_send_as = ArrayField(
         models.EmailField(max_length=255, blank=True),
-        verbose_name="může odesílat jako",
+        verbose_name="může za mě odesílat",
         null=True,
         blank=True,
     )

@@ -1,4 +1,4 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.urls import reverse
 from django.utils.html import format_html
 from simple_history.admin import SimpleHistoryAdmin
@@ -93,23 +93,19 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
             ]
 
         else:
-            fieldsets = [(None, {"fields": ("email", "type")})]
-
-            if obj.is_system:
-                for_who = ("is_system",)
-            elif obj.is_for_person:
-                for_who = ("person", "target")
-            elif obj.is_for_group:
-                for_who = ("group", "target")
-            elif obj.is_for_account:
-                for_who = ("account", "target")
-            fieldsets += [("pro koho", {"fields": for_who})]
-
-            fieldsets += [
+            fieldsets = [
+                (None, {"fields": ("email", "type", "target")}),
+                (
+                    "změnit pro koho",
+                    {
+                        "fields": ("person", "group", "is_system", "account"),
+                        "classes": ("collapse",),
+                    },
+                ),
                 (
                     "nastavení",
                     {"fields": ("is_active", "has_smtp")},
-                )
+                ),
             ]
 
             if obj.type == EmailAccount.Type.ALIAS:
@@ -149,6 +145,14 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
                     ),
                 ]
 
+            if obj.type == EmailAccount.Type.SENDER:
+                fieldsets += [
+                    (
+                        "nastavení SMTP",
+                        {"fields": ("reset_password_link", "allowed_send_as")},
+                    )
+                ]
+
             fieldsets += [
                 (
                     "jiné",
@@ -169,11 +173,11 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
     def get_readonly_fields(self, request, obj=None):
         fields = list(super().get_readonly_fields(request, obj))
         if obj:
-            if obj.is_system:
-                fields += ["is_system"]
-
             if obj.type == EmailAccount.Type.MAILBOX:
-                fields += ["has_smtp", "type"]
+                fields += ["has_smtp"]
+
+            if obj.type == EmailAccount.Type.SENDER:
+                fields += ["has_smtp"]
 
             if obj.type == EmailAccount.Type.ALIAS and not obj.is_system:
                 fields += ["alias_targets"]
@@ -189,6 +193,24 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
         ):
             return False
         return can_change
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        response = super().change_view(
+            request,
+            object_id,
+            form_url,
+            extra_context=extra_context,
+        )
+
+        account = EmailAccount.objects.get(id=object_id)
+        if (
+            account.type == EmailAccount.Type.ALIAS
+            and account.is_system
+            and not account.alias_targets
+        ):
+            messages.warning(request, "Chybí cíle pro alias!")
+
+        return response
 
     @admin.display(description="pro koho")
     def target(self, obj):
