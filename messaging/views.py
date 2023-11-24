@@ -1,8 +1,6 @@
 from dal import autocomplete
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.core.mail import EmailMessage
 from django.db.models import Q
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
@@ -34,13 +32,9 @@ class MessageSendView(SingleObjectMixin, TemplateView):
         message = self.get_object()
 
         if "_send_test_email" in request.POST:
-            email = EmailMessage(
-                subject=f"{message.subject} (test)",
-                body=message.body_html(),
-                from_email=settings.MESSAGES_FROM_EMAIL,
-                to=[request.user.person.first_available_email],
+            email = message.make_email_message(
+                request.user.person, subject_postfix="(test)"
             )
-            email.content_subtype = "html"
             try:
                 email.send()
                 messages.success(request, "Testovací email byl odeslán.")

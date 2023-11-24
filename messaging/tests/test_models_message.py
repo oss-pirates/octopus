@@ -3,6 +3,7 @@ Tests of model messsaging.Message
 """
 
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import Group as AuthGroup
 from faker import Faker
 
@@ -225,3 +226,30 @@ def test_send__no_recipients(
     message.refresh_from_db()
     assert message.is_sent is False
     m_send.assert_not_called()
+
+
+def test_make_email_message(
+    person_factory, message_factory, email_account_factory, user_factory
+):
+    p1 = person_factory()
+    email_account_factory(person=p1, email="employee@pirati.cz")
+    user = user_factory(person=p1)
+    person = person_factory(contact_email="please@help.me")
+    subject = fake.sentence()
+    body = fake.sentence()
+    message = message_factory(user=user, subject=subject, body=body)
+    email = message.make_email_message(person)
+    assert email.subject == subject
+    assert email.body == f"<p>{body}</p>"
+    assert email.from_email == settings.MESSAGES_FROM_EMAIL
+    assert email.to == ["please@help.me"]
+    assert email.reply_to == ["employee@pirati.cz"]
+    assert email.content_subtype == "html"
+
+
+def test_make_email_message__subject_postfix(person_factory, message_factory):
+    person = person_factory()
+    subject = "Supernews"
+    message = message_factory(subject=subject)
+    email = message.make_email_message(person, subject_postfix="(test)")
+    assert email.subject == "Supernews (test)"

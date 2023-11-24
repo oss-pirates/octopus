@@ -2,8 +2,6 @@ from smtplib import SMTPRecipientsRefused
 
 from celery import shared_task
 from celery.utils.log import get_task_logger
-from django.conf import settings
-from django.core.mail import EmailMessage
 
 from organization.models import Team
 from people.models import Person
@@ -47,20 +45,14 @@ def send_message(self, message_id):
     bind=True, autoretry_for=(Exception,), max_retries=None, retry_backoff=True
 )
 def send_message_by_email(self, message_id, person_id):
-    message = Message.objects.get(id=message_id)
+    message = Message.objects.select_related("user__person").get(id=message_id)
     person = Person.objects.get(id=person_id)
 
     recipient = MessagePersonRecipient.objects.get(message=message, person=person)
     if recipient.sent_by_email:
         return
 
-    email = EmailMessage(
-        subject=message.subject,
-        body=message.body_html(),
-        from_email=settings.MESSAGES_FROM_EMAIL,
-        to=[person.first_available_email],
-    )
-    email.content_subtype = "html"
+    email = message.make_email_message(person)
     try:
         email.send()
     except SMTPRecipientsRefused:

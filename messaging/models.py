@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib import admin
+from django.core.mail import EmailMessage
 from django.db import models
 from django.db.models import Q, Subquery
 from django.utils.html import format_html
@@ -144,6 +145,26 @@ class Message(UserAsRoleMixin):
             "<table>", '<table cellpadding="3" cellspacing="0" border="1">'
         )
         return content
+
+    def make_email_message(self, person, subject_postfix=None):
+        if subject_postfix:
+            subject = f"{self.subject} {subject_postfix}"
+        else:
+            subject = self.subject
+
+        reply_to_address = (
+            self.user.person.pirate_email or self.user.person.first_available_email
+        )
+
+        email = EmailMessage(
+            subject=subject,
+            body=self.body_html(),
+            from_email=settings.MESSAGES_FROM_EMAIL,
+            to=[person.first_available_email],
+            reply_to=[reply_to_address],
+        )
+        email.content_subtype = "html"
+        return email
 
     @property
     def body_with_subject_and_user(self):
