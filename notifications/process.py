@@ -22,7 +22,6 @@ def _send_email(person, template, context):
         subject=template.subject,
         body=template.render(context),
         recipient=person.registration_email,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
         person=person,
     )
 

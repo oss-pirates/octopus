@@ -110,7 +110,6 @@ def test_create_summary_email_to_koks(
     email_template_factory,
     dummy_people,
     teams_set,
-    team_factory,
     person_factory,
     team_membership_factory,
     snapshot,
@@ -135,9 +134,7 @@ def test_create_summary_email_to_koks(
     assert notification.subject == subject
     assert notification.recipient is None
     assert notification.copy_recipient is None
-    assert (
-        notification.hidden_recipient == f"{koks_email},{settings.DEFAULT_FROM_EMAIL}"
-    )
+    assert notification.hidden_recipient == koks_email
     assert notification.mark == mark
     assert notification.person is None
     assert notification.team == koks_team
@@ -149,7 +146,6 @@ def test_create_summary_email_to_pos__region(
     email_template_factory,
     dummy_people,
     teams_set,
-    team_factory,
     person_factory,
     team_membership_factory,
     snapshot,
@@ -175,9 +171,7 @@ def test_create_summary_email_to_pos__region(
     assert notification.subject == subject
     assert notification.recipient is None
     assert notification.copy_recipient is None
-    assert (
-        notification.hidden_recipient == f"mew@pirati.cz,{settings.DEFAULT_FROM_EMAIL}"
-    )
+    assert notification.hidden_recipient == "mew@pirati.cz"
     assert notification.mark == mark
     assert notification.person is None
     assert notification.team == teams_set["pks_b"]
@@ -189,7 +183,6 @@ def test_create_summary_email_to_pos__district(
     email_template_factory,
     dummy_people,
     teams_set,
-    team_factory,
     person_factory,
     team_membership_factory,
     snapshot,
@@ -217,9 +210,7 @@ def test_create_summary_email_to_pos__district(
     assert notification.subject == subject
     assert notification.recipient is None
     assert notification.copy_recipient is None
-    assert (
-        notification.hidden_recipient == f"onix@pirati.cz,{settings.DEFAULT_FROM_EMAIL}"
-    )
+    assert notification.hidden_recipient == "onix@pirati.cz"
     assert notification.mark == mark
     assert notification.person is None
     assert notification.team == teams_set["pms_b"]

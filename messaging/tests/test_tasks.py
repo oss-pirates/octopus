@@ -1,5 +1,6 @@
 import pytest
 from celery.exceptions import Retry
+from django.core.mail import EmailMessage
 from faker import Faker
 
 pytestmark = pytest.mark.django_db
@@ -8,7 +9,6 @@ fake = Faker()
 
 from ..models import MessagePersonRecipient, MessageTeamRecipient
 from ..tasks import (
-    EmailMessage,
     send_message,
     send_message_by_email,
     send_message_by_team_zulip,
@@ -72,13 +72,13 @@ def test_send_message(
         m_send_team_zulip.delay.assert_not_called()
 
 
-def test_send_message_by_email(message_with_person_and_team, mailoutbox, settings):
+def test_send_message_by_email(message_with_person_and_team, mailoutbox):
     message, person, team = message_with_person_and_team
 
     send_message_by_email(message.id, person.id)
 
     msg = mailoutbox[0]
-    assert msg.from_email == settings.MESSAGES_FROM_EMAIL
+    assert msg.from_email == "Zprávy od Pirátů <zpravy@pirati.cz>"
     assert list(msg.to) == [person.first_available_email]
     assert msg.subject == message.subject
     assert msg.body == message.body_html()
@@ -88,9 +88,7 @@ def test_send_message_by_email(message_with_person_and_team, mailoutbox, setting
     ).exists()
 
 
-def test_send_message_by_email__already_sent(
-    message_with_person_and_team, mailoutbox, settings
-):
+def test_send_message_by_email__already_sent(message_with_person_and_team, mailoutbox):
     message, person, team = message_with_person_and_team
 
     recipient = MessagePersonRecipient.objects.get(message=message, person=person)

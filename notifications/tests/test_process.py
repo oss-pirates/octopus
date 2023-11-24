@@ -127,7 +127,6 @@ def assert_email(person, template, mailoutbox, snapshot):
     notification = Notification.objects.get(
         type=Notification.Type.EMAIL,
         recipient=person.registration_email,
-        hidden_recipient=settings.DEFAULT_FROM_EMAIL,
         subject=template.subject,
         person=person,
     )
@@ -139,7 +138,7 @@ def assert_email(person, template, mailoutbox, snapshot):
     assert msg.from_email == settings.DEFAULT_FROM_EMAIL
     assert list(msg.to) == [notification.recipient]
     assert list(msg.cc) == []
-    assert list(msg.bcc) == [settings.DEFAULT_FROM_EMAIL]
+    assert list(msg.bcc) == []
     snapshot.assert_match(msg.body)
 
 
