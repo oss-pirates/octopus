@@ -205,6 +205,19 @@ def test_email_account__refresh_group_alias_targets(
     }
 
 
+def test_email_account__refresh_group_alias_targets__empty(
+    group, group_membership_factory, email_account_factory, mocker, settings
+):
+    mocker.patch.object(group, "update_email_alias_targets")
+    gm1 = group_membership_factory(group=group)
+    email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
+    assert email_account.alias_targets == [gm1.person.registration_email]
+    gm1.delete()
+    email_account.refresh_group_alias_targets()
+    email_account.refresh_from_db(fields=["alias_targets"])
+    assert email_account.alias_targets == [settings.EMPTY_ALIAS_EMAIL]
+
+
 def test_email_account__refresh_group_alias_targets__not_for_mailbox(
     group, group_membership_factory, email_account_factory, mocker
 ):
@@ -260,3 +273,10 @@ def test_email_account__save__mailbox__clear_no_reply_targets(email_account_fact
     email_account.type = EmailAccount.Type.MAILBOX
     email_account.save()
     assert email_account.alias_targets is None
+
+
+def test_email_account__save__group_alias__empty_targets(
+    email_account_factory, group, settings
+):
+    email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
+    assert email_account.alias_targets == [settings.EMPTY_ALIAS_EMAIL]

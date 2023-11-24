@@ -262,7 +262,7 @@ def test_update_name__no_config(group_factory, team_factory, mocker):
 
 
 def test_update_email_alias_targets(
-    group, group_membership_factory, email_account_factory, mocker
+    group, group_membership_factory, email_account_factory, mocker, settings
 ):
     email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
     m_update = mocker.patch.object(group, "update_email_alias_targets")
@@ -270,7 +270,7 @@ def test_update_email_alias_targets(
     gm2 = group_membership_factory(group=group)
     mocker.stop(m_update)
     email_account.refresh_from_db(fields=["alias_targets"])
-    assert not email_account.alias_targets
+    assert email_account.alias_targets == [settings.EMPTY_ALIAS_EMAIL]
     group.update_email_alias_targets()
     email_account.refresh_from_db(fields=["alias_targets"])
     assert set(email_account.alias_targets) == {

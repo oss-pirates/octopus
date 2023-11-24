@@ -391,6 +391,8 @@ MAIN_MAILTRAIN_LIST_ID = "owbQAhrDPt"
 
 DEFAULT_MAILBOX_QUOTA = 104857600  # 100MB
 
+EMPTY_ALIAS_EMAIL = env.str("EMPTY_ALIAS_EMAIL", default="ztraceno@pirati.cz")
+
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------
 

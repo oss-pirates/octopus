@@ -154,11 +154,7 @@ class EmailAccount(models.Model, FieldChangeMixin):
 
             if self.group:
                 if self.is_active:
-                    self.alias_targets = list(
-                        self.group.memberships.values_list(
-                            "person__registration_email", flat=True
-                        )
-                    )
+                    self.refresh_group_alias_targets(save=False)
                 else:
                     self.alias_targets = None
 
@@ -213,15 +209,20 @@ class EmailAccount(models.Model, FieldChangeMixin):
 
         return password
 
-    def refresh_group_alias_targets(self):
+    def refresh_group_alias_targets(self, save=True):
         if self.type == EmailAccount.Type.ALIAS:
             emails = self.group.memberships.values_list(
                 "person__registration_email", flat=True
             )
-            if set(emails) != set(self.alias_targets):
-                self.alias_targets = emails
-                self._change_reason = "update cílů pro alias"
-                self.save()
+            if not emails:
+                emails = [settings.EMPTY_ALIAS_EMAIL]
+
+            if set(emails) != set(self.alias_targets or []):
+                self.alias_targets = list(emails)
+
+                if save:
+                    self._change_reason = "update cílů pro alias"
+                    self.save()
 
     @admin.display(description="název")
     def change_link(self):
