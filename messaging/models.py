@@ -45,6 +45,11 @@ class Message(UserAsRoleMixin):
     # content
     subject = models.CharField("předmět", max_length=255)
     body = models.TextField("obsah")
+    user_as_email_sender = models.BooleanField(
+        "E-mail poslat mým jménem",
+        default=False,
+        help_text="pokud není zvoleno, e-maily přijdou od odesílatele „Zprávy od Pirátů“",
+    )
     # targets
     people = models.ManyToManyField(
         "people.Person",
@@ -152,6 +157,15 @@ class Message(UserAsRoleMixin):
         else:
             subject = self.subject
 
+        if self.user_as_email_sender:
+            from_email = (
+                f"{self.user.person.display_name} <{settings.MESSAGES_FROM_EMAIL}>"
+            )
+        else:
+            from_email = (
+                f"{settings.MESSAGES_FROM_NAME} <{settings.MESSAGES_FROM_EMAIL}>"
+            )
+
         reply_to_address = (
             self.user.person.pirate_email or self.user.person.first_available_email
         )
@@ -159,7 +173,7 @@ class Message(UserAsRoleMixin):
         email = EmailMessage(
             subject=subject,
             body=self.body_html(),
-            from_email=settings.MESSAGES_FROM_EMAIL,
+            from_email=from_email,
             to=[person.first_available_email],
             reply_to=[reply_to_address],
         )

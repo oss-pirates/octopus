@@ -66,6 +66,10 @@ class MessageAdmin(SimpleHistoryAdmin):
                 "způsob doručení",
                 {"fields": ("by_email", "by_zulip", "by_team_zulip")},
             ),
+            (
+                "další nastavení",
+                {"fields": ("user_as_email_sender",)},
+            ),
         ]
 
         if obj:

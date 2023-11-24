@@ -174,9 +174,8 @@ DEFAULT_FROM_EMAIL = env.str(
     "DEFAULT_FROM_EMAIL", default="Členství <clenstvi@pirati.cz>"
 )
 NOREPLY_FROM_EMAIL = env.str("NOREPLY_FROM_EMAIL", default="noreply@pirati.cz")
-MESSAGES_FROM_EMAIL = env.str(
-    "MESSAGES_FROM_EMAIL", default="Zprávy od Pirátů <zpravy@pirati.cz>"
-)
+MESSAGES_FROM_EMAIL = env.str("MESSAGES_FROM_EMAIL", default="zpravy@pirati.cz")
+MESSAGES_FROM_NAME = env.str("MESSAGES_FROM_NAME", default="Zprávy od Pirátů")
 
 # LOGGING
 # ------------------------------------------------------------------------------

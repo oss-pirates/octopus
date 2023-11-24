@@ -101,7 +101,8 @@ Různé:
 | `DIRECTORY_URL` | https://lide.pirati.cz | URL kde běží adresář |
 | `DEFAULT_FROM_EMAIL` | `Členství <clenstvi@pirati.cz>` | Adresa odesílatele emailů z chobotnice |
 | `NOREPLY_FROM_EMAIL` | `noreply@pirati.cz` | Adresa odesílatele emailů bez odpovědi |
-| `MESSAGES_FROM_EMAIL` | `Zprávy od Pirátů <zpravy@pirati.cz>` | Adresa odesílatele emailů zpráv |
+| `MESSAGES_FROM_EMAIL` | `zpravy@pirati.cz` | Adresa odesílatele emailů zpráv |
+| `MESSAGES_FROM_NAME` | Zprávy od Pirátů | Jméno odesílatele emailů zpráv |
 | `SEND_NOTIFICATIONS` | True | Posílat notifikační zprávy/emaily |
 | `SEND_ONBOARDING_EMAILS` | True | Posílat emaily z nalodění (registrace apod.) |
 | `SEND_MESSAGES` | True | Posílat zprávy |

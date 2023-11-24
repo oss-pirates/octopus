@@ -241,7 +241,7 @@ def test_make_email_message(
     email = message.make_email_message(person)
     assert email.subject == subject
     assert email.body == f"<p>{body}</p>"
-    assert email.from_email == settings.MESSAGES_FROM_EMAIL
+    assert email.from_email == "Zprávy od Pirátů <zpravy@pirati.cz>"
     assert email.to == ["please@help.me"]
     assert email.reply_to == ["employee@pirati.cz"]
     assert email.content_subtype == "html"
@@ -253,3 +253,14 @@ def test_make_email_message__subject_postfix(person_factory, message_factory):
     message = message_factory(subject=subject)
     email = message.make_email_message(person, subject_postfix="(test)")
     assert email.subject == "Supernews (test)"
+
+
+def test_make_email_message__user_as_email_sender(
+    person_factory, message_factory, user_factory
+):
+    p1 = person_factory(display_first_name="Bilbo", display_last_name="Pytlík")
+    user = user_factory(person=p1)
+    person = person_factory()
+    message = message_factory(user=user, user_as_email_sender=True)
+    email = message.make_email_message(person)
+    assert email.from_email == "Bilbo Pytlík <zpravy@pirati.cz>"
