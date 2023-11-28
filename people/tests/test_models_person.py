@@ -504,27 +504,41 @@ def test_home_team_full_name__district(person_factory, teams_set):
     assert person.home_team_full_name() == "KS A – MS A"
 
 
-def test_pirate_email(person_factory, email_account_factory):
+def test_update_pirate_email(person_factory, email_account_factory, mocker):
     person = person_factory(username="Blackbeard")
+    mocker.patch.object(person, "update_pirate_email")
     email_account_factory(person=person, email="blackbeard@pirati.cz")
+    mocker.stopall()
+    person.update_pirate_email()
     assert person.pirate_email == "blackbeard@pirati.cz"
 
 
-def test_pirate_email__has_old_alias(person_factory, email_account_factory):
+def test_update_pirate_email__has_old_alias(
+    person_factory, email_account_factory, mocker
+):
     person = person_factory(username="Blackbeard")
+    mocker.patch.object(person, "update_pirate_email")
     email_account_factory(person=person, email="old.username@pirati.cz")
     email_account_factory(person=person, email="blackbeard@pirati.cz")
+    mocker.stopall()
+    person.update_pirate_email()
     assert person.pirate_email == "blackbeard@pirati.cz"
 
 
-def test_pirate_email__has_non_username_email(person_factory, email_account_factory):
+def test_update_pirate_email__has_non_username_email(
+    person_factory, email_account_factory, mocker
+):
     person = person_factory(username="Blackbeard")
+    mocker.patch.object(person, "update_pirate_email")
     email_account_factory(person=person, email="old.username@pirati.cz")
+    mocker.stopall()
+    person.update_pirate_email()
     assert person.pirate_email == "old.username@pirati.cz"
 
 
-def test_pirate_email__none(person_factory):
+def test_update_pirate_email__none(person_factory):
     person = person_factory(username="Blackbeard")
+    person.update_pirate_email()
     assert person.pirate_email is None
 
 

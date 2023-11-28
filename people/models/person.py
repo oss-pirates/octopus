@@ -210,6 +210,8 @@ class Person(models.Model, FieldChangeMixin):
     contact_address_is_same = models.BooleanField(
         "kontaktní adresa je stejná jako trvalá", default=False
     )
+    # denormalizovaný pirátský email
+    pirate_email = models.EmailField("pirátský email", null=True, blank=True)
 
     # systémové údaje
 
@@ -614,12 +616,12 @@ class Person(models.Model, FieldChangeMixin):
                 return acc
         return accounts[0]
 
-    @cached_property
-    def pirate_email(self):
+    def update_pirate_email(self):
         account = self.get_pirate_email_account()
-        return account.email if account else None
+        if account and self.pirate_email != account.email:
+            self.pirate_email = account.email
+            self.save_without_historical_record()
 
-    @cached_property
     @admin.display(description="email")
     def first_available_email(self):
         return self.contact_email or self.pirate_email or self.registration_email
