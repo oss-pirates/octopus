@@ -622,6 +622,7 @@ class Person(models.Model, FieldChangeMixin):
             self.pirate_email = account.email
             self.save_without_historical_record()
 
+    @property
     @admin.display(description="email")
     def first_available_email(self):
         return self.contact_email or self.pirate_email or self.registration_email

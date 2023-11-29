@@ -216,13 +216,14 @@ class EmailAccount(models.Model, FieldChangeMixin):
     def refresh_group_alias_targets(self, save=True):
         if self.type == EmailAccount.Type.ALIAS:
             emails = self.group.memberships.values_list(
-                "person__registration_email", flat=True
+                "person__pirate_email", "person__registration_email"
             )
+            emails = [pir or reg for pir, reg in emails]
             if not emails:
                 emails = [settings.EMPTY_ALIAS_EMAIL]
 
             if set(emails) != set(self.alias_targets or []):
-                self.alias_targets = list(emails)
+                self.alias_targets = emails
 
                 if save:
                     self._change_reason = "update cílů pro alias"

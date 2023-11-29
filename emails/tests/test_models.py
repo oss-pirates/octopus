@@ -190,18 +190,24 @@ def test_email_account__refresh_group_alias_targets(
     mocker.patch.object(group, "update_email_alias_targets")
     gm1 = group_membership_factory(group=group)
     gm2 = group_membership_factory(group=group)
+    email_account_factory(
+        email="elvis@pirati.cz", type=EmailAccount.Type.ALIAS, person=gm2.person
+    )
     email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
     assert set(email_account.alias_targets) == {
         gm1.person.registration_email,
-        gm2.person.registration_email,
+        gm2.person.pirate_email,
     }
     gm3 = group_membership_factory(group=group)
+    email_account_factory(
+        email="marylin@pirati.cz", type=EmailAccount.Type.MAILBOX, person=gm3.person
+    )
     email_account.refresh_group_alias_targets()
     email_account.refresh_from_db(fields=["alias_targets"])
     assert set(email_account.alias_targets) == {
         gm1.person.registration_email,
-        gm2.person.registration_email,
-        gm3.person.registration_email,
+        gm2.person.pirate_email,
+        gm3.person.pirate_email,
     }
 
 
