@@ -185,7 +185,6 @@ class EmailAccount(models.Model, FieldChangeMixin):
         # denormalize pirate_email in person
         if self.person and self.person.pirate_email != self.email:
             self.person.update_pirate_email()
-            # TODO update group aliases
 
     @property
     def is_for_person(self):

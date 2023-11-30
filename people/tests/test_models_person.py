@@ -542,6 +542,20 @@ def test_update_pirate_email__none(person_factory):
     assert person.pirate_email is None
 
 
+def test_update_pirate_email__update_group_alias(
+    person_factory, email_account_factory, mocker, group, group_membership_factory
+):
+    person = person_factory(username="Blackbeard")
+    group_membership_factory(group=group, person=person)
+    group_account = email_account_factory(group=group)
+    mocker.patch.object(person, "update_pirate_email")
+    email_account_factory(person=person, email="blackbeard@pirati.cz")
+    mocker.stopall()
+    person.update_pirate_email()
+    group_account.refresh_from_db(fields=["alias_targets"])
+    assert group_account.alias_targets == ["blackbeard@pirati.cz"]
+
+
 def test_get_pirate_email_account(person_factory, email_account_factory):
     person = person_factory(username="Blackbeard")
     account = email_account_factory(person=person, email="blackbeard@pirati.cz")

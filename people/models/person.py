@@ -14,6 +14,7 @@ from django.utils.html import format_html
 from taggit.managers import TaggableManager
 
 from emails.automation import update_person_email_aliases
+from emails.models import EmailAccount
 from emails.utils import make_email_account_password, make_pirate_email
 from octopus.utils import Color, bool_icon_alt
 from shared.utils import FieldChangeMixin
@@ -621,6 +622,9 @@ class Person(models.Model, FieldChangeMixin):
         if account and self.pirate_email != account.email:
             self.pirate_email = account.email
             self.save_without_historical_record()
+
+            for account in EmailAccount.objects.filter(group__membership__person=self):
+                account.refresh_group_alias_targets()
 
     @property
     @admin.display(description="email")
