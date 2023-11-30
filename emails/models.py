@@ -185,6 +185,7 @@ class EmailAccount(models.Model, FieldChangeMixin):
         # denormalize pirate_email in person
         if self.person and self.person.pirate_email != self.email:
             self.person.update_pirate_email()
+            # TODO update group aliases
 
     @property
     def is_for_person(self):
@@ -208,6 +209,7 @@ class EmailAccount(models.Model, FieldChangeMixin):
         if self.person:
             if self.email == make_pirate_email(self.person):
                 self.person.smtp_password = hash
+                self.person.can_use_smtp = True
                 self.person._change_reason = "reset hesla na SMTP"
                 self.person.save()
 
