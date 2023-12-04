@@ -280,7 +280,7 @@ $(function () {
           Při ověření budete požádáni o sdělení výše uvedeného kódu a předložení
           dokladu totožnosti (občanský průkaz, pas, apod.).
         </p>
-        {% if supporter_application or membership_application %}
+        {% if not user.person.is_verified and supporter_application or not user.person.is_verified and membership_application %}
           <p><em>Žádost nelze zrušit protože máte aktivní žádost stát se registrovaným příznivcem nebo členem.</em></p>
         {% else %}
           <form class="mt-6 flex justify-end" method="post">
