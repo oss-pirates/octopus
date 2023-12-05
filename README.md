@@ -119,6 +119,7 @@ Různé:
 | `MAILTRAIN_API_TOKEN` | | token k API Mailtrain |
 | `NALODENI_DB_DSN` | | DSN k databázi Nalodění |
 | `EMPTY_ALIAS_EMAIL` | `ztraceno@pirati.cz` | cíl pro emailové účty typu alias bez definovaných cílů |
+| `ROUNDCUBE_DB_DSN` | | DSN k databázi Roundcube |
 
 ### Management commands
 

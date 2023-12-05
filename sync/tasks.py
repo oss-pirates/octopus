@@ -13,6 +13,7 @@ from .connections import (
     mailtrain_api,
     mailtrain_db,
     nalodeni_db,
+    roundcube_db,
 )
 from .mailtrain import get_managed_namespaces, get_person_namespaces
 

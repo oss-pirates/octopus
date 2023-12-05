@@ -259,6 +259,7 @@ NEXTCLOUD_DB_DSN = env.str("NEXTCLOUD_DB_DSN", default="")
 MAILTRAIN_DB_DSN = env.str("MAILTRAIN_DB_DSN", default="")
 CODIMD_DB_DSN = env.str("CODIMD_DB_DSN", default="")
 NALODENI_DB_DSN = env.str("NALODENI_DB_DSN", default="")
+ROUNDCUBE_DB_DSN = env.str("ROUNDCUBE_DB_DSN", default="")
 
 FIO_TOKEN = env.str("FIO_TOKEN", default="")
 

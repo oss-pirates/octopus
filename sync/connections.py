@@ -6,6 +6,7 @@ from .mailtrainapi import MailtrainAPI
 from .mailtraindb import MailtrainDB
 from .nalodenidb import NalodeniDB
 from .nextclouddb import NextcloudDB
+from .roundcubedb import RoundcubeDB
 from .zulipapi import ZulipAPI
 from .zulipdb import ZulipDB
 
@@ -17,5 +18,6 @@ mailtrain_api = MailtrainAPI()
 mailtrain_db = MailtrainDB()
 nextcloud_db = NextcloudDB()
 nalodeni_db = NalodeniDB()
+roundcube_db = RoundcubeDB()
 zulip_api = ZulipAPI()
 zulip_db = ZulipDB()
