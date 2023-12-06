@@ -36,6 +36,7 @@ celery[redis]==5.3.1
     # via
     #   -r base.in
     #   django-celery-results
+    #   sentry-sdk
 certifi==2023.5.7
     # via
     #   requests
@@ -269,7 +270,7 @@ requests-toolbelt==1.0.0
     # via python-keycloak
 rsa==4.9
     # via python-jose
-sentry-sdk==1.26.0
+sentry-sdk[celery]==1.26.0
     # via -r base.in
 six==1.16.0
     # via

@@ -35,7 +35,7 @@ python-dateutil
 python-keycloak
 qrplatba
 redis
-sentry-sdk
+sentry-sdk[celery]
 sorl-thumbnail
 strawberry-django-plus
 strawberry-graphql
