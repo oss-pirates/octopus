@@ -65,3 +65,19 @@ def test_is_municipal_coalition_with_independent__not_a_coalition(
     candidates_list = candidates_list_factory(type=CandidatesList.Type.SOLO)
     candidates_list.parties.add(election_party_factory(shortcut=PIRATES_PARTY_SHORTCUT))
     assert candidates_list.is_municipal_coalition_with_independent is False
+
+
+def test_european_gets_location_from_election(
+    candidates_list_factory, election_factory
+):
+    election = election_factory(type=Election.Type.EUROPEAN)
+    candidates_list = candidates_list_factory(election=election)
+    assert candidates_list.location == "Evropský parlament"
+
+
+def test_president_gets_location_from_election(
+    candidates_list_factory, election_factory
+):
+    election = election_factory(type=Election.Type.PRESIDENT)
+    candidates_list = candidates_list_factory(election=election)
+    assert candidates_list.location == "Prezident republiky"

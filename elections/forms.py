@@ -55,6 +55,10 @@ class CandidatesListForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
+        type = cleaned_data.get("type")
+        location = cleaned_data.get("location")
+        team = cleaned_data.get("team")
+        parties = cleaned_data.get("parties")
         elected_num = cleaned_data.get("elected_num")
         substitutes_num = cleaned_data.get("substitutes_num")
         extended_head_num = cleaned_data.get("extended_head_num")
@@ -85,14 +89,24 @@ class CandidatesListForm(forms.ModelForm):
                         msg = f"Počet náhradníků přesahuje povolený počet 1/3 volených míst zaokrouhlených dolů (pro {elected_num} kandidátů je to {max_substitutes})."
                         self.add_error("substitutes_num", msg)
 
-        type = cleaned_data.get("type")
-        parties = cleaned_data.get("parties")
-
         if election and election.type != Election.Type.MUNICIPAL and parties:
             for party in parties:
                 if party.shortcut == INDEPENDENT_PARTY_SHORTCUT:
                     msg = f"„{party}“ lze zvolit pouze v komunálních volbách."
                     self.add_error("parties", msg)
+
+        if election and election.type in [
+            Election.Type.MUNICIPAL,
+            Election.Type.SENATE,
+            Election.Type.REGIONAL,
+            Election.Type.PARLIMENT,
+        ]:
+            if not location:
+                msg = f"Pro volby typu „{election.get_type_display()}“ je třeba zadat místo."
+                self.add_error("location", msg)
+            if not team:
+                msg = f"Pro volby typu „{election.get_type_display()}“ je třeba zadat oblastní sdružení."
+                self.add_error("team", msg)
 
         if type == CandidatesList.Type.INDEPENDENT and election.type not in [
             Election.Type.SENATE,

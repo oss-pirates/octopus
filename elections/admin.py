@@ -351,6 +351,8 @@ class CandidatesListAdmin(
                 fields |= {"elected_num", "substitutes_num"}
             if obj.type == CandidatesList.Type.SOLO:
                 fields |= {"title"}
+            if obj.election.type in [Election.Type.EUROPEAN, Election.Type.PRESIDENT]:
+                fields |= {"location"}
         return fields
 
     def get_changeform_initial_data(self, request):
@@ -372,7 +374,9 @@ class CandidatesListAdmin(
 
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):
-        return obj.team.full_name()
+        if obj.team:
+            return obj.team.full_name()
+        return ""
 
     @admin.display(description="míst")
     def places(self, obj):
@@ -418,7 +422,9 @@ class CandidatesListAdmin(
 
     @admin.display(description="název volební obce")
     def official_location_info(self, obj):
-        return obj.official_location if obj.official_location else format_red("?")
+        if obj.election.type == Election.Type.MUNICIPAL:
+            return obj.official_location if obj.official_location else format_red("?")
+        return ""
 
 
 @admin.register(Candidate)

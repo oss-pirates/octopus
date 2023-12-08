@@ -248,7 +248,11 @@ class CandidatesList(models.Model):
         "typ listiny", max_length=25, choices=Type.choices, db_index=True
     )
     location = models.CharField(
-        "místo", max_length=255, help_text="název kraje, obce, senátního obvodu, apod."
+        "místo",
+        max_length=255,
+        null=True,
+        blank=True,
+        help_text="název kraje, obce, senátního obvodu, apod.",
     )
     elected_num = models.PositiveIntegerField("volených míst")
     substitutes_num = models.PositiveIntegerField(
@@ -266,6 +270,8 @@ class CandidatesList(models.Model):
         Team,
         verbose_name="oblastní sdružení",
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         help_text="sdružení (fórum) sestavující kandidátní listinu",
     )
     is_frozen = models.BooleanField("dokončená", default=False)
@@ -411,6 +417,7 @@ class CandidatesList(models.Model):
         verbose_name = "kandidátní listina"
         verbose_name_plural = "kandidátní listiny"
         unique_together = (("location", "election"),)
+        ordering = ("-election__year", "election__type", "location")
 
     def __str__(self):
         return f"{self.location} ({self.election})"
@@ -437,6 +444,9 @@ class CandidatesList(models.Model):
 
         if self.agent_substitute:
             self.update_agent_substitute_from_person()
+
+        if self.election.type in [Election.Type.EUROPEAN, Election.Type.PRESIDENT]:
+            self.location = self.election.get_type_display()
 
         # There is also setup of field title hooked by signal because of M2M
         # relation. See parties_changed function.
