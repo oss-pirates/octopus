@@ -27,6 +27,10 @@ def ane(value):
     return "ne"
 
 
+def quote(value):
+    return f'"{value}"'
+
+
 def find_inviters(zulip_db, email, users):
     ids = zulip_db.select_invites(email)
     inviters = (u for u in users if u.id in ids)
@@ -87,7 +91,7 @@ class Command(BaseCommand):
                 pass
 
         print(
-            "zulip id, octo zulip id, aktivní, sso účet, email, jméno, role, status, ex člen/RegP, username, pozvánky, poslední login, zpráv, streamy"
+            "zulip id, octo zulip id, aktivní, sso účet, email, jméno, role, status, ex člen/RegP, username, pozvánky, aktivita, zpráv, streamy"
         )
 
         for user in users:
@@ -116,46 +120,56 @@ class Command(BaseCommand):
             if user.person:
                 print(
                     ",".join(
-                        (
-                            str(user.id),
-                            str(user.person.zulip_id or ""),
-                            ane(user.is_active),
-                            ane(user.using_sso),
-                            user.delivery_email,
-                            user.full_name,
-                            nice_role(user.role),
-                            user.person.get_status_display(),
-                            ane(is_ex_member_or_regp(user.person)),
-                            user.person.username,
-                            " ; ".join(
-                                find_inviters(zulip_db, user.delivery_email, users)
+                        map(
+                            quote,
+                            (
+                                str(user.id),
+                                str(user.person.zulip_id or ""),
+                                ane(user.is_active),
+                                ane(user.using_sso),
+                                user.delivery_email,
+                                user.full_name,
+                                nice_role(user.role),
+                                user.person.get_status_display(),
+                                ane(is_ex_member_or_regp(user.person)),
+                                user.person.username,
+                                " ; ".join(
+                                    find_inviters(zulip_db, user.delivery_email, users)
+                                ),
+                                user.last_activity.date().isoformat().replace("-", "x")
+                                if user.last_activity
+                                else "",
+                                str(user.message_count),
+                                " ; ".join(sorted(stream_names)),
                             ),
-                            user.last_login.isoformat(),
-                            str(user.message_count),
-                            " ; ".join(sorted(stream_names)),
                         )
                     )
                 )
             else:
                 print(
                     ",".join(
-                        (
-                            str(user.id),
-                            "",
-                            ane(user.is_active),
-                            ane(user.using_sso),
-                            user.delivery_email,
-                            user.full_name,
-                            nice_role(user.role),
-                            "",
-                            "",
-                            "",
-                            " ; ".join(
-                                find_inviters(zulip_db, user.delivery_email, users)
+                        map(
+                            quote,
+                            (
+                                str(user.id),
+                                "",
+                                ane(user.is_active),
+                                ane(user.using_sso),
+                                user.delivery_email,
+                                user.full_name,
+                                nice_role(user.role),
+                                "",
+                                "",
+                                "",
+                                " ; ".join(
+                                    find_inviters(zulip_db, user.delivery_email, users)
+                                ),
+                                user.last_activity.date().isoformat().replace("-", "x")
+                                if user.last_activity
+                                else "",
+                                str(user.message_count),
+                                " ; ".join(sorted(stream_names)),
                             ),
-                            user.last_login.isoformat(),
-                            str(user.message_count),
-                            " ; ".join(sorted(stream_names)),
                         )
                     )
                 )

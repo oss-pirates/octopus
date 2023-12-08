@@ -14,6 +14,9 @@ MASSIVE_STREAM_IDS = [
     15,  # Podpalubí
     4,  # general
     1,  # announce
+    255,  # Příprava členských podnětů
+    445,  # Senioři na palubě
+    1535,  # Fediverse
 ]
 
 
@@ -54,7 +57,7 @@ class Command(BaseCommand):
                 self.stdout.write(f" - person with zulip_id {zulip_id} does not exist")
 
             if person and (person.is_member_like or person.is_supporter_like):
-                self.stderr.write(f"wrong status {person.get_status_display}")
+                self.stderr.write(f"wrong status {person.get_status_display()}")
                 return
 
             stream_names = sorted(zulip_db.select_stream_names(zulip_id))

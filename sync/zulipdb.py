@@ -10,6 +10,7 @@ class ZulipDB(LazyDB):
     """
 
     REFLECT_TABLES = [
+        "zerver_useractivity",
         "zerver_userprofile",
         "zerver_preregistrationuser",
         "zerver_message",
@@ -30,6 +31,10 @@ class ZulipDB(LazyDB):
         if not settings.ZULIP_DB_DSN:
             raise RuntimeError("V konfiguraci chybí ZULIP_DB_DSN.")
         return settings.ZULIP_DB_DSN
+
+    @property
+    def useractivity(self):
+        return self.metadata.tables["zerver_useractivity"]
 
     @property
     def userprofile(self):
@@ -64,12 +69,13 @@ class ZulipDB(LazyDB):
                     self.userprofile.c.full_name,
                     self.userprofile.c.delivery_email,
                     self.userprofile.c.role,
-                    self.userprofile.c.last_login,
+                    func.max(self.useractivity.c.last_visit).label("last_activity"),
                     func.count(self.message.c.id).label("message_count"),
                 )
                 .where(self.userprofile.c.realm_id == self.REALM_ID)
                 .where(self.userprofile.c.is_bot == False)
                 .outerjoin(self.message)
+                .outerjoin(self.useractivity)
                 .group_by(self.userprofile.c.id)
             )
         else:
@@ -80,10 +86,12 @@ class ZulipDB(LazyDB):
                     self.userprofile.c.full_name,
                     self.userprofile.c.delivery_email,
                     self.userprofile.c.role,
-                    self.userprofile.c.last_login,
+                    func.max(self.useractivity.c.last_visit).label("last_activity"),
                 )
                 .where(self.userprofile.c.realm_id == self.REALM_ID)
                 .where(self.userprofile.c.is_bot == False)
+                .outerjoin(self.useractivity)
+                .group_by(self.userprofile.c.id)
             )
         return [self.to_namespace(u) for u in self.fetchall(statement)]
 
