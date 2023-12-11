@@ -154,10 +154,18 @@ class VerificationApplicationAdmin(
 
         qs = super().get_queryset(request)
         gconfig = request.user.get_active_group_config()
+
         if gconfig.limit_view_by_region(self.model):
-            qs = qs.filter(person__region__in=request.user.get_active_regions())
+            regions = request.user.get_active_regions()
+            qs = qs.filter(Q(team__in=regions) | Q(team__region__in=regions))
+
+        if gconfig.limit_view_by_region_only(self.model):
+            regions = request.user.get_active_regions()
+            qs = qs.filter(team__in=regions)
+
         if gconfig.limit_view_by_district(self.model):
-            qs = qs.filter(person__district__in=request.user.get_active_districts())
+            districts = request.user.get_active_districts()
+            qs = qs.filter(team__in=districts)
 
         # hromadně anotujeme pro efektivnější is_ready
         qs = qs.annotate(

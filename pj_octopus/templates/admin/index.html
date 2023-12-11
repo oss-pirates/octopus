@@ -42,6 +42,30 @@
     </div>
   {% endif %}
 
+  {% if applications %}
+    <div class="module">
+      <h2>Nové žádosti za poslední dva týdny</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>datum</th>
+            <th>typ</th>
+            <th>kam</th>
+            <th>osoba</th>
+          </tr>
+        </thead>
+        {% for type, application in applications %}
+          <tr>
+            <td><a href="{% url "admin:applications_verificationapplication_change" object_id=application.id %}">{{ application.created_at|date:"d.m." }}</a></td>
+            <td><a href="{% url "admin:applications_verificationapplication_change" object_id=application.id %}">{{ type }}</a></td>
+            <td>{{ application.team.shortcut }}</td>
+            <td>{{ application.person.change_link }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    </div>
+  {% endif %}
+
   {% if perms.people.approve_display_name %}
     <div class="module">
       <h2>Zobrazovaná jména ke schválení</h2>

@@ -1,10 +1,18 @@
 from functools import partial
 
+from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib.admin import AdminSite
+from django.db.models import Q
 from django.urls import path
+from django.utils.timezone import now
 from django.views.generic.base import RedirectView
 
+from applications.models import (
+    MembershipApplication,
+    SupporterApplication,
+    VerificationApplication,
+)
 from applications.views import (
     ApplicationDeactivateView,
     ApplicationReactivateView,
@@ -54,6 +62,8 @@ from sync.views import ZulipChannelsAutocomplete
 
 from .models import News
 from .views import HelpView, UserAuthGroupChangeView
+
+NEW_APPLICATIONS_DAYS = 14
 
 
 def apps_sort(priority_list, app):
@@ -105,6 +115,84 @@ class OctopusAdminSite(AdminSite):
             extra_context["display_names_for_approval"] = Person.objects.filter(
                 is_display_name_approved=False
             ).exclude(display_first_name=None, display_last_name=None)
+
+        # Check only for process_verification because not everybody has also
+        # persmissions for processing other applications but we want to show them.
+        if request.user.has_perm("applications.process_verification"):
+            since = now() - relativedelta(days=NEW_APPLICATIONS_DAYS)
+            gconfig = request.user.get_active_group_config()
+
+            verification_applications = VerificationApplication.objects.filter(
+                status=VerificationApplication.Status.NEW, created_at__gte=since
+            ).select_related("person", "team")
+
+            if gconfig.limit_deactivation_by_region(VerificationApplication):
+                regions = request.user.get_active_regions()
+                verification_applications = verification_applications.filter(
+                    Q(team__in=regions) | Q(team__region__in=regions)
+                )
+
+            if gconfig.limit_deactivation_by_region_only(VerificationApplication):
+                verification_applications = verification_applications.filter(
+                    team__in=request.user.get_active_regions()
+                )
+
+            if gconfig.limit_deactivation_by_district(VerificationApplication):
+                verification_applications = verification_applications.filter(
+                    team__in=request.user.get_active_districts()
+                )
+
+            membership_applications = MembershipApplication.objects.filter(
+                status=MembershipApplication.Status.NEW, created_at__gte=since
+            ).select_related("person", "team")
+
+            if gconfig.limit_deactivation_by_region(MembershipApplication):
+                regions = request.user.get_active_regions()
+                membership_applications = membership_applications.filter(
+                    Q(team__in=regions) | Q(team__region__in=regions)
+                )
+
+            if gconfig.limit_deactivation_by_region_only(MembershipApplication):
+                membership_applications = membership_applications.filter(
+                    team__in=request.user.get_active_regions()
+                )
+
+            if gconfig.limit_deactivation_by_district(MembershipApplication):
+                membership_applications = membership_applications.filter(
+                    team__in=request.user.get_active_districts()
+                )
+
+            supporter_applications = SupporterApplication.objects.filter(
+                status=SupporterApplication.Status.NEW, created_at__gte=since
+            ).select_related("person", "team")
+
+            if gconfig.limit_deactivation_by_region(SupporterApplication):
+                regions = request.user.get_active_regions()
+                supporter_applications = supporter_applications.filter(
+                    Q(team__in=regions) | Q(team__region__in=regions)
+                )
+
+            if gconfig.limit_deactivation_by_region_only(SupporterApplication):
+                supporter_applications = supporter_applications.filter(
+                    team__in=request.user.get_active_regions()
+                )
+
+            if gconfig.limit_deactivation_by_district(SupporterApplication):
+                supporter_applications = supporter_applications.filter(
+                    team__in=request.user.get_active_districts()
+                )
+
+            applications = []
+            for application in verification_applications:
+                applications.append(("ověř.", application))
+            for application in membership_applications:
+                applications.append(("člen", application))
+            for application in supporter_applications:
+                applications.append(("RegP", application))
+
+            applications.sort(key=lambda a: (a[1].created_at, a[0]))
+
+            extra_context["applications"] = applications
 
         return super().index(request, extra_context)
 
