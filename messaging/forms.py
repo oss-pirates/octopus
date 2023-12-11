@@ -22,6 +22,10 @@ class MessageForm(forms.ModelForm):
                 url="admin:group_for_messaging_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
             ),
+            "people": autocomplete.ModelSelect2Multiple(
+                url="admin:person_for_messaging_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            ),
         }
 
     class Media:
@@ -34,3 +38,5 @@ class MessageForm(forms.ModelForm):
             self.fields["teams"].help_text = MULTISELECT_HELP_TEXT
         if "groups" in self.fields:
             self.fields["groups"].help_text = MULTISELECT_HELP_TEXT
+        if "people" in self.fields:
+            self.fields["people"].help_text = MULTISELECT_HELP_TEXT

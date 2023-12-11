@@ -53,6 +53,7 @@ from people.views import (
     PersonActionsView,
     PersonApplicationsView,
     PersonExtendedAutocomplete,
+    PersonForMesagingAutocomplete,
     PersonFullHistoryView,
     PersonWithTeamAutocomplete,
     ProblemTagAutocomplete,
@@ -323,6 +324,11 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/person_extended/",
                 PersonExtendedAutocomplete,
                 "person_extended_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/person_for_messaging/",
+                PersonForMesagingAutocomplete,
+                "person_for_messaging_autocomplete",
             ),
             ###################################################################
             # payments

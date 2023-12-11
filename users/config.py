@@ -638,6 +638,7 @@ MODEL_DEACTIVATE_RESTRICTIONS = {
 
 MODEL_MESSAGING_RESTRICTIONS = {
     # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT
+    Person:                         (_,  _,  A,  _,  _,  RA, RA, DA, _,  _,  _),
     Team:                           (_,  _,  A,  _,  _,  RA, RA, DA, _,  _,  _),
 }
 

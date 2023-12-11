@@ -482,6 +482,36 @@ class PersonExtendedAutocomplete(autocomplete.Select2QuerySetView):
         )
 
 
+class PersonForMesagingAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = (
+            Person.objects.active()
+            .filter(contact_by_koks=True)
+            .select_related("home_team__region")
+        )
+
+        gconfig = self.request.user.get_active_group_config()
+
+        if gconfig.limit_messaging_by_region(Person):
+            qs = qs.filter(region__in=self.request.user.get_active_regions())
+
+        if gconfig.limit_messaging_by_district(Person):
+            qs = qs.filter(district__in=self.request.user.get_active_districts())
+
+        if self.q:
+            qs = qs.search(self.q)
+
+        return qs
+
+    def get_result_label(self, item):
+        team_name = item.home_team_full_name() if item.home_team else "bez zařazení"
+        return format_html(
+            '{} <span class="text-quiet">&nbsp;|&nbsp; {}</span>',
+            item.name_with_status_mark(),
+            team_name,
+        )
+
+
 class PersonFullHistoryView(SingleObjectMixin, TemplateView):
     template_name = "admin/person_full_history.html"
     model = Person

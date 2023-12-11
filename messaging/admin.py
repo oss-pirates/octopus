@@ -59,7 +59,7 @@ class MessageAdmin(SimpleHistoryAdmin):
                         "má), kteří nemají pozastavené členství v týmu (týká se "
                         "CF, KF, MF)."
                     ),
-                    "fields": ("teams", "groups"),
+                    "fields": ("teams", "groups", "people"),
                 },
             ),
             (
@@ -128,6 +128,7 @@ class MessageAdmin(SimpleHistoryAdmin):
                 "by_team_zulip",
                 "teams",
                 "groups",
+                "people",
             ]
         return fields
 
