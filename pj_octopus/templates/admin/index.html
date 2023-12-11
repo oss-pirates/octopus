@@ -56,8 +56,8 @@
         </thead>
         {% for type, application in applications %}
           <tr>
-            <td><a href="{% url "admin:applications_verificationapplication_change" object_id=application.id %}">{{ application.created_at|date:"d.m." }}</a></td>
-            <td><a href="{% url "admin:applications_verificationapplication_change" object_id=application.id %}">{{ type }}</a></td>
+            <td><a href="{{ application.change_url }}">{{ application.created_at|date:"d.m." }}</a></td>
+            <td><a href="{{ application.change_url }}">{{ type }}</a></td>
             <td>{{ application.team.shortcut }}</td>
             <td>{{ application.person.change_link }}</td>
           </tr>

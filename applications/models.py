@@ -41,8 +41,14 @@ class DeactivateReactivateMixin:
         self.save()
 
 
+class ChangeLinkMixin:
+    @admin.display(description="detail")
+    def change_link(self):
+        return format_html('<a href="{}">detail</a>', self.change_url())
+
+
 class VerificationApplication(
-    models.Model, ColoredStatusMixin, DeactivateReactivateMixin
+    models.Model, ColoredStatusMixin, DeactivateReactivateMixin, ChangeLinkMixin
 ):
     """
     Žádost ověření totožnosti.
@@ -252,17 +258,15 @@ class VerificationApplication(
         except cls.DoesNotExist:
             return None
 
-    # pomocné funkce pro admin
-
-    @admin.display(description="detail")
-    def change_link(self):
-        url = reverse(
+    def change_url(self):
+        return reverse(
             "admin:applications_verificationapplication_change", args=(self.id,)
         )
-        return format_html('<a href="{}">detail</a>', url)
 
 
-class SupporterApplication(models.Model, ColoredStatusMixin, DeactivateReactivateMixin):
+class SupporterApplication(
+    models.Model, ColoredStatusMixin, DeactivateReactivateMixin, ChangeLinkMixin
+):
     """
     Źádost stát se registrovaným příznivcem.
 
@@ -455,16 +459,14 @@ class SupporterApplication(models.Model, ColoredStatusMixin, DeactivateReactivat
 
         return True
 
-    # pomocné funkce pro admin
-
-    @admin.display(description="detail")
-    def change_link(self):
-        url = reverse("admin:applications_supporterapplication_change", args=(self.id,))
-        return format_html('<a href="{}">detail</a>', url)
+    def change_url(self):
+        return reverse(
+            "admin:applications_supporterapplication_change", args=(self.id,)
+        )
 
 
 class MembershipApplication(
-    models.Model, ColoredStatusMixin, DeactivateReactivateMixin
+    models.Model, ColoredStatusMixin, DeactivateReactivateMixin, ChangeLinkMixin
 ):
     """
     Źádost stát se členem.
@@ -770,15 +772,13 @@ class MembershipApplication(
             self.person.id,
         )
 
-    @admin.display(description="detail")
-    def change_link(self):
-        url = reverse(
+    def change_url(self):
+        return reverse(
             "admin:applications_membershipapplication_change", args=(self.id,)
         )
-        return format_html('<a href="{}">detail</a>', url)
 
 
-class PaperApplication(models.Model, ColoredStatusMixin):
+class PaperApplication(models.Model, ColoredStatusMixin, ChangeLinkMixin):
     """
     Papírová přihláška člena.
     """
@@ -838,12 +838,8 @@ class PaperApplication(models.Model, ColoredStatusMixin):
             .first()
         )
 
-    # pomocné funkce pro admin
-
-    @admin.display(description="detail")
-    def change_link(self):
-        url = reverse("admin:applications_paperapplication_change", args=(self.id,))
-        return format_html('<a href="{}">detail</a>', url)
+    def change_url(self):
+        return reverse("admin:applications_paperapplication_change", args=(self.id,))
 
     @admin.display(description="scan v příloze", boolean=True)
     def has_scan(self):
