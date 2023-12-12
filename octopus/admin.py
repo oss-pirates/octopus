@@ -64,7 +64,7 @@ from sync.views import ZulipChannelsAutocomplete
 from .models import News
 from .views import HelpView, UserAuthGroupChangeView
 
-NEW_APPLICATIONS_DAYS = 14
+NEW_APPLICATIONS_DAYS = 31
 
 
 def apps_sort(priority_list, app):
@@ -191,7 +191,7 @@ class OctopusAdminSite(AdminSite):
             for application in supporter_applications:
                 applications.append(("RegP", application))
 
-            applications.sort(key=lambda a: (a[1].created_at, a[0]))
+            applications.sort(key=lambda a: (a[1].created_at, a[0]), reverse=True)
 
             extra_context["applications"] = applications
 

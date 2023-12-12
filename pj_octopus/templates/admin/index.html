@@ -44,8 +44,8 @@
 
   {% if applications %}
     <div class="module">
-      <h2>Nové žádosti za poslední dva týdny</h2>
-      <table>
+      <h2>Nové žádosti za poslední měsíc</h2>
+      <table id="new_applications_dashboard">
         <thead>
           <tr>
             <th>datum</th>
@@ -63,6 +63,7 @@
           </tr>
         {% endfor %}
       </table>
+      <p><a href="#" id="new_applications_dashboard_switch">zobrazit další...</a></p>
     </div>
   {% endif %}
 
