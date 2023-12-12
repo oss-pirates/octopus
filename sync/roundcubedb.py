@@ -30,7 +30,9 @@ class RoundcubeDB(LazyDB):
         return [self.to_namespace(row) for row in self.fetchall(statement)]
 
     @skip_on_dry_run
-    def insert_contact(self, user_id, email, name, first_name, last_name, vcard, words):
+    def insert_contact(
+        self, user_id, email, name, first_name="", last_name="", vcard="", words=""
+    ):
         data = {
             "user_id": user_id,
             "email": email,
