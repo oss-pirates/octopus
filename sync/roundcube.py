@@ -147,7 +147,7 @@ def sync_global_contacts(roundcube_db, *, dry_run=False, printer=print):
             # update contact
             contact = next(c for c in contacts if c.email == account.email)
             if (
-                contact.email != group.email
+                contact.email != account.email
                 or contact.name != group.name
                 or contact.vcard != vcard
                 or contact.words != words
