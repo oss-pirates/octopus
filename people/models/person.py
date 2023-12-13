@@ -31,7 +31,7 @@ from .tags import (
 )
 
 
-class Person(models.Model, FieldChangeMixin):
+class Person(FieldChangeMixin, models.Model):
     """
     Model reprezentující (meta)fyzickou osobu.
 

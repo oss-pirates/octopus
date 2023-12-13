@@ -32,7 +32,7 @@ class EmailDomain(models.Model):
         super().save(*args, **kwargs)
 
 
-class EmailAccount(models.Model, FieldChangeMixin):
+class EmailAccount(FieldChangeMixin, models.Model):
     class Type(models.TextChoices):
         ALIAS = "alias", "alias"
         MAILBOX = "mailbox", "schránka"

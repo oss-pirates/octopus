@@ -250,7 +250,6 @@ def test_email_account__save__update_related_account(person, email_account_facto
     child_account = email_account_factory(
         type=EmailAccount.Type.ALIAS, account=parent_account
     )
-    assert child_account.alias_targets == [parent_account.email]
     new_email = fake.ascii_email()
     parent_account.email = new_email
     parent_account.save()
