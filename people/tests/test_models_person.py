@@ -542,6 +542,48 @@ def test_update_pirate_email__none(person_factory):
     assert person.pirate_email is None
 
 
+def test_update_pirate_email__set_contact_email(
+    person_factory, email_account_factory, mocker
+):
+    person = person_factory(
+        username="Blackbeard",
+        contact_email=fake.ascii_email(),
+        contact_email_visibility=Person.Visibility.SHOW_TO_ADMINISTRATION,
+    )
+    mocker.patch.object(person, "update_pirate_email")
+    email_account_factory(person=person, email="blackbeard@pirati.cz")
+    mocker.stopall()
+    person.update_pirate_email()
+    assert person.pirate_email == "blackbeard@pirati.cz"
+    assert person.contact_email == "blackbeard@pirati.cz"
+    assert person.contact_email_visibility == Person.Visibility.SHOW_TO_ANYONE
+
+
+def test_update_pirate_email__clear_contact_email(
+    person_factory, email_account_factory, mocker
+):
+    person = person_factory(
+        username="Blackbeard",
+        contact_email=fake.ascii_email(),
+        contact_email_visibility=Person.Visibility.SHOW_TO_ADMINISTRATION,
+    )
+    mocker.patch.object(person, "update_pirate_email")
+    account = email_account_factory(person=person, email="blackbeard@pirati.cz")
+    mocker.stopall()
+    person.update_pirate_email()
+    assert person.pirate_email == "blackbeard@pirati.cz"
+    assert person.contact_email == "blackbeard@pirati.cz"
+    assert person.contact_email_visibility == Person.Visibility.SHOW_TO_ANYONE
+    mocker.patch.object(person, "update_pirate_email")
+    account.is_active = False
+    account.save()
+    mocker.stopall()
+    person.update_pirate_email()
+    assert person.pirate_email is None
+    assert person.contact_email is None
+    assert person.contact_email_visibility == Person.Visibility.SHOW_TO_ADMINISTRATION
+
+
 def test_update_pirate_email__update_group_alias(
     person_factory, email_account_factory, mocker, group, group_membership_factory
 ):
@@ -554,6 +596,27 @@ def test_update_pirate_email__update_group_alias(
     person.update_pirate_email()
     group_account.refresh_from_db(fields=["alias_targets"])
     assert group_account.alias_targets == ["blackbeard@pirati.cz"]
+
+
+def test_update_pirate_email__update_group_alias__clear(
+    person_factory, email_account_factory, mocker, group, group_membership_factory
+):
+    person = person_factory(username="Blackbeard")
+    group_membership_factory(group=group, person=person)
+    group_account = email_account_factory(group=group)
+    mocker.patch.object(person, "update_pirate_email")
+    account = email_account_factory(person=person, email="blackbeard@pirati.cz")
+    mocker.stopall()
+    person.update_pirate_email()
+    group_account.refresh_from_db(fields=["alias_targets"])
+    assert group_account.alias_targets == ["blackbeard@pirati.cz"]
+    mocker.patch.object(person, "update_pirate_email")
+    account.is_active = False
+    account.save()
+    mocker.stopall()
+    person.update_pirate_email()
+    group_account.refresh_from_db(fields=["alias_targets"])
+    assert group_account.alias_targets == [person.registration_email]
 
 
 def test_get_pirate_email_account(person_factory, email_account_factory):

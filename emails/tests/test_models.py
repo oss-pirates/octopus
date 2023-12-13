@@ -293,3 +293,17 @@ def test_email_account__save__update_pirate_email(email_account_factory, person)
     )
     person.refresh_from_db(fields=["pirate_email"])
     assert person.pirate_email == "marx@pirati.cz"
+
+
+def test_email_account__save__update_pirate_email__deactivate(
+    email_account_factory, person
+):
+    email_account = email_account_factory(
+        email="marx@pirati.cz", type=EmailAccount.Type.ALIAS, person=person
+    )
+    person.refresh_from_db(fields=["pirate_email"])
+    assert person.pirate_email == "marx@pirati.cz"
+    email_account.is_active = False
+    email_account.save()
+    person.refresh_from_db(fields=["pirate_email"])
+    assert person.pirate_email is None

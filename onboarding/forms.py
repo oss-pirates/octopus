@@ -150,6 +150,7 @@ class ContactsForm(forms.ModelForm):
         is_member_like=False,
         is_candidate=False,
         has_membership_application=False,
+        has_pirate_email=False,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
@@ -167,6 +168,10 @@ class ContactsForm(forms.ModelForm):
             self.fields["permanent_address_street"].required = True
             self.fields["permanent_address_city"].required = True
             self.fields["permanent_address_zip"].required = True
+
+        if has_pirate_email:
+            self.fields["new_contact_email"].disabled = True
+            self.fields["contact_email_visibility"].disabled = True
 
 
 class RegionChoiceField(forms.ModelChoiceField):

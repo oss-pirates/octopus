@@ -183,8 +183,9 @@ class EmailAccount(FieldChangeMixin, models.Model):
                 acc.save()
 
         # denormalize pirate_email in person
-        if self.person and self.person.pirate_email != self.email:
-            self.person.update_pirate_email()
+        if self.person:
+            if (self.person.pirate_email != self.email) or not self.is_active:
+                self.person.update_pirate_email()
 
     @property
     def is_for_person(self):

@@ -405,6 +405,10 @@ class Person(FieldChangeMixin, models.Model):
         if not self.display_first_name and not self.display_last_name:
             self.is_display_name_approved = False
 
+        if self.pirate_email:
+            self.contact_email = self.pirate_email
+            self.contact_email_visibility = Person.Visibility.SHOW_TO_ANYONE
+
         super().save(*args, **kwargs)
 
         self._update_related_candidates()
@@ -619,10 +623,23 @@ class Person(FieldChangeMixin, models.Model):
 
     def update_pirate_email(self):
         account = self.get_pirate_email_account()
+        changed = False
+
+        if not account and self.pirate_email:
+            self.pirate_email = None
+            self.contact_email = None
+            self.contact_email_visibility = Person.Visibility.SHOW_TO_ADMINISTRATION
+            self.save()
+            changed = True
+
         if account and self.pirate_email != account.email:
             self.pirate_email = account.email
-            self.save_without_historical_record()
+            self.contact_email = self.pirate_email
+            self.contact_email_visibility = Person.Visibility.SHOW_TO_ANYONE
+            self.save()
+            changed = True
 
+        if changed:
             for account in EmailAccount.objects.filter(group__membership__person=self):
                 account.refresh_group_alias_targets()
 

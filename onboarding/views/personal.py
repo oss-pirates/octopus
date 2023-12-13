@@ -95,6 +95,7 @@ class ContactsView(LoginRequiredMixin, ActiveMembershipApplicationMixin, UpdateV
         kwargs["has_membership_application"] = (
             self.active_membership_application is not None
         )
+        kwargs["has_pirate_email"] = self.object.pirate_email is not None
         return kwargs
 
     def form_valid(self, form):
