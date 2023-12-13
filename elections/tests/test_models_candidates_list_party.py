@@ -52,43 +52,42 @@ def test_save__set_eligible_person(
     chairmans_set,
     teams_set,
     election_factory,
+    candidates_list_factory,
     candidates_list_party_factory,
     election_type,
     name,
     job,
 ):
     election = election_factory(type=election_type)
+    candidates_list = candidates_list_factory(election=election, team=teams_set["ks_a"])
     clp1 = candidates_list_party_factory(
-        candidates_list__election=election,
-        candidates_list__team=teams_set["ks_a"],
-        election_party__shortcut=PIRATES_PARTY_SHORTCUT,
+        candidates_list=candidates_list, election_party__shortcut=PIRATES_PARTY_SHORTCUT
     )
     assert clp1.eligible_person_name == name
     assert clp1.eligible_person_job == job
     clp2 = candidates_list_party_factory(
-        candidates_list__election=election,
-        candidates_list__team=teams_set["ks_a"],
-        election_party__shortcut="CCCP",
+        candidates_list=candidates_list, election_party__shortcut="CCCP"
     )
     assert clp2.eligible_person_name == ""
     assert clp2.eligible_person_job == ""
 
 
 def test_save__set_eligible_person__municipal_by_ms(
-    chairmans_set, teams_set, election_factory, candidates_list_party_factory
+    chairmans_set,
+    teams_set,
+    election_factory,
+    candidates_list_factory,
+    candidates_list_party_factory,
 ):
     election = election_factory(type=Election.Type.MUNICIPAL)
+    candidates_list = candidates_list_factory(election=election, team=teams_set["ms_a"])
     clp1 = candidates_list_party_factory(
-        candidates_list__election=election,
-        candidates_list__team=teams_set["ms_a"],
-        election_party__shortcut=PIRATES_PARTY_SHORTCUT,
+        candidates_list=candidates_list, election_party__shortcut=PIRATES_PARTY_SHORTCUT
     )
     assert clp1.eligible_person_name == "Sandy Cheeks"
     assert clp1.eligible_person_job == "předseda krajského sdružení - KS A"
     clp2 = candidates_list_party_factory(
-        candidates_list__election=election,
-        candidates_list__team=teams_set["ms_a"],
-        election_party__shortcut="CCCP",
+        candidates_list=candidates_list, election_party__shortcut="CCCP"
     )
     assert clp2.eligible_person_name == ""
     assert clp2.eligible_person_job == ""
