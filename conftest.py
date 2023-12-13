@@ -145,8 +145,8 @@ def teams_set(team_factory):
     regp_ks_b = team_factory(type=Team.Type.KS_REGP, parent=ks_b, name="RegP KS B")
     team_ks_a = team_factory(type=Team.Type.KS_TEAM, parent=kf_a, name="Team KS A")
     team_ks_b = team_factory(type=Team.Type.KS_TEAM, parent=kf_b, name="Team KS B")
-    koks_a = team_factory(type=Team.Type.KOKS, parent=ks_a, name="KoKs A")
-    koks_b = team_factory(type=Team.Type.KOKS, parent=ks_b, name="KoKs B")
+    koks_a = team_factory(type=Team.Type.KOKS, parent=ks_a, name="KoKS A")
+    koks_b = team_factory(type=Team.Type.KOKS, parent=ks_b, name="KoKS B")
     ms_a = team_factory(
         type=Team.Type.MS, parent=ks_a, name="MS A", shortcut_part="MSA"
     )

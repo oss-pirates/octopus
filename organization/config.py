@@ -420,9 +420,9 @@ TYPE_CONFIGS = {
             level=Level.REGION,
             subtypes=(Type.KS_TEAM,),
             is_singleton=True,
-            shortcut_part="KoKs",
+            shortcut_part="KoKS",
             roles=roles_koks,
-            name_prefix="KoKs ",
+            name_prefix="KoKS ",
         ),
         TeamTypeConfig(
             type=Type.KS_DEPARTMENT,

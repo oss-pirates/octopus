@@ -326,7 +326,7 @@ def test_can_process__koks(
         team=teams_set["koks_a"],
         role=TeamMembership.Role.MEMBER,
     )
-    approver.set_active_group(AuthGroup.objects.get(name="KoKs"))
+    approver.set_active_group(AuthGroup.objects.get(name="KoKS"))
     assert membership_application.can_process(approver) is expected
 
 
@@ -432,7 +432,7 @@ def test_can_deactivate__koks(
         team=teams_set["koks_a"],
         role=TeamMembership.Role.MEMBER,
     )
-    approver.set_active_group(AuthGroup.objects.get(name="KoKs"))
+    approver.set_active_group(AuthGroup.objects.get(name="KoKS"))
     assert membership_application.can_deactivate(approver) is expected
 
 

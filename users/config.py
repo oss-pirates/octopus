@@ -939,7 +939,7 @@ AUTH_GROUPS = {
             table_column=COL_PO,
         ),
         AuthGroupConfig(
-            name="KoKs",
+            name="KoKS",
             bound_roles={
                 MembershipCondition(
                     type=Team.Type.KOKS, role=TeamMembership.Role.MEMBER

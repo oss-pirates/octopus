@@ -113,7 +113,7 @@ def test_make_name__constant(group_config_factory, team):
         ("cf", "Cool Celostátní fórum | CF |  |  |  | "),
         ("ks_a", "Cool KS A | KSA | KS A | KSA |  | "),
         ("ms_b", "Cool MS B | KSB-MSB | KS B | KSB | MS B | KSB-MSB"),
-        ("koks_a", "Cool KoKs A | KSA-KoKs | KS A | KSA |  | "),
+        ("koks_a", "Cool KoKS A | KSA-KoKS | KS A | KSA |  | "),
         (
             "team_ms_b",
             "Cool Team MS B | KSB-MSB-tmb1 | KS B | KSB | MS B | KSB-MSB",

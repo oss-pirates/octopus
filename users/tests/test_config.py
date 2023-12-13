@@ -109,7 +109,7 @@ def test_group_config__get_user_regions__koks(user, teams_set, team_membership_f
     team_membership_factory(
         person=user.person, team=teams_set["team_ks_a"], role=TeamMembership.Role.MEMBER
     )
-    config = AUTH_GROUPS["KoKs"]
+    config = AUTH_GROUPS["KoKS"]
     assert set(config.get_user_regions(user)) == {teams_set["ks_b"]}
 
 

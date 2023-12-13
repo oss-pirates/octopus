@@ -343,7 +343,7 @@ def test_can_deactivate__koks(
         team=teams_set["koks_a"],
         role=TeamMembership.Role.MEMBER,
     )
-    approver.set_active_group(AuthGroup.objects.get(name="KoKs"))
+    approver.set_active_group(AuthGroup.objects.get(name="KoKS"))
     assert supporter_application.can_deactivate(approver) is expected
 
 
