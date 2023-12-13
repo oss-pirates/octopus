@@ -44,17 +44,6 @@ class SystemsView(LoginRequiredMixin, TemplateView):
         else:
             context["has_zulip"] = True
 
-        # HACK: temporary (lol!) setup for CF mail alias
-        if self.request.user.person.group_memberships.filter(
-            group__shortcut="pir_cen_mailer"
-        ).exists():
-            date_num = int(date.today().strftime("%Y%m%d"))
-            hash = hashlib.md5(str(6421212 * date_num - 1).encode("utf-8"))
-            magic = hash.hexdigest()[:8]
-            context["cf_mail_alias"] = f"cf-{magic}@pirati.cz"
-        else:
-            context["cf_mail_alias"] = None
-
         return context
 
     def post(self, request, *args, **kwargs):
