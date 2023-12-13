@@ -21,6 +21,11 @@
   <p>Informace k nejčastěji používaným <a href="https://wiki.pirati.cz/to/technicke-systemy">technickým systémům a aplikacím</a>.</p>
 </div>
 
+<h2 class="head-alt-sm mt-10 mb-4">Nástěnka</h2>
+<div class="content-block">
+  <p><a href="https://nastenka.pirati.cz">Nástěnka</a> nabízí individuální přehled důležitých oznámení, aktuálních hlasování, a dalších informací, které by zejména členům a registrovaným příznivcům neměly uniknout.<p>
+</div>
+
 <h2 class="head-alt-sm mt-10 mb-4">Fórum</h2>
 <div class="content-block">
   <p><a href="https://forum.pirati.cz">Fórum</a> je obecná diskuzní platforma, která slouží členské základně k volné i řízené diskuzi a některým druhům jednání. <b>Většina fóra je otevřená</b> široké veřejnosti minimálně pro čtení.</p>
@@ -71,7 +76,7 @@
   <p><a href="https://auth.pirati.cz">Pirátská identita</a>, někdy taky <i>Keycloak</i> nebo <i>SSO</i>, je centrální přihlašovací systém pro ostatní pirátské aplikace. Každá bytost tam má svůj uživatelský účet.<p>
 </div>
 
-{% if user.person.can_use_smtp %}
+{% if can_use_smtp %}
   <h2 class="head-alt-sm mt-10 mb-4">Pirátský email</h2>
   <div class="content-block">
     <p>Pro možnost odesílání pošty přes Pirátský SMTP server si nastavte v emailové aplikaci:<p>

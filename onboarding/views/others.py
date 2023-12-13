@@ -37,12 +37,18 @@ class SystemsView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        person = self.request.user.person
 
-        if self.request.user.person.zulip_id is None:
+        if person.zulip_id is None:
             context["has_zulip"] = False
             context["create_zulip_user_form"] = CreateZulipUserForm()
         else:
             context["has_zulip"] = True
+
+        if person.pirate_email and person.get_pirate_email_account().has_smtp:
+            context["can_use_smtp"] = True
+        else:
+            context["can_use_smtp"] = False
 
         return context
 
