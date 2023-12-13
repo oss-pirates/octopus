@@ -15,7 +15,7 @@ from taggit.managers import TaggableManager
 
 from emails.automation import update_person_email_aliases
 from emails.models import EmailAccount
-from emails.utils import make_email_account_password, make_pirate_email
+from emails.utils import make_pirate_email
 from octopus.utils import Color, bool_icon_alt
 from shared.utils import FieldChangeMixin
 
@@ -242,10 +242,6 @@ class Person(FieldChangeMixin, models.Model):
     )
     nalodeni_db_id = models.IntegerField(
         "ID v databázi Nalodění", unique=True, null=True, blank=True
-    )
-    can_use_smtp = models.BooleanField("SMTP povoleno", default=False)
-    smtp_password = models.CharField(
-        "SMTP heslo", max_length=255, null=True, blank=True
     )
 
     # info týkající členství
@@ -689,22 +685,6 @@ class Person(FieldChangeMixin, models.Model):
             .first()
         )
         return profile.photo if profile else None
-
-    def reset_smtp_password(self):
-        password, hash = make_email_account_password()
-        self.smtp_password = hash
-        self._change_reason = "reset hesla na SMTP"
-        self.save()
-
-        # TODO remove after migration to email accounts
-        for account in self.emailaccount_set.filter(
-            is_active=True, has_smtp=True, email=make_pirate_email(self)
-        ):
-            account.password = hash
-            account._change_reason = "reset hesla na SMTP"
-            account.save()
-
-        return password
 
     # pomocné funkce pro admin
 

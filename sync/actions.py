@@ -141,7 +141,6 @@ def anonymize_person(person, user, change_reason=None):
     person.applying_first_time = None
     person.birth_date = None
     person.can_be_contacted = False
-    person.can_use_smtp = False
     person.citizenship = None
     person.contact_address_city = None
     person.contact_address_is_same = None
@@ -182,7 +181,6 @@ def anonymize_person(person, user, change_reason=None):
     person.sms_for_cf = False
     person.sms_informations = False
     person.sms_notifications = False
-    person.smtp_password = None
     person.username = new_username
 
     person._change_reason = change_reason or ""

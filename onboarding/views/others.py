@@ -67,7 +67,8 @@ class SystemsView(LoginRequiredMixin, TemplateView):
                         )
 
         if "generate_smtp_password" in request.POST:
-            password = request.user.person.reset_smtp_password()
+            email_account = request.user.person.get_pirate_email_account()
+            password = email_account.reset_password()
             context = self.get_context_data(**kwargs)
             context["smtp_password"] = password
             return self.render_to_response(context)

@@ -55,7 +55,6 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
     person = person_factory(
         birth_date=fake.date(),
         can_be_contacted=True,
-        can_use_smtp=True,
         citizenship=fake.pystr(),
         contact_address_city=fake.pystr(),
         contact_address_name=fake.pystr(),
@@ -105,7 +104,6 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
     assert person.applying_first_time is None
     assert person.birth_date is None
     assert person.can_be_contacted is False
-    assert person.can_use_smtp is False
     assert person.citizenship is None
     assert person.contact_address_city is None
     assert person.contact_address_name is None
@@ -146,7 +144,6 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
     assert person.sms_for_cf is False
     assert person.sms_informations is False
     assert person.sms_notifications is False
-    assert person.smtp_password is None
     assert PersonActionLog.objects.filter(
         action=PersonActionLog.Action.ANONYMIZE,
         user=user,

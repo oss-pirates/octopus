@@ -889,13 +889,6 @@ def test_update_related_candidates__is_frozen(
     assert candidate.official_sex != person.official_sex
 
 
-def test_reset_smtp_password(person):
-    password = person.reset_smtp_password()
-    person.refresh_from_db(fields=["smtp_password"])
-    assert len(password) >= SMTP_PASS_BYTES
-    assert sha512_crypt.verify(password, person.smtp_password)
-
-
 def test_update_email_accounts__registration_email_not_changed(person, mocker):
     m_update = mocker.patch("people.models.person.update_person_email_aliases")
     person.save()

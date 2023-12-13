@@ -119,7 +119,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
         HasZulipListFilter,
         IsGuestMemberListFilter,
         IsActiveFilter,
-        ("can_use_smtp", RadioBooleanListFilter),
     )
 
     fieldsets = (
@@ -261,7 +260,6 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "mailtrain_id",
                     "codimd_id",
                     "system_tags",
-                    "can_use_smtp",
                     "nalodeni_db_id",
                     "nalodeni_link",
                 ),

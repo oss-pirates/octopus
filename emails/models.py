@@ -10,7 +10,7 @@ from simple_history.models import HistoricalRecords
 
 from shared.utils import FieldChangeMixin
 
-from .utils import make_email_account_password, make_pirate_email
+from .utils import make_email_account_password
 
 NO_REPLY_TARGETS = ["no-reply"]
 
@@ -204,15 +204,6 @@ class EmailAccount(FieldChangeMixin, models.Model):
         self.password = hash
         self._change_reason = "reset hesla na SMTP"
         self.save()
-
-        # TODO remove after migration to email accounts
-        if self.person:
-            if self.email == make_pirate_email(self.person):
-                self.person.smtp_password = hash
-                self.person.can_use_smtp = True
-                self.person._change_reason = "reset hesla na SMTP"
-                self.person.save()
-
         return password
 
     def refresh_group_alias_targets(self, save=True):
