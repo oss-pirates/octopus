@@ -317,6 +317,15 @@ class ForumDB(LazyDB):
         self.execute(statement)
 
     @skip_on_dry_run
+    def update_group(self, group_id, **values):
+        statement = (
+            update(self.phpbb_groups)
+            .where(self.phpbb_groups.c.group_id == group_id)
+            .values(**values)
+        )
+        self.execute(statement)
+
+    @skip_on_dry_run
     def update_username(self, user_id, username):
         self.update_user(user_id, username=username, username_clean=username.lower())
 

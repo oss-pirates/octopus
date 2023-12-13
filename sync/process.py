@@ -381,6 +381,11 @@ def sync_group_to_forum(forum, group, *, dry_run=False, printer=print):
     forum_members = set(forum.select_group_members(forum_group.group_id))
     members = set(group.memberships.values_list("person__forum_id", flat=True))
 
+    if forum_group.group_name != group.name:
+        printer(f"   + {forum_group.group_name} -> {group.name}")
+        if not dry_run:
+            forum.update_group(group.forum_id, group_name=group.name)
+
     # missing members
     for user_id in members - forum_members:
         forum_user = forum.select_user_by_id(user_id)
