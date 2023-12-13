@@ -29,7 +29,7 @@
   <div class="dropdown">
     <button class="dropbtn">{{ user.get_active_group }} ▾</button>
     <div class="dropdown-content">
-      {% for group in user.available_groups.all %}
+      {% for group in user.get_available_groups %}
         <a href="{% url "admin:user_group_change" id=group.id %}">{{ group }}</a>
       {% endfor %}
     </div>

@@ -1,6 +1,7 @@
 import logging
 
 from django.contrib.auth.models import Group as AuthGroup
+from django.contrib.postgres.lookups import Unaccent
 from django.db import models
 from pirates.models import AbstractUser
 
@@ -46,6 +47,9 @@ class User(AbstractUser):
         if not hasattr(self, "_active_group"):
             self._active_group = self.groups.all().first()
         return self._active_group
+
+    def get_available_groups(self):
+        return self.available_groups.order_by(Unaccent("name"))
 
     def set_active_group(self, group):
         self.groups.set([group])
