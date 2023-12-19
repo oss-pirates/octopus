@@ -91,17 +91,16 @@ class PeopleAdmin(SimpleHistoryAdmin):
         "official_first_name",
         "official_last_name",
         "username",
-        "registration_email",
         "forum_link",
         "region",
         "district",
+        "city",
     )
 
     list_display_links = (
         "official_last_name",
         "official_first_name",
         "username",
-        "registration_email",
     )
 
     list_filter = (
@@ -291,6 +290,9 @@ class PeopleAdmin(SimpleHistoryAdmin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         qs = qs.select_related("region", "district", "guest_team")
+        qs = qs.annotate(
+            city=Coalesce(F("contact_address_city"), F("permanent_address_city"))
+        )
         gconfig = request.user.get_active_group_config()
         if gconfig.limit_view_by_region(self.model):
             qs = qs.filter(region__in=request.user.get_active_regions())
@@ -382,6 +384,10 @@ class PeopleAdmin(SimpleHistoryAdmin):
             )
         return "-"
 
+    @admin.display(description="Obec", ordering="city")
+    def city(self, obj):
+        return obj.city
+
 
 @admin.register(MemberProxy)
 class MembersAdmin(PeopleAdmin):
@@ -392,10 +398,10 @@ class MembersAdmin(PeopleAdmin):
         "official_first_name",
         "official_last_name",
         "username",
-        "registration_email",
         "forum_link",
         "region",
         "district",
+        "city",
         "membership_begin",
     )
 
@@ -439,10 +445,10 @@ class SupportersAdmin(PeopleAdmin):
         "official_first_name",
         "official_last_name",
         "username",
-        "registration_email",
         "forum_link",
         "region",
         "district",
+        "city",
         "supporter_begin",
     )
 
@@ -481,11 +487,11 @@ class NewPersonAdmin(PeopleAdmin):
     list_display = (
         "registration_date",
         "change_link",
-        "registration_email",
         "phone",
         "consents",
         "region",
         "district",
+        "city",
         "forum_link",
         "applications",
     )
@@ -618,7 +624,8 @@ class PersonContactsProxyAdmin(PeopleAdmin):
                 Func(Value(now().date()), F("birth_date"), function="age"),
                 function="date_part",
                 output_field=IntegerField(),
-            )
+            ),
+            city=Coalesce(F("contact_address_city"), F("permanent_address_city")),
         )
         return qs
 
@@ -628,9 +635,9 @@ class PersonContactsProxyAdmin(PeopleAdmin):
             return obj.age
         return "-"
 
-    @admin.display(description="obec")
+    @admin.display(description="Obec", ordering="city")
     def city(self, obj):
-        return obj.contact_address_city or obj.permanent_address_city
+        return obj.city
 
 
 @admin.register(PersonEvent)
