@@ -1,3 +1,5 @@
+from unittest import mock
+
 import pytest
 from celery.exceptions import Retry
 from django.core.mail import EmailMessage
@@ -18,7 +20,7 @@ from ..tasks import (
 
 @pytest.fixture
 def message_with_person_and_team(
-    message_factory, person_factory, team_factory, team_membership_factory, mocker
+    message_factory, person_factory, team_factory, team_membership_factory
 ):
     person = person_factory(zulip_id=fake.pyint())
     team = team_factory(zulip_id=fake.pyint())
@@ -26,7 +28,7 @@ def message_with_person_and_team(
     message = message_factory(by_email=True, by_zulip=True, by_team_zulip=True)
     message.teams.add(team)
 
-    with mocker.patch("messaging.tasks.send_message"):
+    with mock.patch("messaging.tasks.send_message"):
         message.send()
 
     return message, person, team
@@ -218,7 +220,7 @@ def test_send_message_by_team_zulip__already_sent_to_same_channel(
     message = message_factory(by_team_zulip=True)
     message.teams.add(t1, t2)
 
-    with mocker.patch("messaging.tasks.send_message"):
+    with mock.patch("messaging.tasks.send_message"):
         message.send()
 
     r1 = MessageTeamRecipient.objects.get(message=message, team=t1)

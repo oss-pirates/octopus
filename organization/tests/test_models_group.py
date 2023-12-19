@@ -219,12 +219,12 @@ def test_update_auto_memberships__clean_memberships(
     assert not GroupMembership.objects.filter(person=tm4.person, group=group).exists()
 
 
-def test_update_name__team_name_change(group_config_factory, team_factory, mocker):
+def test_update_name__team_name_change(group_config_factory, team_factory):
     team = team_factory(name="Potatoes")
     group_config = group_config_factory(name_format=f"Smart {TEAM_NAME_PLACEHOLDER}")
     group, _ = Group.get_or_create(group_config, team)
     team.name = "Oranges"
-    with mocker.patch.object(team, "_update_related_groups_names"):
+    with mock.patch.object(team, "_update_related_groups_names"):
         team.save()
     assert group.name == "Smart Potatoes"
     group.update_name()
@@ -244,21 +244,21 @@ def test_update_name__name_format_change(group_config_factory, team_factory):
     assert group.name == "Potatoes are good"
 
 
-def test_update_name__no_change(group_config_factory, team_factory, mocker):
+def test_update_name__no_change(group_config_factory, team_factory):
     team = team_factory(name="Potatoes")
     group_config = group_config_factory(name_format=f"Smart {TEAM_NAME_PLACEHOLDER}")
     group, _ = Group.get_or_create(group_config, team)
-    with mocker.patch.object(group, "save", side_effect=pytest.fail):
+    with mock.patch.object(group, "save", side_effect=pytest.fail):
         group.update_name()
     assert group.name == "Smart Potatoes"
 
 
-def test_update_name__no_config(group_factory, team_factory, mocker):
+def test_update_name__no_config(group_factory, team_factory):
     team = team_factory(name="Potatoes")
     group = group_factory(team=team, config=None, name="Strawberries")
     team.name = "Oranges"
     team.save()
-    with mocker.patch.object(group, "save", side_effect=pytest.fail):
+    with mock.patch.object(group, "save", side_effect=pytest.fail):
         group.update_name()
     assert group.name == "Strawberries"
 
@@ -320,13 +320,12 @@ def test_update_name__team_not_terminated__no_config(group_factory, team_factory
 
 
 def test_update_email_alias_targets(
-    group, group_membership_factory, email_account_factory, mocker, settings
+    group, group_membership_factory, email_account_factory, settings
 ):
     email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
-    m_update = mocker.patch.object(group, "update_email_alias_targets")
-    gm1 = group_membership_factory(group=group)
-    gm2 = group_membership_factory(group=group)
-    mocker.stop(m_update)
+    with mock.patch.object(group, "update_email_alias_targets"):
+        gm1 = group_membership_factory(group=group)
+        gm2 = group_membership_factory(group=group)
     email_account.refresh_from_db(fields=["alias_targets"])
     assert email_account.alias_targets == [settings.EMPTY_ALIAS_EMAIL]
     group.update_email_alias_targets()
@@ -338,15 +337,14 @@ def test_update_email_alias_targets(
 
 
 def test_update_email_alias_targets__active_only(
-    group, group_membership_factory, email_account_factory, mocker
+    group, group_membership_factory, email_account_factory
 ):
     email_account = email_account_factory(
         type=EmailAccount.Type.ALIAS, group=group, is_active=False
     )
-    m_update = mocker.patch.object(group, "update_email_alias_targets")
-    group_membership_factory(group=group)
-    group_membership_factory(group=group)
-    mocker.stop(m_update)
+    with mock.patch.object(group, "update_email_alias_targets"):
+        group_membership_factory(group=group)
+        group_membership_factory(group=group)
     email_account.refresh_from_db(fields=["alias_targets"])
     assert not email_account.alias_targets
     group.update_email_alias_targets()
