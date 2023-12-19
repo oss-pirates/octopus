@@ -214,7 +214,6 @@ SENTRY_DSN = env.str("SENTRY_DSN", default="")
 if SENTRY_DSN:
     sentry_sdk.init(
         dsn=SENTRY_DSN,
-        enable_tracing=True,
         integrations=[
             DjangoIntegration(),
             CeleryIntegration(),
