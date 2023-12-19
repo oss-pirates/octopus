@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.management.base import BaseCommand
 
 from emails.automation import create_email_accounts_for_pms
@@ -39,9 +40,12 @@ class Command(BaseCommand):
         create_email_accounts_for_pms()
         tim.print_elapsed()
 
-        self.stdout.write("Synchronizace GAL do Roundcube...")
-        sync_global_contacts(roundcube_db, dry_run=dry_run, printer=self.stdout.write)
-        tim.print_elapsed()
+        if settings.ROUNDCUBE_DB_DSN:
+            self.stdout.write("Synchronizace GAL do Roundcube...")
+            sync_global_contacts(
+                roundcube_db, dry_run=dry_run, printer=self.stdout.write
+            )
+            tim.print_elapsed()
 
         self.stdout.write("\nDone!")
         tim.print_elapsed()
