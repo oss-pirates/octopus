@@ -2,6 +2,8 @@
 Tests of model organization.Group
 """
 
+from unittest import mock
+
 import pytest
 from faker import Faker
 
@@ -258,6 +260,62 @@ def test_update_name__no_config(group_factory, team_factory, mocker):
     team.save()
     with mocker.patch.object(group, "save", side_effect=pytest.fail):
         group.update_name()
+    assert group.name == "Strawberries"
+
+
+def test_update_name__team_terminated(group_config_factory, team_factory):
+    team = team_factory(name="Potatoes")
+    group_config = group_config_factory(name_format=f"Smart {TEAM_NAME_PLACEHOLDER}")
+    group, _ = Group.get_or_create(group_config, team)
+    team.is_terminated = True
+    with mock.patch.object(team, "_update_related_groups_names"):
+        team.save()
+    assert group.name == "Smart Potatoes"
+    group.update_name()
+    group.refresh_from_db(fields=["name"])
+    assert group.name == "[zrušeno] Smart Potatoes"
+
+
+def test_update_name__team_terminated__no_config(group_factory, team_factory):
+    team = team_factory(name="Potatoes")
+    group = group_factory(team=team, config=None, name="Strawberries")
+    team.is_terminated = True
+    with mock.patch.object(team, "_update_related_groups_names"):
+        team.save()
+    group.update_name()
+    group.refresh_from_db(fields=["name"])
+    assert group.name == "[zrušeno] Strawberries"
+
+
+def test_update_name__already_terminated(group_factory, team_factory):
+    team = team_factory(name="Potatoes", is_terminated=True)
+    group = group_factory(team=team, config=None, name="[zrušeno] Strawberries")
+    group.update_name()
+    group.refresh_from_db(fields=["name"])
+    assert group.name == "[zrušeno] Strawberries"
+
+
+def test_update_name__team_not_terminated(group_config_factory, team_factory):
+    team = team_factory(name="Potatoes", is_terminated=True)
+    group_config = group_config_factory(name_format=f"Smart {TEAM_NAME_PLACEHOLDER}")
+    group, _ = Group.get_or_create(group_config, team)
+    assert group.name == "[zrušeno] Smart Potatoes"
+    team.is_terminated = False
+    with mock.patch.object(team, "_update_related_groups_names"):
+        team.save()
+    group.update_name()
+    group.refresh_from_db(fields=["name"])
+    assert group.name == "Smart Potatoes"
+
+
+def test_update_name__team_not_terminated__no_config(group_factory, team_factory):
+    team = team_factory(name="Potatoes", is_terminated=True)
+    group = group_factory(team=team, config=None, name="[zrušeno] Strawberries")
+    team.is_terminated = False
+    with mock.patch.object(team, "_update_related_groups_names"):
+        team.save()
+    group.update_name()
+    group.refresh_from_db(fields=["name"])
     assert group.name == "Strawberries"
 
 

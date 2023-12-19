@@ -20,7 +20,7 @@ from octopus.utils import bool_icon_alt
 from sync.connections import zulip_api
 
 from . import config
-from .config import MembershipCondition
+from .config import TERMINATED_GROUP_NAME_PREFIX, MembershipCondition
 from .managers import TeamMembershipQuerySet, TeamQuerySet
 
 logger = logging.getLogger()
@@ -648,10 +648,21 @@ class Group(models.Model):
             )
 
     def update_name(self):
-        if not self.config:
-            return
+        if self.config:
+            name = self.config.make_name(self.team)
+        else:
+            name = self.name
 
-        name = self.config.make_name(self.team)
+        if self.team.is_terminated and not name.startswith(
+            TERMINATED_GROUP_NAME_PREFIX
+        ):
+            name = f"{TERMINATED_GROUP_NAME_PREFIX} {name}"
+
+        if not self.team.is_terminated and name.startswith(
+            TERMINATED_GROUP_NAME_PREFIX
+        ):
+            name = name[len(TERMINATED_GROUP_NAME_PREFIX) + 1 :]
+
         if name != self.name:
             self.name = name
             self.save()
@@ -890,4 +901,9 @@ class GroupConfig(models.Model):
             "district_name": district.name if district else "",
             "district_shortcut": district.shortcut if district else "",
         }
-        return self.name_format.format(**params)
+        name = self.name_format.format(**params)
+
+        if team.is_terminated:
+            name = f"{TERMINATED_GROUP_NAME_PREFIX} {name}"
+
+        return name

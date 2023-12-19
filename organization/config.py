@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 from django.db.models import Q, TextChoices
 
+TERMINATED_GROUP_NAME_PREFIX = "[zrušeno]"
+
 ###############################################################################
 # Konfigurace Týmů
 

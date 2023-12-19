@@ -128,6 +128,12 @@ def test_make_name__with_placeholders(
     assert group_config.make_name(teams_set[team_id]) == expected
 
 
+def test_make_name__terminated_team(group_config_factory, team_factory):
+    group_config = group_config_factory(name_format=f"{TEAM_NAME_PLACEHOLDER}")
+    team = team_factory(name="Heroes", is_terminated=True)
+    assert group_config.make_name(team) == "[zrušeno] Heroes"
+
+
 def test_save__shortcut_part__lower(group_config_factory):
     group_config = group_config_factory(shortcut_part="BIG")
     assert group_config.shortcut_part == "big"
