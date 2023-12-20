@@ -545,6 +545,9 @@ class Group(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
+        if not self.rejman_code:
+            self.rejman_code = self.shortcut
+
         if self.management == Group.Management.FORUM and self.sync_to_forum:
             raise ValueError("Can't sync to Forum group that is managed in Forum.")
 
