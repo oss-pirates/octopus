@@ -102,9 +102,17 @@ def sync_names_to_keycloak(keyapi, keydb, *, dry_run=False, printer=print):
             first_name=Coalesce("display_first_name", "official_first_name"),
             last_name=Coalesce("display_last_name", "official_last_name"),
         )
+        .filter(is_display_name_approved=True)
         .exclude(first_name=None)
         .exclude(last_name=None)
         .values_list("keycloak_id", "first_name", "last_name")
+    )
+    oct_data |= set(
+        Person.objects.annotate()
+        .filter(is_display_name_approved=False)
+        .exclude(official_first_name=None)
+        .exclude(official_last_name=None)
+        .values_list("keycloak_id", "official_first_name", "official_last_name")
     )
     key_data = set(keydb.select_names())
     diff = key_data - oct_data
