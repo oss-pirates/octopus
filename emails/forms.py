@@ -1,6 +1,7 @@
 from itertools import combinations
 
 from dal import autocomplete
+from django import forms
 from django.conf import settings
 from django.core.exceptions import ValidationError
 
@@ -11,6 +12,8 @@ from .models import EmailAccount, EmailDomain
 
 
 class EmailAccountForm(HistoryForm):
+    quota_gb = forms.FloatField(label="kvóta v GB", min_value=0.5, required=False)
+
     class Meta(HistoryForm.Meta):
         model = EmailAccount
         fields = "__all__"
@@ -36,6 +39,15 @@ class EmailAccountForm(HistoryForm):
             self.fields[
                 "has_smtp"
             ].help_text = "schránky a odesílací účty dostanou přístup na SMTP vždy"
+
+        if self.instance:
+            quota = self.instance.quota
+        else:
+            quota = EmailAccount._meta.get_field_by_name("quota").default
+        self.fields["quota_gb"].initial = quota / 1024 / 1024 / 1024
+
+        if self.instance and self.instance.type == EmailAccount.Type.MAILBOX:
+            self.fields["quota_gb"].required = True
 
     def clean(self):
         cleaned_data = super().clean()

@@ -133,7 +133,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
                         "detaily schránky",
                         {
                             "fields": (
-                                "quota",
+                                "quota_gb",
                                 "maildir",
                                 "reset_password_link",
                             )
@@ -211,6 +211,12 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
             messages.warning(request, "Chybí cíle pro alias!")
 
         return response
+
+    def save_model(self, request, obj, form, change):
+        quota_gb = form.cleaned_data.get("quota_gb")
+        if quota_gb:
+            obj.quota = quota_gb * 1024 * 1024 * 1024
+        super().save_model(request, obj, form, change)
 
     @admin.display(description="pro koho")
     def target(self, obj):
