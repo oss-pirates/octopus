@@ -26,6 +26,14 @@ class Message(UserAsRoleMixin):
         default=False,
         help_text="v Chobotnici ji vidí jen autor (a KK, AO a TO)",
     )
+    region = models.ForeignKey(
+        "organization.Team",
+        verbose_name="krajské sdružení",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
     # channels
     by_email = models.BooleanField(
         "e-mailem",
@@ -106,6 +114,16 @@ class Message(UserAsRoleMixin):
     def save(self, *args, **kwargs):
         if self.sms_body and len(self.sms_body) > 70:
             self.sms_body = unidecode(self.sms_body)
+
+        gconfig = self.user.get_active_group_config()
+        if gconfig:
+            if gconfig.can_be_limited_by_region:
+                regions = gconfig.get_user_regions(self.user)
+                if regions:
+                    self.region = regions[0]
+            else:
+                self.region = None
+
         super().save(*args, **kwargs)
 
     @property

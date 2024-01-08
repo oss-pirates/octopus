@@ -5,6 +5,7 @@ from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
 from octopus.utils import RadioBooleanListFilter, bool_icon_optional
+from people.filters import RegionListFilter
 from shared.search import search
 
 from .filters import IsSentListFilter, MessageUserFilter
@@ -35,6 +36,7 @@ class MessageAdmin(SimpleHistoryAdmin):
         IsSentListFilter,
         MessageUserFilter,
         ("is_private", RadioBooleanListFilter),
+        RegionListFilter,
     )
 
     readonly_fields = (

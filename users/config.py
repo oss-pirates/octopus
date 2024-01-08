@@ -12,6 +12,7 @@ from applications.models import (
 )
 from comments.models import Comment, DatedNote
 from elections.models import Candidate, CandidatesList, Election, ElectionParty
+from messaging.models import Message
 from notifications.models import Notification
 from organization.config import MembershipCondition
 from organization.models import (
@@ -596,6 +597,7 @@ MODEL_VIEW_RESTRICTIONS = {
     Group:                          (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A),
     GroupMembership:                (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A),
     MembershipApplication:          (A,  A,  A,  A,  A,  A,  RA, RA, _,  _,  _),
+    Message:                        (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  _),
     Notification:                   (A,  A,  A,  A,  A,  RA, RA, DA, _,  _,  _),
     PaperApplication:               (A,  A,  A,  A,  A,  RA, RA, DA, _,  _,  _),
     Payment:                        (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  _),

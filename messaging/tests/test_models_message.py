@@ -6,6 +6,7 @@ import pytest
 from django.contrib.auth.models import Group as AuthGroup
 from faker import Faker
 
+from organization.models import TeamMembership
 from people.models import Person
 
 pytestmark = pytest.mark.django_db
@@ -344,3 +345,23 @@ def test_save__clean_sms_body(sms_body, expected, message_factory):
     message = message_factory(sms_body=sms_body)
     message.refresh_from_db()
     assert message.sms_body == expected
+
+
+def test_save__region(user, message_factory, team_membership_factory, teams_set):
+    team_membership_factory(
+        person=user.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
+    )
+    group = AuthGroup.objects.get(name="Člen PKS")
+    user.set_active_group(group)
+    message = message_factory(user=user)
+    assert message.region == teams_set["ks_a"]
+
+
+def test_save__region__clean(user, message_factory, team_membership_factory, teams_set):
+    team_membership_factory(
+        person=user.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
+    )
+    group = AuthGroup.objects.get(name="Správce AO")
+    user.set_active_group(group)
+    message = message_factory(user=user, region=teams_set["ks_a"])
+    assert message.region is None

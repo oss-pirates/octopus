@@ -60,7 +60,7 @@ class User(AbstractUser):
 
     def get_active_group_config(self):
         group = self.get_active_group()
-        return AUTH_GROUPS[group.name]
+        return AUTH_GROUPS[group.name] if group else None
 
     def get_active_regions(self):
         gconfig = self.get_active_group_config()
