@@ -149,6 +149,7 @@ roles_vv = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
     Role.HEAD: ("předseda/kyně", "předseda", "předsedkyně"),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
+    Role.GUEST_MEMBER: ("host", "host", "host"),
 }
 roles_rv = {
     Role.CF_REPRESENTATIVE: (
