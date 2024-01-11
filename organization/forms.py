@@ -72,7 +72,7 @@ class HistoryTeamForm(HistoryForm):
                 "Specifická část zkratky může obsahovat pouze písmena, čísla a „-“."
             )
 
-        if value.startswith("-") or value.endswith("-"):
+        if value and value.startswith("-") or value.endswith("-"):
             raise ValidationError(
                 "Specifická část zkratky nemůže začínat nebo končit znakem „-“."
             )
