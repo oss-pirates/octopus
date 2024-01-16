@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
 from django.core.mail import EmailMessage
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Q, Subquery
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
@@ -211,7 +211,7 @@ class Message(UserAsRoleMixin):
         self.save()
 
         if settings.SEND_MESSAGES:
-            send_message.delay(self.id)
+            transaction.on_commit(lambda: send_message.delay(self.id))
 
     def body_html(self):
         content = markdown(self.body, extensions=["nl2br", "sane_lists", "tables"])

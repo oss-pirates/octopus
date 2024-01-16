@@ -6,7 +6,7 @@ from operator import or_
 
 from django.conf import settings
 from django.contrib import admin
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -356,7 +356,9 @@ class TeamMembership(models.Model):
         if self.team.mailtrainteamshare_set.exists():
             from sync.tasks import refresh_mailtrain_shares  # circular import
 
-            refresh_mailtrain_shares.delay(self.person.id)
+            transaction.on_commit(
+                lambda: refresh_mailtrain_shares.delay(self.person.id)
+            )
 
     @admin.display(description="role", ordering="role")
     def get_role_display(self):
@@ -869,7 +871,7 @@ class GroupConfig(models.Model):
 
         from .tasks import refresh_groups  # circular import
 
-        refresh_groups.delay()
+        transaction.on_commit(lambda: refresh_groups.delay())
 
     @property
     def bound_roles(self):

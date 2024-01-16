@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.db import models
+from django.db import models, transaction
 
 from organization.models import Team
 from sync.connections import mailtrain_db
@@ -34,8 +34,10 @@ class MailtrainTeamShare(models.Model):
         for person_id in self.team.memberships.active().values_list(
             "person_id", flat=True
         ):
-            refresh_mailtrain_shares.delay(
-                person_id, extra_managed_namespaces=extra_managed_namespaces
+            transaction.on_commit(
+                lambda: refresh_mailtrain_shares.delay(
+                    person_id, extra_managed_namespaces=extra_managed_namespaces
+                )
             )
 
     @admin.display(description="Mailtrain namespace")

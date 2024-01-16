@@ -3,7 +3,7 @@ from datetime import date
 
 from django.conf import settings
 from django.core.mail import EmailMessage
-from django.db import models
+from django.db import models, transaction
 from django.urls import reverse
 from django.utils.timezone import now
 
@@ -84,15 +84,19 @@ class Registration(models.Model):
             note=note,
         )
 
-        verify_email_in_keycloak.delay(self.person.id)
+        transaction.on_commit(lambda: verify_email_in_keycloak.delay(self.person.id))
 
-        create_forum_user.delay(self.person.id)
+        transaction.on_commit(lambda: create_forum_user.delay(self.person.id))
 
         if self.subscribe_newsletter:
-            subscribe_newsletter.delay(
-                self.person.id, settings.MAIN_MAILTRAIN_LIST_ID, False
+            transaction.on_commit(
+                lambda: subscribe_newsletter.delay(
+                    self.person.id, settings.MAIN_MAILTRAIN_LIST_ID, False
+                )
             )
             if self.person.region and self.person.region.mailtrain_list_id:
-                subscribe_newsletter.delay(
-                    self.person.id, self.person.region.mailtrain_list_id, False
+                transaction.on_commit(
+                    lambda: subscribe_newsletter.delay(
+                        self.person.id, self.person.region.mailtrain_list_id, False
+                    )
                 )

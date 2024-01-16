@@ -551,6 +551,7 @@ def test_save__update_auto_group_memberships__suspension(
     ).exists()
 
 
+@pytest.mark.django_db(transaction=True)
 def test_save__refresh_mailtrain_shares(
     person, mocker, team_membership_factory, mailtrain_team_share
 ):
@@ -559,6 +560,7 @@ def test_save__refresh_mailtrain_shares(
     m_refresh.delay.assert_called_once_with(person.id)
 
 
+@pytest.mark.django_db(transaction=True)
 def test_save__refresh_mailtrain_shares__no_shares(
     person, mocker, team_membership_factory
 ):

@@ -96,6 +96,7 @@ def test_precondition_roles(group_config_factory):
     ]
 
 
+@pytest.mark.django_db(transaction=True)
 def test_save__calls_refresh_groups_task(group_config_factory, mocker):
     m_task = mocker.patch("organization.tasks.refresh_groups")
     group_config_factory()

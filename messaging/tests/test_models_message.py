@@ -139,6 +139,7 @@ def test_get_sms_for_cf_recipients(person_factory, message):
     assert set(message.get_sms_for_cf_recipients()) == {p2}
 
 
+@pytest.mark.django_db(transaction=True)
 def test_send(
     person_factory,
     team_factory,
@@ -172,6 +173,7 @@ def test_send(
     m_send.delay.assert_called_once_with(message.id)
 
 
+@pytest.mark.django_db(transaction=True)
 def test_get_person_recipients__after_send(
     person_factory,
     team_factory,
@@ -272,6 +274,7 @@ def test_has_any_recipient__none(
     assert message.has_any_recipient() is False
 
 
+@pytest.mark.django_db(transaction=True)
 def test_send__no_recipients(
     person,
     message_factory,

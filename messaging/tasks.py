@@ -18,10 +18,6 @@ logger = get_task_logger(__name__)
 def send_message(self, message_id):
     message = Message.objects.get(id=message_id)
 
-    # sometimes the task is faster than message send transaction finish
-    if not message.is_sent:
-        self.retry()
-
     if message.by_email:
         for person_id in (
             message.person_recipients.all().order_by("?").values_list("id", flat=True)

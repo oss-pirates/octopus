@@ -6,6 +6,7 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
+@pytest.mark.django_db(transaction=True)
 def test_mailtrain_team_share__save__refresh_mailtrain_shares__nobody(
     mailtrain_team_share_factory, mocker
 ):
@@ -14,6 +15,7 @@ def test_mailtrain_team_share__save__refresh_mailtrain_shares__nobody(
     m_refresh.delay.assert_not_called()
 
 
+@pytest.mark.django_db(transaction=True)
 def test_mailtrain_team_share__save__refresh_mailtrain_shares(
     mailtrain_team_share_factory, person_factory, team, team_membership_factory, mocker
 ):
@@ -33,6 +35,7 @@ def test_mailtrain_team_share__save__refresh_mailtrain_shares(
     )
 
 
+@pytest.mark.django_db(transaction=True)
 def test_mailtrain_team_share__delete__refresh_mailtrain_shares__nobody(
     mailtrain_team_share_factory, mocker
 ):
@@ -43,6 +46,7 @@ def test_mailtrain_team_share__delete__refresh_mailtrain_shares__nobody(
     m_refresh.delay.assert_not_called()
 
 
+@pytest.mark.django_db(transaction=True)
 def test_mailtrain_team_share__delete__refresh_mailtrain_shares(
     mailtrain_team_share_factory, person_factory, team, team_membership_factory, mocker
 ):

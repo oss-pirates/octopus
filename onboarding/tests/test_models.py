@@ -40,6 +40,7 @@ def test_registration__send_confirmation_email(
 
 
 @pytest.mark.freeze_time("2023-01-22T14:15:16")
+@pytest.mark.django_db(transaction=True)
 def test_registration__finish(person_factory, registration_factory, mocker):
     m_verify = mocker.patch("onboarding.models.verify_email_in_keycloak")
     m_forum = mocker.patch("onboarding.models.create_forum_user")
@@ -60,6 +61,7 @@ def test_registration__finish(person_factory, registration_factory, mocker):
     m_subscribe.delay.assert_not_called()
 
 
+@pytest.mark.django_db(transaction=True)
 def test_registration__finish__subscribe_main_newsletter(
     registration_factory, mocker, settings
 ):
@@ -73,6 +75,7 @@ def test_registration__finish__subscribe_main_newsletter(
     )
 
 
+@pytest.mark.django_db(transaction=True)
 def test_registration__finish__subscribe_region_newsletter(
     registration_factory, person_wht, mocker, settings
 ):
