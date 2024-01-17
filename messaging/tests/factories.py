@@ -3,7 +3,7 @@ from factory.django import DjangoModelFactory
 
 from users.tests.factories import UserFactory
 
-from ..models import Message
+from ..models import Message, SmsCounter
 
 
 class MessageFactory(DjangoModelFactory):
@@ -13,3 +13,10 @@ class MessageFactory(DjangoModelFactory):
 
     class Meta:
         model = Message
+
+
+class SmsCounterFactory(DjangoModelFactory):
+    name = Faker("company")
+
+    class Meta:
+        model = SmsCounter

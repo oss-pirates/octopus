@@ -4,13 +4,13 @@ from django.shortcuts import redirect
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
-from octopus.utils import RadioBooleanListFilter, bool_icon_optional
+from octopus.utils import RadioBooleanListFilter, TeamExtrasMixin, bool_icon_optional
 from people.filters import RegionListFilter
 from shared.search import search
 
 from .filters import IsSentListFilter, MessageUserFilter
-from .forms import MessageForm
-from .models import Message
+from .forms import MessageForm, SmsCounterForm
+from .models import Message, SmsCounter
 
 
 @admin.register(Message)
@@ -44,6 +44,7 @@ class MessageAdmin(SimpleHistoryAdmin):
         "recipient_teams_info",
         "body_preview",
         "user_info",
+        "sms_info",
         "created_at",
         "sent_at",
         "is_private_icon",
@@ -81,6 +82,9 @@ class MessageAdmin(SimpleHistoryAdmin):
         if request.user.has_perm("messaging.send_sms_for_cf") or (obj and obj.is_sent):
             channels.append("by_sms_for_cf")
 
+        if "by_sms_informations" in channels or "by_sms_for_cf" in channels:
+            channels.append("sms_counter")
+
         fieldsets += [
             (
                 "výběr příjemců",
@@ -105,6 +109,10 @@ class MessageAdmin(SimpleHistoryAdmin):
         ]
 
         if obj:
+            if obj.by_sms_informations or obj.by_sms_for_cf:
+                info_fields = ("recipients_info", "sms_info", "recipient_teams_info")
+            else:
+                info_fields = ("recipients_info", "recipient_teams_info")
             fieldsets += [
                 (
                     "příjemci",
@@ -114,7 +122,7 @@ class MessageAdmin(SimpleHistoryAdmin):
                             "zpráva pošle jen jednou i když je ve více vybraných "
                             "týmech či skupinách."
                         ),
-                        "fields": ("recipients_info", "recipient_teams_info"),
+                        "fields": info_fields,
                     },
                 ),
                 (
@@ -171,6 +179,13 @@ class MessageAdmin(SimpleHistoryAdmin):
             return {"body": original.body}
         return None
 
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "sms_counter":
+            counters = SmsCounter.get_avaliable_counters(request.user)
+            kwargs["queryset"] = counters
+            kwargs["initial"] = counters.first()
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
     def response_post_save_add(self, request, obj):
         if "_save_and_send" in request.POST:
             if obj.has_any_recipient():
@@ -196,3 +211,22 @@ class MessageAdmin(SimpleHistoryAdmin):
     @admin.display(description="důvěrná")
     def is_private_icon(self, obj):
         return bool_icon_optional(obj.is_private)
+
+
+@admin.register(SmsCounter)
+class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
+    form = SmsCounterForm
+
+    actions = None
+    preserve_filters = True
+
+    list_display = ("name", "team_link")
+
+    list_select_related = ("team",)
+
+    readonly_fields = ("team_link",)
+
+    def get_fields(self, request, obj=None):
+        if obj:
+            return ("name", "team_link", "note")
+        return ("name", "team", "note")

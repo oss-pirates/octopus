@@ -368,3 +368,103 @@ def test_save__region__clean(user, message_factory, team_membership_factory, tea
     user.set_active_group(group)
     message = message_factory(user=user, region=teams_set["ks_a"])
     assert message.region is None
+
+
+@pytest.mark.parametrize("sms_informations, sms_for_cf", [(True, False), (False, True)])
+def test_get_sms_costs__zero(
+    message_factory, person_factory, sms_informations, sms_for_cf
+):
+    person = person_factory(
+        status=Person.Status.MEMBER,
+        phone=fake.pyint(),
+        sms_informations=False,
+        sms_for_cf=False,
+    )
+    message = message_factory(
+        by_sms_informations=sms_informations, by_sms_for_cf=sms_for_cf
+    )
+    message.people.add(person)
+    message.refresh_from_db()
+    assert message.sms_costs == 0
+    assert message.get_sms_costs() == 0
+
+
+@pytest.mark.parametrize("sms_informations, sms_for_cf", [(True, False), (False, True)])
+def test_get_sms_costs__not_sent(
+    message_factory, person_factory, sms_informations, sms_for_cf
+):
+    p1 = person_factory(
+        status=Person.Status.MEMBER,
+        phone=fake.pyint(),
+        sms_informations=sms_informations,
+        sms_for_cf=sms_for_cf,
+    )
+    p2 = person_factory(
+        status=Person.Status.MEMBER,
+        phone=fake.pyint(),
+        sms_informations=sms_informations,
+        sms_for_cf=sms_for_cf,
+    )
+    message = message_factory(
+        by_sms_informations=sms_informations, by_sms_for_cf=sms_for_cf
+    )
+    message.people.add(p1)
+    message.refresh_from_db()
+    assert message.sms_costs == 0
+    assert message.get_sms_costs() == 80
+    message.people.add(p2)
+    message.refresh_from_db()
+    assert message.sms_costs == 0
+    assert message.get_sms_costs() == 160
+
+
+@pytest.mark.parametrize("sms_informations, sms_for_cf", [(True, False), (False, True)])
+def test_get_sms_costs__is_sent(
+    message_factory, person_factory, mocker, sms_informations, sms_for_cf
+):
+    m_send = mocker.patch("messaging.tasks.send_message")
+    p1 = person_factory(
+        status=Person.Status.MEMBER,
+        phone=fake.pyint(),
+        sms_informations=sms_informations,
+        sms_for_cf=sms_for_cf,
+    )
+    p2 = person_factory(
+        status=Person.Status.MEMBER,
+        phone=fake.pyint(),
+        sms_informations=sms_informations,
+        sms_for_cf=sms_for_cf,
+    )
+    message = message_factory(
+        by_sms_informations=sms_informations, by_sms_for_cf=sms_for_cf
+    )
+    message.people.add(p1)
+    message.send()
+    message.refresh_from_db()
+    assert message.sms_costs == 80
+    assert message.get_sms_costs() == 80
+    message.people.add(p2)
+    message.refresh_from_db()
+    assert message.sms_costs == 80
+    assert message.get_sms_costs() == 80
+
+
+@pytest.mark.parametrize("sms_informations, sms_for_cf", [(True, False), (False, True)])
+def test_send__save_sms_costs(
+    message_factory, person_factory, mocker, sms_informations, sms_for_cf
+):
+    m_send = mocker.patch("messaging.tasks.send_message")
+    p1 = person_factory(
+        status=Person.Status.MEMBER,
+        phone=fake.pyint(),
+        sms_informations=sms_informations,
+        sms_for_cf=sms_for_cf,
+    )
+    message = message_factory(
+        by_sms_informations=sms_informations, by_sms_for_cf=sms_for_cf
+    )
+    message.people.add(p1)
+    assert message.sms_costs == 0
+    message.send()
+    message.refresh_from_db()
+    assert message.sms_costs == 80

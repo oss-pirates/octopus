@@ -488,6 +488,7 @@ default_permissions = [
     "view_datednote",
     "view_emailtemplate",
     "view_message",
+    "view_smscounter",
     "view_interesttag",
     "view_skilltag",
     "view_nalodenitag",
@@ -570,6 +571,12 @@ message_permissions = [
     "add_message",
     "change_message",
     "delete_message",
+]
+
+sms_counter_permissions = [
+    "add_smscounter",
+    "change_smscounter",
+    "delete_smscounter",
 ]
 
 username_lock_permissions = [
@@ -855,6 +862,7 @@ AUTH_GROUPS = {
                 + person_action_log_permissions
                 + nalodeni_tag_permisions
                 + message_permissions
+                + sms_counter_permissions
                 + email_account_permissions
                 + username_lock_permissions
                 + [
@@ -1102,7 +1110,7 @@ AUTH_GROUPS = {
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.HEAD),
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.ASSISTANT),
             },
-            permissions=["view_message"] + message_permissions,
+            permissions=["view_message", "view_smscounter"] + message_permissions,
             table_column=COL_MAIL,
             requires_nda=False,
         ),

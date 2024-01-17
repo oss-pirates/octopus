@@ -13,6 +13,42 @@ from octopus.models import UserAsRoleMixin
 from people.models import Person
 
 
+class SmsCounter(models.Model):
+    """
+    Počítadlo SMS
+    """
+
+    name = models.CharField("název", max_length=255)
+    note = models.TextField("poznámka", null=True, blank=True)
+    team = models.ForeignKey(
+        "organization.Team",
+        verbose_name="tým",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+    )
+
+    class Meta:
+        verbose_name = "počítadlo SMS"
+        verbose_name_plural = "počítadla SMS"
+        ordering = ("name",)
+
+    def __str__(self):
+        return self.name
+
+    @classmethod
+    def get_avaliable_counters(cls, user):
+        gconfig = user.get_active_group_config()
+        if gconfig:
+            if gconfig.can_be_limited_by_region:
+                regions = gconfig.get_user_regions(user)
+                if regions:
+                    return cls.objects.filter(team__in=regions)
+            else:
+                return cls.objects.all()
+        return cls.objects.none()
+
+
 class Message(UserAsRoleMixin):
     """
     Hromadné zprávy pro osoby
@@ -34,6 +70,14 @@ class Message(UserAsRoleMixin):
         on_delete=models.SET_NULL,
         related_name="+",
     )
+    sms_counter = models.ForeignKey(
+        SmsCounter,
+        verbose_name="počítadlo SMS",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+    )
+    sms_costs = models.IntegerField("náklady za SMS", default=0)
     # channels
     by_email = models.BooleanField(
         "e-mailem",
@@ -95,6 +139,7 @@ class Message(UserAsRoleMixin):
         blank=True,
         through="MessageTeamRecipient",
     )
+    # TODO save recipients counts on send
 
     history = HistoricalRecords()
 
@@ -195,6 +240,15 @@ class Message(UserAsRoleMixin):
 
         return False
 
+    def get_sms_costs(self):
+        if self.is_sent:
+            return self.sms_costs
+        if self.by_sms_informations:
+            return self.get_sms_informations_recipients().count() * settings.SMS_PRICE
+        if self.by_sms_for_cf:
+            return self.get_sms_for_cf_recipients().count() * settings.SMS_PRICE
+        return 0
+
     def send(self):
         from .tasks import send_message  # NOQA circular import
 
@@ -206,6 +260,8 @@ class Message(UserAsRoleMixin):
 
         self.person_recipients.set(self.get_person_recipients())
         self.team_recipients.set(self.teams.all())
+
+        self.sms_costs = self.get_sms_costs()
 
         self.sent_at = now()
         self.save()
@@ -302,6 +358,18 @@ class Message(UserAsRoleMixin):
         if self.by_team_zulip:
             return mark_safe(value)
         return mark_safe(f"<s>{value}</s>")
+
+    @admin.display(description="SMS")
+    def sms_info(self):
+        costs = self.get_sms_costs() / 100
+        costs = f"{costs:.2f}".replace(".", ",")
+        if self.is_sent:
+            style = ""
+        else:
+            style = ' style="color: var(--error-fg)"'
+        return mark_safe(
+            f"náklady <b{style}>{costs} Kč</b> se zaplatí z <b>{self.sms_counter}</b>"
+        )
 
 
 class MessagePersonRecipient(models.Model):

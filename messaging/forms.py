@@ -3,7 +3,7 @@ from django import forms
 
 from octopus.utils import ToastUiWidget
 
-from .models import Message
+from .models import Message, SmsCounter
 
 MULTISELECT_HELP_TEXT = "vybrané položky odstraňujte kliknutím na křížek"
 
@@ -53,6 +53,7 @@ class MessageForm(forms.ModelForm):
 
         body = cleaned_data.get("body")
         sms_body = cleaned_data.get("sms_body")
+        sms_counter = cleaned_data.get("sms_counter")
         by_sms_for_cf = cleaned_data.get("by_sms_for_cf")
         by_sms_informations = cleaned_data.get("by_sms_informations")
         by_email = cleaned_data.get("by_email")
@@ -103,3 +104,22 @@ class MessageForm(forms.ModelForm):
                 "body",
                 "Je vybráno doručení emailem nebo Zulipem ale chybí obsah zprávy.",
             )
+
+        if not sms_counter and any((by_sms_informations, by_sms_for_cf)):
+            if "sms_counter" in self.fields:
+                self.add_error(
+                    "sms_counter",
+                    "Je vybráno doručení SMS ale chybí počítadlo nákladů SMS.",
+                )
+
+
+class SmsCounterForm(forms.ModelForm):
+    class Meta:
+        model = SmsCounter
+        fields = "__all__"
+        widgets = {
+            "team": autocomplete.ModelSelect2(
+                url="admin:team_with_parent_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            ),
+        }

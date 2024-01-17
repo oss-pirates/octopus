@@ -69,6 +69,14 @@
             <div class="readonly">{{ message.recipients_info }}</div>
           </div>
         </div>
+        {% if message.sms_body %}
+          <div class="form-row field-name">
+            <div>
+              <label>SMS</label>
+              <div class="readonly">{{ message.sms_info }}</div>
+            </div>
+          </div>
+        {% endif %}
         <div class="form-row field-name">
           <div>
             <label>týmové kanály v Zulipu</label>
