@@ -889,8 +889,8 @@ AUTH_GROUPS = {
                     "delete_person_from_systems",
                     "deactivate_person",
                     "view_all_messages",
-                    # "send_sms_informations",
-                    # "send_sms_for_cf",
+                    "send_sms_informations",
+                    "send_sms_for_cf",
                 ]
             ),
             table_column=COL_AO,
@@ -946,8 +946,8 @@ AUTH_GROUPS = {
                 + interest_skill_tag_permisions
                 + [
                     "process_verification",
-                    # "send_sms_informations",
-                    # "send_sms_for_cf",
+                    "send_sms_informations",
+                    "send_sms_for_cf",
                 ]
             ),
             table_column=COL_PO,
@@ -974,7 +974,7 @@ AUTH_GROUPS = {
                     "process_membership",
                     "deactivate_person",
                     "transfer_person_limited",
-                    # "send_sms_informations",
+                    "send_sms_informations",
                 ]
             ),
             table_column=COL_KOKS,
@@ -1011,7 +1011,7 @@ AUTH_GROUPS = {
                     "change_membershipapplication",
                     "add_paperapplication",
                     "transfer_person_limited",
-                    # "send_sms_informations",
+                    "send_sms_informations",
                 ]
             ),
             table_column=COL_PKS,
@@ -1048,7 +1048,7 @@ AUTH_GROUPS = {
                     "change_membershipapplication",
                     "add_paperapplication",
                     "transfer_person_limited",
-                    # "send_sms_informations",
+                    "send_sms_informations",
                 ]
             ),
             table_column=COL_PMS,
