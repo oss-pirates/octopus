@@ -1,5 +1,5 @@
 from django.contrib import admin, messages
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.shortcuts import redirect
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
@@ -11,6 +11,7 @@ from shared.search import search
 from .filters import IsSentListFilter, MessageUserFilter
 from .forms import MessageForm, SmsCounterForm
 from .models import Message, SmsCounter
+from .utils import format_sms_costs
 
 
 @admin.register(Message)
@@ -220,13 +221,30 @@ class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
     actions = None
     preserve_filters = True
 
-    list_display = ("name", "team_link")
+    list_display = ("name", "team_link", "costs_total", "costs_2024")
 
     list_select_related = ("team",)
 
-    readonly_fields = ("team_link",)
+    readonly_fields = ("team_link", "costs_total", "costs_2024")
 
     def get_fields(self, request, obj=None):
         if obj:
-            return ("name", "team_link", "note")
+            return ("name", "team_link", "note", "costs_total", "costs_2024")
         return ("name", "team", "note")
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.annotate(
+            costs_total=Sum("message__sms_costs", default=0),
+            costs_2024=Sum(
+                "message__sms_costs", filter=Q(message__sent_at__year=2024), default=0
+            ),
+        )
+
+    @admin.display(description="celkové náklady")
+    def costs_total(self, obj):
+        return f"{format_sms_costs(obj.costs_total)} Kč"
+
+    @admin.display(description="náklady 2024")
+    def costs_2024(self, obj):
+        return f"{format_sms_costs(obj.costs_2024)} Kč"

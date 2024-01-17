@@ -12,6 +12,8 @@ from unidecode import unidecode
 from octopus.models import UserAsRoleMixin
 from people.models import Person
 
+from .utils import format_sms_costs
+
 
 class SmsCounter(models.Model):
     """
@@ -361,8 +363,7 @@ class Message(UserAsRoleMixin):
 
     @admin.display(description="SMS")
     def sms_info(self):
-        costs = self.get_sms_costs() / 100
-        costs = f"{costs:.2f}".replace(".", ",")
+        costs = format_sms_costs(self.get_sms_costs())
         if self.is_sent:
             style = ""
         else:
