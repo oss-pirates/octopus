@@ -87,7 +87,7 @@ def send_message_by_email(self, message_id, person_id):
         self.retry()
 
     recipient.sent_by_email = True
-    recipient.save()
+    recipient.save(update_fields=["sent_by_email"])
 
 
 @shared_task(
@@ -113,7 +113,7 @@ def send_message_by_zulip(self, message_id, person_id):
     )
     if success:
         recipient.sent_by_zulip = True
-        recipient.save()
+        recipient.save(update_fields=["sent_by_zulip"])
     else:
         user = zulip_api.get_user(person.zulip_id)
         if user and not user["is_active"]:
@@ -149,7 +149,7 @@ def send_message_by_team_zulip(self, message_id, team_id):
         message=message, team__zulip_id=team.zulip_id, sent_by_zulip=True
     ).exists():
         recipient.sent_by_zulip = True
-        recipient.save()
+        recipient.save(update_fields=["sent_by_zulip"])
         return
 
     success = zulip_api.send_message_to_stream(
@@ -157,7 +157,7 @@ def send_message_by_team_zulip(self, message_id, team_id):
     )
     if success:
         recipient.sent_by_zulip = True
-        recipient.save()
+        recipient.save(update_fields=["sent_by_zulip"])
     else:
         logger.warning(
             "Zulip message for Team failed. Retrying.",
@@ -206,9 +206,10 @@ def send_message_by_sms(self, message_id, person_id):
     if response.status_code == 202:
         if message.by_sms_informations:
             recipient.sent_by_sms_informations = True
+            recipient.save(update_fields=["sent_by_sms_informations"])
         if message.by_sms_for_cf:
             recipient.sent_by_sms_for_cf = True
-        recipient.save()
+            recipient.save(update_fields=["sent_by_sms_for_cf"])
     else:
         logger.warning(
             "SMS message for Person failed. Retrying.",

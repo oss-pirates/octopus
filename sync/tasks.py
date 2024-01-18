@@ -48,7 +48,7 @@ def refresh_mailtrain_shares(person_id, extra_managed_namespaces=None):
                 return {"skiped": "Can't create users in dry run."}
 
         person.mailtrain_id = user.id
-        person.save()
+        person.save(update_fields=["mailtrain_id"])
 
     user_namespaces = mailtrain_db.select_user_namespaces(user.id)
     managed_namespaces = get_managed_namespaces()
@@ -157,7 +157,7 @@ def create_forum_user(person_id):
             person.username, person.registration_email, now, person.keycloak_id
         )
         person.forum_id = forum_user.user_id
-        person.save()
+        person.save(update_fields=["forum_id"])
 
         if person.keycloak_id:
             update_forum_id_in_keycloak.delay(person.keycloak_id, person.forum_id)
