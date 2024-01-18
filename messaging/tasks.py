@@ -1,13 +1,17 @@
 from smtplib import SMTPRecipientsRefused
+from urllib.parse import urljoin
 
+import requests
 from celery import shared_task
 from celery.utils.log import get_task_logger
+from django.conf import settings
 
 from organization.models import Team
 from people.models import Person
 from sync.connections import zulip_api
 
 from .models import Message, MessagePersonRecipient, MessageTeamRecipient
+from .utils import cleanup_phone, phone_is_valid
 
 logger = get_task_logger(__name__)
 
@@ -35,6 +39,22 @@ def send_message(self, message_id):
     if message.by_team_zulip:
         for team in message.team_recipients.exclude(zulip_id=None):
             send_message_by_team_zulip.delay(message.id, team.id)
+
+    if message.by_sms_informations:
+        for person_id in (
+            message.get_sms_informations_recipients()
+            .order_by("?")
+            .values_list("id", flat=True)
+        ):
+            send_message_by_sms.delay(message.id, person_id)
+
+    if message.by_sms_for_cf:
+        for person_id in (
+            message.get_sms_for_cf_recipients()
+            .order_by("?")
+            .values_list("id", flat=True)
+        ):
+            send_message_by_sms.delay(message.id, person_id)
 
 
 @shared_task(
@@ -142,5 +162,56 @@ def send_message_by_team_zulip(self, message_id, team_id):
         logger.warning(
             "Zulip message for Team failed. Retrying.",
             extra={"team": str(team), "team_id": team_id, "message_id": message_id},
+        )
+        self.retry()
+
+
+@shared_task(
+    bind=True, autoretry_for=(Exception,), max_retries=None, retry_backoff=True
+)
+def send_message_by_sms(self, message_id, person_id):
+    message = Message.objects.get(id=message_id)
+    person = Person.objects.get(id=person_id)
+
+    phone = cleanup_phone(person.phone)
+    if not phone_is_valid(phone):
+        logger.error(
+            "SMS message for Person with invalid phone.",
+            extra={
+                "person": str(person),
+                "message_id": message_id,
+                "phone": person.phone,
+            },
+        )
+        return
+
+    recipient = MessagePersonRecipient.objects.get(message=message, person=person)
+
+    if message.by_sms_informations and recipient.sent_by_sms_informations:
+        return
+
+    if message.by_sms_for_cf and recipient.sent_by_sms_for_cf:
+        return
+
+    url = urljoin(settings.SMS_GATE_URL, "/v1/send/to-number")
+    payload = {
+        "application": settings.SMS_GATE_APPID,
+        "token": settings.SMS_GATE_TOKEN,
+        "number": phone,
+        "payload": message.sms_body,
+    }
+    response = requests.post(url, json=payload)
+    response.raise_for_status()
+
+    if response.status_code == 202:
+        if message.by_sms_informations:
+            recipient.sent_by_sms_informations = True
+        if message.by_sms_for_cf:
+            recipient.sent_by_sms_for_cf = True
+        recipient.save()
+    else:
+        logger.warning(
+            "SMS message for Person failed. Retrying.",
+            extra={"person": str(person), "message_id": message_id},
         )
         self.retry()

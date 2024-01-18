@@ -399,6 +399,11 @@ EMPTY_ALIAS_EMAIL = env.str("EMPTY_ALIAS_EMAIL", default="ztraceno@pirati.cz")
 
 SMS_PRICE = 80  # hundreds of Kč
 
+SMS_GATE_URL = env.str("SMS_GATE_URL", default="https://sms.pir-test.eu")
+SMS_GATE_APPID = env.str("SMS_GATE_APPID", default="octopus")
+SMS_GATE_TOKEN = env.str("SMS_GATE_TOKEN", default="")
+
+
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------
 

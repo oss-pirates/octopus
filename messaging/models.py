@@ -368,9 +368,10 @@ class Message(UserAsRoleMixin):
             style = ""
         else:
             style = ' style="color: var(--error-fg)"'
-        return mark_safe(
-            f"náklady <b{style}>{costs} Kč</b> se zaplatí z <b>{self.sms_counter}</b>"
-        )
+        msg = f"náklady <b{style}>{costs} Kč</b> se zaplatí z <b>{self.sms_counter}</b>"
+        if not self.is_sent:
+            msg += "<br><span style='color: #D68910'>Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem.</span>"
+        return mark_safe(f"<p>{msg}</p>")
 
 
 class MessagePersonRecipient(models.Model):

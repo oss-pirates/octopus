@@ -810,6 +810,7 @@ AUTH_GROUPS = {
                 + person_action_log_permissions
                 + email_account_permissions
                 + username_lock_permissions
+                + message_permissions
                 + [
                     "add_theme",
                     "view_theme",
@@ -837,6 +838,8 @@ AUTH_GROUPS = {
                     "change_emaildomain",
                     "delete_emaildomain",
                     "view_all_messages",
+                    "send_sms_informations",
+                    "send_sms_for_cf",
                 ]
             ),
             table_column=COL_TO,
@@ -1110,7 +1113,8 @@ AUTH_GROUPS = {
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.HEAD),
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.ASSISTANT),
             },
-            permissions=["view_message", "view_smscounter"] + message_permissions,
+            permissions=["view_message", "view_smscounter", "send_sms_informations"]
+            + message_permissions,
             table_column=COL_MAIL,
             requires_nda=False,
         ),
