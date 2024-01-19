@@ -35,18 +35,27 @@ class MessageForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if "teams" in self.fields:
-            self.fields["teams"].help_text = MULTISELECT_HELP_TEXT
-        if "groups" in self.fields:
-            self.fields["groups"].help_text = MULTISELECT_HELP_TEXT
-        if "people" in self.fields:
-            self.fields["people"].help_text = MULTISELECT_HELP_TEXT
-        if "sms_body" in self.fields:
-            self.fields["sms_body"].help_text = (
+
+        help_texts = {
+            "teams": MULTISELECT_HELP_TEXT,
+            "groups": MULTISELECT_HELP_TEXT,
+            "people": MULTISELECT_HELP_TEXT,
+            "by_email": "přijde osobě na kontaktní nebo pirátský nebo registrační email",
+            "by_zulip": "přijde osobě přímou (soukromou) zprávou v Zulipu (pokud má Zulip)",
+            "by_team_zulip": "přijde do týmového Zulip kanálu (pokud má tým vyplněn Zulip kanál)",
+            "by_sms_info": "přijde členům strany a RegP, kteří mají nastaven příjem informačních SMS",
+            "by_sms_for_cf": "přijde členům strany, kteří mají nastaven příjem mimořádných SMS pro CF",
+            "user_as_email_sender": "pokud není zvoleno, e-maily přijdou od odesílatele „Zprávy od Pirátů“",
+            "sms_body": (
                 "Maximálně 160 znaků. U zpráv nad 70 znaků se ruší diakritika. "
                 "Nedávejte odkaz úplně na konec (iPhone to špatně zobrazí), "
                 "přidejte za něj třeba mezeru a tečku."
-            )
+            ),
+        }
+
+        for name, help_text in help_texts.items():
+            if name in self.fields:
+                self.fields[name].help_text = help_text
 
     def clean(self):
         cleaned_data = super().clean()

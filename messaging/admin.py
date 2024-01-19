@@ -81,7 +81,9 @@ class MessageAdmin(SimpleHistoryAdmin):
         if request.user.has_perm("messaging.send_sms_for_cf") or (obj and obj.is_sent):
             channels.append("by_sms_for_cf")
 
-        if "by_sms_info" in channels or "by_sms_for_cf" in channels:
+        if ("by_sms_info" in channels or "by_sms_for_cf" in channels) and (
+            not obj or obj and not obj.is_sent
+        ):
             channels.append("sms_counter")
 
         fieldsets += [

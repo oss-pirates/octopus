@@ -80,39 +80,17 @@ class Message(UserAsRoleMixin):
         on_delete=models.PROTECT,
     )
     # channels
-    by_email = models.BooleanField(
-        "e-mailem",
-        default=False,
-        help_text="přijde osobě na kontaktní nebo pirátský nebo registrační email",
-    )
-    by_zulip = models.BooleanField(
-        "přímou zprávou v Zulipu",
-        default=False,
-        help_text="přijde osobě přímou (soukromou) zprávou v Zulipu (pokud má Zulip)",
-    )
-    by_team_zulip = models.BooleanField(
-        "týmovým kanálem v Zulipu",
-        default=False,
-        help_text="přijde do týmového Zulip kanálu (pokud má tým vyplněn Zulip kanál)",
-    )
-    by_sms_info = models.BooleanField(
-        "informační SMS",
-        default=False,
-        help_text="přijde členům strany a RegP, kteří mají nastaven příjem informačních SMS",
-    )
-    by_sms_for_cf = models.BooleanField(
-        "mimořádná SMS",
-        default=False,
-        help_text="přijde členům strany, kteří mají nastaven příjem mimořádných SMS pro CF",
-    )
+    by_email = models.BooleanField("e-mailem", default=False)
+    by_zulip = models.BooleanField("přímou zprávou v Zulipu", default=False)
+    by_team_zulip = models.BooleanField("týmovým kanálem v Zulipu", default=False)
+    by_sms_info = models.BooleanField("informační SMS", default=False)
+    by_sms_for_cf = models.BooleanField("mimořádná SMS", default=False)
     # content
     subject = models.CharField("předmět", max_length=255)
     body = models.TextField("obsah", null=True, blank=True)
     sms_body = models.TextField("obsah SMS", max_length=160, null=True, blank=True)
     user_as_email_sender = models.BooleanField(
-        "E-mail poslat mým jménem",
-        default=False,
-        help_text="pokud není zvoleno, e-maily přijdou od odesílatele „Zprávy od Pirátů“",
+        "E-mail poslat mým jménem", default=False
     )
     # targets
     people = models.ManyToManyField(
