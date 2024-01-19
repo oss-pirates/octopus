@@ -109,19 +109,15 @@ def test_get_person_recipients__no_duplicates(
     assert message.get_person_recipients().count() == 2
 
 
-def test_get_sms_informations_recipients(person_factory, message):
-    p1 = person_factory(phone=fake.pyint(), sms_informations=True)
-    p2 = person_factory(
-        status=Person.Status.MEMBER, phone=fake.pyint(), sms_informations=False
-    )
-    p3 = person_factory(
-        status=Person.Status.MEMBER, phone=fake.pyint(), sms_informations=True
-    )
+def test_get_sms_info_recipients(person_factory, message):
+    p1 = person_factory(phone=fake.pyint(), sms_info=True)
+    p2 = person_factory(status=Person.Status.MEMBER, phone=fake.pyint(), sms_info=False)
+    p3 = person_factory(status=Person.Status.MEMBER, phone=fake.pyint(), sms_info=True)
     p4 = person_factory(
-        status=Person.Status.SUPPORTER, phone=fake.pyint(), sms_informations=True
+        status=Person.Status.SUPPORTER, phone=fake.pyint(), sms_info=True
     )
     message.people.add(p1, p2, p3, p4)
-    assert set(message.get_sms_informations_recipients()) == {p3, p4}
+    assert set(message.get_sms_info_recipients()) == {p3, p4}
 
 
 def test_get_sms_for_cf_recipients(person_factory, message):
@@ -299,23 +295,21 @@ def test_has_any_recipient__sms_for_cf(person_factory, message_factory, by_sms_f
     assert message.has_any_recipient() == by_sms_for_cf
 
 
-@pytest.mark.parametrize("by_sms_informations", [True, False])
-def test_has_any_recipient__sms_informations(
-    person_factory, message_factory, by_sms_informations
-):
+@pytest.mark.parametrize("by_sms_info", [True, False])
+def test_has_any_recipient__sms_info(person_factory, message_factory, by_sms_info):
     person = person_factory(
-        status=Person.Status.MEMBER, phone=fake.pyint(), sms_informations=True
+        status=Person.Status.MEMBER, phone=fake.pyint(), sms_info=True
     )
-    message = message_factory(by_sms_informations=by_sms_informations)
+    message = message_factory(by_sms_info=by_sms_info)
     message.people.add(person)
-    assert message.has_any_recipient() == by_sms_informations
+    assert message.has_any_recipient() == by_sms_info
 
 
 def test_has_any_recipient__none(
     person_factory, team_factory, team_membership_factory, message_factory
 ):
     person = person_factory(
-        zulip_id=None, phone=fake.pyint(), sms_informations=True, sms_for_cf=True
+        zulip_id=None, phone=fake.pyint(), sms_info=True, sms_for_cf=True
     )
     team = team_factory(zulip_id=None)
     team_membership_factory(team=team, person=person)
@@ -323,7 +317,7 @@ def test_has_any_recipient__none(
         by_email=False,
         by_zulip=True,
         by_team_zulip=True,
-        by_sms_informations=True,
+        by_sms_info=True,
         by_sms_for_cf=True,
     )
     message.teams.add(team)
@@ -426,44 +420,36 @@ def test_save__region__clean(user, message_factory, team_membership_factory, tea
     assert message.region is None
 
 
-@pytest.mark.parametrize("sms_informations, sms_for_cf", [(True, False), (False, True)])
-def test_get_sms_costs__zero(
-    message_factory, person_factory, sms_informations, sms_for_cf
-):
+@pytest.mark.parametrize("sms_info, sms_for_cf", [(True, False), (False, True)])
+def test_get_sms_costs__zero(message_factory, person_factory, sms_info, sms_for_cf):
     person = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=False,
+        sms_info=False,
         sms_for_cf=False,
     )
-    message = message_factory(
-        by_sms_informations=sms_informations, by_sms_for_cf=sms_for_cf
-    )
+    message = message_factory(by_sms_info=sms_info, by_sms_for_cf=sms_for_cf)
     message.people.add(person)
     message.refresh_from_db()
     assert message.sms_costs == 0
     assert message.get_sms_costs() == 0
 
 
-@pytest.mark.parametrize("sms_informations, sms_for_cf", [(True, False), (False, True)])
-def test_get_sms_costs__not_sent(
-    message_factory, person_factory, sms_informations, sms_for_cf
-):
+@pytest.mark.parametrize("sms_info, sms_for_cf", [(True, False), (False, True)])
+def test_get_sms_costs__not_sent(message_factory, person_factory, sms_info, sms_for_cf):
     p1 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=sms_informations,
+        sms_info=sms_info,
         sms_for_cf=sms_for_cf,
     )
     p2 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=sms_informations,
+        sms_info=sms_info,
         sms_for_cf=sms_for_cf,
     )
-    message = message_factory(
-        by_sms_informations=sms_informations, by_sms_for_cf=sms_for_cf
-    )
+    message = message_factory(by_sms_info=sms_info, by_sms_for_cf=sms_for_cf)
     message.people.add(p1)
     message.refresh_from_db()
     assert message.sms_costs == 0
@@ -474,26 +460,24 @@ def test_get_sms_costs__not_sent(
     assert message.get_sms_costs() == 160
 
 
-@pytest.mark.parametrize("sms_informations, sms_for_cf", [(True, False), (False, True)])
+@pytest.mark.parametrize("sms_info, sms_for_cf", [(True, False), (False, True)])
 def test_get_sms_costs__is_sent(
-    message_factory, person_factory, mocker, sms_informations, sms_for_cf
+    message_factory, person_factory, mocker, sms_info, sms_for_cf
 ):
     mocker.patch("messaging.tasks.send_message")
     p1 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=sms_informations,
+        sms_info=sms_info,
         sms_for_cf=sms_for_cf,
     )
     p2 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=sms_informations,
+        sms_info=sms_info,
         sms_for_cf=sms_for_cf,
     )
-    message = message_factory(
-        by_sms_informations=sms_informations, by_sms_for_cf=sms_for_cf
-    )
+    message = message_factory(by_sms_info=sms_info, by_sms_for_cf=sms_for_cf)
     message.people.add(p1)
     message.send()
     message.refresh_from_db()
@@ -505,20 +489,18 @@ def test_get_sms_costs__is_sent(
     assert message.get_sms_costs() == 80
 
 
-@pytest.mark.parametrize("sms_informations, sms_for_cf", [(True, False), (False, True)])
+@pytest.mark.parametrize("sms_info, sms_for_cf", [(True, False), (False, True)])
 def test_send__save_sms_costs(
-    message_factory, person_factory, mocker, sms_informations, sms_for_cf
+    message_factory, person_factory, mocker, sms_info, sms_for_cf
 ):
     mocker.patch("messaging.tasks.send_message")
     p1 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=sms_informations,
+        sms_info=sms_info,
         sms_for_cf=sms_for_cf,
     )
-    message = message_factory(
-        by_sms_informations=sms_informations, by_sms_for_cf=sms_for_cf
-    )
+    message = message_factory(by_sms_info=sms_info, by_sms_for_cf=sms_for_cf)
     message.people.add(p1)
     assert message.sms_costs == 0
     message.send()
@@ -531,13 +513,13 @@ def test_send__save_recipients_counts(message_factory, person_factory, mocker):
     p1 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=True,
+        sms_info=True,
         sms_for_cf=True,
     )
     p2 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=True,
+        sms_info=True,
         sms_for_cf=False,
         zulip_id=fake.pyint(),
     )
@@ -548,66 +530,64 @@ def test_send__save_recipients_counts(message_factory, person_factory, mocker):
     message.people.add(p1, p2, p3, p4, p5)
     assert message.email_recipients_count == 0
     assert message.zulip_recipients_count == 0
-    assert message.sms_informations_recipients_count == 0
+    assert message.sms_info_recipients_count == 0
     assert message.sms_for_cf_recipients_count == 0
     message.send()
     message.refresh_from_db()
     assert message.email_recipients_count == 5
     assert message.zulip_recipients_count == 3
-    assert message.sms_informations_recipients_count == 2
+    assert message.sms_info_recipients_count == 2
     assert message.sms_for_cf_recipients_count == 1
 
 
-def test_get_sms_informations_recipients_count__not_sent(
-    message_factory, person_factory
-):
+def test_get_sms_info_recipients_count__not_sent(message_factory, person_factory):
     p1 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=True,
+        sms_info=True,
     )
     p2 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=True,
+        sms_info=True,
     )
     message = message_factory(by_email=True)
     message.people.add(p1)
     message.refresh_from_db()
-    assert message.sms_informations_recipients_count == 0
-    assert message.get_sms_informations_recipients_count() == 1
+    assert message.sms_info_recipients_count == 0
+    assert message.get_sms_info_recipients_count() == 1
     message.people.add(p2)
     message.refresh_from_db()
-    assert message.sms_informations_recipients_count == 0
-    assert message.get_sms_informations_recipients_count() == 2
+    assert message.sms_info_recipients_count == 0
+    assert message.get_sms_info_recipients_count() == 2
 
 
-def test_get_sms_informations_recipients_count__is_sent(
+def test_get_sms_info_recipients_count__is_sent(
     message_factory, person_factory, mocker
 ):
     mocker.patch("messaging.tasks.send_message")
     p1 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=True,
+        sms_info=True,
         sms_for_cf=True,
     )
     p2 = person_factory(
         status=Person.Status.MEMBER,
         phone=fake.pyint(),
-        sms_informations=True,
+        sms_info=True,
         sms_for_cf=True,
     )
     message = message_factory(by_email=True)
     message.people.add(p1)
     message.send()
     message.refresh_from_db()
-    assert message.sms_informations_recipients_count == 1
-    assert message.get_sms_informations_recipients_count() == 1
+    assert message.sms_info_recipients_count == 1
+    assert message.get_sms_info_recipients_count() == 1
     message.people.add(p2)
     message.refresh_from_db()
-    assert message.sms_informations_recipients_count == 1
-    assert message.get_sms_informations_recipients_count() == 1
+    assert message.sms_info_recipients_count == 1
+    assert message.get_sms_info_recipients_count() == 1
 
 
 def test_get_email_recipients_count__not_sent(message_factory, person_factory):

@@ -55,7 +55,7 @@ class MessageForm(forms.ModelForm):
         sms_body = cleaned_data.get("sms_body")
         sms_counter = cleaned_data.get("sms_counter")
         by_sms_for_cf = cleaned_data.get("by_sms_for_cf")
-        by_sms_informations = cleaned_data.get("by_sms_informations")
+        by_sms_info = cleaned_data.get("by_sms_info")
         by_email = cleaned_data.get("by_email")
         by_zulip = cleaned_data.get("by_zulip")
         by_team_zulip = cleaned_data.get("by_team_zulip")
@@ -71,29 +71,27 @@ class MessageForm(forms.ModelForm):
             else:
                 self.add_error("body", "Je třeba vyplnit obsah zprávy.")
 
-        if by_sms_for_cf and by_sms_informations:
+        if by_sms_for_cf and by_sms_info:
             if "by_sms_for_cf" in self.fields:
                 self.add_error(
                     "by_sms_for_cf", "Vyber pouze jeden způsob doručení SMS."
                 )
-            if "by_sms_informations" in self.fields:
-                self.add_error(
-                    "by_sms_informations", "Vyber pouze jeden způsob doručení SMS."
-                )
+            if "by_sms_info" in self.fields:
+                self.add_error("by_sms_info", "Vyber pouze jeden způsob doručení SMS.")
 
-        if sms_body and not any((by_sms_informations, by_sms_for_cf)):
+        if sms_body and not any((by_sms_info, by_sms_for_cf)):
             if "by_sms_for_cf" in self.fields:
                 self.add_error(
                     "by_sms_for_cf",
                     "Pro vyplněný obsah SMS je třeba vybrat způsob doručení SMS.",
                 )
-            if "by_sms_informations" in self.fields:
+            if "by_sms_info" in self.fields:
                 self.add_error(
-                    "by_sms_informations",
+                    "by_sms_info",
                     "Pro vyplněný obsah SMS je třeba vybrat způsob doručení SMS.",
                 )
 
-        if not sms_body and any((by_sms_informations, by_sms_for_cf)):
+        if not sms_body and any((by_sms_info, by_sms_for_cf)):
             if "sms_body" in self.fields:
                 self.add_error(
                     "sms_body", "Je vybráno doručení SMS ale chybí obsah SMS."
@@ -105,7 +103,7 @@ class MessageForm(forms.ModelForm):
                 "Je vybráno doručení emailem nebo Zulipem ale chybí obsah zprávy.",
             )
 
-        if not sms_counter and any((by_sms_informations, by_sms_for_cf)):
+        if not sms_counter and any((by_sms_info, by_sms_for_cf)):
             if "sms_counter" in self.fields:
                 self.add_error(
                     "sms_counter",

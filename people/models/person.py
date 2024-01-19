@@ -111,7 +111,7 @@ class Person(FieldChangeMixin, models.Model):
     )
     sms_voting = models.BooleanField("SMS upozornění na hlasování", default=True)
     sms_for_cf = models.BooleanField("mimořádné SMS pro CF", default=True)
-    sms_informations = models.BooleanField("informační SMS", default=False)
+    sms_info = models.BooleanField("informační SMS", default=False)
 
     # osobní údaje
 

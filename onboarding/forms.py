@@ -14,7 +14,7 @@ from profiles.forms import photo_size_validator
 from profiles.models import Profile
 from sync.connections import keycloak_api
 
-LABEL_SMS_INFORMATIONS = "Chci dostávat informační SMS."
+LABEL_SMS_INFO = "Chci dostávat informační SMS."
 LABEL_SMS_VOTING = "Chci dostávat SMS upozornění na hlasování."
 LABEL_SMS_FOR_CF = "Chci dostávat mimořádné SMS pro členy Celostátního fóra."
 LABEL_CONTACT_BY_KOKS = "Můžete mě kontaktovat s možnostmi zapojení se do aktivit Pirátů (pomáhat jako dobrovolník, stát se registrovaným příznivcem, členem, apod.)."
@@ -326,24 +326,24 @@ class ProfileDeleteForm(forms.ModelForm):
 class MembershipForm(forms.ModelForm):
     class Meta:
         model = Person
-        fields = ["sms_voting", "sms_informations", "sms_for_cf"]
+        fields = ["sms_voting", "sms_info", "sms_for_cf"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sms_voting"].label = LABEL_SMS_VOTING
-        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["sms_info"].label = LABEL_SMS_INFO
         self.fields["sms_for_cf"].label = LABEL_SMS_FOR_CF
 
 
 class SupporterForm(forms.ModelForm):
     class Meta:
         model = Person
-        fields = ["sms_voting", "sms_informations"]
+        fields = ["sms_voting", "sms_info"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sms_voting"].label = LABEL_SMS_VOTING
-        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["sms_info"].label = LABEL_SMS_INFO
 
 
 class MembershipApplicationForm(forms.ModelForm):
@@ -379,7 +379,7 @@ class MembershipApplicationForm(forms.ModelForm):
             "past_political_membership",
             "criminal_record",
             "sms_voting",
-            "sms_informations",
+            "sms_info",
             "sms_for_cf",
         ]
         widgets = {
@@ -414,11 +414,11 @@ class MembershipApplicationForm(forms.ModelForm):
             "criminal_record"
         ].label = "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti Vám v současnosti vedeno trestní stíhání?"
         self.fields["sms_voting"].label = LABEL_SMS_VOTING
-        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["sms_info"].label = LABEL_SMS_INFO
         self.fields["sms_for_cf"].label = LABEL_SMS_FOR_CF
 
         self.initial["sms_voting"] = True
-        self.initial["sms_informations"] = True
+        self.initial["sms_info"] = True
         self.initial["sms_for_cf"] = True
 
         if is_verified:
@@ -459,7 +459,7 @@ class SupporterApplicationForm(forms.ModelForm):
             "birth_date",
             "phone",
             "sms_voting",
-            "sms_informations",
+            "sms_info",
         ]
 
     def __init__(self, *args, is_verified=False, **kwargs):
@@ -468,9 +468,9 @@ class SupporterApplicationForm(forms.ModelForm):
         self.fields["official_last_name"].required = True
         self.fields["birth_date"].required = True
         self.fields["sms_voting"].label = LABEL_SMS_VOTING
-        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["sms_info"].label = LABEL_SMS_INFO
         self.initial["sms_voting"] = True
-        self.initial["sms_informations"] = True
+        self.initial["sms_info"] = True
 
         if is_verified:
             self.fields["official_first_name"].disabled = True
@@ -564,7 +564,7 @@ class ConsentsForm(forms.ModelForm):
         fields = [
             "contact_by_koks",
             "contact_for_donations",
-            "sms_informations",
+            "sms_info",
             "sms_voting",
             "sms_for_cf",
         ]
@@ -572,7 +572,7 @@ class ConsentsForm(forms.ModelForm):
     def __init__(self, *args, hide_contact_by_koks=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["sms_voting"].label = LABEL_SMS_VOTING
-        self.fields["sms_informations"].label = LABEL_SMS_INFORMATIONS
+        self.fields["sms_info"].label = LABEL_SMS_INFO
         self.fields["sms_for_cf"].label = LABEL_SMS_FOR_CF
         self.fields["contact_by_koks"].label = LABEL_CONTACT_BY_KOKS
         self.fields["contact_for_donations"].label = LABEL_CONTACT_FOR_DONATIONS

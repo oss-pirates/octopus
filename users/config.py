@@ -129,7 +129,7 @@ person_field_permissions = {
     "skill_tags":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "skill_tags_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "sms_for_cf":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
-    "sms_informations":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
+    "sms_info":                     (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "sms_voting":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "system_tags":                  (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "username":                     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
@@ -838,7 +838,7 @@ AUTH_GROUPS = {
                     "change_emaildomain",
                     "delete_emaildomain",
                     "view_all_messages",
-                    "send_sms_informations",
+                    "send_sms_info",
                     "send_sms_for_cf",
                 ]
             ),
@@ -892,7 +892,7 @@ AUTH_GROUPS = {
                     "delete_person_from_systems",
                     "deactivate_person",
                     "view_all_messages",
-                    "send_sms_informations",
+                    "send_sms_info",
                     "send_sms_for_cf",
                 ]
             ),
@@ -949,7 +949,7 @@ AUTH_GROUPS = {
                 + interest_skill_tag_permisions
                 + [
                     "process_verification",
-                    "send_sms_informations",
+                    "send_sms_info",
                     "send_sms_for_cf",
                 ]
             ),
@@ -977,7 +977,7 @@ AUTH_GROUPS = {
                     "process_membership",
                     "deactivate_person",
                     "transfer_person_limited",
-                    "send_sms_informations",
+                    "send_sms_info",
                 ]
             ),
             table_column=COL_KOKS,
@@ -1014,7 +1014,7 @@ AUTH_GROUPS = {
                     "change_membershipapplication",
                     "add_paperapplication",
                     "transfer_person_limited",
-                    "send_sms_informations",
+                    "send_sms_info",
                 ]
             ),
             table_column=COL_PKS,
@@ -1051,7 +1051,7 @@ AUTH_GROUPS = {
                     "change_membershipapplication",
                     "add_paperapplication",
                     "transfer_person_limited",
-                    "send_sms_informations",
+                    "send_sms_info",
                 ]
             ),
             table_column=COL_PMS,
@@ -1113,7 +1113,7 @@ AUTH_GROUPS = {
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.HEAD),
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.ASSISTANT),
             },
-            permissions=["view_message", "view_smscounter", "send_sms_informations"]
+            permissions=["view_message", "view_smscounter", "send_sms_info"]
             + message_permissions,
             table_column=COL_MAIL,
             requires_nda=False,

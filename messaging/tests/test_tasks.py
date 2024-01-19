@@ -29,7 +29,7 @@ def message_with_person_and_team(
         status=Person.Status.MEMBER,
         zulip_id=fake.pyint(),
         phone=f"+420{fake.pyint(100000000, 999999999)}",
-        sms_informations=True,
+        sms_info=True,
         sms_for_cf=True,
     )
     team = team_factory(zulip_id=fake.pyint())
@@ -46,14 +46,12 @@ def message_with_person_and_team(
 @pytest.mark.parametrize("by_email", [True, False])
 @pytest.mark.parametrize("by_zulip", [True, False])
 @pytest.mark.parametrize("by_team_zulip", [True, False])
-@pytest.mark.parametrize(
-    "by_sms_informations, by_sms_for_cf", [(True, False), (False, True)]
-)
+@pytest.mark.parametrize("by_sms_info, by_sms_for_cf", [(True, False), (False, True)])
 def test_send_message(
     by_email,
     by_zulip,
     by_team_zulip,
-    by_sms_informations,
+    by_sms_info,
     by_sms_for_cf,
     message_with_person_and_team,
     mocker,
@@ -67,7 +65,7 @@ def test_send_message(
     message.by_email = by_email
     message.by_zulip = by_zulip
     message.by_team_zulip = by_team_zulip
-    message.by_sms_informations = by_sms_informations
+    message.by_sms_info = by_sms_info
     message.by_sms_for_cf = by_sms_for_cf
     message.save()
 
@@ -88,7 +86,7 @@ def test_send_message(
     else:
         m_send_team_zulip.delay.assert_not_called()
 
-    if by_sms_informations or by_sms_for_cf:
+    if by_sms_info or by_sms_for_cf:
         m_send_sms.delay.assert_called_once_with(message.id, person.id)
     else:
         m_send_sms.delay.assert_not_called()
@@ -255,17 +253,15 @@ def test_send_message_by_team_zulip__already_sent_to_same_channel(
     m_api.send_message_to_stream.assert_not_called()
 
 
-@pytest.mark.parametrize(
-    "by_sms_informations, by_sms_for_cf", [(True, False), (False, True)]
-)
+@pytest.mark.parametrize("by_sms_info, by_sms_for_cf", [(True, False), (False, True)])
 def test_send_message_by_sms(
-    message_with_person_and_team, mocker, settings, by_sms_informations, by_sms_for_cf
+    message_with_person_and_team, mocker, settings, by_sms_info, by_sms_for_cf
 ):
     settings.SMS_GATE_URL = "https://sms.gate"
     settings.SMS_GATE_APPID = "testing"
     settings.SMS_GATE_TOKEN = "secret"
     message, person, team = message_with_person_and_team
-    message.by_sms_informations = by_sms_informations
+    message.by_sms_info = by_sms_info
     message.by_sms_for_cf = by_sms_for_cf
     message.sms_body = fake.sentence()
     message.save()
@@ -290,26 +286,24 @@ def test_send_message_by_sms(
     assert MessagePersonRecipient.objects.filter(
         message=message,
         person=person,
-        sent_by_sms_informations=by_sms_informations,
+        sent_by_sms_info=by_sms_info,
         sent_by_sms_for_cf=by_sms_for_cf,
     ).exists()
 
 
-@pytest.mark.parametrize(
-    "by_sms_informations, by_sms_for_cf", [(True, False), (False, True)]
-)
+@pytest.mark.parametrize("by_sms_info, by_sms_for_cf", [(True, False), (False, True)])
 def test_send_message_by_sms__already_sent(
-    message_with_person_and_team, mocker, by_sms_informations, by_sms_for_cf
+    message_with_person_and_team, mocker, by_sms_info, by_sms_for_cf
 ):
     message, person, team = message_with_person_and_team
-    message.by_sms_informations = by_sms_informations
+    message.by_sms_info = by_sms_info
     message.by_sms_for_cf = by_sms_for_cf
     message.sms_body = fake.sentence()
     message.save()
     m_requests = mocker.patch("messaging.tasks.requests")
 
     recipient = MessagePersonRecipient.objects.get(message=message, person=person)
-    recipient.sent_by_sms_informations = by_sms_informations
+    recipient.sent_by_sms_info = by_sms_info
     recipient.sent_by_sms_for_cf = by_sms_for_cf
     recipient.save()
 
@@ -318,17 +312,15 @@ def test_send_message_by_sms__already_sent(
     m_requests.post.assert_not_called()
 
 
-@pytest.mark.parametrize(
-    "by_sms_informations, by_sms_for_cf", [(True, False), (False, True)]
-)
+@pytest.mark.parametrize("by_sms_info, by_sms_for_cf", [(True, False), (False, True)])
 def test_send_message_by_sms__retry_on_error(
-    message_with_person_and_team, mocker, settings, by_sms_informations, by_sms_for_cf
+    message_with_person_and_team, mocker, settings, by_sms_info, by_sms_for_cf
 ):
     settings.SMS_GATE_URL = "https://sms.gate"
     settings.SMS_GATE_APPID = "testing"
     settings.SMS_GATE_TOKEN = "secret"
     message, person, team = message_with_person_and_team
-    message.by_sms_informations = by_sms_informations
+    message.by_sms_info = by_sms_info
     message.by_sms_for_cf = by_sms_for_cf
     message.sms_body = fake.sentence()
     message.save()
@@ -344,6 +336,6 @@ def test_send_message_by_sms__retry_on_error(
     assert MessagePersonRecipient.objects.filter(
         message=message,
         person=person,
-        sent_by_sms_informations=False,
+        sent_by_sms_info=False,
         sent_by_sms_for_cf=False,
     ).exists()

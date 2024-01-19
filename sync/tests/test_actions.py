@@ -90,7 +90,7 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
         phone_visibility=Person.Visibility.SHOW_TO_ANYONE,
         registration_email=fake.ascii_email(),
         sms_for_cf=True,
-        sms_informations=True,
+        sms_info=True,
         sms_voting=True,
     )
     person.interest_tags = [fake.pystr()]
@@ -142,7 +142,7 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
     assert person.registration_email == registration_email
     assert person.skill_tags == []
     assert person.sms_for_cf is False
-    assert person.sms_informations is False
+    assert person.sms_info is False
     assert person.sms_voting is False
     assert PersonActionLog.objects.filter(
         action=PersonActionLog.Action.ANONYMIZE,

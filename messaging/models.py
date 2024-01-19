@@ -95,7 +95,7 @@ class Message(UserAsRoleMixin):
         default=False,
         help_text="přijde do týmového Zulip kanálu (pokud má tým vyplněn Zulip kanál)",
     )
-    by_sms_informations = models.BooleanField(
+    by_sms_info = models.BooleanField(
         "informační SMS",
         default=False,
         help_text="přijde členům strany a RegP, kteří mají nastaven příjem informačních SMS",
@@ -143,7 +143,7 @@ class Message(UserAsRoleMixin):
     # denormalized values saved on send
     email_recipients_count = models.IntegerField("počet příjemců e-mailu", default=0)
     zulip_recipients_count = models.IntegerField("počet příjemců Zulipu", default=0)
-    sms_informations_recipients_count = models.IntegerField(
+    sms_info_recipients_count = models.IntegerField(
         "počet příjemců informačních SMS", default=0
     )
     sms_for_cf_recipients_count = models.IntegerField(
@@ -160,7 +160,7 @@ class Message(UserAsRoleMixin):
         permissions = [
             ("view_all_messages", "Vidí všechny zprávy"),
             ("send_sms_for_cf", "Může poslat mimořádnou SMS"),
-            ("send_sms_informations", "Může poslat informační SMS"),
+            ("send_sms_info", "Může poslat informační SMS"),
         ]
 
     def __str__(self):
@@ -189,7 +189,7 @@ class Message(UserAsRoleMixin):
     def can_send_sms(user):
         return any(
             (
-                user.has_perm("messaging.send_sms_informations"),
+                user.has_perm("messaging.send_sms_info"),
                 user.has_perm("messaging.send_sms_for_cf"),
             )
         )
@@ -229,12 +229,12 @@ class Message(UserAsRoleMixin):
             phone=None
         )
 
-    def get_sms_informations_recipients(self, recipients=None):
+    def get_sms_info_recipients(self, recipients=None):
         if recipients is None:
             recipients = self.get_person_recipients()
         return recipients.filter(
             status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER],
-            sms_informations=True,
+            sms_info=True,
         ).exclude(phone=None)
 
     def get_team_zulip_recipients(self):
@@ -252,10 +252,7 @@ class Message(UserAsRoleMixin):
         if self.by_team_zulip and self.get_team_zulip_recipients().exists():
             return True
 
-        if (
-            self.by_sms_informations
-            and self.get_sms_informations_recipients(recipients).exists()
-        ):
+        if self.by_sms_info and self.get_sms_info_recipients(recipients).exists():
             return True
 
         if self.by_sms_for_cf and self.get_sms_for_cf_recipients(recipients).exists():
@@ -266,8 +263,8 @@ class Message(UserAsRoleMixin):
     def get_sms_costs(self):
         if self.is_sent:
             return self.sms_costs
-        if self.by_sms_informations:
-            return self.get_sms_informations_recipients_count() * settings.SMS_PRICE
+        if self.by_sms_info:
+            return self.get_sms_info_recipients_count() * settings.SMS_PRICE
         if self.by_sms_for_cf:
             return self.get_sms_for_cf_recipients_count() * settings.SMS_PRICE
         return 0
@@ -282,10 +279,10 @@ class Message(UserAsRoleMixin):
             return self.zulip_recipients_count
         return self.get_zulip_recipients().count()
 
-    def get_sms_informations_recipients_count(self):
+    def get_sms_info_recipients_count(self):
         if self.is_sent:
-            return self.sms_informations_recipients_count
-        return self.get_sms_informations_recipients().count()
+            return self.sms_info_recipients_count
+        return self.get_sms_info_recipients().count()
 
     def get_sms_for_cf_recipients_count(self):
         if self.is_sent:
@@ -306,9 +303,7 @@ class Message(UserAsRoleMixin):
 
         self.email_recipients_count = self.get_email_recipients_count()
         self.zulip_recipients_count = self.get_zulip_recipients_count()
-        self.sms_informations_recipients_count = (
-            self.get_sms_informations_recipients_count()
-        )
+        self.sms_info_recipients_count = self.get_sms_info_recipients_count()
         self.sms_for_cf_recipients_count = self.get_sms_for_cf_recipients_count()
         self.sms_costs = self.get_sms_costs()
 
@@ -380,8 +375,8 @@ class Message(UserAsRoleMixin):
 
         lines = [msg_email, msg_zulip]
 
-        if self.by_sms_informations:
-            sms_count = self.get_sms_informations_recipients_count()
+        if self.by_sms_info:
+            sms_count = self.get_sms_info_recipients_count()
             sms_ratio = round(sms_count / count * 100) if count else 0
             lines.append(
                 f'informační SMS: {sms_count} <span style="color: #888888">({sms_ratio} %)</span>'
@@ -429,9 +424,7 @@ class MessagePersonRecipient(models.Model):
     sent_by_email = models.BooleanField("posláno e-mailem", default=False)
     sent_by_zulip = models.BooleanField("posláno Zulipem", default=False)
     sent_by_sms_for_cf = models.BooleanField("posláno mimořádnou SMS", default=False)
-    sent_by_sms_informations = models.BooleanField(
-        "posláno informační SMS", default=False
-    )
+    sent_by_sms_info = models.BooleanField("posláno informační SMS", default=False)
 
     class Meta:
         verbose_name = "příjemce zprávy osoba"

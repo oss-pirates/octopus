@@ -38,11 +38,9 @@ def send_message(self, message_id):
         for team in message.get_team_zulip_recipients():
             send_message_by_team_zulip.delay(message.id, team.id)
 
-    if message.by_sms_informations:
+    if message.by_sms_info:
         for person_id in (
-            message.get_sms_informations_recipients()
-            .order_by("?")
-            .values_list("id", flat=True)
+            message.get_sms_info_recipients().order_by("?").values_list("id", flat=True)
         ):
             send_message_by_sms.delay(message.id, person_id)
 
@@ -185,7 +183,7 @@ def send_message_by_sms(self, message_id, person_id):
 
     recipient = MessagePersonRecipient.objects.get(message=message, person=person)
 
-    if message.by_sms_informations and recipient.sent_by_sms_informations:
+    if message.by_sms_info and recipient.sent_by_sms_info:
         return
 
     if message.by_sms_for_cf and recipient.sent_by_sms_for_cf:
@@ -202,9 +200,9 @@ def send_message_by_sms(self, message_id, person_id):
     response.raise_for_status()
 
     if response.status_code == 202:
-        if message.by_sms_informations:
-            recipient.sent_by_sms_informations = True
-            recipient.save(update_fields=["sent_by_sms_informations"])
+        if message.by_sms_info:
+            recipient.sent_by_sms_info = True
+            recipient.save(update_fields=["sent_by_sms_info"])
         if message.by_sms_for_cf:
             recipient.sent_by_sms_for_cf = True
             recipient.save(update_fields=["sent_by_sms_for_cf"])

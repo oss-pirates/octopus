@@ -76,14 +76,12 @@ class MessageAdmin(SimpleHistoryAdmin):
             ]
 
         channels = ["by_email", "by_zulip", "by_team_zulip"]
-        if request.user.has_perm("messaging.send_sms_informations") or (
-            obj and obj.is_sent
-        ):
-            channels.append("by_sms_informations")
+        if request.user.has_perm("messaging.send_sms_info") or (obj and obj.is_sent):
+            channels.append("by_sms_info")
         if request.user.has_perm("messaging.send_sms_for_cf") or (obj and obj.is_sent):
             channels.append("by_sms_for_cf")
 
-        if "by_sms_informations" in channels or "by_sms_for_cf" in channels:
+        if "by_sms_info" in channels or "by_sms_for_cf" in channels:
             channels.append("sms_counter")
 
         fieldsets += [
@@ -110,7 +108,7 @@ class MessageAdmin(SimpleHistoryAdmin):
         ]
 
         if obj:
-            if obj.by_sms_informations or obj.by_sms_for_cf:
+            if obj.by_sms_info or obj.by_sms_for_cf:
                 info_fields = ("recipients_info", "sms_info", "recipient_teams_info")
             else:
                 info_fields = ("recipients_info", "recipient_teams_info")

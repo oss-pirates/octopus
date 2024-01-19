@@ -179,7 +179,7 @@ def anonymize_person(person, user, change_reason=None):
     person.phone_visibility = Person.Visibility.SHOW_TO_ADMINISTRATION
     person.skill_tags.clear()
     person.sms_for_cf = False
-    person.sms_informations = False
+    person.sms_info = False
     person.sms_voting = False
     person.username = new_username
 
