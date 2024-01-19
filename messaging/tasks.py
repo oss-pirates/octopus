@@ -24,20 +24,18 @@ def send_message(self, message_id):
 
     if message.by_email:
         for person_id in (
-            message.person_recipients.all().order_by("?").values_list("id", flat=True)
+            message.get_email_recipients().order_by("?").values_list("id", flat=True)
         ):
             send_message_by_email.delay(message.id, person_id)
 
     if message.by_zulip:
         for person_id in (
-            message.person_recipients.exclude(zulip_id=None)
-            .order_by("?")
-            .values_list("id", flat=True)
+            message.get_zulip_recipients().order_by("?").values_list("id", flat=True)
         ):
             send_message_by_zulip.delay(message.id, person_id)
 
     if message.by_team_zulip:
-        for team in message.team_recipients.exclude(zulip_id=None):
+        for team in message.get_team_zulip_recipients():
             send_message_by_team_zulip.delay(message.id, team.id)
 
     if message.by_sms_informations:

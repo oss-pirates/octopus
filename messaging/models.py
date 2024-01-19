@@ -79,7 +79,6 @@ class Message(UserAsRoleMixin):
         blank=True,
         on_delete=models.PROTECT,
     )
-    sms_costs = models.IntegerField("náklady za SMS", default=0)
     # channels
     by_email = models.BooleanField(
         "e-mailem",
@@ -141,7 +140,16 @@ class Message(UserAsRoleMixin):
         blank=True,
         through="MessageTeamRecipient",
     )
-    # TODO save recipients counts on send
+    # denormalized values saved on send
+    email_recipients_count = models.IntegerField("počet příjemců e-mailu", default=0)
+    zulip_recipients_count = models.IntegerField("počet příjemců Zulipu", default=0)
+    sms_informations_recipients_count = models.IntegerField(
+        "počet příjemců informačních SMS", default=0
+    )
+    sms_for_cf_recipients_count = models.IntegerField(
+        "počet příjemců SMS pro CF", default=0
+    )
+    sms_costs = models.IntegerField("náklady za SMS", default=0)
 
     history = HistoricalRecords()
 
@@ -204,6 +212,16 @@ class Message(UserAsRoleMixin):
 
         return Person.objects.filter(condition)
 
+    def get_email_recipients(self, recipients=None):
+        if recipients is None:
+            recipients = self.get_person_recipients()
+        return recipients
+
+    def get_zulip_recipients(self, recipients=None):
+        if recipients is None:
+            recipients = self.get_person_recipients()
+        return recipients.exclude(zulip_id=None)
+
     def get_sms_for_cf_recipients(self, recipients=None):
         if recipients is None:
             recipients = self.get_person_recipients()
@@ -219,16 +237,19 @@ class Message(UserAsRoleMixin):
             sms_informations=True,
         ).exclude(phone=None)
 
+    def get_team_zulip_recipients(self):
+        return self.teams.exclude(zulip_id=None)
+
     def has_any_recipient(self):
         recipients = self.get_person_recipients()
 
-        if self.by_email and recipients.exists():
+        if self.by_email and self.get_email_recipients(recipients).exists():
             return True
 
-        if self.by_zulip and recipients.exclude(zulip_id=None).exists():
+        if self.by_zulip and self.get_zulip_recipients(recipients).exists():
             return True
 
-        if self.by_team_zulip and self.teams.exclude(zulip_id=None).exists():
+        if self.by_team_zulip and self.get_team_zulip_recipients().exists():
             return True
 
         if (
@@ -246,10 +267,30 @@ class Message(UserAsRoleMixin):
         if self.is_sent:
             return self.sms_costs
         if self.by_sms_informations:
-            return self.get_sms_informations_recipients().count() * settings.SMS_PRICE
+            return self.get_sms_informations_recipients_count() * settings.SMS_PRICE
         if self.by_sms_for_cf:
-            return self.get_sms_for_cf_recipients().count() * settings.SMS_PRICE
+            return self.get_sms_for_cf_recipients_count() * settings.SMS_PRICE
         return 0
+
+    def get_email_recipients_count(self):
+        if self.is_sent:
+            return self.email_recipients_count
+        return self.get_email_recipients().count()
+
+    def get_zulip_recipients_count(self):
+        if self.is_sent:
+            return self.zulip_recipients_count
+        return self.get_zulip_recipients().count()
+
+    def get_sms_informations_recipients_count(self):
+        if self.is_sent:
+            return self.sms_informations_recipients_count
+        return self.get_sms_informations_recipients().count()
+
+    def get_sms_for_cf_recipients_count(self):
+        if self.is_sent:
+            return self.sms_for_cf_recipients_count
+        return self.get_sms_for_cf_recipients().count()
 
     def send(self):
         from .tasks import send_message  # NOQA circular import
@@ -263,6 +304,12 @@ class Message(UserAsRoleMixin):
         self.person_recipients.set(self.get_person_recipients())
         self.team_recipients.set(self.teams.all())
 
+        self.email_recipients_count = self.get_email_recipients_count()
+        self.zulip_recipients_count = self.get_zulip_recipients_count()
+        self.sms_informations_recipients_count = (
+            self.get_sms_informations_recipients_count()
+        )
+        self.sms_for_cf_recipients_count = self.get_sms_for_cf_recipients_count()
         self.sms_costs = self.get_sms_costs()
 
         self.sent_at = now()
@@ -320,7 +367,7 @@ class Message(UserAsRoleMixin):
         recipients = self.get_person_recipients()
         count = recipients.count()
 
-        zulip_count = recipients.exclude(zulip_id=None).count()
+        zulip_count = self.get_zulip_recipients_count()
         zulip_ratio = round(zulip_count / count * 100) if count else 0
 
         msg_email = f"e-maily: {count}"
@@ -334,19 +381,17 @@ class Message(UserAsRoleMixin):
         lines = [msg_email, msg_zulip]
 
         if self.by_sms_informations:
-            sms_informations_count = self.get_sms_informations_recipients().count()
-            sms_informations_ratio = (
-                round(sms_informations_count / count * 100) if count else 0
-            )
+            sms_count = self.get_sms_informations_recipients_count()
+            sms_ratio = round(sms_count / count * 100) if count else 0
             lines.append(
-                f'informační SMS: {sms_informations_count} <span style="color: #888888">({sms_informations_ratio} %)</span>'
+                f'informační SMS: {sms_count} <span style="color: #888888">({sms_ratio} %)</span>'
             )
 
         if self.by_sms_for_cf:
-            sms_for_cf_count = self.get_sms_for_cf_recipients().count()
-            sms_for_cf_ratio = round(sms_for_cf_count / count * 100) if count else 0
+            sms_count = self.get_sms_for_cf_recipients_count()
+            sms_ratio = round(sms_count / count * 100) if count else 0
             lines.append(
-                f'mimořádné SMS: {sms_for_cf_count} <span style="color: #888888">({sms_for_cf_ratio} %)</span>'
+                f'mimořádné SMS: {sms_count} <span style="color: #888888">({sms_ratio} %)</span>'
             )
 
         return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
@@ -354,7 +399,7 @@ class Message(UserAsRoleMixin):
     @admin.display(description="týmové kanály v Zulipu")
     def recipient_teams_info(self):
         links = set()
-        for team in self.teams.exclude(zulip_id=None):
+        for team in self.get_team_zulip_recipients():
             links.add(team.zulip_id_link())
         value = ", ".join(sorted(links))
         if self.by_team_zulip:
@@ -368,7 +413,7 @@ class Message(UserAsRoleMixin):
             style = ""
         else:
             style = ' style="color: var(--error-fg)"'
-        msg = f"náklady <b{style}>{costs} Kč</b> se zaplatí z <b>{self.sms_counter}</b>"
+        msg = f"náklady <b{style}>{costs} Kč</b> zaplatí <b>{self.sms_counter}</b>"
         if not self.is_sent:
             msg += "<br><span style='color: #D68910'>Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem.</span>"
         return mark_safe(f"<p>{msg}</p>")
