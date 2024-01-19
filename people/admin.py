@@ -157,7 +157,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                 "fields": (
                     "contact_by_koks",
                     "contact_for_donations",
-                    "sms_notifications",
+                    "sms_voting",
                     "sms_for_cf",
                     "sms_informations",
                 )
@@ -308,7 +308,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
             if not obj.is_member_like:
                 restricted_fields += ["sms_for_cf"]
             if not obj.is_member_like and not obj.is_supporter_like:
-                restricted_fields += ["sms_informations", "sms_notifications"]
+                restricted_fields += ["sms_informations", "sms_voting"]
             if not obj.is_guest_member:
                 restricted_fields += ["guest_team_info"]
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
@@ -411,7 +411,7 @@ class MembersAdmin(PeopleAdmin):
         DistrictListFilter,
         ("is_verified", RadioBooleanListFilter),
         ("has_nda", RadioBooleanListFilter),
-        ("sms_notifications", RadioBooleanListFilter),
+        ("sms_voting", RadioBooleanListFilter),
         SkillTagListFilter,
         InterestTagListFilter,
         NalodeniTagListFilter,

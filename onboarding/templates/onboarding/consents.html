@@ -34,10 +34,10 @@
 
   {% if user.person.is_member_like %}
     <h2 class="head-alt-sm mt-10 mb-4">SMS zprávy pro členy</h2>
-    {% include "onboarding/_sms_notifications_form.html" %}
+    {% include "onboarding/_sms_voting_form.html" %}
   {% elif user.person.is_supporter_like %}
     <h2 class="head-alt-sm mt-10 mb-4">SMS zprávy pro registrované příznivce</h2>
-    {% include "onboarding/_sms_notifications_form.html" %}
+    {% include "onboarding/_sms_voting_form.html" %}
   {% endif %}
 
   <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">

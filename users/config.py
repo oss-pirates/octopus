@@ -130,7 +130,7 @@ person_field_permissions = {
     "skill_tags_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "sms_for_cf":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "sms_informations":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
-    "sms_notifications":            (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
+    "sms_voting":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "system_tags":                  (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "username":                     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "zulip_id":                     (_,  R,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),

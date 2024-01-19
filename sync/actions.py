@@ -180,7 +180,7 @@ def anonymize_person(person, user, change_reason=None):
     person.skill_tags.clear()
     person.sms_for_cf = False
     person.sms_informations = False
-    person.sms_notifications = False
+    person.sms_voting = False
     person.username = new_username
 
     person._change_reason = change_reason or ""
