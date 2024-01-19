@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from markdownx.widgets import AdminMarkdownxWidget
+from simple_history.models import HistoricalRecords
 
 
 class Color:
@@ -325,3 +326,17 @@ class TagListFilter(admin.SimpleListFilter):
                 **{f"{self.parameter_name}s__slug__exact": self.value()}
             )
         return queryset
+
+
+class ProxyAwareHistoricalRecords(HistoricalRecords):
+    """
+    Úprava pro použítí v proxy modelech.
+
+    https://github.com/jazzband/django-simple-history/issues/544#issuecomment-590687675
+    """
+
+    def get_meta_options(self, model, *args, **kwargs):
+        meta_options = super().get_meta_options(model, *args, **kwargs)
+        if model._meta.proxy:
+            meta_options["managed"] = False
+        return meta_options

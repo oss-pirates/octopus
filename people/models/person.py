@@ -16,11 +16,11 @@ from taggit.managers import TaggableManager
 from emails.automation import update_person_email_aliases
 from emails.models import EmailAccount
 from emails.utils import make_pirate_email
-from octopus.utils import Color, bool_icon_alt
+from octopus.utils import Color, ProxyAwareHistoricalRecords, bool_icon_alt
 from shared.utils import FieldChangeMixin
 
 from ..managers import PersonQuerySet
-from ..utils import ProxyAwareHistoricalRecords, make_name
+from ..utils import make_name
 from .tags import (
     PersonInterestTags,
     PersonNalodeniTags,
