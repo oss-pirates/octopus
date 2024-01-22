@@ -444,11 +444,12 @@ class TeamMembership(models.Model):
 
             for group_role in group_roles:
                 if condition == group_role:
-                    try:
-                        team = self.team.ancestors(include_self=True).get(
-                            type=group_config.team_type
-                        )
-                    except Team.DoesNotExist:
+                    team = (
+                        self.team.ancestors(include_self=True)
+                        .filter(type=group_config.team_type)
+                        .last()
+                    )
+                    if team is None:
                         team = Team.objects.get(
                             parent_id=self.team.parent_id, type=group_config.team_type
                         )
