@@ -15,6 +15,7 @@ Aplikace na správu lidí a organizační struktury Pirátské strany.
     ├── comments        = app na komentáře v administraci
     ├── directory       = app na web adresáře
     ├── elections       = app na volby a kandidátní listiny
+    ├── messages        = app na hromadné zprávy
     ├── notifications   = app na emailové a jiné notifikace
     ├── octopus         = app na admin rozhraní chobotnice
     ├── onboarding      = app na web nalodění
@@ -120,6 +121,7 @@ Různé:
 | `NALODENI_DB_DSN` | | DSN k databázi Nalodění |
 | `EMPTY_ALIAS_EMAIL` | `ztraceno@pirati.cz` | cíl pro emailové účty typu alias bez definovaných cílů |
 | `ROUNDCUBE_DB_DSN` | | DSN k databázi Roundcube |
+| `HELIOS_URL` | https://helios.pirati.cz | URL k Helios |
 
 ### Management commands
 

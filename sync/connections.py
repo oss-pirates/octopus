@@ -1,5 +1,6 @@
 from .codimddb import CodiMDDB
 from .forumdb import ForumDB
+from .heliosapi import HeliosAPI
 from .keycloakapi import KeycloakAPI
 from .keycloakdb import KeycloakDB
 from .mailtrainapi import MailtrainAPI
@@ -12,6 +13,7 @@ from .zulipdb import ZulipDB
 
 codimd_db = CodiMDDB()
 forum_db = ForumDB()
+helios_api = HeliosAPI()
 keycloak_api = KeycloakAPI()
 keycloak_db = KeycloakDB()
 mailtrain_api = MailtrainAPI()

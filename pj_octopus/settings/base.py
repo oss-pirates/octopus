@@ -403,6 +403,8 @@ SMS_GATE_URL = env.str("SMS_GATE_URL", default="https://sms.pir-test.eu")
 SMS_GATE_APPID = env.str("SMS_GATE_APPID", default="octopus")
 SMS_GATE_TOKEN = env.str("SMS_GATE_TOKEN", default="")
 
+HELIOS_URL = env.str("HELIOS_URL", default="https://helios.pirati.cz")
+
 
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------
