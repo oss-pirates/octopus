@@ -177,6 +177,8 @@ DEFAULT_FROM_EMAIL = env.str(
 NOREPLY_FROM_EMAIL = env.str("NOREPLY_FROM_EMAIL", default="noreply@pirati.cz")
 MESSAGES_FROM_EMAIL = env.str("MESSAGES_FROM_EMAIL", default="zpravy@pirati.cz")
 MESSAGES_FROM_NAME = env.str("MESSAGES_FROM_NAME", default="Zprávy od Pirátů")
+VOTING_FROM_EMAIL = env.str("VOTING_FROM_EMAIL", default="helios@pirati.cz")
+VOTING_FROM_NAME = env.str("VOTING_FROM_NAME", default="Pirati - Helios Voting")
 
 # LOGGING
 # ------------------------------------------------------------------------------
@@ -371,6 +373,10 @@ ZULIP_API_KEY = env.str("ZULIP_API_KEY", default="")
 ZULIP_API_EMAIL = env.str("ZULIP_API_EMAIL", default="")
 ZULIP_API_SITE = env.str("ZULIP_API_SITE", default="https://zulip.pirati.cz")
 ZULIP_REALM_ID = env.int("ZULIP_REALM_ID", default=2)
+ZULIP_API_KEY_MESSAGES = env.str("ZULIP_API_KEY_MESSAGES", default="")
+ZULIP_API_EMAIL_MESSAGES = env.str("ZULIP_API_EMAIL_MESSAGES", default="")
+ZULIP_API_KEY_VOTING = env.str("ZULIP_API_KEY_VOTING", default="")
+ZULIP_API_EMAIL_VOTING = env.str("ZULIP_API_EMAIL_VOTING", default="")
 
 ZULIP_DEFAULT_STREAMS = tuple(map(int, env.list("ZULIP_DEFAULT_STREAMS", default="")))
 ZULIP_DEFAULT_STREAMS_MEMBER = tuple(

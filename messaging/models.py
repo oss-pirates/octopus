@@ -85,9 +85,6 @@ class MessageBase(UserAsRoleMixin):
     subject = models.CharField("předmět", max_length=255)
     body = models.TextField("obsah", null=True, blank=True)
     sms_body = models.TextField("obsah SMS", max_length=160, null=True, blank=True)
-    user_as_email_sender = models.BooleanField(
-        "E-mail poslat mým jménem", default=False
-    )
     # denormalized values saved on send
     email_recipients_count = models.IntegerField("počet příjemců e-mailu", default=0)
     zulip_recipients_count = models.IntegerField("počet příjemců Zulipu", default=0)
@@ -130,31 +127,24 @@ class MessageBase(UserAsRoleMixin):
         )
         return content
 
+    def from_email(self):
+        raise NotImplementedError
+
+    def reply_to_emails(self):
+        raise NotImplementedError
+
     def make_email_message(self, person, subject_postfix=None):
         if subject_postfix:
             subject = f"{self.subject} {subject_postfix}"
         else:
             subject = self.subject
 
-        if self.user_as_email_sender:
-            from_email = (
-                f"{self.user.person.display_name} <{settings.MESSAGES_FROM_EMAIL}>"
-            )
-        else:
-            from_email = (
-                f"{settings.MESSAGES_FROM_NAME} <{settings.MESSAGES_FROM_EMAIL}>"
-            )
-
-        reply_to_address = (
-            self.user.person.pirate_email or self.user.person.first_available_email
-        )
-
         email = EmailMessage(
             subject=subject,
             body=self.body_html(),
-            from_email=from_email,
+            from_email=self.from_email(),
             to=[person.first_available_email],
-            reply_to=[reply_to_address],
+            reply_to=self.reply_to_emails(),
         )
         email.content_subtype = "html"
         return email
@@ -184,6 +174,9 @@ class Message(MessageBase):
         "důvěrná",
         default=False,
         help_text="v Chobotnici ji vidí jen autor (a KK, AO a TO)",
+    )
+    user_as_email_sender = models.BooleanField(
+        "E-mail poslat mým jménem", default=False
     )
     # channels
     by_team_zulip = models.BooleanField("týmovým kanálem v Zulipu", default=False)
@@ -234,6 +227,14 @@ class Message(MessageBase):
             ("send_sms_for_cf", "Může poslat mimořádnou SMS"),
             ("send_sms_info", "Může poslat informační SMS"),
         ]
+
+    def from_email(self):
+        if self.user_as_email_sender:
+            return f"{self.user.person.display_name} <{settings.MESSAGES_FROM_EMAIL}>"
+        return f"{settings.MESSAGES_FROM_NAME} <{settings.MESSAGES_FROM_EMAIL}>"
+
+    def reply_to_emails(self):
+        return [self.user.person.pirate_email or self.user.person.first_available_email]
 
     def get_person_recipients(self):
         if self.is_sent:
@@ -443,6 +444,15 @@ class VotingMessage(MessageBase):
             ("send_sms_voting", "Může poslat hlasovací SMS"),
         ]
 
+    def from_email(self):
+        return f"{settings.VOTING_FROM_NAME} <{settings.VOTING_FROM_EMAIL}>"
+
+    def reply_to_emails(self):
+        return [
+            self.user.person.pirate_email or self.user.person.first_available_email,
+            settings.VOTING_FROM_EMAIL,
+        ]
+
     def get_election(self):
         if not hasattr(self, "_election_data"):
             self._election_data = helios_api.get_election(self.election_uuid)
@@ -613,7 +623,7 @@ class VotingMessage(MessageBase):
     @admin.display(description="hlasování")
     def election_link(self, name=None):
         if not name:
-            name = self.get_election().get("name", "nenalezeno")
+            name = self.get_election().get("name", "neexistuje")
         return format_html(
             '<a href="{}" target="_blank">{}</a>',
             self.get_election().get("url", "#"),
@@ -623,7 +633,7 @@ class VotingMessage(MessageBase):
     @admin.display(description="hlasování")
     def election_link_short(self):
         name = textwrap.shorten(
-            self.get_election().get("name", "nenalezeno"), width=50, placeholder=" ..."
+            self.get_election().get("name", "neexistuje"), width=50, placeholder=" ..."
         )
         return self.election_link(name)
 

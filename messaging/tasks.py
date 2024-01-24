@@ -8,7 +8,7 @@ from django.conf import settings
 
 from organization.models import Team
 from people.models import Person
-from sync.connections import zulip_api
+from sync.connections import zulip_api_messages, zulip_api_voting
 
 from .models import (
     Message,
@@ -110,14 +110,14 @@ def send_message_by_zulip(self, message_id, person_id):
     if recipient.sent_by_zulip:
         return
 
-    success = zulip_api.send_message_to_user(
+    success = zulip_api_messages.send_message_to_user(
         person.zulip_id, message.body_with_subject_and_user
     )
     if success:
         recipient.sent_by_zulip = True
         recipient.save(update_fields=["sent_by_zulip"])
     else:
-        user = zulip_api.get_user(person.zulip_id)
+        user = zulip_api_messages.get_user(person.zulip_id)
         if user and not user["is_active"]:
             return
 
@@ -154,7 +154,7 @@ def send_message_by_team_zulip(self, message_id, team_id):
         recipient.save(update_fields=["sent_by_zulip"])
         return
 
-    success = zulip_api.send_message_to_stream(
+    success = zulip_api_messages.send_message_to_stream(
         team.zulip_id, message.body_with_subject_and_user
     )
     if success:
@@ -302,14 +302,14 @@ def send_voting_message_by_zulip(self, message_id, person_id):
     if recipient.sent_by_zulip:
         return
 
-    success = zulip_api.send_message_to_user(
+    success = zulip_api_voting.send_message_to_user(
         person.zulip_id, message.body_with_subject_and_user
     )
     if success:
         recipient.sent_by_zulip = True
         recipient.save(update_fields=["sent_by_zulip"])
     else:
-        user = zulip_api.get_user(person.zulip_id)
+        user = zulip_api_voting.get_user(person.zulip_id)
         if user and not user["is_active"]:
             return
 

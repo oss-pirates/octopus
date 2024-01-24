@@ -286,7 +286,6 @@ class VotingMessageAdmin(MessageAdmin):
         fieldsets += [
             ("výběr příjemců", {"fields": targets}),
             ("způsob doručení", {"fields": channels}),
-            ("další nastavení", {"fields": ("user_as_email_sender",)}),
         ]
 
         if obj.by_sms_voting:

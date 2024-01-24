@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from .codimddb import CodiMDDB
 from .forumdb import ForumDB
 from .heliosapi import HeliosAPI
@@ -21,5 +23,11 @@ mailtrain_db = MailtrainDB()
 nextcloud_db = NextcloudDB()
 nalodeni_db = NalodeniDB()
 roundcube_db = RoundcubeDB()
-zulip_api = ZulipAPI()
+zulip_api = ZulipAPI(settings.ZULIP_API_EMAIL, settings.ZULIP_API_KEY)
+zulip_api_messages = ZulipAPI(
+    settings.ZULIP_API_EMAIL_MESSAGES, settings.ZULIP_API_KEY_MESSAGES
+)
+zulip_api_voting = ZulipAPI(
+    settings.ZULIP_API_EMAIL_VOTING, settings.ZULIP_API_KEY_VOTING
+)
 zulip_db = ZulipDB()

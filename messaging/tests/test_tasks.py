@@ -215,7 +215,7 @@ def test_send_message_by_email__retry_on_error(message_with_person_and_team, moc
 def test_send_message_by_zulip(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api.send_message_to_user", return_value=True
+        "messaging.tasks.zulip_api_messages.send_message_to_user", return_value=True
     )
 
     send_message_by_zulip(message.id, person.id)
@@ -228,7 +228,7 @@ def test_send_message_by_zulip(message_with_person_and_team, mocker):
 
 def test_send_message_by_zulip__already_sent(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
-    m_api = mocker.patch("messaging.tasks.zulip_api")
+    m_api = mocker.patch("messaging.tasks.zulip_api_messages")
 
     recipient = MessagePersonRecipient.objects.get(message=message, person=person)
     recipient.sent_by_zulip = True
@@ -241,7 +241,9 @@ def test_send_message_by_zulip__already_sent(message_with_person_and_team, mocke
 
 def test_send_message_by_zulip__retry_on_error(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
-    mocker.patch("messaging.tasks.zulip_api.send_message_to_user", return_value=False)
+    mocker.patch(
+        "messaging.tasks.zulip_api_messages.send_message_to_user", return_value=False
+    )
 
     with pytest.raises(Retry):
         send_message_by_zulip(message.id, person.id)
@@ -254,7 +256,7 @@ def test_send_message_by_zulip__retry_on_error(message_with_person_and_team, moc
 def test_send_message_by_team_zulip(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api.send_message_to_stream", return_value=True
+        "messaging.tasks.zulip_api_messages.send_message_to_stream", return_value=True
     )
 
     send_message_by_team_zulip(message.id, team.id)
@@ -269,7 +271,7 @@ def test_send_message_by_team_zulip(message_with_person_and_team, mocker):
 def test_send_message_by_team_zulip__already_sent(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api.send_message_to_stream", return_value=True
+        "messaging.tasks.zulip_api_messages.send_message_to_stream", return_value=True
     )
 
     recipient = MessageTeamRecipient.objects.get(message=message, team=team)
@@ -285,7 +287,9 @@ def test_send_message_by_team_zulip__retry_on_error(
     message_with_person_and_team, mocker
 ):
     message, person, team = message_with_person_and_team
-    mocker.patch("messaging.tasks.zulip_api.send_message_to_stream", return_value=False)
+    mocker.patch(
+        "messaging.tasks.zulip_api_messages.send_message_to_stream", return_value=False
+    )
 
     with pytest.raises(Retry):
         send_message_by_team_zulip(message.id, team.id)
@@ -302,7 +306,7 @@ def test_send_message_by_team_zulip__already_sent_to_same_channel(
     t1 = team_factory(zulip_id=zulip_id)
     t2 = team_factory(zulip_id=zulip_id)
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api.send_message_to_stream", return_value=True
+        "messaging.tasks.zulip_api_messages.send_message_to_stream", return_value=True
     )
 
     message = message_factory(by_team_zulip=True)
@@ -500,7 +504,7 @@ def test_send_voting_message_by_email__retry_on_error(
 
 def test_send_voting_message_by_zulip(voting_message_sent, voter2, mocker):
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api.send_message_to_user", return_value=True
+        "messaging.tasks.zulip_api_voting.send_message_to_user", return_value=True
     )
     send_voting_message_by_zulip(voting_message_sent.id, voter2.id)
     m_api.assert_called_once_with(
@@ -514,7 +518,7 @@ def test_send_voting_message_by_zulip(voting_message_sent, voter2, mocker):
 def test_send_voting_message_by_zulip__already_sent(
     voting_message_sent, voter2, mocker
 ):
-    m_api = mocker.patch("messaging.tasks.zulip_api")
+    m_api = mocker.patch("messaging.tasks.zulip_api_voting")
     recipient = VotingMessageRecipient.objects.get(
         voting_message=voting_message_sent, person=voter2
     )
@@ -527,7 +531,9 @@ def test_send_voting_message_by_zulip__already_sent(
 def test_send_voting_message_by_zulip__retry_on_error(
     voting_message_sent, voter2, mocker
 ):
-    mocker.patch("messaging.tasks.zulip_api.send_message_to_user", return_value=False)
+    mocker.patch(
+        "messaging.tasks.zulip_api_voting.send_message_to_user", return_value=False
+    )
     with pytest.raises(Retry):
         send_voting_message_by_zulip(voting_message_sent.id, voter2.id)
     assert VotingMessageRecipient.objects.filter(

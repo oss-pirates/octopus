@@ -1,0 +1,99 @@
+{% extends "admin/base_site.html" %}
+{% load static i18n %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
+    &rsaquo; <a href="{% url "admin:app_list" "messaging" %}">zprávy</a>
+    &rsaquo; <a href="{% url "admin:messaging_votingmessage_changelist" %}">Hlasovací zprávy</a>
+    &rsaquo; <a href="{% url "admin:messaging_votingmessage_change" object_id=message.id %}">{{ message }}</a>
+    &rsaquo; {{ title }}
+  </div>
+{% endblock %}
+
+{% block content %}
+
+<div id="content-main">
+
+  <form method="post">
+    {% csrf_token %}
+    <div>
+      <fieldset class="module aligned">
+        <div class="form-row field-name">
+          <div>
+            <label>předmět</label>
+            <div class="readonly">{{ message.subject }}</div>
+          </div>
+        </div>
+        {% if message.body %}
+          <div class="form-row field-name">
+            <div>
+              <label>obsah</label>
+              <div class="readonly">{{ message.body_preview }}</div>
+            </div>
+          </div>
+        {% endif %}
+        {% if message.sms_body %}
+          <div class="form-row field-name">
+            <div>
+              <label>obsah SMS</label>
+              <div class="readonly">{{ message.sms_body }}</div>
+            </div>
+          </div>
+        {% endif %}
+      </fieldset>
+      <fieldset class="module aligned">
+        <div class="form-row field-name">
+          <div>
+            <label></label>
+            {% if settings.SEND_MESSAGES %}
+              <input class="button-grey" type="submit" value="pošli mi test na email" name="_send_test_email" style="margin-right: 20px">
+              <input class="button-grey" type="submit" value="pošli mi test na Zulip" name="_send_test_zulip" style="margin-right: 20px">
+            {% else %}
+              <input class="button-grey" type="submit" value="pošli mi test na email" name="_send_test_email" style="margin-right: 20px" disabled>
+              <input class="button-grey" type="submit" value="pošli mi test na Zulip" name="_send_test_zulip" style="margin-right: 20px" disabled>
+            {% endif %}
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="module aligned">
+        <h2>příjemci</h2>
+        <div class="form-row field-name">
+          <div>
+            <label>osoby</label>
+            <div class="readonly">{{ message.recipients_info }}</div>
+          </div>
+        </div>
+        {% if message.sms_body %}
+          <div class="form-row field-name">
+            <div>
+              <label>SMS</label>
+              <div class="readonly">{{ message.sms_info }}</div>
+            </div>
+          </div>
+        {% endif %}
+      </fieldset>
+      <fieldset class="module aligned">
+        <div class="form-row field-name">
+          <div>
+            <label></label>
+            {% if settings.SEND_MESSAGES %}
+              <input type="submit" value="odeslat" name="_send" style="margin-right: 20px">
+            {% else %}
+              <input type="submit" value="odeslat" name="_send" style="margin-right: 20px" disabled>
+            {% endif %}
+            <input type="submit" value="zpět k úpravám" name="_back">
+          </div>
+        </div>
+      </fieldset>
+    </div>
+  </form>
+
+</div>
+
+{% endblock %}

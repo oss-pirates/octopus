@@ -22,13 +22,17 @@ class ZulipAPI(DryRunMixin):
     GUEST = 600
     SUCCESS = "success"
 
+    def __init__(self, api_email, api_key):
+        super().__init__()
+        self.api_email = api_email
+        self.api_key = api_key
+        self.api_site = settings.ZULIP_API_SITE
+
     @property
     def client(self):
         if not hasattr(self, "_client"):
             self._client = Client(
-                email=settings.ZULIP_API_EMAIL,
-                api_key=settings.ZULIP_API_KEY,
-                site=settings.ZULIP_API_SITE,
+                email=self.api_email, api_key=self.api_key, site=self.api_site
             )
         return self._client
 

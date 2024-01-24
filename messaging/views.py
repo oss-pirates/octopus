@@ -7,7 +7,7 @@ from django.views.generic import TemplateView
 from django.views.generic.detail import SingleObjectMixin
 
 from shared.utils import running_in_test_env
-from sync.connections import zulip_api
+from sync.connections import zulip_api_messages, zulip_api_voting
 
 from .models import Message, VotingMessage
 
@@ -17,6 +17,7 @@ class MessageSendView(SingleObjectMixin, TemplateView):
     model = Message
     self_page_redirect = "admin:messaging_message_send"
     change_page_redirect = "admin:messaging_message_change"
+    zulip_api = zulip_api_messages
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -47,7 +48,7 @@ class MessageSendView(SingleObjectMixin, TemplateView):
             return redirect(self.self_page_redirect, pk=message.id)
 
         if "_send_test_zulip" in request.POST:
-            success = zulip_api.send_message_to_user(
+            success = self.zulip_api.send_message_to_user(
                 request.user.person.zulip_id, message.body_with_subject_and_user
             )
             if success:
@@ -66,9 +67,11 @@ class MessageSendView(SingleObjectMixin, TemplateView):
 
 
 class VotingMessageSendView(MessageSendView):
+    template_name = "admin/voting_message_send.html"
     model = VotingMessage
     self_page_redirect = "admin:messaging_votingmessage_send"
     change_page_redirect = "admin:messaging_votingmessage_change"
+    zulip_api = zulip_api_voting
 
 
 class MessageUserAutocomplete(autocomplete.Select2QuerySetView):

@@ -104,13 +104,19 @@ Různé:
 | `NOREPLY_FROM_EMAIL` | `noreply@pirati.cz` | Adresa odesílatele emailů bez odpovědi |
 | `MESSAGES_FROM_EMAIL` | `zpravy@pirati.cz` | Adresa odesílatele emailů zpráv |
 | `MESSAGES_FROM_NAME` | Zprávy od Pirátů | Jméno odesílatele emailů zpráv |
+| `VOTING_FROM_EMAIL` | `helios@pirati.cz` | Adresa odesílatele emailů hlasovacích zpráv |
+| `VOTING_FROM_NAME` | Pirati - Helios Voting | Jméno odesílatele emailů hlasovacích zpráv |
 | `SEND_NOTIFICATIONS` | True | Posílat notifikační zprávy/emaily |
 | `SEND_ONBOARDING_EMAILS` | True | Posílat emaily z nalodění (registrace apod.) |
 | `SEND_MESSAGES` | True | Posílat zprávy |
 | `ZULIP_DB_DSN` | | DSN k databázi Zulip |
-| `ZULIP_API_KEY` | | API klíč k Zulipu |
-| `ZULIP_API_EMAIL` | | email bota či uživatele s API klíčem |
 | `ZULIP_API_SITE` | https://zulip.pirati.cz | adresa kde běží Zulip |
+| `ZULIP_API_KEY` | | API klíč k Zulipu bota Chobotnice |
+| `ZULIP_API_EMAIL` | | e-mail bota Chobotnice |
+| `ZULIP_API_KEY_MESSAGES` | | API klíč k Zulipu pro bota na zprávy |
+| `ZULIP_API_EMAIL_MESSAGES` | | e-mail bota na zprávy |
+| `ZULIP_API_KEY_VOTING` | | API klíč k Zulipu pro bota na hlasovací zprávy |
+| `ZULIP_API_EMAIL_VOTING` | | e-mail bota na hlasovací zprávy |
 | `ZULIP_REALM_ID` | 2 | ID Zulip Realmu |
 | `ZULIP_DEFAULT_STREAMS` | | výchozí Zulip kanály pro nové uživatele (ID oddělené čárkou) |
 | `ZULIP_DEFAULT_STREAMS_MEMBER` | | výchozí Zulip kanály pro členy (ID oddělené čárkou) |
