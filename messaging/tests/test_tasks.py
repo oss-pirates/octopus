@@ -469,7 +469,7 @@ def test_send_voting_message(
 def test_send_voting_message_by_email(voting_message_sent, mailoutbox, voter1):
     send_voting_message_by_email(voting_message_sent.id, voter1.id)
     msg = mailoutbox[0]
-    assert msg.from_email == "Zprávy od Pirátů <zpravy@pirati.cz>"
+    assert msg.from_email == "Pirati - Helios Voting <helios@pirati.cz>"
     assert list(msg.to) == [voter1.first_available_email]
     assert msg.subject == voting_message_sent.subject
     assert msg.body == voting_message_sent.body_html()
