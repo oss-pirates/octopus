@@ -9,8 +9,8 @@ from people.filters import RegionListFilter
 from shared.search import search
 
 from .filters import IsSentListFilter, MessageUserFilter
-from .forms import MessageForm, SmsCounterForm
-from .models import Message, SmsCounter
+from .forms import MessageForm, SmsCounterForm, VotingMessageForm
+from .models import Message, SmsCounter, VotingMessage
 from .utils import format_sms_costs
 
 
@@ -51,11 +51,13 @@ class MessageAdmin(SimpleHistoryAdmin):
         "is_private_icon",
     )
 
-    search_fields = ("subject", "body")
+    search_fields = ("subject", "body", "sms_body")
 
     def get_fieldsets(self, request, obj=None):
         if self.has_change_permission(request, obj):
-            if Message.can_send_sms(request.user):
+            if request.user.has_perm(
+                "messaging.send_sms_info"
+            ) or request.user.has_perm("messaging.send_sms_for_cf"):
                 fields = ("subject", "body", "sms_body", "is_private")
             else:
                 fields = ("subject", "body", "is_private")
@@ -99,14 +101,8 @@ class MessageAdmin(SimpleHistoryAdmin):
                     "fields": ("teams", "groups", "people"),
                 },
             ),
-            (
-                "způsob doručení",
-                {"fields": channels},
-            ),
-            (
-                "další nastavení",
-                {"fields": ("user_as_email_sender",)},
-            ),
+            ("způsob doručení", {"fields": channels}),
+            ("další nastavení", {"fields": ("user_as_email_sender",)}),
         ]
 
         if obj:
@@ -126,10 +122,7 @@ class MessageAdmin(SimpleHistoryAdmin):
                         "fields": info_fields,
                     },
                 ),
-                (
-                    "info",
-                    {"fields": ("user_info", "created_at", "sent_at")},
-                ),
+                ("info", {"fields": ("user_info", "created_at", "sent_at")}),
             ]
 
         return fieldsets
@@ -214,6 +207,155 @@ class MessageAdmin(SimpleHistoryAdmin):
         return bool_icon_optional(obj.is_private)
 
 
+@admin.register(VotingMessage)
+class VotingMessageAdmin(MessageAdmin):
+    change_form_template = "admin/message_change_form.html"
+    form = VotingMessageForm
+
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "subject",
+        "election_link_short",
+        "user_info",
+        "created_at",
+        "sent_at",
+    )
+
+    list_display_links = ("subject",)
+
+    list_filter = (
+        ("created_at", DateRangeFilter),
+        IsSentListFilter,
+        MessageUserFilter,
+        RegionListFilter,
+    )
+
+    readonly_fields = (
+        "recipients_info",
+        "body_preview",
+        "user_info",
+        "sms_info",
+        "created_at",
+        "sent_at",
+        "election_link",
+        "election_link_short",
+    )
+
+    search_fields = ("subject", "body", "sms_body")
+
+    def get_search_results(self, request, queryset, search_term):
+        qs = search(queryset.all(), search_term, self.search_fields)
+        return qs, True
+
+    def get_fieldsets(self, request, obj=None):
+        if not obj:
+            return [(None, {"fields": ("election_uuid",)})]
+
+        if self.has_change_permission(request, obj):
+            if request.user.has_perm("messaging.send_sms_voting"):
+                fields = ("election_link", "subject", "body", "sms_body")
+            else:
+                fields = ("election_link", "subject", "body")
+            fieldsets = [(None, {"fields": fields})]
+        else:
+            fieldsets = [
+                (
+                    None,
+                    {
+                        "fields": (
+                            "election_link",
+                            "subject",
+                            "body_preview",
+                            "sms_body",
+                        )
+                    },
+                ),
+            ]
+
+        targets = ["target_voters"]
+        channels = ["by_email", "by_zulip"]
+        if request.user.has_perm("messaging.send_sms_voting") or obj.is_sent:
+            targets.append("target_voters_sms")
+            channels.append("by_sms_voting")
+
+        if "by_sms_voting" in channels and not obj.is_sent:
+            channels.append("sms_counter")
+
+        fieldsets += [
+            ("výběr příjemců", {"fields": targets}),
+            ("způsob doručení", {"fields": channels}),
+            ("další nastavení", {"fields": ("user_as_email_sender",)}),
+        ]
+
+        if obj.by_sms_voting:
+            info_fields = ("recipients_info", "sms_info")
+        else:
+            info_fields = ("recipients_info",)
+        fieldsets += [
+            (
+                "příjemci",
+                {
+                    "description": "Aktualizují se po uložení zprávy.",
+                    "fields": info_fields,
+                },
+            ),
+            ("info", {"fields": ("user_info", "created_at", "sent_at")}),
+        ]
+
+        return fieldsets
+
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        if obj:
+            return list(fields) + ["election_uuid"]
+        return fields
+
+    def save_model(self, request, obj, form, change):
+        if not obj.pk:
+            # only set user during the first save
+            obj.user = request.user
+            obj.subject = obj.get_election()["name"]
+            if request.user.has_perm("messaging.send_sms_voting"):
+                obj.sms_counter = SmsCounter.get_avaliable_counters(
+                    request.user
+                ).first()
+        super().save_model(request, obj, form, change)
+
+    def has_change_permission(self, request, obj=None):
+        if not obj:
+            return True
+        if obj.is_sent:
+            return False
+        return request.user == obj.user
+
+    def has_delete_permission(self, request, obj=None):
+        if not obj:
+            return False
+        if obj.is_sent:
+            return False
+        return request.user == obj.user
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "sms_counter":
+            counters = SmsCounter.get_avaliable_counters(request.user)
+            kwargs["queryset"] = counters
+            kwargs["initial"] = counters.first()
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+    def response_post_save_change(self, request, obj):
+        if "_save_and_send" in request.POST:
+            if obj.has_any_recipient():
+                return redirect("admin:messaging_votingmessage_send", pk=obj.id)
+            messages.warning(
+                request,
+                "Pro vybrané příjemce a způsoby doručení nevychází žádní výslední příjemci.",
+            )
+            return redirect("admin:messaging_votingmessage_change", object_id=obj.id)
+        return super().response_post_save_change(request, obj)
+
+
 @admin.register(SmsCounter)
 class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
     form = SmsCounterForm
@@ -235,16 +377,24 @@ class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.annotate(
-            costs_total=Sum("message__sms_costs", default=0),
-            costs_2024=Sum(
+            costs_message_total=Sum("message__sms_costs", default=0),
+            costs_voting_total=Sum("votingmessage__sms_costs", default=0),
+            costs_message_2024=Sum(
                 "message__sms_costs", filter=Q(message__sent_at__year=2024), default=0
+            ),
+            costs_voting_2024=Sum(
+                "votingmessage__sms_costs",
+                filter=Q(votingmessage__sent_at__year=2024),
+                default=0,
             ),
         )
 
     @admin.display(description="celkové náklady")
     def costs_total(self, obj):
-        return f"{format_sms_costs(obj.costs_total)} Kč"
+        costs = obj.costs_message_total + obj.costs_voting_total
+        return f"{format_sms_costs(costs)} Kč"
 
     @admin.display(description="náklady 2024")
     def costs_2024(self, obj):
-        return f"{format_sms_costs(obj.costs_2024)} Kč"
+        costs = obj.costs_message_2024 + obj.costs_voting_2024
+        return f"{format_sms_costs(costs)} Kč"

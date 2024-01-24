@@ -33,7 +33,11 @@ from elections.views import (
     NominatedByAutocomplete,
 )
 from emails.views import EmailAccountAutocomplete, ResetEmailAccountPasswordView
-from messaging.views import MessageSendView, MessageUserAutocomplete
+from messaging.views import (
+    MessageSendView,
+    MessageUserAutocomplete,
+    VotingMessageSendView,
+)
 from organization.views import (
     GroupAutocomplete,
     GroupConfigAutocomplete,
@@ -465,6 +469,11 @@ class OctopusAdminSite(AdminSite):
                 "messaging/message/<int:pk>/send/",
                 MessageSendView,
                 "messaging_message_send",
+            ),
+            self.make_url(
+                "messaging/votingmessage/<int:pk>/send/",
+                VotingMessageSendView,
+                "messaging_votingmessage_send",
             ),
             self.make_url(
                 "_autocomplete/message_user/",

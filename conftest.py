@@ -21,7 +21,11 @@ from elections.tests.factories import (
     ElectionPartyFactory,
 )
 from emails.tests.factories import EmailAccountFactory, EmailDomainFactory
-from messaging.tests.factories import MessageFactory, SmsCounterFactory
+from messaging.tests.factories import (
+    MessageFactory,
+    SmsCounterFactory,
+    VotingMessageFactory,
+)
 from notifications.tests.factories import EmailTemplateFactory, NotificationFactory
 from onboarding.tests.factories import RegistrationFactory
 from organization.config import MembershipCondition
@@ -81,6 +85,7 @@ register(TeamMembershipFactory)
 register(UserFactory)
 register(UsernameLockFactory)
 register(VerificationApplicationFactory)
+register(VotingMessageFactory)
 
 
 @pytest.fixture(scope="session")

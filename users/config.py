@@ -12,7 +12,7 @@ from applications.models import (
 )
 from comments.models import Comment, DatedNote
 from elections.models import Candidate, CandidatesList, Election, ElectionParty
-from messaging.models import Message
+from messaging.models import Message, VotingMessage
 from notifications.models import Notification
 from organization.config import MembershipCondition
 from organization.models import (
@@ -488,6 +488,7 @@ default_permissions = [
     "view_datednote",
     "view_emailtemplate",
     "view_message",
+    "view_votingmessage",
     "view_smscounter",
     "view_interesttag",
     "view_skilltag",
@@ -573,6 +574,12 @@ message_permissions = [
     "delete_message",
 ]
 
+voting_message_permissions = [
+    "add_votingmessage",
+    "change_votingmessage",
+    "delete_votingmessage",
+]
+
 sms_counter_permissions = [
     "add_smscounter",
     "change_smscounter",
@@ -616,6 +623,7 @@ MODEL_VIEW_RESTRICTIONS = {
     Team:                           (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A,  _),
     TeamMembership:                 (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A,  _),
     VerificationApplication:        (A,  A,  A,  A,  A,  A,  RA, RA, _,  _,  _,  _),
+    VotingMessage:                  (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  _,  A),
 }
 
 MODEL_VIEW_RESTRICTIONS[MemberProxy] = MODEL_VIEW_RESTRICTIONS[Person]
@@ -811,6 +819,7 @@ AUTH_GROUPS = {
                 + email_account_permissions
                 + username_lock_permissions
                 + message_permissions
+                + voting_message_permissions
                 + [
                     "add_theme",
                     "view_theme",
@@ -840,6 +849,7 @@ AUTH_GROUPS = {
                     "view_all_messages",
                     "send_sms_info",
                     "send_sms_for_cf",
+                    "send_sms_voting",
                 ]
             ),
             table_column=COL_TO,
@@ -865,6 +875,7 @@ AUTH_GROUPS = {
                 + person_action_log_permissions
                 + nalodeni_tag_permisions
                 + message_permissions
+                + voting_message_permissions
                 + sms_counter_permissions
                 + email_account_permissions
                 + username_lock_permissions
@@ -894,6 +905,7 @@ AUTH_GROUPS = {
                     "view_all_messages",
                     "send_sms_info",
                     "send_sms_for_cf",
+                    "send_sms_voting",
                 ]
             ),
             table_column=COL_AO,
@@ -951,6 +963,7 @@ AUTH_GROUPS = {
                     "process_verification",
                     "send_sms_info",
                     "send_sms_for_cf",
+                    "send_sms_voting",
                 ]
             ),
             table_column=COL_PO,
@@ -970,6 +983,7 @@ AUTH_GROUPS = {
                 + deactivate_applications_permissions
                 + nalodeni_tag_permisions
                 + message_permissions
+                + voting_message_permissions
                 + [
                     "add_paperapplication",
                     "change_membershipapplication",
@@ -978,6 +992,7 @@ AUTH_GROUPS = {
                     "deactivate_person",
                     "transfer_person_limited",
                     "send_sms_info",
+                    "send_sms_voting",
                 ]
             ),
             table_column=COL_KOKS,
@@ -1007,6 +1022,7 @@ AUTH_GROUPS = {
                 + dated_note_permisions
                 + deactivate_applications_permissions
                 + message_permissions
+                + voting_message_permissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -1015,6 +1031,7 @@ AUTH_GROUPS = {
                     "add_paperapplication",
                     "transfer_person_limited",
                     "send_sms_info",
+                    "send_sms_voting",
                 ]
             ),
             table_column=COL_PKS,
@@ -1044,6 +1061,7 @@ AUTH_GROUPS = {
                 + dated_note_permisions
                 + deactivate_applications_permissions
                 + message_permissions
+                + voting_message_permissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -1052,6 +1070,7 @@ AUTH_GROUPS = {
                     "add_paperapplication",
                     "transfer_person_limited",
                     "send_sms_info",
+                    "send_sms_voting",
                 ]
             ),
             table_column=COL_PMS,
@@ -1113,8 +1132,8 @@ AUTH_GROUPS = {
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.HEAD),
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.ASSISTANT),
             },
-            permissions=["view_message", "view_smscounter", "send_sms_info"]
-            + message_permissions,
+            permissions=message_permissions
+            + ["view_message", "view_smscounter", "send_sms_info"],
             table_column=COL_MAIL,
             requires_nda=False,
         ),

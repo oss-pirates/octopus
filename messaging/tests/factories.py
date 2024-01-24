@@ -1,9 +1,11 @@
-from factory import Faker, SubFactory
+from unittest.mock import patch
+
+from factory import Faker, SubFactory, post_generation
 from factory.django import DjangoModelFactory
 
 from users.tests.factories import UserFactory
 
-from ..models import Message, SmsCounter
+from ..models import Message, SmsCounter, VotingMessage
 
 
 class MessageFactory(DjangoModelFactory):
@@ -13,6 +15,18 @@ class MessageFactory(DjangoModelFactory):
 
     class Meta:
         model = Message
+
+
+class VotingMessageFactory(DjangoModelFactory):
+    user = SubFactory(UserFactory)
+    election_uuid = Faker("uuid4")
+    subject = Faker("sentence")
+    body = Faker("paragraph")
+    target_voters = VotingMessage.TargetVoters.ALL
+    target_voters_sms = VotingMessage.TargetVoters.ALL
+
+    class Meta:
+        model = VotingMessage
 
 
 class SmsCounterFactory(DjangoModelFactory):

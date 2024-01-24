@@ -1,6 +1,6 @@
 import pytest
 
-from ..utils import cleanup_phone, format_sms_costs, phone_is_valid
+from ..utils import calc_ratio, cleanup_phone, format_sms_costs, phone_is_valid
 
 
 @pytest.mark.parametrize(
@@ -38,3 +38,16 @@ def test_cleanup_phone(phone, expected):
 )
 def test_phone_is_valid(phone, expected):
     assert phone_is_valid(phone) == expected
+
+
+@pytest.mark.parametrize(
+    "count, total, expected",
+    [
+        (0, 100, 0),
+        (57, 100, 57),
+        (13, 13, 100),
+        (25, 0, 0),
+    ],
+)
+def test_calc_ratio(count, total, expected):
+    assert calc_ratio(count, total) == expected

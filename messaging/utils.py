@@ -17,3 +17,7 @@ def cleanup_phone(phone):
 
 def phone_is_valid(phone):
     return re.match(r"^\+420\d{9}$", phone) is not None
+
+
+def calc_ratio(count, total):
+    return round(count / total * 100) if total else 0

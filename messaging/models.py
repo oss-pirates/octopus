@@ -1,8 +1,11 @@
+import textwrap
+
 from django.conf import settings
 from django.contrib import admin
 from django.core.mail import EmailMessage
 from django.db import models, transaction
 from django.db.models import Q, Subquery
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
 from markdown import markdown
@@ -11,8 +14,9 @@ from unidecode import unidecode
 
 from octopus.models import UserAsRoleMixin
 from people.models import Person
+from sync.connections import helios_api
 
-from .utils import format_sms_costs
+from .utils import calc_ratio, format_sms_costs
 
 
 class SmsCounter(models.Model):
@@ -51,19 +55,14 @@ class SmsCounter(models.Model):
         return cls.objects.none()
 
 
-class Message(UserAsRoleMixin):
+class MessageBase(UserAsRoleMixin):
     """
-    Hromadné zprávy pro osoby
+    Base třída na hromadné zprávy
     """
 
     # meta
     created_at = models.DateTimeField("vytvořena", auto_now_add=True)
     sent_at = models.DateTimeField("odeslána", null=True, blank=True)
-    is_private = models.BooleanField(
-        "důvěrná",
-        default=False,
-        help_text="v Chobotnici ji vidí jen autor (a KK, AO a TO)",
-    )
     region = models.ForeignKey(
         "organization.Team",
         verbose_name="krajské sdružení",
@@ -82,9 +81,6 @@ class Message(UserAsRoleMixin):
     # channels
     by_email = models.BooleanField("e-mailem", default=False)
     by_zulip = models.BooleanField("přímou zprávou v Zulipu", default=False)
-    by_team_zulip = models.BooleanField("týmovým kanálem v Zulipu", default=False)
-    by_sms_info = models.BooleanField("informační SMS", default=False)
-    by_sms_for_cf = models.BooleanField("mimořádná SMS", default=False)
     # content
     subject = models.CharField("předmět", max_length=255)
     body = models.TextField("obsah", null=True, blank=True)
@@ -92,54 +88,14 @@ class Message(UserAsRoleMixin):
     user_as_email_sender = models.BooleanField(
         "E-mail poslat mým jménem", default=False
     )
-    # targets
-    people = models.ManyToManyField(
-        "people.Person",
-        verbose_name="osoby",
-        related_name="message_targets",
-        related_query_name="message_target",
-        blank=True,
-    )
-    teams = models.ManyToManyField(
-        "organization.Team", verbose_name="týmy", related_name="+", blank=True
-    )
-    groups = models.ManyToManyField(
-        "organization.Group", verbose_name="skupiny", related_name="+", blank=True
-    )
-    person_recipients = models.ManyToManyField(
-        "people.Person",
-        verbose_name="příjemci osoby",
-        blank=True,
-        through="MessagePersonRecipient",
-    )
-    team_recipients = models.ManyToManyField(
-        "organization.Team",
-        verbose_name="příjemci týmy",
-        blank=True,
-        through="MessageTeamRecipient",
-    )
     # denormalized values saved on send
     email_recipients_count = models.IntegerField("počet příjemců e-mailu", default=0)
     zulip_recipients_count = models.IntegerField("počet příjemců Zulipu", default=0)
-    sms_info_recipients_count = models.IntegerField(
-        "počet příjemců informačních SMS", default=0
-    )
-    sms_for_cf_recipients_count = models.IntegerField(
-        "počet příjemců SMS pro CF", default=0
-    )
     sms_costs = models.IntegerField("náklady za SMS", default=0)
 
-    history = HistoricalRecords()
-
     class Meta:
-        verbose_name = "zpráva"
-        verbose_name_plural = "zprávy"
+        abstract = True
         ordering = ("-created_at",)
-        permissions = [
-            ("view_all_messages", "Vidí všechny zprávy"),
-            ("send_sms_for_cf", "Může poslat mimořádnou SMS"),
-            ("send_sms_info", "Může poslat informační SMS"),
-        ]
 
     def __str__(self):
         return self.subject
@@ -163,133 +119,9 @@ class Message(UserAsRoleMixin):
     def is_sent(self):
         return self.sent_at is not None
 
-    @staticmethod
-    def can_send_sms(user):
-        return any(
-            (
-                user.has_perm("messaging.send_sms_info"),
-                user.has_perm("messaging.send_sms_for_cf"),
-            )
-        )
-
-    def get_person_recipients(self):
-        if self.is_sent:
-            return self.person_recipients.all()
-
-        condition = Q(message_target=self)
-
-        for team in self.teams.all():
-            condition |= Q(
-                id__in=Subquery(
-                    team.memberships.active().not_suspended().values("person_id")
-                )
-            )
-
-        for group in self.groups.all():
-            condition |= Q(id__in=Subquery(group.memberships.all().values("person_id")))
-
-        return Person.objects.filter(condition)
-
-    def get_email_recipients(self, recipients=None):
-        if recipients is None:
-            recipients = self.get_person_recipients()
-        return recipients
-
-    def get_zulip_recipients(self, recipients=None):
-        if recipients is None:
-            recipients = self.get_person_recipients()
-        return recipients.exclude(zulip_id=None)
-
-    def get_sms_for_cf_recipients(self, recipients=None):
-        if recipients is None:
-            recipients = self.get_person_recipients()
-        return recipients.filter(status=Person.Status.MEMBER, sms_for_cf=True).exclude(
-            phone=None
-        )
-
-    def get_sms_info_recipients(self, recipients=None):
-        if recipients is None:
-            recipients = self.get_person_recipients()
-        return recipients.filter(
-            status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER],
-            sms_info=True,
-        ).exclude(phone=None)
-
-    def get_team_zulip_recipients(self):
-        return self.teams.exclude(zulip_id=None)
-
-    def has_any_recipient(self):
-        recipients = self.get_person_recipients()
-
-        if self.by_email and self.get_email_recipients(recipients).exists():
-            return True
-
-        if self.by_zulip and self.get_zulip_recipients(recipients).exists():
-            return True
-
-        if self.by_team_zulip and self.get_team_zulip_recipients().exists():
-            return True
-
-        if self.by_sms_info and self.get_sms_info_recipients(recipients).exists():
-            return True
-
-        if self.by_sms_for_cf and self.get_sms_for_cf_recipients(recipients).exists():
-            return True
-
-        return False
-
-    def get_sms_costs(self):
-        if self.is_sent:
-            return self.sms_costs
-        if self.by_sms_info:
-            return self.get_sms_info_recipients_count() * settings.SMS_PRICE
-        if self.by_sms_for_cf:
-            return self.get_sms_for_cf_recipients_count() * settings.SMS_PRICE
-        return 0
-
-    def get_email_recipients_count(self):
-        if self.is_sent:
-            return self.email_recipients_count
-        return self.get_email_recipients().count()
-
-    def get_zulip_recipients_count(self):
-        if self.is_sent:
-            return self.zulip_recipients_count
-        return self.get_zulip_recipients().count()
-
-    def get_sms_info_recipients_count(self):
-        if self.is_sent:
-            return self.sms_info_recipients_count
-        return self.get_sms_info_recipients().count()
-
-    def get_sms_for_cf_recipients_count(self):
-        if self.is_sent:
-            return self.sms_for_cf_recipients_count
-        return self.get_sms_for_cf_recipients().count()
-
-    def send(self):
-        from .tasks import send_message  # NOQA circular import
-
-        if self.is_sent:
-            return
-
-        if not self.has_any_recipient():
-            raise ValueError(f"No recipients for Message ID {self.id}: {self}")
-
-        self.person_recipients.set(self.get_person_recipients())
-        self.team_recipients.set(self.teams.all())
-
-        self.email_recipients_count = self.get_email_recipients_count()
-        self.zulip_recipients_count = self.get_zulip_recipients_count()
-        self.sms_info_recipients_count = self.get_sms_info_recipients_count()
-        self.sms_for_cf_recipients_count = self.get_sms_for_cf_recipients_count()
-        self.sms_costs = self.get_sms_costs()
-
-        self.sent_at = now()
-        self.save()
-
-        if settings.SEND_MESSAGES:
-            transaction.on_commit(lambda: send_message.delay(self.id))
+    @property
+    def body_with_subject_and_user(self):
+        return f"*Předmět:* **{self.subject}**\n*Zpráva od: {self.user.person.display_name}*\n----\n{self.body}\n----\n"
 
     def body_html(self):
         content = markdown(self.body, extensions=["nl2br", "sane_lists", "tables"])
@@ -327,44 +159,215 @@ class Message(UserAsRoleMixin):
         email.content_subtype = "html"
         return email
 
-    @property
-    def body_with_subject_and_user(self):
-        return f"*Předmět:* **{self.subject}**\n*Zpráva od: {self.user.person.display_name}*\n----\n{self.body}\n----\n"
-
     @admin.display(description="obsah")
     def body_preview(self):
         return mark_safe('<div class="markdown-preview">' + self.body_html() + "</div>")
 
+    def get_email_recipients_count(self):
+        if self.is_sent:
+            return self.email_recipients_count
+        return self.get_email_recipients().count()
+
+    def get_zulip_recipients_count(self):
+        if self.is_sent:
+            return self.zulip_recipients_count
+        return self.get_zulip_recipients().count()
+
+
+class Message(MessageBase):
+    """
+    Běžné hromadné zprávy pro osoby
+    """
+
+    # meta
+    is_private = models.BooleanField(
+        "důvěrná",
+        default=False,
+        help_text="v Chobotnici ji vidí jen autor (a KK, AO a TO)",
+    )
+    # channels
+    by_team_zulip = models.BooleanField("týmovým kanálem v Zulipu", default=False)
+    by_sms_info = models.BooleanField("informační SMS", default=False)
+    by_sms_for_cf = models.BooleanField("mimořádná SMS", default=False)
+    # targets
+    people = models.ManyToManyField(
+        "people.Person",
+        verbose_name="osoby",
+        related_name="message_targets",
+        related_query_name="message_target",
+        blank=True,
+    )
+    teams = models.ManyToManyField(
+        "organization.Team", verbose_name="týmy", related_name="+", blank=True
+    )
+    groups = models.ManyToManyField(
+        "organization.Group", verbose_name="skupiny", related_name="+", blank=True
+    )
+    # final targets
+    person_recipients = models.ManyToManyField(
+        "people.Person",
+        verbose_name="příjemci osoby",
+        blank=True,
+        through="MessagePersonRecipient",
+    )
+    team_recipients = models.ManyToManyField(
+        "organization.Team",
+        verbose_name="příjemci týmy",
+        blank=True,
+        through="MessageTeamRecipient",
+    )
+    # denormalized values saved on send
+    sms_info_recipients_count = models.IntegerField(
+        "počet příjemců informačních SMS", default=0
+    )
+    sms_for_cf_recipients_count = models.IntegerField(
+        "počet příjemců SMS pro CF", default=0
+    )
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "zpráva"
+        verbose_name_plural = "zprávy"
+        permissions = [
+            ("view_all_messages", "Vidí všechny zprávy"),
+            ("send_sms_for_cf", "Může poslat mimořádnou SMS"),
+            ("send_sms_info", "Může poslat informační SMS"),
+        ]
+
+    def get_person_recipients(self):
+        if self.is_sent:
+            return self.person_recipients.all()
+
+        condition = Q(message_target=self)
+
+        for team in self.teams.all():
+            condition |= Q(
+                id__in=Subquery(
+                    team.memberships.active().not_suspended().values("person_id")
+                )
+            )
+
+        for group in self.groups.all():
+            condition |= Q(id__in=Subquery(group.memberships.all().values("person_id")))
+
+        return Person.objects.filter(condition).distinct()
+
+    def get_email_recipients(self):
+        return self.get_person_recipients()
+
+    def get_zulip_recipients(self):
+        return self.get_person_recipients().exclude(zulip_id=None)
+
+    def get_sms_for_cf_recipients(self):
+        return (
+            self.get_person_recipients()
+            .filter(status=Person.Status.MEMBER, sms_for_cf=True)
+            .exclude(phone=None)
+        )
+
+    def get_sms_info_recipients(self):
+        return (
+            self.get_person_recipients()
+            .filter(
+                status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER],
+                sms_info=True,
+            )
+            .exclude(phone=None)
+        )
+
+    def get_team_zulip_recipients(self):
+        return self.teams.exclude(zulip_id=None)
+
+    def has_any_recipient(self):
+        if self.by_email and self.get_email_recipients().exists():
+            return True
+        if self.by_zulip and self.get_zulip_recipients().exists():
+            return True
+        if self.by_team_zulip and self.get_team_zulip_recipients().exists():
+            return True
+        if self.by_sms_info and self.get_sms_info_recipients().exists():
+            return True
+        if self.by_sms_for_cf and self.get_sms_for_cf_recipients().exists():
+            return True
+        return False
+
+    def get_sms_costs(self):
+        if self.is_sent:
+            return self.sms_costs
+        if self.by_sms_info:
+            return self.get_sms_info_recipients_count() * settings.SMS_PRICE
+        if self.by_sms_for_cf:
+            return self.get_sms_for_cf_recipients_count() * settings.SMS_PRICE
+        return 0
+
+    def get_sms_info_recipients_count(self):
+        if self.is_sent:
+            return self.sms_info_recipients_count
+        return self.get_sms_info_recipients().count()
+
+    def get_sms_for_cf_recipients_count(self):
+        if self.is_sent:
+            return self.sms_for_cf_recipients_count
+        return self.get_sms_for_cf_recipients().count()
+
+    def send(self):
+        from .tasks import send_message  # NOQA circular import
+
+        if self.is_sent:
+            return
+
+        if not self.has_any_recipient():
+            raise ValueError(f"No recipients for Message ID {self.id}: {self}")
+
+        self.person_recipients.set(self.get_person_recipients())
+        self.team_recipients.set(self.teams.all())
+
+        self.email_recipients_count = self.get_email_recipients_count()
+        self.zulip_recipients_count = self.get_zulip_recipients_count()
+        self.sms_info_recipients_count = self.get_sms_info_recipients_count()
+        self.sms_for_cf_recipients_count = self.get_sms_for_cf_recipients_count()
+        self.sms_costs = self.get_sms_costs()
+
+        self.sent_at = now()
+        self.save()
+
+        if settings.SEND_MESSAGES:
+            transaction.on_commit(lambda: send_message.delay(self.id))
+
     @admin.display(description="osoby")
     def recipients_info(self):
-        recipients = self.get_person_recipients()
-        count = recipients.count()
+        lines = []
+        count = self.get_person_recipients().count()
 
-        zulip_count = self.get_zulip_recipients_count()
-        zulip_ratio = round(zulip_count / count * 100) if count else 0
+        email_count = self.get_email_recipients_count()
+        email_ratio = calc_ratio(email_count, count)
 
-        msg_email = f"e-maily: {count}"
+        msg_email = f'e-maily: {email_count} <span style="color: #888888">({email_ratio}%)</span>'
         if not self.by_email:
             msg_email = f"<s>{msg_email}</s>"
+        lines.append(msg_email)
 
-        msg_zulip = f'přímé zprávy v Zulipu: {zulip_count} <span style="color: #888888">({zulip_ratio} %)</span>'
+        zulip_count = self.get_zulip_recipients_count()
+        zulip_ratio = calc_ratio(zulip_count, count)
+
+        msg_zulip = f'přímé zprávy v Zulipu: {zulip_count} <span style="color: #888888">({zulip_ratio}%)</span>'
         if not self.by_zulip:
             msg_zulip = f"<s>{msg_zulip}</s>"
-
-        lines = [msg_email, msg_zulip]
+        lines.append(msg_zulip)
 
         if self.by_sms_info:
             sms_count = self.get_sms_info_recipients_count()
-            sms_ratio = round(sms_count / count * 100) if count else 0
+            sms_ratio = calc_ratio(sms_count, count)
             lines.append(
-                f'informační SMS: {sms_count} <span style="color: #888888">({sms_ratio} %)</span>'
+                f'informační SMS: {sms_count} <span style="color: #888888">({sms_ratio}%)</span>'
             )
 
         if self.by_sms_for_cf:
             sms_count = self.get_sms_for_cf_recipients_count()
-            sms_ratio = round(sms_count / count * 100) if count else 0
+            sms_ratio = calc_ratio(sms_count, count)
             lines.append(
-                f'mimořádné SMS: {sms_count} <span style="color: #888888">({sms_ratio} %)</span>'
+                f'mimořádné SMS: {sms_count} <span style="color: #888888">({sms_ratio}%)</span>'
             )
 
         return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
@@ -390,6 +393,239 @@ class Message(UserAsRoleMixin):
         if not self.is_sent:
             msg += "<br><span style='color: #D68910'>Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem.</span>"
         return mark_safe(f"<p>{msg}</p>")
+
+
+class VotingMessage(MessageBase):
+    """
+    Hromadné zprávy o hlasování
+    """
+
+    class TargetVoters(models.TextChoices):
+        NOT_VOTED = "not_voted", "nehlasovali"
+        VOTED = "voted", "hlasovali"
+        ALL = "all", "všichni"
+
+    # meta
+    election_uuid = models.CharField("UUID hlasování", max_length=50)
+    # TODO
+    # sms_voting_delay = models.IntegerField("SMS poslat za (hodin)", default=0)
+    # channels
+    by_sms_voting = models.BooleanField("hlasovací SMS", default=False)
+    # targets
+    target_voters = models.CharField(
+        "cíloví voliči",
+        max_length=10,
+        choices=TargetVoters.choices,
+        default=TargetVoters.ALL,
+    )
+    target_voters_sms = models.CharField(
+        "cíloví voliči SMS",
+        max_length=10,
+        choices=TargetVoters.choices,
+        default=TargetVoters.NOT_VOTED,
+    )
+    # final targets
+    person_recipients = models.ManyToManyField(
+        "people.Person",
+        verbose_name="příjemci osoby",
+        blank=True,
+        through="VotingMessageRecipient",
+    )
+    # denormalized values saved on send
+    sms_voting_recipients_count = models.IntegerField(
+        "počet příjemců hlasovacích SMS", default=0
+    )
+
+    class Meta:
+        verbose_name = "hlasovací zpráva"
+        verbose_name_plural = "hlasovací zprávy"
+        permissions = [
+            ("send_sms_voting", "Může poslat hlasovací SMS"),
+        ]
+
+    def get_election(self):
+        if not hasattr(self, "_election_data"):
+            self._election_data = helios_api.get_election(self.election_uuid)
+        return self._election_data
+
+    def get_voters_all(self):
+        usernames = [
+            v["username"].lower() for v in self.get_election().get("voters", [])
+        ]
+        return Person.objects.filter(username_clean__in=usernames)
+
+    def get_voters_voted(self):
+        usernames = [
+            v["username"].lower()
+            for v in self.get_election().get("voters", [])
+            if v["has_voted"]
+        ]
+        return Person.objects.filter(username_clean__in=usernames)
+
+    def get_voters_not_voted(self):
+        usernames = [
+            v["username"].lower()
+            for v in self.get_election().get("voters", [])
+            if not v["has_voted"]
+        ]
+        return Person.objects.filter(username_clean__in=usernames)
+
+    def get_person_recipients(self):
+        if self.is_sent:
+            return self.person_recipients.all()
+        return self.get_voters_all()
+
+    def get_email_recipients(self):
+        if self.target_voters == VotingMessage.TargetVoters.VOTED:
+            return self.get_voters_voted()
+        if self.target_voters == VotingMessage.TargetVoters.NOT_VOTED:
+            return self.get_voters_not_voted()
+        return self.get_voters_all()
+
+    def get_zulip_recipients(self):
+        if self.target_voters == VotingMessage.TargetVoters.VOTED:
+            recipients = self.get_voters_voted()
+        elif self.target_voters == VotingMessage.TargetVoters.NOT_VOTED:
+            recipients = self.get_voters_not_voted()
+        else:
+            recipients = self.get_voters_all()
+        return recipients.exclude(zulip_id=None)
+
+    def get_sms_voting_recipients(self):
+        if self.target_voters_sms == VotingMessage.TargetVoters.VOTED:
+            recipients = self.get_voters_voted()
+        elif self.target_voters_sms == VotingMessage.TargetVoters.NOT_VOTED:
+            recipients = self.get_voters_not_voted()
+        else:
+            recipients = self.get_voters_all()
+
+        return recipients.filter(
+            status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER],
+            sms_voting=True,
+        ).exclude(phone=None)
+
+    def has_any_recipient(self):
+        if self.by_email and self.get_email_recipients().exists():
+            return True
+        if self.by_zulip and self.get_zulip_recipients().exists():
+            return True
+        if self.by_sms_voting and self.get_sms_voting_recipients().exists():
+            return True
+        return False
+
+    def get_sms_costs(self):
+        if self.is_sent:
+            return self.sms_costs
+        if self.by_sms_voting:
+            return self.get_sms_voting_recipients_count() * settings.SMS_PRICE
+        return 0
+
+    def get_sms_voting_recipients_count(self):
+        if self.is_sent:
+            return self.sms_voting_recipients_count
+        return self.get_sms_voting_recipients().count()
+
+    def send(self):
+        from .tasks import send_voting_message  # NOQA circular import
+
+        if self.is_sent:
+            return
+
+        if not self.has_any_recipient():
+            raise ValueError(f"No recipients for Message ID {self.id}: {self}")
+
+        self.person_recipients.set(self.get_person_recipients())
+
+        self.email_recipients_count = self.get_email_recipients_count()
+        self.zulip_recipients_count = self.get_zulip_recipients_count()
+        self.sms_voting_recipients_count = self.get_sms_voting_recipients_count()
+        self.sms_costs = self.get_sms_costs()
+
+        self.sent_at = now()
+        self.save()
+
+        if settings.SEND_MESSAGES:
+            transaction.on_commit(lambda: send_voting_message.delay(self.id))
+
+    @admin.display(description="osoby")
+    def recipients_info(self):
+        lines = []
+
+        voters_count = len(self.get_voters_all())
+        voters_voted_count = len(self.get_voters_voted())
+        voters_not_voted_count = len(self.get_voters_not_voted())
+
+        if self.target_voters == VotingMessage.TargetVoters.VOTED:
+            target_voters_count = voters_voted_count
+        elif self.target_voters == VotingMessage.TargetVoters.NOT_VOTED:
+            target_voters_count = voters_not_voted_count
+        else:
+            target_voters_count = voters_count
+
+        if self.target_voters_sms == VotingMessage.TargetVoters.VOTED:
+            target_voters_sms_count = voters_voted_count
+        elif self.target_voters_sms == VotingMessage.TargetVoters.NOT_VOTED:
+            target_voters_sms_count = voters_not_voted_count
+        else:
+            target_voters_sms_count = voters_count
+
+        voters_msg = f"voličů: {voters_count} ; hlasovalo: {voters_voted_count} ; nehlasovalo: {voters_not_voted_count}"
+        lines.append(voters_msg)
+
+        email_count = self.get_email_recipients_count()
+        email_ratio = calc_ratio(email_count, target_voters_count)
+
+        msg_email = f'e-maily: {email_count} <span style="color: #888888">({email_ratio}% z {target_voters_count})</span>'
+        if not self.by_email:
+            msg_email = f"<s>{msg_email}</s>"
+        lines.append(msg_email)
+
+        zulip_count = self.get_zulip_recipients_count()
+        zulip_ratio = calc_ratio(zulip_count, target_voters_count)
+
+        msg_zulip = f'přímé zprávy v Zulipu: {zulip_count} <span style="color: #888888">({zulip_ratio}% z {target_voters_count})</span>'
+        if not self.by_zulip:
+            msg_zulip = f"<s>{msg_zulip}</s>"
+        lines.append(msg_zulip)
+
+        sms_count = self.get_sms_voting_recipients_count()
+        sms_ratio = calc_ratio(sms_count, target_voters_sms_count)
+
+        msg_sms = f'hlasovací SMS: {sms_count} <span style="color: #888888">({sms_ratio}% z {target_voters_sms_count})</span>'
+        if not self.by_sms_voting:
+            msg_sms = f"<s>{msg_sms}</s>"
+        lines.append(msg_sms)
+
+        return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
+
+    @admin.display(description="SMS")
+    def sms_info(self):
+        costs = format_sms_costs(self.get_sms_costs())
+        if self.is_sent:
+            style = ""
+        else:
+            style = ' style="color: var(--error-fg)"'
+        msg = f"náklady <b{style}>{costs} Kč</b> zaplatí <b>{self.sms_counter}</b>"
+        if not self.is_sent:
+            msg += "<br><span style='color: #D68910'>Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem.</span>"
+        return mark_safe(f"<p>{msg}</p>")
+
+    @admin.display(description="hlasování")
+    def election_link(self, name=None):
+        if not name:
+            name = self.get_election().get("name", "nenalezeno")
+        return format_html(
+            '<a href="{}" target="_blank">{}</a>',
+            self.get_election().get("url", "#"),
+            name,
+        )
+
+    @admin.display(description="hlasování")
+    def election_link_short(self):
+        name = textwrap.shorten(
+            self.get_election().get("name", "nenalezeno"), width=50, placeholder=" ..."
+        )
+        return self.election_link(name)
 
 
 class MessagePersonRecipient(models.Model):
@@ -421,3 +657,19 @@ class MessageTeamRecipient(models.Model):
     class Meta:
         verbose_name = "příjemce zprávy tým"
         verbose_name_plural = "příjemci zpráv týmy"
+
+
+class VotingMessageRecipient(models.Model):
+    voting_message = models.ForeignKey(
+        VotingMessage, on_delete=models.PROTECT, verbose_name="zpráva"
+    )
+    person = models.ForeignKey(
+        "people.Person", on_delete=models.CASCADE, verbose_name="osoba"
+    )
+    sent_by_email = models.BooleanField("posláno e-mailem", default=False)
+    sent_by_zulip = models.BooleanField("posláno Zulipem", default=False)
+    sent_by_sms_voting = models.BooleanField("posláno hlasovací SMS", default=False)
+
+    class Meta:
+        verbose_name = "příjemce hlasovací zprávy"
+        verbose_name_plural = "příjemci hlasovacích zpráv"

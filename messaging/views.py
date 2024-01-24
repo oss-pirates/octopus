@@ -9,12 +9,14 @@ from django.views.generic.detail import SingleObjectMixin
 from shared.utils import running_in_test_env
 from sync.connections import zulip_api
 
-from .models import Message
+from .models import Message, VotingMessage
 
 
 class MessageSendView(SingleObjectMixin, TemplateView):
     template_name = "admin/message_send.html"
     model = Message
+    self_page_redirect = "admin:messaging_message_send"
+    change_page_redirect = "admin:messaging_message_change"
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
@@ -42,7 +44,7 @@ class MessageSendView(SingleObjectMixin, TemplateView):
                 messages.error(
                     request, "Došlo k chybě při odesílání testovacího emailu."
                 )
-            return redirect("admin:messaging_message_send", pk=message.id)
+            return redirect(self.self_page_redirect, pk=message.id)
 
         if "_send_test_zulip" in request.POST:
             success = zulip_api.send_message_to_user(
@@ -54,13 +56,19 @@ class MessageSendView(SingleObjectMixin, TemplateView):
                 messages.error(
                     request, "Došlo k chybě při odesílání testovací zprávy na Zulip."
                 )
-            return redirect("admin:messaging_message_send", pk=message.id)
+            return redirect(self.self_page_redirect, pk=message.id)
 
         if "_send" in request.POST:
             message.send()
             messages.success(request, "Zpráva byla odeslána.")
 
-        return redirect("admin:messaging_message_change", object_id=message.id)
+        return redirect(self.change_page_redirect, object_id=message.id)
+
+
+class VotingMessageSendView(MessageSendView):
+    model = VotingMessage
+    self_page_redirect = "admin:messaging_votingmessage_send"
+    change_page_redirect = "admin:messaging_votingmessage_change"
 
 
 class MessageUserAutocomplete(autocomplete.Select2QuerySetView):

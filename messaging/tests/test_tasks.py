@@ -7,18 +7,34 @@ from faker import Faker
 
 from people.models import Person
 
-from ..models import MessagePersonRecipient, MessageTeamRecipient
+from ..models import (
+    MessagePersonRecipient,
+    MessageTeamRecipient,
+    VotingMessageRecipient,
+)
 from ..tasks import (
     send_message,
     send_message_by_email,
     send_message_by_sms,
     send_message_by_team_zulip,
     send_message_by_zulip,
+    send_voting_message,
+    send_voting_message_by_email,
+    send_voting_message_by_sms,
+    send_voting_message_by_zulip,
 )
+from .utils import dummy_election_data
 
 pytestmark = pytest.mark.django_db
 
 fake = Faker()
+
+
+@pytest.fixture(autouse=True)
+def helios_election_data_mock(mocker):
+    mocker.patch(
+        "sync.connections.helios_api.get_election", return_value=dummy_election_data
+    )
 
 
 @pytest.fixture
@@ -41,6 +57,69 @@ def message_with_person_and_team(
         message.send()
 
     return message, person, team
+
+
+@pytest.fixture
+def voter1(person_factory):
+    return person_factory(
+        status=Person.Status.MEMBER,
+        username="Voter1",
+        zulip_id=fake.pyint(),
+    )
+
+
+@pytest.fixture
+def voter2(person_factory):
+    return person_factory(
+        status=Person.Status.MEMBER,
+        username="VOTER2",
+        zulip_id=fake.pyint(),
+    )
+
+
+@pytest.fixture
+def voter3(person_factory):
+    return person_factory(
+        status=Person.Status.MEMBER,
+        username="voter3",
+        phone=f"+420{fake.pyint(100000000, 999999999)}",
+        sms_voting=True,
+    )
+
+
+@pytest.fixture
+def voter4(person_factory):
+    return person_factory(
+        status=Person.Status.MEMBER,
+        username="voter4",
+        phone=f"+420{fake.pyint(100000000, 999999999)}",
+        sms_voting=True,
+    )
+
+
+@pytest.fixture
+def voter5(person_factory):
+    return person_factory(
+        username="voter5",
+        zulip_id=fake.pyint(),
+        phone=f"+420{fake.pyint(100000000, 999999999)}",
+        sms_voting=True,
+    )
+
+
+@pytest.fixture
+def voters(voter1, voter2, voter3, voter4, voter5):
+    return (voter1, voter2, voter3, voter4, voter5)
+
+
+@pytest.fixture
+def voting_message_sent(voting_message_factory, voters):
+    message = voting_message_factory(
+        by_email=True, by_zulip=True, by_sms_voting=True, sms_body=fake.sentence()
+    )
+    with mock.patch("messaging.tasks.send_voting_message"):
+        message.send()
+    return message
 
 
 @pytest.mark.parametrize("by_email", [True, False])
@@ -136,15 +215,12 @@ def test_send_message_by_email__retry_on_error(message_with_person_and_team, moc
 def test_send_message_by_zulip(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api", **{"send_message_to_user.return_value": True}
+        "messaging.tasks.zulip_api.send_message_to_user", return_value=True
     )
 
     send_message_by_zulip(message.id, person.id)
 
-    m_api.send_message_to_user.assert_called_once_with(
-        person.zulip_id, message.body_with_subject_and_user
-    )
-
+    m_api.assert_called_once_with(person.zulip_id, message.body_with_subject_and_user)
     assert MessagePersonRecipient.objects.filter(
         message=message, person=person, sent_by_zulip=True
     ).exists()
@@ -165,9 +241,7 @@ def test_send_message_by_zulip__already_sent(message_with_person_and_team, mocke
 
 def test_send_message_by_zulip__retry_on_error(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
-    mocker.patch(
-        "messaging.tasks.zulip_api", **{"send_message_to_user.return_value": False}
-    )
+    mocker.patch("messaging.tasks.zulip_api.send_message_to_user", return_value=False)
 
     with pytest.raises(Retry):
         send_message_by_zulip(message.id, person.id)
@@ -180,14 +254,12 @@ def test_send_message_by_zulip__retry_on_error(message_with_person_and_team, moc
 def test_send_message_by_team_zulip(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api", **{"send_message_to_stream.return_value": True}
+        "messaging.tasks.zulip_api.send_message_to_stream", return_value=True
     )
 
     send_message_by_team_zulip(message.id, team.id)
 
-    m_api.send_message_to_stream.assert_called_once_with(
-        team.zulip_id, message.body_with_subject_and_user
-    )
+    m_api.assert_called_once_with(team.zulip_id, message.body_with_subject_and_user)
 
     assert MessageTeamRecipient.objects.filter(
         message=message, team=team, sent_by_zulip=True
@@ -197,7 +269,7 @@ def test_send_message_by_team_zulip(message_with_person_and_team, mocker):
 def test_send_message_by_team_zulip__already_sent(message_with_person_and_team, mocker):
     message, person, team = message_with_person_and_team
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api", **{"send_message_to_stream.return_value": True}
+        "messaging.tasks.zulip_api.send_message_to_stream", return_value=True
     )
 
     recipient = MessageTeamRecipient.objects.get(message=message, team=team)
@@ -206,16 +278,14 @@ def test_send_message_by_team_zulip__already_sent(message_with_person_and_team, 
 
     send_message_by_team_zulip(message.id, team.id)
 
-    m_api.send_message_to_stream.assert_not_called()
+    m_api.assert_not_called()
 
 
 def test_send_message_by_team_zulip__retry_on_error(
     message_with_person_and_team, mocker
 ):
     message, person, team = message_with_person_and_team
-    m_api = mocker.patch(
-        "messaging.tasks.zulip_api", **{"send_message_to_stream.return_value": False}
-    )
+    mocker.patch("messaging.tasks.zulip_api.send_message_to_stream", return_value=False)
 
     with pytest.raises(Retry):
         send_message_by_team_zulip(message.id, team.id)
@@ -232,7 +302,7 @@ def test_send_message_by_team_zulip__already_sent_to_same_channel(
     t1 = team_factory(zulip_id=zulip_id)
     t2 = team_factory(zulip_id=zulip_id)
     m_api = mocker.patch(
-        "messaging.tasks.zulip_api", **{"send_message_to_stream.return_value": True}
+        "messaging.tasks.zulip_api.send_message_to_stream", return_value=True
     )
 
     message = message_factory(by_team_zulip=True)
@@ -250,7 +320,7 @@ def test_send_message_by_team_zulip__already_sent_to_same_channel(
     r2 = MessageTeamRecipient.objects.get(message=message, team=t2)
     assert r2.sent_by_zulip is True
 
-    m_api.send_message_to_stream.assert_not_called()
+    m_api.assert_not_called()
 
 
 @pytest.mark.parametrize("by_sms_info, by_sms_for_cf", [(True, False), (False, True)])
@@ -266,14 +336,13 @@ def test_send_message_by_sms(
     message.sms_body = fake.sentence()
     message.save()
 
-    m_requests = mocker.patch(
-        "messaging.tasks.requests",
-        **{"post.return_value": mocker.Mock(status_code=202)},
+    m_post = mocker.patch(
+        "messaging.tasks.requests.post", return_value=mocker.Mock(status_code=202)
     )
 
     send_message_by_sms(message.id, person.id)
 
-    m_requests.post.assert_called_once_with(
+    m_post.assert_called_once_with(
         "https://sms.gate/v1/send/to-number",
         json={
             "application": "testing",
@@ -325,9 +394,8 @@ def test_send_message_by_sms__retry_on_error(
     message.sms_body = fake.sentence()
     message.save()
 
-    m_requests = mocker.patch(
-        "messaging.tasks.requests",
-        **{"post.return_value": mocker.Mock(status_code=500)},
+    mocker.patch(
+        "messaging.tasks.requests.post", return_value=mocker.Mock(status_code=500)
     )
 
     with pytest.raises(Retry):
@@ -338,4 +406,186 @@ def test_send_message_by_sms__retry_on_error(
         person=person,
         sent_by_sms_info=False,
         sent_by_sms_for_cf=False,
+    ).exists()
+
+
+@pytest.mark.parametrize("by_email", [True, False])
+@pytest.mark.parametrize("by_zulip", [True, False])
+@pytest.mark.parametrize("by_sms_voting", [True, False])
+def test_send_voting_message(
+    by_email,
+    by_zulip,
+    by_sms_voting,
+    voting_message_factory,
+    voters,
+    mocker,
+):
+    m_send_email = mocker.patch("messaging.tasks.send_voting_message_by_email")
+    m_send_zulip = mocker.patch("messaging.tasks.send_voting_message_by_zulip")
+    m_send_sms = mocker.patch("messaging.tasks.send_voting_message_by_sms")
+    v1, v2, v3, v4, v5 = voters
+
+    message = voting_message_factory(
+        by_email=by_email, by_zulip=by_zulip, by_sms_voting=by_sms_voting
+    )
+    send_voting_message(message.id)
+
+    if by_email:
+        calls = [
+            mock.call(message.id, v1.id),
+            mock.call(message.id, v2.id),
+            mock.call(message.id, v3.id),
+            mock.call(message.id, v4.id),
+            mock.call(message.id, v5.id),
+        ]
+        m_send_email.delay.assert_has_calls(calls, any_order=True)
+    else:
+        m_send_email.delay.assert_not_called()
+
+    if by_zulip:
+        calls = [
+            mock.call(message.id, v1.id),
+            mock.call(message.id, v2.id),
+            mock.call(message.id, v5.id),
+        ]
+        m_send_zulip.delay.assert_has_calls(calls, any_order=True)
+    else:
+        m_send_zulip.delay.assert_not_called()
+
+    if by_sms_voting:
+        calls = [
+            mock.call(message.id, v3.id),
+            mock.call(message.id, v4.id),
+        ]
+        m_send_sms.delay.assert_has_calls(calls, any_order=True)
+    else:
+        m_send_sms.delay.assert_not_called()
+
+
+def test_send_voting_message_by_email(voting_message_sent, mailoutbox, voter1):
+    send_voting_message_by_email(voting_message_sent.id, voter1.id)
+    msg = mailoutbox[0]
+    assert msg.from_email == "Zprávy od Pirátů <zpravy@pirati.cz>"
+    assert list(msg.to) == [voter1.first_available_email]
+    assert msg.subject == voting_message_sent.subject
+    assert msg.body == voting_message_sent.body_html()
+    assert VotingMessageRecipient.objects.filter(
+        voting_message=voting_message_sent, person=voter1, sent_by_email=True
+    ).exists()
+
+
+def test_send_voting_message_by_email__already_sent(
+    voting_message_sent, mailoutbox, voter1
+):
+    recipient = VotingMessageRecipient.objects.get(
+        voting_message=voting_message_sent, person=voter1
+    )
+    recipient.sent_by_email = True
+    recipient.save()
+    send_voting_message_by_email(voting_message_sent.id, voter1.id)
+    assert len(mailoutbox) == 0
+
+
+def test_send_voting_message_by_email__retry_on_error(
+    voting_message_sent, voter1, mocker
+):
+    mocker.patch.object(EmailMessage, "send", side_effect=RuntimeError)
+    with pytest.raises(Retry):
+        send_voting_message_by_email(voting_message_sent.id, voter1.id)
+
+    assert VotingMessageRecipient.objects.filter(
+        voting_message=voting_message_sent, person=voter1, sent_by_email=False
+    ).exists()
+
+
+def test_send_voting_message_by_zulip(voting_message_sent, voter2, mocker):
+    m_api = mocker.patch(
+        "messaging.tasks.zulip_api.send_message_to_user", return_value=True
+    )
+    send_voting_message_by_zulip(voting_message_sent.id, voter2.id)
+    m_api.assert_called_once_with(
+        voter2.zulip_id, voting_message_sent.body_with_subject_and_user
+    )
+    assert VotingMessageRecipient.objects.filter(
+        voting_message=voting_message_sent, person=voter2, sent_by_zulip=True
+    ).exists()
+
+
+def test_send_voting_message_by_zulip__already_sent(
+    voting_message_sent, voter2, mocker
+):
+    m_api = mocker.patch("messaging.tasks.zulip_api")
+    recipient = VotingMessageRecipient.objects.get(
+        voting_message=voting_message_sent, person=voter2
+    )
+    recipient.sent_by_zulip = True
+    recipient.save()
+    send_voting_message_by_zulip(voting_message_sent.id, voter2.id)
+    m_api.send_message_to_user.assert_not_called()
+
+
+def test_send_voting_message_by_zulip__retry_on_error(
+    voting_message_sent, voter2, mocker
+):
+    mocker.patch("messaging.tasks.zulip_api.send_message_to_user", return_value=False)
+    with pytest.raises(Retry):
+        send_voting_message_by_zulip(voting_message_sent.id, voter2.id)
+    assert VotingMessageRecipient.objects.filter(
+        voting_message=voting_message_sent, person=voter2, sent_by_zulip=False
+    ).exists()
+
+
+@pytest.mark.only
+def test_send_voting_message_by_sms(voting_message_sent, voter3, mocker, settings):
+    settings.SMS_GATE_URL = "https://sms.gate"
+    settings.SMS_GATE_APPID = "testing"
+    settings.SMS_GATE_TOKEN = "secret"
+
+    m_post = mocker.patch(
+        "messaging.tasks.requests.post", return_value=mocker.Mock(status_code=202)
+    )
+
+    send_voting_message_by_sms(voting_message_sent.id, voter3.id)
+
+    m_post.assert_called_once_with(
+        "https://sms.gate/v1/send/to-number",
+        json={
+            "application": "testing",
+            "token": "secret",
+            "number": voter3.phone,
+            "payload": voting_message_sent.sms_body,
+        },
+    )
+
+    assert VotingMessageRecipient.objects.filter(
+        voting_message=voting_message_sent, person=voter3, sent_by_sms_voting=True
+    ).exists()
+
+
+@pytest.mark.only
+def test_send_voting_message_by_sms__already_sent(voting_message_sent, voter3, mocker):
+    m_requests = mocker.patch("messaging.tasks.requests")
+    recipient = VotingMessageRecipient.objects.get(
+        voting_message=voting_message_sent, person=voter3
+    )
+    recipient.sent_by_sms_voting = True
+    recipient.save()
+    send_voting_message_by_sms(voting_message_sent.id, voter3.id)
+    m_requests.post.assert_not_called()
+
+
+@pytest.mark.only
+def test_send_voting_message_by_sms__retry_on_error(
+    voting_message_sent, voter3, mocker, settings
+):
+    settings.SMS_GATE_URL = "https://sms.gate"
+    settings.SMS_GATE_APPID = "testing"
+    settings.SMS_GATE_TOKEN = "secret"
+    mocker.patch(
+        "messaging.tasks.requests.post", return_value=mocker.Mock(status_code=500)
+    )
+    with pytest.raises(Retry):
+        send_voting_message_by_sms(voting_message_sent.id, voter3.id)
+    assert VotingMessageRecipient.objects.filter(
+        voting_message=voting_message_sent, person=voter3, sent_by_sms_voting=False
     ).exists()

@@ -230,7 +230,10 @@ CELERY_RESULT_EXTENDED = True
 CELERY_TASK_ANNOTATIONS = {
     "messaging.tasks.send_message_by_email": {"rate_limit": "20/m"}
 }
-CELERY_TASK_ROUTES = {"messaging.tasks.send_message_by_email": {"queue": "emails"}}
+CELERY_TASK_ROUTES = {
+    "messaging.tasks.send_message_by_email": {"queue": "emails"},
+    "messaging.tasks.send_voting_message_by_email": {"queue": "emails"},
+}
 
 # 3RD PARTY APPS SETTINGS
 # ------------------------------------------------------------------------------
@@ -306,14 +309,14 @@ OCTOPUS_APPS_ORDER = [
     "people",
     "organization",
     "applications",
+    "messaging",
     "elections",
     "payments",
-    "messaging",
     "notifications",
     "profiles",
+    "emails",
     "comments",
     "octopus",
-    "emails",
     "sync",
 ]
 OCTOPUS_APP_MODELS_ORDER = {
@@ -344,7 +347,7 @@ OCTOPUS_APP_MODELS_ORDER = {
         "GroupMembershipLog",
     ],
     "elections": ["Election", "CandidatesList", "Candidate"],
-    "messaging": ["Message", "SmsCounter"],
+    "messaging": ["Message", "VotingMessage", "SmsCounter"],
 }
 
 OCTOPUS_MATOMO_ID = env.str("OCTOPUS_MATOMO_ID", default="")
