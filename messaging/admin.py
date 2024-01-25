@@ -53,6 +53,10 @@ class MessageAdmin(SimpleHistoryAdmin):
 
     search_fields = ("subject", "body", "sms_body")
 
+    def get_search_results(self, request, queryset, search_term):
+        qs = search(queryset.all(), search_term, self.search_fields)
+        return qs, True
+
     def get_fieldsets(self, request, obj=None):
         if self.has_change_permission(request, obj):
             if request.user.has_perm(
@@ -126,10 +130,6 @@ class MessageAdmin(SimpleHistoryAdmin):
             ]
 
         return fieldsets
-
-    def get_search_results(self, request, queryset, search_term):
-        qs = search(queryset.all(), search_term, self.search_fields)
-        return qs, True
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
@@ -208,8 +208,7 @@ class MessageAdmin(SimpleHistoryAdmin):
 
 
 @admin.register(VotingMessage)
-class VotingMessageAdmin(MessageAdmin):
-    change_form_template = "admin/message_change_form.html"
+class VotingMessageAdmin(SimpleHistoryAdmin):
     form = VotingMessageForm
 
     actions = None

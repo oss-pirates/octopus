@@ -1,8 +1,6 @@
 {% extends "admin/change_form.html" %}
 
 {% block object-tools-items %}
-  {% if original.type == "common" %}
-    <li><a href="{% url "admin:messaging_message_add" %}?copy_id={{ original.id }}">zkopírovat do nové</a></li>
-  {% endif %}
+  <li><a href="{% url "admin:messaging_message_add" %}?copy_id={{ original.id }}">zkopírovat do nové</a></li>
   <li><a href="{% url "admin:messaging_message_history" object_id=original.id %}">historie</a></li>
 {% endblock %}
