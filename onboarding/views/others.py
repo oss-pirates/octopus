@@ -50,6 +50,8 @@ class SystemsView(LoginRequiredMixin, TemplateView):
         else:
             context["can_use_smtp"] = False
 
+        context["smtp_password"] = self.request.session.pop("smtp_password", None)
+
         return context
 
     def post(self, request, *args, **kwargs):
@@ -69,9 +71,8 @@ class SystemsView(LoginRequiredMixin, TemplateView):
         if "generate_smtp_password" in request.POST:
             email_account = request.user.person.get_pirate_email_account()
             password = email_account.reset_password()
-            context = self.get_context_data(**kwargs)
-            context["smtp_password"] = password
-            return self.render_to_response(context)
+            request.session["smtp_password"] = password
+            return redirect("onboarding:systems")
 
         return redirect("onboarding:systems")
 
