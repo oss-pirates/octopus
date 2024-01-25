@@ -7,6 +7,7 @@ django-admin-interface
 django-admin-rangefilter
 django-apptemplates
 django-autocomplete-light
+django-celery-beat
 django-celery-results
 django-environ
 django-extensions

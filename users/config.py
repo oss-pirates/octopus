@@ -593,6 +593,39 @@ username_lock_permissions = [
     "view_usernamelock",
 ]
 
+django_celery_results_permissions = [
+    "view_taskresult",
+    "view_groupresult",
+    "view_chordcounter",
+]
+
+django_celery_beat_permissions = [
+    "add_clockedschedule",
+    "change_clockedschedule",
+    "delete_clockedschedule",
+    "view_clockedschedule",
+    "add_crontabschedule",
+    "change_crontabschedule",
+    "delete_crontabschedule",
+    "view_crontabschedule",
+    "add_intervalschedule",
+    "change_intervalschedule",
+    "delete_intervalschedule",
+    "view_intervalschedule",
+    "add_periodictask",
+    "change_periodictask",
+    "delete_periodictask",
+    "view_periodictask",
+    "add_periodictasks",
+    "change_periodictasks",
+    "delete_periodictasks",
+    "view_periodictasks",
+    "add_solarschedule",
+    "change_solarschedule",
+    "delete_solarschedule",
+    "view_solarschedule",
+]
+
 ###############################################################################
 # Tabulky omezení přístupu k datům v rámci modelů
 
@@ -820,6 +853,8 @@ AUTH_GROUPS = {
                 + username_lock_permissions
                 + message_permissions
                 + voting_message_permissions
+                + django_celery_results_permissions
+                + django_celery_beat_permissions
                 + [
                     "add_theme",
                     "view_theme",
@@ -833,8 +868,6 @@ AUTH_GROUPS = {
                     "view_apitoken",
                     "change_apitoken",
                     "delete_apitoken",
-                    "view_taskresult",
-                    "view_groupresult",
                     "add_mailtrainteamshare",
                     "view_mailtrainteamshare",
                     "delete_mailtrainteamshare",

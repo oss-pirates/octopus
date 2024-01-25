@@ -21,6 +21,7 @@ help:
 	@echo "  dirun          Run the directory web on port ${PORT_DIR}"
 	@echo "  apirun         Run GraphQl API on port ${PORT_API}"
 	@echo "  worker         Run Celery worker"
+	@echo "  beat           Run Celery beat"
 	@echo "  shell          Run Django shell"
 	@echo ""
 	@echo "Database:"
@@ -58,7 +59,10 @@ apirun: venv
 	DJANGO_SETTINGS_MODULE=pj_api.settings.dev ${VENV}/bin/uvicorn --port ${PORT_API} --reload pj_api.asgi:application
 
 worker: venv
-	${VENV}/bin/watchmedo auto-restart -d . -p '*.py' -R -- ${VENV}/bin/celery -A pj_octopus worker --pool solo -E --loglevel=INFO
+	${VENV}/bin/watchmedo auto-restart -d . -p '*.py' -R -- ${VENV}/bin/celery -A pj_octopus worker --pool solo -E -l INFO
+
+beat: venv
+	${VENV}/bin/watchmedo auto-restart -d . -p '*.py' -R -- ${VENV}/bin/celery -A pj_octopus beat -S django -l INFO
 
 shell: venv
 	${VENV}/bin/python manage.py shell_plus

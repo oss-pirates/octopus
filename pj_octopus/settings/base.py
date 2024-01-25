@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "dal_admin_filters",
     "import_export",
     "django_jsonform",
+    "django_celery_beat",
     "django_celery_results",
     "captcha",
     "pirates",
