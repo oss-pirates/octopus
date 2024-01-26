@@ -8,8 +8,10 @@ from faker import Faker
 from people.models import Person
 
 from ..models import (
+    Message,
     MessagePersonRecipient,
     MessageTeamRecipient,
+    VotingMessage,
     VotingMessageRecipient,
 )
 from ..tasks import (
@@ -18,6 +20,7 @@ from ..tasks import (
     send_message_by_sms,
     send_message_by_team_zulip,
     send_message_by_zulip,
+    send_scheduled_messages,
     send_voting_message,
     send_voting_message_by_email,
     send_voting_message_by_sms,
@@ -169,6 +172,12 @@ def test_send_message(
         m_send_sms.delay.assert_called_once_with(message.id, person.id)
     else:
         m_send_sms.delay.assert_not_called()
+
+
+def test_send_message__when_disbaled(mocker, settings):
+    settings.SEND_MESSAGES = False
+    mocker.patch.object(Message.objects, "get", side_effect=RuntimeError)
+    send_message(1)
 
 
 def test_send_message_by_email(message_with_person_and_team, mailoutbox):
@@ -466,6 +475,12 @@ def test_send_voting_message(
         m_send_sms.delay.assert_not_called()
 
 
+def test_send_voting_message__when_disbaled(mocker, settings):
+    settings.SEND_MESSAGES = False
+    mocker.patch.object(VotingMessage.objects, "get", side_effect=RuntimeError)
+    send_voting_message(1)
+
+
 def test_send_voting_message_by_email(voting_message_sent, mailoutbox, voter1):
     send_voting_message_by_email(voting_message_sent.id, voter1.id)
     msg = mailoutbox[0]
@@ -541,7 +556,6 @@ def test_send_voting_message_by_zulip__retry_on_error(
     ).exists()
 
 
-@pytest.mark.only
 def test_send_voting_message_by_sms(voting_message_sent, voter3, mocker, settings):
     settings.SMS_GATE_URL = "https://sms.gate"
     settings.SMS_GATE_APPID = "testing"
@@ -568,7 +582,6 @@ def test_send_voting_message_by_sms(voting_message_sent, voter3, mocker, setting
     ).exists()
 
 
-@pytest.mark.only
 def test_send_voting_message_by_sms__already_sent(voting_message_sent, voter3, mocker):
     m_requests = mocker.patch("messaging.tasks.requests")
     recipient = VotingMessageRecipient.objects.get(
@@ -580,7 +593,6 @@ def test_send_voting_message_by_sms__already_sent(voting_message_sent, voter3, m
     m_requests.post.assert_not_called()
 
 
-@pytest.mark.only
 def test_send_voting_message_by_sms__retry_on_error(
     voting_message_sent, voter3, mocker, settings
 ):
@@ -595,3 +607,89 @@ def test_send_voting_message_by_sms__retry_on_error(
     assert VotingMessageRecipient.objects.filter(
         voting_message=voting_message_sent, person=voter3, sent_by_sms_voting=False
     ).exists()
+
+
+def test_send_scheduled_messages__when_disabled(mocker, settings):
+    settings.SEND_MESSAGES = False
+    mocker.patch.object(Message.objects, "filter", side_effect=RuntimeError)
+    send_scheduled_messages()
+
+
+@pytest.mark.parametrize(
+    "sent_at, is_scheduled, schedule_send_at",
+    [
+        (None, False, None),
+        (None, False, fake.future_datetime()),
+        (None, False, fake.past_datetime()),
+        (fake.past_datetime(), False, None),
+        (fake.past_datetime(), False, fake.past_datetime()),
+        (fake.past_datetime(), True, fake.past_datetime()),
+        (fake.past_datetime(), True, fake.future_datetime()),
+        (None, True, fake.future_datetime()),
+    ],
+)
+def test_send_scheduled_messages__message__ignore(
+    message_factory, sent_at, is_scheduled, schedule_send_at, mocker
+):
+    message_factory(
+        sent_at=sent_at, is_scheduled=is_scheduled, schedule_send_at=schedule_send_at
+    )
+    mocker.patch.object(Message, "send", side_effect=pytest.fail)
+    send_scheduled_messages()
+
+
+@pytest.mark.parametrize(
+    "sent_at, is_scheduled, schedule_send_at",
+    [
+        (None, True, fake.past_datetime()),
+    ],
+)
+def test_send_scheduled_messages__message(
+    message_factory, sent_at, is_scheduled, schedule_send_at, mocker
+):
+    message_factory(
+        sent_at=sent_at, is_scheduled=is_scheduled, schedule_send_at=schedule_send_at
+    )
+    m_send = mocker.patch.object(Message, "send")
+    send_scheduled_messages()
+    m_send.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "sent_at, is_scheduled, schedule_send_at",
+    [
+        (None, False, None),
+        (None, False, fake.future_datetime()),
+        (None, False, fake.past_datetime()),
+        (fake.past_datetime(), False, None),
+        (fake.past_datetime(), False, fake.past_datetime()),
+        (fake.past_datetime(), True, fake.past_datetime()),
+        (fake.past_datetime(), True, fake.future_datetime()),
+        (None, True, fake.future_datetime()),
+    ],
+)
+def test_send_scheduled_messages__voting_message__ignore(
+    voting_message_factory, sent_at, is_scheduled, schedule_send_at, mocker
+):
+    voting_message_factory(
+        sent_at=sent_at, is_scheduled=is_scheduled, schedule_send_at=schedule_send_at
+    )
+    mocker.patch.object(VotingMessage, "send", side_effect=pytest.fail)
+    send_scheduled_messages()
+
+
+@pytest.mark.parametrize(
+    "sent_at, is_scheduled, schedule_send_at",
+    [
+        (None, True, fake.past_datetime()),
+    ],
+)
+def test_send_scheduled_messages__voting_message(
+    voting_message_factory, sent_at, is_scheduled, schedule_send_at, mocker
+):
+    voting_message_factory(
+        sent_at=sent_at, is_scheduled=is_scheduled, schedule_send_at=schedule_send_at
+    )
+    m_send = mocker.patch.object(VotingMessage, "send")
+    send_scheduled_messages()
+    m_send.assert_called_once()

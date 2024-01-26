@@ -137,18 +137,9 @@ Pro vytvoření nebo aktualizaci skupin oprávnění je třeba zavolat command:
 
 Je součástí `run.sh` pro spuštění aplikace v Docker kontejneru.
 
-Pro import týmů a osob z People slouží commandy:
-
-* `import_teams`
-* `import_people`
-
 Pro import jednotlivců, kteří nebyli v People, slouží command:
 
 * `import_person`
-
-Pro import ověření totožnosti a ověřených osob z lidé slouží command:
-
-* `import_verifications`
 
 Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 
@@ -162,6 +153,10 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
   splatnosti
 * `sync_zulip` - synchronizace se Zulipem
 * `refresh_groups` - aktualizace skupin (pouštět po přidání nových konfigurací skupin)
+
+Pomocí Django Celery Beat je třeba nastavit pravidelné spouštění tasků:
+
+* `messages.tasks.send_scheduled_messages` - každých 5 min
 
 ### Téma pro admin
 

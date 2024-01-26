@@ -5,6 +5,7 @@ import requests
 from celery import shared_task
 from celery.utils.log import get_task_logger
 from django.conf import settings
+from django.utils.timezone import now
 
 from organization.models import Team
 from people.models import Person
@@ -26,6 +27,13 @@ logger = get_task_logger(__name__)
     bind=True, autoretry_for=(Exception,), max_retries=None, retry_backoff=True
 )
 def send_message(self, message_id):
+    if not settings.SEND_MESSAGES:
+        logger.warning(
+            "Tried to send message when sending messages is disabled.",
+            extra={"message_id": message_id},
+        )
+        return
+
     message = Message.objects.get(id=message_id)
 
     if message.by_email:
@@ -224,6 +232,13 @@ def send_message_by_sms(self, message_id, person_id):
     bind=True, autoretry_for=(Exception,), max_retries=None, retry_backoff=True
 )
 def send_voting_message(self, message_id):
+    if not settings.SEND_MESSAGES:
+        logger.warning(
+            "Tried to send voting message when sending messages is disabled.",
+            extra={"voting_message_id": message_id},
+        )
+        return
+
     message = VotingMessage.objects.get(id=message_id)
 
     if message.by_email:
@@ -365,3 +380,36 @@ def send_voting_message_by_sms(self, message_id, person_id):
             extra={"person": str(person), "voting_message_id": message_id},
         )
         self.retry()
+
+
+@shared_task
+def send_scheduled_messages():
+    if not settings.SEND_MESSAGES:
+        logger.warning(
+            "Tried to send scheduled messages when sending messages is disabled."
+        )
+        return
+
+    for message in Message.objects.filter(
+        sent_at=None, is_scheduled=True, schedule_send_at__lte=now()
+    ):
+        try:
+            message.send()
+        except ValueError:
+            logger.error(
+                "Scheduled message send failed",
+                extra={"message_id": message.id},
+                exc_info=True,
+            )
+
+    for message in VotingMessage.objects.filter(
+        sent_at=None, is_scheduled=True, schedule_send_at__lte=now()
+    ):
+        try:
+            message.send()
+        except ValueError:
+            logger.error(
+                "Scheduled voting message send failed",
+                extra={"voting_message_id": message.id},
+                exc_info=True,
+            )

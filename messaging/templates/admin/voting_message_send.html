@@ -79,6 +79,22 @@
         {% endif %}
       </fieldset>
       <fieldset class="module aligned">
+        <h2>odeslání</h2>
+        <div class="form-row field-name">
+          <div>
+            <label>odešle se</label>
+            <div class="readonly">
+              {% if message.schedule_send_at %}
+                {{ message.schedule_send_at }}
+                <span style="color: #888888;">(cca)</span>
+              {% else %}
+                ihned
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
             <label></label>

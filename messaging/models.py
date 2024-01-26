@@ -5,6 +5,7 @@ from django.contrib import admin
 from django.core.mail import EmailMessage
 from django.db import models, transaction
 from django.db.models import Q, Subquery
+from django.utils import formats
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
@@ -13,6 +14,7 @@ from simple_history.models import HistoricalRecords
 from unidecode import unidecode
 
 from octopus.models import UserAsRoleMixin
+from octopus.utils import format_grey, format_orange, format_red
 from people.models import Person
 from sync.connections import helios_api
 
@@ -62,6 +64,8 @@ class MessageBase(UserAsRoleMixin):
 
     # meta
     created_at = models.DateTimeField("vytvořena", auto_now_add=True)
+    schedule_send_at = models.DateTimeField("poslat později", null=True, blank=True)
+    is_scheduled = models.BooleanField("odeslání naplánováno", default=False)
     sent_at = models.DateTimeField("odeslána", null=True, blank=True)
     region = models.ForeignKey(
         "organization.Team",
@@ -162,6 +166,16 @@ class MessageBase(UserAsRoleMixin):
         if self.is_sent:
             return self.zulip_recipients_count
         return self.get_zulip_recipients().count()
+
+    @admin.display(description="odeslána")
+    def send_info(self):
+        if self.is_sent:
+            return self.sent_at
+        if self.is_scheduled:
+            return format_grey(
+                formats.date_format(self.schedule_send_at, "DATETIME_FORMAT") + " *"
+            )
+        return "-"
 
 
 class Message(MessageBase):
@@ -312,6 +326,16 @@ class Message(MessageBase):
             return self.sms_for_cf_recipients_count
         return self.get_sms_for_cf_recipients().count()
 
+    def schedule_send_or_send_now(self):
+        if self.is_sent or self.is_scheduled:
+            return
+
+        if self.schedule_send_at is not None:
+            self.is_scheduled = True
+            self.save()
+        else:
+            self.send()
+
     def send(self):
         from .tasks import send_message  # NOQA circular import
 
@@ -344,7 +368,7 @@ class Message(MessageBase):
         email_count = self.get_email_recipients_count()
         email_ratio = calc_ratio(email_count, count)
 
-        msg_email = f'e-maily: {email_count} <span style="color: #888888">({email_ratio}%)</span>'
+        msg_email = f"e-maily: {email_count} " + format_grey(f"({email_ratio}%)")
         if not self.by_email:
             msg_email = f"<s>{msg_email}</s>"
         lines.append(msg_email)
@@ -352,7 +376,9 @@ class Message(MessageBase):
         zulip_count = self.get_zulip_recipients_count()
         zulip_ratio = calc_ratio(zulip_count, count)
 
-        msg_zulip = f'přímé zprávy v Zulipu: {zulip_count} <span style="color: #888888">({zulip_ratio}%)</span>'
+        msg_zulip = f"přímé zprávy v Zulipu: {zulip_count} " + format_grey(
+            f"({zulip_ratio}%)"
+        )
         if not self.by_zulip:
             msg_zulip = f"<s>{msg_zulip}</s>"
         lines.append(msg_zulip)
@@ -361,14 +387,14 @@ class Message(MessageBase):
             sms_count = self.get_sms_info_recipients_count()
             sms_ratio = calc_ratio(sms_count, count)
             lines.append(
-                f'informační SMS: {sms_count} <span style="color: #888888">({sms_ratio}%)</span>'
+                f"informační SMS: {sms_count} " + format_grey(f"({sms_ratio}%)")
             )
 
         if self.by_sms_for_cf:
             sms_count = self.get_sms_for_cf_recipients_count()
             sms_ratio = calc_ratio(sms_count, count)
             lines.append(
-                f'mimořádné SMS: {sms_count} <span style="color: #888888">({sms_ratio}%)</span>'
+                f"mimořádné SMS: {sms_count} " + format_grey(f"({sms_ratio}%)")
             )
 
         return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
@@ -385,14 +411,15 @@ class Message(MessageBase):
 
     @admin.display(description="SMS")
     def sms_info(self):
-        costs = format_sms_costs(self.get_sms_costs())
-        if self.is_sent:
-            style = ""
-        else:
-            style = ' style="color: var(--error-fg)"'
-        msg = f"náklady <b{style}>{costs} Kč</b> zaplatí <b>{self.sms_counter}</b>"
+        costs = f"{format_sms_costs(self.get_sms_costs())} Kč"
         if not self.is_sent:
-            msg += "<br><span style='color: #D68910'>Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem.</span>"
+            costs = format_red(costs)
+        msg = f"náklady <b>{costs}</b> zaplatí <b>{self.sms_counter}</b>"
+        if not self.is_sent:
+            msg += "<br>"
+            msg += format_orange(
+                "Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem."
+            )
         return mark_safe(f"<p>{msg}</p>")
 
 
@@ -408,8 +435,6 @@ class VotingMessage(MessageBase):
 
     # meta
     election_uuid = models.CharField("UUID hlasování", max_length=50)
-    # TODO
-    # sms_voting_delay = models.IntegerField("SMS poslat za (hodin)", default=0)
     # channels
     by_sms_voting = models.BooleanField("hlasovací SMS", default=False)
     # targets
@@ -436,6 +461,8 @@ class VotingMessage(MessageBase):
     sms_voting_recipients_count = models.IntegerField(
         "počet příjemců hlasovacích SMS", default=0
     )
+
+    history = HistoricalRecords()
 
     class Meta:
         verbose_name = "hlasovací zpráva"
@@ -535,6 +562,16 @@ class VotingMessage(MessageBase):
             return self.sms_voting_recipients_count
         return self.get_sms_voting_recipients().count()
 
+    def schedule_send_or_send_now(self):
+        if self.is_sent or self.is_scheduled:
+            return
+
+        if self.schedule_send_at is not None:
+            self.is_scheduled = True
+            self.save()
+        else:
+            self.send()
+
     def send(self):
         from .tasks import send_voting_message  # NOQA circular import
 
@@ -585,7 +622,9 @@ class VotingMessage(MessageBase):
         email_count = self.get_email_recipients_count()
         email_ratio = calc_ratio(email_count, target_voters_count)
 
-        msg_email = f'e-maily: {email_count} <span style="color: #888888">({email_ratio}% z {target_voters_count})</span>'
+        msg_email = f"e-maily: {email_count} " + format_grey(
+            f"({email_ratio}% z {target_voters_count})"
+        )
         if not self.by_email:
             msg_email = f"<s>{msg_email}</s>"
         lines.append(msg_email)
@@ -593,7 +632,9 @@ class VotingMessage(MessageBase):
         zulip_count = self.get_zulip_recipients_count()
         zulip_ratio = calc_ratio(zulip_count, target_voters_count)
 
-        msg_zulip = f'přímé zprávy v Zulipu: {zulip_count} <span style="color: #888888">({zulip_ratio}% z {target_voters_count})</span>'
+        msg_zulip = f"přímé zprávy v Zulipu: {zulip_count} " + format_grey(
+            f"({zulip_ratio}% z {target_voters_count})"
+        )
         if not self.by_zulip:
             msg_zulip = f"<s>{msg_zulip}</s>"
         lines.append(msg_zulip)
@@ -601,7 +642,9 @@ class VotingMessage(MessageBase):
         sms_count = self.get_sms_voting_recipients_count()
         sms_ratio = calc_ratio(sms_count, target_voters_sms_count)
 
-        msg_sms = f'hlasovací SMS: {sms_count} <span style="color: #888888">({sms_ratio}% z {target_voters_sms_count})</span>'
+        msg_sms = f"hlasovací SMS: {sms_count} " + format_grey(
+            f"({sms_ratio}% z {target_voters_sms_count})"
+        )
         if not self.by_sms_voting:
             msg_sms = f"<s>{msg_sms}</s>"
         lines.append(msg_sms)
@@ -610,14 +653,15 @@ class VotingMessage(MessageBase):
 
     @admin.display(description="SMS")
     def sms_info(self):
-        costs = format_sms_costs(self.get_sms_costs())
-        if self.is_sent:
-            style = ""
-        else:
-            style = ' style="color: var(--error-fg)"'
-        msg = f"náklady <b{style}>{costs} Kč</b> zaplatí <b>{self.sms_counter}</b>"
+        costs = f"{format_sms_costs(self.get_sms_costs())} Kč"
         if not self.is_sent:
-            msg += "<br><span style='color: #D68910'>Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem.</span>"
+            costs = format_red(costs)
+        msg = f"náklady <b>{costs}</b> zaplatí <b>{self.sms_counter}</b>"
+        if not self.is_sent:
+            msg += "<br>"
+            msg += format_orange(
+                "Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem."
+            )
         return mark_safe(f"<p>{msg}</p>")
 
     @admin.display(description="hlasování")

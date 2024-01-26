@@ -648,3 +648,53 @@ def test_get_zulip_recipients_count__is_sent(message_factory, person_factory, mo
     message.refresh_from_db()
     assert message.zulip_recipients_count == 1
     assert message.get_zulip_recipients_count() == 1
+
+
+@pytest.mark.django_db(transaction=True)
+def test_schedule_send_or_send_now__send_now(message_factory, person_factory, mocker):
+    m_send = mocker.patch("messaging.tasks.send_message")
+    message = message_factory(by_email=True)
+    p1 = person_factory()
+    message.people.add(p1)
+    message.schedule_send_or_send_now()
+    message.refresh_from_db()
+    assert message.is_sent is True
+    assert message.is_scheduled is False
+    m_send.delay.assert_called_once_with(message.id)
+
+
+@pytest.mark.django_db(transaction=True)
+def test_schedule_send_or_send_now__schedule(message_factory, person_factory, mocker):
+    m_send = mocker.patch("messaging.tasks.send_message")
+    message = message_factory(by_email=True, schedule_send_at=fake.future_datetime())
+    p1 = person_factory()
+    message.people.add(p1)
+    message.schedule_send_or_send_now()
+    message.refresh_from_db()
+    assert message.is_sent is False
+    assert message.is_scheduled is True
+    m_send.delay.assert_not_called()
+
+
+def test_schedule_send_or_send_now__already_sent(
+    message_factory, person_factory, mocker
+):
+    message = message_factory(by_email=True, sent_at=fake.past_datetime())
+    p1 = person_factory()
+    message.people.add(p1)
+    mocker.patch.object(message, "save", side_effect=pytest.fail)
+    mocker.patch.object(message, "send", side_effect=pytest.fail)
+    message.schedule_send_or_send_now()
+
+
+def test_schedule_send_or_send_now__already_scheduled(
+    message_factory, person_factory, mocker
+):
+    message = message_factory(
+        by_email=True, schedule_send_at=fake.future_datetime(), is_scheduled=True
+    )
+    p1 = person_factory()
+    message.people.add(p1)
+    mocker.patch.object(message, "save", side_effect=pytest.fail)
+    mocker.patch.object(message, "send", side_effect=pytest.fail)
+    message.schedule_send_or_send_now()

@@ -60,8 +60,11 @@ class MessageSendView(SingleObjectMixin, TemplateView):
             return redirect(self.self_page_redirect, pk=message.id)
 
         if "_send" in request.POST:
-            message.send()
-            messages.success(request, "Zpráva byla odeslána.")
+            message.schedule_send_or_send_now()
+            if message.is_scheduled:
+                messages.success(request, "Odeslání zprávy bylo naplánováno.")
+            else:
+                messages.success(request, "Zpráva byla odeslána.")
 
         return redirect(self.change_page_redirect, object_id=message.id)
 

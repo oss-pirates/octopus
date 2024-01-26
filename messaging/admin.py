@@ -25,8 +25,7 @@ class MessageAdmin(SimpleHistoryAdmin):
     list_display = (
         "subject",
         "user_info",
-        "created_at",
-        "sent_at",
+        "send_info",
         "is_private_icon",
     )
 
@@ -48,6 +47,7 @@ class MessageAdmin(SimpleHistoryAdmin):
         "sms_info",
         "created_at",
         "sent_at",
+        "send_info",
         "is_private_icon",
     )
 
@@ -106,14 +106,22 @@ class MessageAdmin(SimpleHistoryAdmin):
                 },
             ),
             ("způsob doručení", {"fields": channels}),
-            ("další nastavení", {"fields": ("user_as_email_sender",)}),
+            (
+                "další nastavení",
+                {"fields": ("user_as_email_sender", "schedule_send_at")},
+            ),
         ]
 
         if obj:
             if obj.by_sms_info or obj.by_sms_for_cf:
-                info_fields = ("recipients_info", "sms_info", "recipient_teams_info")
+                recipients_fields = (
+                    "recipients_info",
+                    "sms_info",
+                    "recipient_teams_info",
+                )
             else:
-                info_fields = ("recipients_info", "recipient_teams_info")
+                recipients_fields = ("recipients_info", "recipient_teams_info")
+
             fieldsets += [
                 (
                     "příjemci",
@@ -123,7 +131,7 @@ class MessageAdmin(SimpleHistoryAdmin):
                             "zpráva pošle jen jednou i když je ve více vybraných "
                             "týmech či skupinách."
                         ),
-                        "fields": info_fields,
+                        "fields": recipients_fields,
                     },
                 ),
                 ("info", {"fields": ("user_info", "created_at", "sent_at")}),
@@ -155,14 +163,14 @@ class MessageAdmin(SimpleHistoryAdmin):
     def has_change_permission(self, request, obj=None):
         if not obj:
             return True
-        if obj.is_sent:
+        if obj.is_sent or obj.is_scheduled:
             return False
         return request.user == obj.user
 
     def has_delete_permission(self, request, obj=None):
         if not obj:
             return False
-        if obj.is_sent:
+        if obj.is_sent or obj.is_scheduled:
             return False
         return request.user == obj.user
 
@@ -218,8 +226,7 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
         "subject",
         "election_link_short",
         "user_info",
-        "created_at",
-        "sent_at",
+        "send_info",
     )
 
     list_display_links = ("subject",)
@@ -285,18 +292,20 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
         fieldsets += [
             ("výběr příjemců", {"fields": targets}),
             ("způsob doručení", {"fields": channels}),
+            ("další nastavení", {"fields": ("schedule_send_at",)}),
         ]
 
         if obj.by_sms_voting:
-            info_fields = ("recipients_info", "sms_info")
+            recipients_fields = ("recipients_info", "sms_info")
         else:
-            info_fields = ("recipients_info",)
+            recipients_fields = ("recipients_info",)
+
         fieldsets += [
             (
                 "příjemci",
                 {
                     "description": "Aktualizují se po uložení zprávy.",
-                    "fields": info_fields,
+                    "fields": recipients_fields,
                 },
             ),
             ("info", {"fields": ("user_info", "created_at", "sent_at")}),
@@ -324,14 +333,14 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
     def has_change_permission(self, request, obj=None):
         if not obj:
             return True
-        if obj.is_sent:
+        if obj.is_sent or obj.is_scheduled:
             return False
         return request.user == obj.user
 
     def has_delete_permission(self, request, obj=None):
         if not obj:
             return False
-        if obj.is_sent:
+        if obj.is_sent or obj.is_scheduled:
             return False
         return request.user == obj.user
 

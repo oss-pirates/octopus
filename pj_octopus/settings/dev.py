@@ -12,8 +12,10 @@ DEBUG = env.bool("DJANGO_DEBUG", default=True)
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="58as*987asd4omcvJKLDShj")
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=["*"])
 OCTOPUS_ENV = env.str("OCTOPUS_ENV", default="dev")
-SEND_MESSAGES = env.bool("SEND_MESSAGES", False)
 CELERY_TASK_ROUTES = {}
+
+SEND_NOTIFICATIONS = env.bool("SEND_NOTIFICATIONS", False)
+SEND_MESSAGES = env.bool("SEND_MESSAGES", False)
 
 # django-debug-toolbar
 # ------------------------------------------------------------------------------

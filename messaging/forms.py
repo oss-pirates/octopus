@@ -1,5 +1,7 @@
 from dal import autocomplete
 from django import forms
+from django.core.exceptions import ValidationError
+from django.utils.timezone import now
 
 from octopus.utils import ToastUiWidget
 from sync.connections import helios_api
@@ -56,6 +58,7 @@ class MessageFormBase(forms.ModelForm):
                 "Nedávejte odkaz úplně na konec (iPhone to špatně zobrazí), "
                 "přidejte za něj třeba mezeru a tečku."
             ),
+            "schedule_send_at": "Ponechte nevyplněné pro okamžité odeslání.",
         }
 
         for name, help_text in help_texts.items():
@@ -113,6 +116,12 @@ class MessageFormBase(forms.ModelForm):
                 )
 
         return cleaned_data
+
+    def clean_schedule_send_at(self):
+        value = self.cleaned_data["schedule_send_at"]
+        if value and value < now():
+            raise ValidationError("Plánované odeslání musí být v budoucnu.")
+        return value
 
 
 class MessageForm(MessageFormBase):

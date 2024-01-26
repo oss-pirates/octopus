@@ -77,10 +77,28 @@
             </div>
           </div>
         {% endif %}
+        {% if message.by_team_zulip %}
+          <div class="form-row field-name">
+            <div>
+              <label>týmové kanály v Zulipu</label>
+              <div class="readonly">{{ message.recipient_teams_info }}</div>
+            </div>
+          </div>
+        {% endif %}
+      </fieldset>
+      <fieldset class="module aligned">
+        <h2>odeslání</h2>
         <div class="form-row field-name">
           <div>
-            <label>týmové kanály v Zulipu</label>
-            <div class="readonly">{{ message.recipient_teams_info }}</div>
+            <label>odešle se</label>
+            <div class="readonly">
+              {% if message.schedule_send_at %}
+                {{ message.schedule_send_at }}
+                <span style="color: #888888;">(cca)</span>
+              {% else %}
+                ihned
+              {% endif %}
+            </div>
           </div>
         </div>
       </fieldset>
@@ -99,6 +117,14 @@
       </fieldset>
     </div>
   </form>
+  {% if message.by_email %}
+    <p>
+      <br>
+      <em>E-maily běžných zpráv se posílají rychlostí 20 e-mailů za minutu. Proto
+      doručení velkého množství e-mailů může chvíli trvat. Důvod je ten, abychom
+      „nedráždili“ přijímací poštovní servery a nevypadalo to jako spam.</em>
+    </p>
+  {% endif %}
 
 </div>
 
