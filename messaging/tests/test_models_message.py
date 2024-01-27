@@ -324,25 +324,6 @@ def test_has_any_recipient__none(
     assert message.has_any_recipient() is False
 
 
-@pytest.mark.django_db(transaction=True)
-def test_send__no_recipients(
-    person,
-    message_factory,
-    mocker,
-):
-    m_send = mocker.patch("messaging.tasks.send_message")
-
-    message = message_factory(by_email=False, by_zulip=False, by_team_zulip=True)
-    message.people.add(person)
-
-    with pytest.raises(ValueError):
-        message.send()
-
-    message.refresh_from_db()
-    assert message.is_sent is False
-    m_send.assert_not_called()
-
-
 def test_make_email_message(
     person_factory, message_factory, email_account_factory, user_factory
 ):

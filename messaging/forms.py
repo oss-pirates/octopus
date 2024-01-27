@@ -59,6 +59,7 @@ class MessageFormBase(forms.ModelForm):
                 "přidejte za něj třeba mezeru a tečku."
             ),
             "schedule_send_at": "Ponechte nevyplněné pro okamžité odeslání.",
+            "sms_schedule_send_at": "Ponechte nevyplněné pro odeslání společně se zprávou.",
         }
 
         for name, help_text in help_texts.items():
@@ -82,7 +83,24 @@ class MessageFormBase(forms.ModelForm):
             if "body" in self.fields:
                 self.add_error(
                     "body",
-                    "Je vybráno doručení emailem nebo Zulipem ale chybí obsah zprávy.",
+                    "Je vybráno doručení e-mailem nebo Zulipem ale chybí obsah zprávy.",
+                )
+
+        if body and not any((by_email, by_zulip, by_team_zulip)):
+            if "by_email" in self.fields:
+                self.add_error(
+                    "by_email",
+                    "Pro vyplněný obsah je třeba vybrat alespoň jeden způsob doručení.",
+                )
+            if "by_zulip" in self.fields:
+                self.add_error(
+                    "by_zulip",
+                    "Pro vyplněný obsah je třeba vybrat alespoň jeden způsob doručení.",
+                )
+            if "by_team_zulip" in self.fields:
+                self.add_error(
+                    "by_team_zulip",
+                    "Pro vyplněný obsah je třeba vybrat alespoň jeden způsob doručení.",
                 )
 
         if sms_body and not any((by_sms_info, by_sms_for_cf, by_sms_voting)):

@@ -25,6 +25,7 @@ from ..tasks import (
     send_voting_message_by_email,
     send_voting_message_by_sms,
     send_voting_message_by_zulip,
+    send_voting_message_sms,
 )
 from .utils import dummy_election_data
 
@@ -349,21 +350,11 @@ def test_send_message_by_sms(
     message.sms_body = fake.sentence()
     message.save()
 
-    m_post = mocker.patch(
-        "messaging.tasks.requests.post", return_value=mocker.Mock(status_code=202)
-    )
+    m_send = mocker.patch("messaging.tasks.pelikan_api.send_sms", return_value=True)
 
     send_message_by_sms(message.id, person.id)
 
-    m_post.assert_called_once_with(
-        "https://sms.gate/v1/send/to-number",
-        json={
-            "application": "testing",
-            "token": "secret",
-            "number": person.phone,
-            "payload": message.sms_body,
-        },
-    )
+    m_send.assert_called_once_with(person.phone, message.sms_body)
 
     assert MessagePersonRecipient.objects.filter(
         message=message,
@@ -382,7 +373,7 @@ def test_send_message_by_sms__already_sent(
     message.by_sms_for_cf = by_sms_for_cf
     message.sms_body = fake.sentence()
     message.save()
-    m_requests = mocker.patch("messaging.tasks.requests")
+    m_send = mocker.patch("messaging.tasks.pelikan_api.send_sms")
 
     recipient = MessagePersonRecipient.objects.get(message=message, person=person)
     recipient.sent_by_sms_info = by_sms_info
@@ -391,7 +382,7 @@ def test_send_message_by_sms__already_sent(
 
     send_message_by_sms(message.id, person.id)
 
-    m_requests.post.assert_not_called()
+    m_send.assert_not_called()
 
 
 @pytest.mark.parametrize("by_sms_info, by_sms_for_cf", [(True, False), (False, True)])
@@ -407,9 +398,7 @@ def test_send_message_by_sms__retry_on_error(
     message.sms_body = fake.sentence()
     message.save()
 
-    mocker.patch(
-        "messaging.tasks.requests.post", return_value=mocker.Mock(status_code=500)
-    )
+    mocker.patch("messaging.tasks.pelikan_api.send_sms", return_value=False)
 
     with pytest.raises(Retry):
         send_message_by_sms(message.id, person.id)
@@ -424,23 +413,14 @@ def test_send_message_by_sms__retry_on_error(
 
 @pytest.mark.parametrize("by_email", [True, False])
 @pytest.mark.parametrize("by_zulip", [True, False])
-@pytest.mark.parametrize("by_sms_voting", [True, False])
 def test_send_voting_message(
-    by_email,
-    by_zulip,
-    by_sms_voting,
-    voting_message_factory,
-    voters,
-    mocker,
+    by_email, by_zulip, voting_message_factory, voters, mocker
 ):
     m_send_email = mocker.patch("messaging.tasks.send_voting_message_by_email")
     m_send_zulip = mocker.patch("messaging.tasks.send_voting_message_by_zulip")
-    m_send_sms = mocker.patch("messaging.tasks.send_voting_message_by_sms")
     v1, v2, v3, v4, v5 = voters
 
-    message = voting_message_factory(
-        by_email=by_email, by_zulip=by_zulip, by_sms_voting=by_sms_voting
-    )
+    message = voting_message_factory(by_email=by_email, by_zulip=by_zulip)
     send_voting_message(message.id)
 
     if by_email:
@@ -465,6 +445,21 @@ def test_send_voting_message(
     else:
         m_send_zulip.delay.assert_not_called()
 
+
+def test_send_voting_message__when_disbaled(mocker, settings):
+    settings.SEND_MESSAGES = False
+    mocker.patch.object(VotingMessage.objects, "get", side_effect=RuntimeError)
+    send_voting_message(1)
+
+
+@pytest.mark.parametrize("by_sms_voting", [True, False])
+def test_send_voting_message_sms(by_sms_voting, voting_message_factory, voters, mocker):
+    m_send_sms = mocker.patch("messaging.tasks.send_voting_message_by_sms")
+    v1, v2, v3, v4, v5 = voters
+
+    message = voting_message_factory(by_sms_voting=by_sms_voting)
+    send_voting_message_sms(message.id)
+
     if by_sms_voting:
         calls = [
             mock.call(message.id, v3.id),
@@ -475,10 +470,10 @@ def test_send_voting_message(
         m_send_sms.delay.assert_not_called()
 
 
-def test_send_voting_message__when_disbaled(mocker, settings):
+def test_send_voting_message_sms__when_disbaled(mocker, settings):
     settings.SEND_MESSAGES = False
     mocker.patch.object(VotingMessage.objects, "get", side_effect=RuntimeError)
-    send_voting_message(1)
+    send_voting_message_sms(1)
 
 
 def test_send_voting_message_by_email(voting_message_sent, mailoutbox, voter1):
@@ -561,21 +556,11 @@ def test_send_voting_message_by_sms(voting_message_sent, voter3, mocker, setting
     settings.SMS_GATE_APPID = "testing"
     settings.SMS_GATE_TOKEN = "secret"
 
-    m_post = mocker.patch(
-        "messaging.tasks.requests.post", return_value=mocker.Mock(status_code=202)
-    )
+    m_send = mocker.patch("messaging.tasks.pelikan_api.send_sms", return_value=True)
 
     send_voting_message_by_sms(voting_message_sent.id, voter3.id)
 
-    m_post.assert_called_once_with(
-        "https://sms.gate/v1/send/to-number",
-        json={
-            "application": "testing",
-            "token": "secret",
-            "number": voter3.phone,
-            "payload": voting_message_sent.sms_body,
-        },
-    )
+    m_send.assert_called_once_with(voter3.phone, voting_message_sent.sms_body)
 
     assert VotingMessageRecipient.objects.filter(
         voting_message=voting_message_sent, person=voter3, sent_by_sms_voting=True
@@ -583,14 +568,14 @@ def test_send_voting_message_by_sms(voting_message_sent, voter3, mocker, setting
 
 
 def test_send_voting_message_by_sms__already_sent(voting_message_sent, voter3, mocker):
-    m_requests = mocker.patch("messaging.tasks.requests")
+    m_send = mocker.patch("messaging.tasks.pelikan_api.send_sms")
     recipient = VotingMessageRecipient.objects.get(
         voting_message=voting_message_sent, person=voter3
     )
     recipient.sent_by_sms_voting = True
     recipient.save()
     send_voting_message_by_sms(voting_message_sent.id, voter3.id)
-    m_requests.post.assert_not_called()
+    m_send.assert_not_called()
 
 
 def test_send_voting_message_by_sms__retry_on_error(
@@ -599,9 +584,7 @@ def test_send_voting_message_by_sms__retry_on_error(
     settings.SMS_GATE_URL = "https://sms.gate"
     settings.SMS_GATE_APPID = "testing"
     settings.SMS_GATE_TOKEN = "secret"
-    mocker.patch(
-        "messaging.tasks.requests.post", return_value=mocker.Mock(status_code=500)
-    )
+    mocker.patch("messaging.tasks.pelikan_api.send_sms", return_value=False)
     with pytest.raises(Retry):
         send_voting_message_by_sms(voting_message_sent.id, voter3.id)
     assert VotingMessageRecipient.objects.filter(
@@ -691,5 +674,49 @@ def test_send_scheduled_messages__voting_message(
         sent_at=sent_at, is_scheduled=is_scheduled, schedule_send_at=schedule_send_at
     )
     m_send = mocker.patch.object(VotingMessage, "send")
+    send_scheduled_messages()
+    m_send.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "sms_sent_at, is_sms_scheduled, sms_schedule_send_at",
+    [
+        (None, False, None),
+        (None, False, fake.future_datetime()),
+        (None, False, fake.past_datetime()),
+        (fake.past_datetime(), False, None),
+        (fake.past_datetime(), False, fake.past_datetime()),
+        (fake.past_datetime(), True, fake.past_datetime()),
+        (fake.past_datetime(), True, fake.future_datetime()),
+        (None, True, fake.future_datetime()),
+    ],
+)
+def test_send_scheduled_messages__voting_message_sms__ignore(
+    voting_message_factory, sms_sent_at, is_sms_scheduled, sms_schedule_send_at, mocker
+):
+    voting_message_factory(
+        sms_sent_at=sms_sent_at,
+        is_sms_scheduled=is_sms_scheduled,
+        sms_schedule_send_at=sms_schedule_send_at,
+    )
+    mocker.patch.object(VotingMessage, "send_sms", side_effect=pytest.fail)
+    send_scheduled_messages()
+
+
+@pytest.mark.parametrize(
+    "sms_sent_at, is_sms_scheduled, sms_schedule_send_at",
+    [
+        (None, True, fake.past_datetime()),
+    ],
+)
+def test_send_scheduled_messages__voting_message_sms(
+    voting_message_factory, sms_sent_at, is_sms_scheduled, sms_schedule_send_at, mocker
+):
+    voting_message_factory(
+        sms_sent_at=sms_sent_at,
+        is_sms_scheduled=is_sms_scheduled,
+        sms_schedule_send_at=sms_schedule_send_at,
+    )
+    m_send = mocker.patch.object(VotingMessage, "send_sms")
     send_scheduled_messages()
     m_send.assert_called_once()

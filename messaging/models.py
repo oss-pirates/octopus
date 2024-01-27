@@ -5,7 +5,6 @@ from django.contrib import admin
 from django.core.mail import EmailMessage
 from django.db import models, transaction
 from django.db.models import Q, Subquery
-from django.utils import formats
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
@@ -14,11 +13,29 @@ from simple_history.models import HistoricalRecords
 from unidecode import unidecode
 
 from octopus.models import UserAsRoleMixin
-from octopus.utils import format_grey, format_orange, format_red
+from octopus.utils import format_grey, format_orange, format_red, render_datetime
 from people.models import Person
 from sync.connections import helios_api
 
 from .utils import calc_ratio, format_sms_costs
+
+TEXT_PLANNED_RECIPIENTS = (
+    "<br>* <em>"
+    + format_grey(
+        "Při naplánovaném odeslání se počty příjemců mohou změnit dle aktuální situace v momentě odeslání."
+    )
+    + "</em>"
+)
+TEXT_PLANNED_COSTS = (
+    "<br>* <em>"
+    + format_grey(
+        "Při naplánovaném odeslání se náklady mohou změnit dle aktuální situace v momentě odeslání."
+    )
+    + "</em>"
+)
+TEXT_COSTS_AGREEMENT = format_orange(
+    "Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem."
+)
 
 
 class SmsCounter(models.Model):
@@ -166,16 +183,6 @@ class MessageBase(UserAsRoleMixin):
         if self.is_sent:
             return self.zulip_recipients_count
         return self.get_zulip_recipients().count()
-
-    @admin.display(description="odeslána")
-    def send_info(self):
-        if self.is_sent:
-            return self.sent_at
-        if self.is_scheduled:
-            return format_grey(
-                formats.date_format(self.schedule_send_at, "DATETIME_FORMAT") + " *"
-            )
-        return "-"
 
 
 class Message(MessageBase):
@@ -342,9 +349,6 @@ class Message(MessageBase):
         if self.is_sent:
             return
 
-        if not self.has_any_recipient():
-            raise ValueError(f"No recipients for Message ID {self.id}: {self}")
-
         self.person_recipients.set(self.get_person_recipients())
         self.team_recipients.set(self.teams.all())
 
@@ -397,6 +401,9 @@ class Message(MessageBase):
                 f"mimořádné SMS: {sms_count} " + format_grey(f"({sms_ratio}%)")
             )
 
+        if self.schedule_send_at:
+            lines.append(TEXT_PLANNED_RECIPIENTS)
+
         return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
 
     @admin.display(description="týmové kanály v Zulipu")
@@ -411,16 +418,28 @@ class Message(MessageBase):
 
     @admin.display(description="SMS")
     def sms_info(self):
+        lines = []
+
         costs = f"{format_sms_costs(self.get_sms_costs())} Kč"
         if not self.is_sent:
             costs = format_red(costs)
-        msg = f"náklady <b>{costs}</b> zaplatí <b>{self.sms_counter}</b>"
+        lines.append(f"náklady <b>{costs}</b> zaplatí <b>{self.sms_counter}</b>")
+
         if not self.is_sent:
-            msg += "<br>"
-            msg += format_orange(
-                "Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem."
-            )
-        return mark_safe(f"<p>{msg}</p>")
+            lines.append(TEXT_COSTS_AGREEMENT)
+
+        if self.schedule_send_at:
+            lines.append(TEXT_PLANNED_COSTS)
+
+        return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
+
+    @admin.display(description="odeslána")
+    def send_info(self):
+        if self.is_sent:
+            return render_datetime(self.sent_at)
+        if self.is_scheduled:
+            return format_grey(f"{render_datetime(self.schedule_send_at)} *")
+        return "-"
 
 
 class VotingMessage(MessageBase):
@@ -435,6 +454,11 @@ class VotingMessage(MessageBase):
 
     # meta
     election_uuid = models.CharField("UUID hlasování", max_length=50)
+    sms_schedule_send_at = models.DateTimeField(
+        "SMS poslat později", null=True, blank=True
+    )
+    is_sms_scheduled = models.BooleanField("odeslání SMS naplánováno", default=False)
+    sms_sent_at = models.DateTimeField("SMS odeslány", null=True, blank=True)
     # channels
     by_sms_voting = models.BooleanField("hlasovací SMS", default=False)
     # targets
@@ -470,6 +494,10 @@ class VotingMessage(MessageBase):
         permissions = [
             ("send_sms_voting", "Může poslat hlasovací SMS"),
         ]
+
+    @property
+    def is_sms_sent(self):
+        return self.sms_sent_at is not None
 
     def from_email(self):
         return f"{settings.VOTING_FROM_NAME} <{settings.VOTING_FROM_EMAIL}>"
@@ -563,36 +591,74 @@ class VotingMessage(MessageBase):
         return self.get_sms_voting_recipients().count()
 
     def schedule_send_or_send_now(self):
-        if self.is_sent or self.is_scheduled:
-            return
+        do_save = False
+        call_send = False
+        call_send_sms = False
 
-        if self.schedule_send_at is not None:
-            self.is_scheduled = True
+        if self.schedule_send_at and not self.sms_schedule_send_at:
+            self.sms_schedule_send_at = self.schedule_send_at
+            do_save = True
+
+        if not self.is_sent:
+            if not self.is_scheduled:
+                if self.schedule_send_at is not None:
+                    self.is_scheduled = True
+                    do_save = True
+                else:
+                    call_send = True
+
+        if not self.is_sms_sent:
+            if not self.is_sms_scheduled:
+                if self.sms_schedule_send_at is not None:
+                    self.is_sms_scheduled = True
+                    do_save = True
+                else:
+                    call_send_sms = True
+
+        dt_now = now()
+
+        if call_send:
+            self.send(dt_now=dt_now, skip_save=True)
+
+        if call_send_sms:
+            self.send_sms(dt_now=dt_now, skip_save=True)
+
+        if do_save or call_send or call_send_sms:
             self.save()
-        else:
-            self.send()
 
-    def send(self):
+    def send(self, *, dt_now=None, skip_save=False):
         from .tasks import send_voting_message  # NOQA circular import
 
         if self.is_sent:
             return
 
-        if not self.has_any_recipient():
-            raise ValueError(f"No recipients for Message ID {self.id}: {self}")
-
         self.person_recipients.set(self.get_person_recipients())
 
         self.email_recipients_count = self.get_email_recipients_count()
         self.zulip_recipients_count = self.get_zulip_recipients_count()
-        self.sms_voting_recipients_count = self.get_sms_voting_recipients_count()
-        self.sms_costs = self.get_sms_costs()
 
-        self.sent_at = now()
-        self.save()
+        self.sent_at = dt_now or now()
+        if not skip_save:
+            self.save()
 
         if settings.SEND_MESSAGES:
             transaction.on_commit(lambda: send_voting_message.delay(self.id))
+
+    def send_sms(self, *, dt_now=None, skip_save=False):
+        from .tasks import send_voting_message_sms  # NOQA circular import
+
+        if self.is_sms_sent:
+            return
+
+        self.sms_voting_recipients_count = self.get_sms_voting_recipients_count()
+        self.sms_costs = self.get_sms_costs()
+
+        self.sms_sent_at = dt_now or now()
+        if not skip_save:
+            self.save()
+
+        if settings.SEND_MESSAGES:
+            transaction.on_commit(lambda: send_voting_message_sms.delay(self.id))
 
     @admin.display(description="osoby")
     def recipients_info(self):
@@ -649,20 +715,27 @@ class VotingMessage(MessageBase):
             msg_sms = f"<s>{msg_sms}</s>"
         lines.append(msg_sms)
 
+        if self.schedule_send_at or self.sms_schedule_send_at:
+            lines.append(TEXT_PLANNED_RECIPIENTS)
+
         return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
 
     @admin.display(description="SMS")
     def sms_info(self):
+        lines = []
+
         costs = f"{format_sms_costs(self.get_sms_costs())} Kč"
         if not self.is_sent:
             costs = format_red(costs)
-        msg = f"náklady <b>{costs}</b> zaplatí <b>{self.sms_counter}</b>"
+        lines.append(f"náklady <b>{costs}</b> zaplatí <b>{self.sms_counter}</b>")
+
         if not self.is_sent:
-            msg += "<br>"
-            msg += format_orange(
-                "Jako hospodář potvrzuji, že schvaluji tento výdaj a je pokryt řádně schváleným záměrem."
-            )
-        return mark_safe(f"<p>{msg}</p>")
+            lines.append(TEXT_COSTS_AGREEMENT)
+
+        if self.schedule_send_at or self.sms_schedule_send_at:
+            lines.append(TEXT_PLANNED_COSTS)
+
+        return mark_safe(f"<p>{'<br>'.join(lines)}</p>")
 
     @admin.display(description="hlasování")
     def election_link(self, name=None):
@@ -680,6 +753,24 @@ class VotingMessage(MessageBase):
             self.get_election().get("name", "neexistuje"), width=50, placeholder=" ..."
         )
         return self.election_link(name)
+
+    @admin.display(description="odeslána")
+    def send_info(self):
+        if self.by_email or self.by_zulip:
+            if self.is_sent:
+                return render_datetime(self.sent_at)
+            if self.is_scheduled:
+                return format_grey(f"{render_datetime(self.schedule_send_at)} *")
+        return "-"
+
+    @admin.display(description="SMS odeslány")
+    def sms_send_info(self):
+        if self.by_sms_voting:
+            if self.is_sms_sent:
+                return render_datetime(self.sms_sent_at)
+            if self.is_sms_scheduled:
+                return format_grey(f"{render_datetime(self.sms_schedule_send_at)} *")
+        return "-"
 
 
 class MessagePersonRecipient(models.Model):

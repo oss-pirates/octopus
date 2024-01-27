@@ -8,7 +8,11 @@ from octopus.utils import RadioBooleanListFilter, TeamExtrasMixin, bool_icon_opt
 from people.filters import RegionListFilter
 from shared.search import search
 
-from .filters import IsSentListFilter, MessageUserFilter
+from .filters import (
+    MessageIsSentListFilter,
+    MessageUserFilter,
+    VotingMessageIsSentListFilter,
+)
 from .forms import MessageForm, SmsCounterForm, VotingMessageForm
 from .models import Message, SmsCounter, VotingMessage
 from .utils import format_sms_costs
@@ -33,7 +37,7 @@ class MessageAdmin(SimpleHistoryAdmin):
 
     list_filter = (
         ("created_at", DateRangeFilter),
-        IsSentListFilter,
+        MessageIsSentListFilter,
         MessageUserFilter,
         ("is_private", RadioBooleanListFilter),
         RegionListFilter,
@@ -122,6 +126,10 @@ class MessageAdmin(SimpleHistoryAdmin):
             else:
                 recipients_fields = ("recipients_info", "recipient_teams_info")
 
+            info_fields = ["user_info", "created_at"]
+            if obj.is_sent or obj.is_scheduled:
+                info_fields.append("send_info")
+
             fieldsets += [
                 (
                     "příjemci",
@@ -134,7 +142,7 @@ class MessageAdmin(SimpleHistoryAdmin):
                         "fields": recipients_fields,
                     },
                 ),
-                ("info", {"fields": ("user_info", "created_at", "sent_at")}),
+                ("info", {"fields": info_fields}),
             ]
 
         return fieldsets
@@ -227,13 +235,14 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
         "election_link_short",
         "user_info",
         "send_info",
+        "sms_send_info",
     )
 
     list_display_links = ("subject",)
 
     list_filter = (
         ("created_at", DateRangeFilter),
-        IsSentListFilter,
+        VotingMessageIsSentListFilter,
         MessageUserFilter,
         RegionListFilter,
     )
@@ -245,8 +254,11 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
         "sms_info",
         "created_at",
         "sent_at",
+        "sms_sent_at",
         "election_link",
         "election_link_short",
+        "send_info",
+        "sms_send_info",
     )
 
     search_fields = ("subject", "body", "sms_body")
@@ -292,13 +304,22 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
         fieldsets += [
             ("výběr příjemců", {"fields": targets}),
             ("způsob doručení", {"fields": channels}),
-            ("další nastavení", {"fields": ("schedule_send_at",)}),
+            (
+                "další nastavení",
+                {"fields": ("schedule_send_at", "sms_schedule_send_at")},
+            ),
         ]
 
         if obj.by_sms_voting:
             recipients_fields = ("recipients_info", "sms_info")
         else:
             recipients_fields = ("recipients_info",)
+
+        info_fields = ["user_info", "created_at"]
+        if obj.by_email or obj.by_zulip:
+            info_fields.append("send_info")
+        if obj.by_sms_voting:
+            info_fields.append("sms_send_info")
 
         fieldsets += [
             (
@@ -308,7 +329,7 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
                     "fields": recipients_fields,
                 },
             ),
-            ("info", {"fields": ("user_info", "created_at", "sent_at")}),
+            ("info", {"fields": info_fields}),
         ]
 
         return fieldsets

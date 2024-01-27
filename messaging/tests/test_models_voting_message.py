@@ -17,6 +17,14 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
+def past():
+    return fake.past_datetime()
+
+
+def future():
+    return fake.future_datetime()
+
+
 @pytest.fixture(autouse=True)
 def helios_election_data_mock(mocker):
     mocker.patch(
@@ -175,13 +183,13 @@ def test_has_any_recipient__none(voting_message_factory):
 @pytest.mark.django_db(transaction=True)
 def test_send(voting_message_factory, voters, mocker):
     m_send = mocker.patch("messaging.tasks.send_voting_message")
-
     message = voting_message_factory(by_email=True)
     message.send()
     message.refresh_from_db()
     assert message.sent_at is not None
     assert set(message.get_person_recipients()) == set(voters)
     assert set(message.person_recipients.all()) == set(voters)
+    assert message.sms_sent_at is None
     m_send.delay.assert_called_once_with(message.id)
 
 
@@ -196,17 +204,14 @@ def test_get_person_recipients__after_send(voting_message_factory, voters, mocke
 
 
 @pytest.mark.django_db(transaction=True)
-def test_send__no_recipients(voting_message_factory, mocker):
-    # no `voters` fixture used so no sms recipients
-    m_send = mocker.patch("messaging.tasks.send_voting_message")
-    message = voting_message_factory(by_email=False, by_zulip=False, by_sms_voting=True)
-
-    with pytest.raises(ValueError):
-        message.send()
-
+def test_send_sms(voting_message_factory, voters, mocker):
+    m_send_sms = mocker.patch("messaging.tasks.send_voting_message_sms")
+    message = voting_message_factory(by_sms_voting=True)
+    message.send_sms()
     message.refresh_from_db()
-    assert message.is_sent is False
-    m_send.assert_not_called()
+    assert message.sms_sent_at is not None
+    assert message.sent_at is None
+    m_send_sms.delay.assert_called_once_with(message.id)
 
 
 def test_make_email_message(
@@ -289,20 +294,20 @@ def test_get_sms_costs__not_sent(voting_message_factory, voters):
     assert message.get_sms_costs() == 160
 
 
-def test_get_sms_costs__is_sent(voting_message_factory, voters, mocker):
-    mocker.patch("messaging.tasks.send_voting_message")
+def test_get_sms_costs__sms_is_sent(voting_message_factory, voters, mocker):
+    mocker.patch("messaging.tasks.send_voting_message_sms")
     message = voting_message_factory(by_sms_voting=True)
-    message.send()
+    message.send_sms()
     message.refresh_from_db()
     assert message.sms_costs == 160
     assert message.get_sms_costs() == 160
 
 
-def test_send__save_sms_costs(voting_message_factory, voters, mocker):
-    mocker.patch("messaging.tasks.send_voting_message")
+def test_send_sms__save_sms_costs(voting_message_factory, voters, mocker):
+    mocker.patch("messaging.tasks.send_voting_message_sms")
     message = voting_message_factory(by_sms_voting=True)
     assert message.sms_costs == 0
-    message.send()
+    message.send_sms()
     message.refresh_from_db()
     assert message.sms_costs == 160
 
@@ -317,6 +322,19 @@ def test_send__save_recipients_counts(voting_message_factory, voters, mocker):
     message.refresh_from_db()
     assert message.email_recipients_count == 5
     assert message.zulip_recipients_count == 3
+    assert message.sms_voting_recipients_count == 0
+
+
+def test_send_sms__save_recipients_counts(voting_message_factory, voters, mocker):
+    mocker.patch("messaging.tasks.send_voting_message_sms")
+    message = voting_message_factory(by_email=True)
+    assert message.email_recipients_count == 0
+    assert message.zulip_recipients_count == 0
+    assert message.sms_voting_recipients_count == 0
+    message.send_sms()
+    message.refresh_from_db()
+    assert message.email_recipients_count == 0
+    assert message.zulip_recipients_count == 0
     assert message.sms_voting_recipients_count == 2
 
 
@@ -357,56 +375,91 @@ def test_get_sms_voting_recipients_count__not_sent(voting_message_factory, voter
     assert message.get_sms_voting_recipients_count() == 2
 
 
-def test_get_sms_voting_recipients_count__is_sent(
+def test_get_sms_voting_recipients_count__sms_is_sent(
     voting_message_factory, voters, mocker
 ):
-    mocker.patch("messaging.tasks.send_voting_message")
+    mocker.patch("messaging.tasks.send_voting_message_sms")
     message = voting_message_factory(by_email=True)
-    message.send()
+    message.send_sms()
     message.refresh_from_db()
     assert message.sms_voting_recipients_count == 2
     assert message.get_sms_voting_recipients_count() == 2
 
 
-@pytest.mark.django_db(transaction=True)
-def test_schedule_send_or_send_now__send_now(voting_message_factory, voter1, mocker):
-    m_send = mocker.patch("messaging.tasks.send_voting_message")
-    message = voting_message_factory(by_email=True)
+@pytest.mark.parametrize(
+    [
+        "sent_at",
+        "schedule_send_at",
+        "is_scheduled",
+        "sms_sent_at",
+        "sms_schedule_send_at",
+        "is_sms_scheduled",
+        "expected_is_scheduled",
+        "expected_is_sms_scheduled",
+        "send_called",
+        "send_sms_called",
+        "same_schedule_dates",
+    ],
+    [
+        # send now, send sms now
+        (None, None, False, None, None, False, False, False, True, True, True),
+        # schedule send and schedule sms send
+        (None, future(), False, None, None, False, True, True, False, False, True),
+        # send now, schedule sms send
+        (None, None, False, None, future(), False, False, True, True, False, False),
+        # schedule send and schedule different sms send
+        (None, future(), False, None, future(), False, True, True, False, False, False),
+        # already sent, sms already sent
+        (past(), None, False, past(), None, False, False, False, False, False, True),
+        # already sent and sms already scheduled
+        (past(), None, False, None, future(), True, False, True, False, False, False),
+        # already scheduled and sms already scheduled
+        (None, future(), True, None, future(), True, True, True, False, False, False),
+    ],
+)
+def test_schedule_send_or_send_now(
+    voting_message_factory,
+    mocker,
+    sent_at,
+    schedule_send_at,
+    is_scheduled,
+    sms_sent_at,
+    sms_schedule_send_at,
+    is_sms_scheduled,
+    expected_is_scheduled,
+    expected_is_sms_scheduled,
+    send_called,
+    send_sms_called,
+    same_schedule_dates,
+):
+    message = voting_message_factory(
+        sent_at=sent_at,
+        schedule_send_at=schedule_send_at,
+        is_scheduled=is_scheduled,
+        sms_sent_at=sms_sent_at,
+        sms_schedule_send_at=sms_schedule_send_at,
+        is_sms_scheduled=is_sms_scheduled,
+    )
+    m_send = mocker.patch.object(message, "send")
+    m_send_sms = mocker.patch.object(message, "send_sms")
+
     message.schedule_send_or_send_now()
     message.refresh_from_db()
-    assert message.is_sent is True
-    assert message.is_scheduled is False
-    m_send.delay.assert_called_once_with(message.id)
 
+    assert message.is_scheduled is expected_is_scheduled
+    assert message.is_sms_scheduled is expected_is_sms_scheduled
 
-@pytest.mark.django_db(transaction=True)
-def test_schedule_send_or_send_now__schedule(voting_message_factory, voter1, mocker):
-    m_send = mocker.patch("messaging.tasks.send_voting_message")
-    message = voting_message_factory(
-        by_email=True, schedule_send_at=fake.future_datetime()
-    )
-    message.schedule_send_or_send_now()
-    message.refresh_from_db()
-    assert message.is_sent is False
-    assert message.is_scheduled is True
-    m_send.delay.assert_not_called()
+    if same_schedule_dates:
+        assert message.schedule_send_at == message.sms_schedule_send_at
+    else:
+        assert message.schedule_send_at != message.sms_schedule_send_at
 
+    if send_called:
+        m_send.assert_called_once()
+    else:
+        m_send.assert_not_called()
 
-def test_schedule_send_or_send_now__already_sent(
-    voting_message_factory, voter1, mocker
-):
-    message = voting_message_factory(by_email=True, sent_at=fake.past_datetime())
-    mocker.patch.object(message, "save", side_effect=pytest.fail)
-    mocker.patch.object(message, "send", side_effect=pytest.fail)
-    message.schedule_send_or_send_now()
-
-
-def test_schedule_send_or_send_now__already_scheduled(
-    voting_message_factory, voter1, mocker
-):
-    message = voting_message_factory(
-        by_email=True, schedule_send_at=fake.future_datetime(), is_scheduled=True
-    )
-    mocker.patch.object(message, "save", side_effect=pytest.fail)
-    mocker.patch.object(message, "send", side_effect=pytest.fail)
-    message.schedule_send_or_send_now()
+    if send_sms_called:
+        m_send_sms.assert_called_once()
+    else:
+        m_send_sms.assert_not_called()

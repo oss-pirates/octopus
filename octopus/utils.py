@@ -5,10 +5,12 @@ from django.contrib import admin
 from django.contrib.postgres.lookups import Unaccent
 from django.db.models import Count, Q
 from django.http import JsonResponse
+from django.template import defaultfilters
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from django.utils.timezone import get_current_timezone
 from markdownx.widgets import AdminMarkdownxWidget
 from simple_history.models import HistoricalRecords
 
@@ -340,3 +342,9 @@ class ProxyAwareHistoricalRecords(HistoricalRecords):
         if model._meta.proxy:
             meta_options["managed"] = False
         return meta_options
+
+
+def render_datetime(value):
+    return defaultfilters.date(
+        value.astimezone(get_current_timezone()), "DATETIME_FORMAT"
+    )

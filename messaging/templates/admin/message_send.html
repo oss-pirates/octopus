@@ -69,7 +69,7 @@
             <div class="readonly">{{ message.recipients_info }}</div>
           </div>
         </div>
-        {% if message.sms_body %}
+        {% if message.by_sms_info or message.by_sms_for_cf %}
           <div class="form-row field-name">
             <div>
               <label>SMS</label>

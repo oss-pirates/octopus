@@ -1,7 +1,5 @@
 from smtplib import SMTPRecipientsRefused
-from urllib.parse import urljoin
 
-import requests
 from celery import shared_task
 from celery.utils.log import get_task_logger
 from django.conf import settings
@@ -9,7 +7,7 @@ from django.utils.timezone import now
 
 from organization.models import Team
 from people.models import Person
-from sync.connections import zulip_api_messages, zulip_api_voting
+from sync.connections import pelikan_api, zulip_api_messages, zulip_api_voting
 
 from .models import (
     Message,
@@ -203,17 +201,9 @@ def send_message_by_sms(self, message_id, person_id):
     if message.by_sms_for_cf and recipient.sent_by_sms_for_cf:
         return
 
-    url = urljoin(settings.SMS_GATE_URL, "/v1/send/to-number")
-    payload = {
-        "application": settings.SMS_GATE_APPID,
-        "token": settings.SMS_GATE_TOKEN,
-        "number": phone,
-        "payload": message.sms_body,
-    }
-    response = requests.post(url, json=payload)
-    response.raise_for_status()
+    success = pelikan_api.send_sms(phone, message.sms_body)
 
-    if response.status_code == 202:
+    if success:
         if message.by_sms_info:
             recipient.sent_by_sms_info = True
             recipient.save(update_fields=["sent_by_sms_info"])
@@ -252,6 +242,20 @@ def send_voting_message(self, message_id):
             message.get_zulip_recipients().order_by("?").values_list("id", flat=True)
         ):
             send_voting_message_by_zulip.delay(message.id, person_id)
+
+
+@shared_task(
+    bind=True, autoretry_for=(Exception,), max_retries=None, retry_backoff=True
+)
+def send_voting_message_sms(self, message_id):
+    if not settings.SEND_MESSAGES:
+        logger.warning(
+            "Tried to send voting message SMS when sending messages is disabled.",
+            extra={"voting_message_id": message_id},
+        )
+        return
+
+    message = VotingMessage.objects.get(id=message_id)
 
     if message.by_sms_voting:
         for person_id in (
@@ -361,17 +365,9 @@ def send_voting_message_by_sms(self, message_id, person_id):
     if recipient.sent_by_sms_voting:
         return
 
-    url = urljoin(settings.SMS_GATE_URL, "/v1/send/to-number")
-    payload = {
-        "application": settings.SMS_GATE_APPID,
-        "token": settings.SMS_GATE_TOKEN,
-        "number": phone,
-        "payload": message.sms_body,
-    }
-    response = requests.post(url, json=payload)
-    response.raise_for_status()
+    success = pelikan_api.send_sms(phone, message.sms_body)
 
-    if response.status_code == 202:
+    if success:
         recipient.sent_by_sms_voting = True
         recipient.save(update_fields=["sent_by_sms_voting"])
     else:
@@ -390,8 +386,10 @@ def send_scheduled_messages():
         )
         return
 
+    dt_now = now()
+
     for message in Message.objects.filter(
-        sent_at=None, is_scheduled=True, schedule_send_at__lte=now()
+        sent_at=None, is_scheduled=True, schedule_send_at__lte=dt_now
     ):
         try:
             message.send()
@@ -403,13 +401,25 @@ def send_scheduled_messages():
             )
 
     for message in VotingMessage.objects.filter(
-        sent_at=None, is_scheduled=True, schedule_send_at__lte=now()
+        sent_at=None, is_scheduled=True, schedule_send_at__lte=dt_now
     ):
         try:
-            message.send()
+            message.send(dt_now=dt_now)
         except ValueError:
             logger.error(
                 "Scheduled voting message send failed",
+                extra={"voting_message_id": message.id},
+                exc_info=True,
+            )
+
+    for message in VotingMessage.objects.filter(
+        sms_sent_at=None, is_sms_scheduled=True, sms_schedule_send_at__lte=dt_now
+    ):
+        try:
+            message.send_sms(dt_now=dt_now)
+        except ValueError:
+            logger.error(
+                "Scheduled voting message SMS send failed",
                 extra={"voting_message_id": message.id},
                 exc_info=True,
             )
