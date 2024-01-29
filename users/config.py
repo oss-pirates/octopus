@@ -327,6 +327,7 @@ election_field_permissions = {
     "first_round_end":              (R,  R,  W,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "first_round_start":            (R,  R,  W,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "is_actual":                    (R,  R,  W,  R,  R,  R,  R,  R,  R,  R,  _,  _),
+    "is_declaration_ready":         (R,  R,  W,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "our_candidates_deadline":      (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "our_ovk_deadline":             (R,  R,  W,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "ovk_deadline":                 (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),

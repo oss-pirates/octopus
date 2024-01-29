@@ -9,17 +9,20 @@
 {% for candidate in actual_candidates %}
   <h2 class="head-alt-sm mt-10 mb-4">{{ candidate.candidates_list.election }}</h2>
 
-  {% if candidate.candidates_list.election.type == candidate.candidates_list.election.Type.MUNICIPAL %}
+  {% if candidate.candidates_list.election.type == candidate.candidates_list.election.Type.MUNICIPAL or candidate.candidates_list.election.type == candidate.candidates_list.election.Type.EUROPEAN or candidate.candidates_list.election.type == candidate.candidates_list.election.Type.REGIONAL %}
 
     <div class="content-block">
       <p>
         Evidujeme vaše umístění na kandidátní listině
         {% if candidate.candidates_list.official_location %}
           <b>{% firstof candidate.candidates_list.title candidate.candidates_list.location %}</b>
-          ve volební obci <b>{{ candidate.candidates_list.official_location }}</b>.
+          ve volební obci <b>{{ candidate.candidates_list.official_location }}</b>
+        {% elif candidate.candidates_list.election.type == candidate.candidates_list.election.Type.REGIONAL %}
+          <b>{{ candidate.candidates_list.location }}</b>
         {% else %}
-          <b>{% firstof candidate.candidates_list.title candidate.candidates_list.location %}</b>.
+          <b>{% firstof candidate.candidates_list.title candidate.candidates_list.location %}</b>
         {% endif %}
+        na {{ candidate.number }}. pozici.
       </p>
       <p>
         <b>Zkontrolujte si prosím, že máte aktuální <a href="{% url "onboarding:personal_details" %}">osobní údaje</a>
@@ -34,7 +37,7 @@
           <form class="mt-4" method="post">
             {% csrf_token %}
             {% include "onboarding/_form_field.html" with field=candidate.occupation_form.occupation %}
-            <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
+            <button name="{{ candidate.occupation_form.prefix }}" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
               <div class="btn__body">uložit údaje</div>
             </button>
           </form>
@@ -44,76 +47,79 @@
       <div class="card elevation-6 bg-grey-100 my-6">
         <div class="card__body py-5">
           <h3>Prohlášení kandidáta</h3>
-          <p>
-            <ol>
-              <li>vytiskněte a podepište</li>
-              <li>podepsané naskenujte (nebo kvalitně vyfoťte) a nahrejte do formuláře níže</li>
-              <li>odevzdejte podepsaný originál volebnímu zmocněnci, nebo tomu, kdo sestavuje kandidátní listinu</li>
-            </ol>
-          </p>
-
-          {% if not candidate.permanent_address %}
+          {% if not candidate.candidates_list.election.is_declaration_ready %}
+            <p><i>Prohlášení kandidáta pro tyto volby ještě připravujeme.</i></p>
+          {% else %}
             <p>
-              Doporučujeme <a href="{% url "onboarding:contacts" %}">v kontaktech</a>
-              doplnit trvalou adresu, nebo ji bude třeba na prohlášení vyplnit ručně.
+              <ol>
+                <li>vytiskněte a podepište</li>
+                <li>podepsané naskenujte (nebo kvalitně vyfoťte) a nahrejte do formuláře níže</li>
+                <li>odevzdejte podepsaný originál volebnímu zmocněnci, nebo tomu, kdo sestavuje kandidátní listinu</li>
+              </ol>
             </p>
-          {% endif %}
 
-          {% for item in candidate.missing_info_for_declaration %}
-
-            {% if forloop.first %}
-              <p class="alert alert--yellow-400 alert--faded">
-              Pro tisk prohlášení chybí následující údaje:<br>
-            {% endif %}
-            - {{ item }}<br>
-            {% if forloop.last %}
-              </p>
-            {% endif %}
-
-          {% empty %}
-
-            {% if candidate.is_declaration_file_ok %}
-              <a href="{% url "onboarding:candidate_declaration_pdf" id=candidate.id %}">
-                stáhnout prohlášení pro tisk
-              </a>
-            {% else %}
-              <a class="btn btn--blue-300 btn--hoveractive btn--to-black"
-                 href="{% url "onboarding:candidate_declaration_pdf" id=candidate.id %}">
-                <span class="btn__body">stáhnout prohlášení pro tisk</span>
-              </a>
-            {% endif %}
-            <hr>
-
-            {% if candidate.declaration_file %}
+            {% if not candidate.permanent_address %}
               <p>
-                <i class="ico--file-picture"></i>
-                Uložený scan prohlášení: <a href="{{ candidate.declaration_file.url }}">zobrazit</a>
+                Doporučujeme <a href="{% url "onboarding:contacts" %}">v kontaktech</a>
+                doplnit trvalou adresu, nebo ji bude třeba na prohlášení vyplnit ručně.
               </p>
-              {% if candidate.is_declaration_file_ok %}
-                <p>
-                  <span class="text-green-400"><i class="ico--checkmark"></i></span>
-                  <em>Organizátor voleb potvrdil, že scan prohlášení je v pořádku.</em>
+            {% endif %}
+
+            {% for item in candidate.missing_info_for_declaration %}
+
+              {% if forloop.first %}
+                <p class="alert alert--yellow-400 alert--faded">
+                Pro tisk prohlášení chybí následující údaje:<br>
+              {% endif %}
+              - {{ item }}<br>
+              {% if forloop.last %}
                 </p>
+              {% endif %}
+
+            {% empty %}
+
+              {% if candidate.is_declaration_file_ok %}
+                <a href="{% url "onboarding:candidate_declaration_pdf" id=candidate.id %}">
+                  stáhnout prohlášení pro tisk
+                </a>
               {% else %}
-                <form class="mt-6" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+                <a class="btn btn--blue-300 btn--hoveractive btn--to-black"
+                   href="{% url "onboarding:candidate_declaration_pdf" id=candidate.id %}">
+                  <span class="btn__body">stáhnout prohlášení pro tisk</span>
+                </a>
+              {% endif %}
+              <hr>
+
+              {% if candidate.declaration_file %}
+                <p>
+                  <i class="ico--file-picture"></i>
+                  Uložený scan prohlášení: <a href="{{ candidate.declaration_file.url }}">zobrazit</a>
+                </p>
+                {% if candidate.is_declaration_file_ok %}
+                  <p>
+                    <span class="text-green-400"><i class="ico--checkmark"></i></span>
+                    <em>Organizátor voleb potvrdil, že scan prohlášení je v pořádku.</em>
+                  </p>
+                {% else %}
+                  <form class="mt-6" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
+                    {% csrf_token %}
+                    {{ candidate.declaration_form.as_p }}
+                    <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-1 mb-4">
+                      <div class="btn__body">nahrát nový scan prohlášení</div>
+                    </button>
+                  </form>
+                {% endif %}
+              {% else %}
+                <form class="mt-4" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
                   {% csrf_token %}
                   {{ candidate.declaration_form.as_p }}
-                  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-1 mb-4">
-                    <div class="btn__body">nahrát nový scan prohlášení</div>
+                  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-2 mb-4">
+                    <div class="btn__body">nahrát scan prohlášení</div>
                   </button>
                 </form>
               {% endif %}
-            {% else %}
-              <form class="mt-4" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
-                {% csrf_token %}
-                {{ candidate.declaration_form.as_p }}
-                <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-2 mb-4">
-                  <div class="btn__body">nahrát scan prohlášení</div>
-                </button>
-              </form>
-            {% endif %}
-
-          {% endfor %}
+            {% endfor %}
+          {% endif %}
         </div>
       </div>
     </div>
@@ -138,7 +144,8 @@
     Za Piráty jste kandidoval/a ve volbách:
     <ul>
       {% for candidate in past_candidates %}
-      <li>{{ candidate.candidates_list.election }} v místě „{{ candidate.candidates_list.official_location|default:"" }}“ na kandidátní listině „{{ candidate.candidates_list.title|default:"" }}“ na {{ candidate.number }}. pozici</li>
+      <li>{{ candidate.candidates_list.election }} v místě „{{ candidate.candidates_list.official_location|default:"" }}“
+        na kandidátní listině „{{ candidate.candidates_list.title|default:"" }}“ na {{ candidate.number }}. pozici</li>
       {% endfor %}
     </ul>
   </p>

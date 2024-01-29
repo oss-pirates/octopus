@@ -80,7 +80,7 @@ class ElectionAdmin(ModelPermissionsMixin, SimpleHistoryAdmin, ReadonlyAltFields
     list_filter = (("is_actual", RadioBooleanListFilter), "type", "year")
 
     fieldsets = [
-        (None, {"fields": ("type", "year", "is_actual")}),
+        (None, {"fields": ("type", "year", "is_actual", "is_declaration_ready")}),
         (
             "hlasování",
             {

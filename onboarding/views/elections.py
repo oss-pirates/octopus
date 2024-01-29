@@ -51,28 +51,29 @@ class ElectionsView(LoginRequiredMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         actual_candidates = self.get_actual_candidates(request.user.person)
         for candidate in actual_candidates:
-            form = CandidateDeclarationForm(
-                request.POST,
-                request.FILES,
-                instance=candidate,
-                prefix=self.make_form_prefix("D", candidate),
-            )
-            if form.is_valid():
-                if form.has_changed():
-                    if candidate.is_declaration_file_ok:
-                        messages.warning(request, "Již máme potvrzený scan prohlášení.")
-                    else:
-                        form.save()
-                        messages.success(request, "Scan prohlášení byl uložen.")
+            prefix = self.make_form_prefix("D", candidate)
+            if prefix in request.POST:
+                form = CandidateDeclarationForm(
+                    request.POST, request.FILES, instance=candidate, prefix=prefix
+                )
+                if form.is_valid():
+                    if form.has_changed():
+                        if candidate.is_declaration_file_ok:
+                            messages.warning(
+                                request, "Již máme potvrzený scan prohlášení."
+                            )
+                        else:
+                            form.save()
+                            messages.success(request, "Scan prohlášení byl uložen.")
 
-            form = CandidateOccupationForm(
-                request.POST,
-                instance=candidate,
-                prefix=self.make_form_prefix("O", candidate),
-            )
-            if form.is_valid():
-                if form.has_changed():
-                    form.save()
-                    messages.success(request, "Povolání bylo uloženo.")
+            prefix = self.make_form_prefix("O", candidate)
+            if prefix in request.POST:
+                form = CandidateOccupationForm(
+                    request.POST, instance=candidate, prefix=prefix
+                )
+                if form.is_valid():
+                    if form.has_changed():
+                        form.save()
+                        messages.success(request, "Povolání bylo uloženo.")
 
         return redirect("onboarding:elections")

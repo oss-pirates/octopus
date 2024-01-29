@@ -57,6 +57,11 @@ class Election(models.Model):
     )
     year = models.IntegerField("rok")
     is_actual = models.BooleanField("aktuální", default=True)
+    is_declaration_ready = models.BooleanField(
+        "prohlášení kandidáta připraveno",
+        default=False,
+        help_text="Pokud je připraveno, umožní se kandidátům tisk a nahrátí scanu prohlášení kandidáta.",
+    )
 
     announced_date = models.DateField(
         "vyhlášení voleb",
@@ -825,7 +830,10 @@ class Candidate(models.Model):
 
     def missing_info_for_declaration(self):
         missing = []
-        if not self.candidates_list.official_location:
+        if (
+            self.candidates_list.election.type == Election.Type.MUNICIPAL
+            and not self.candidates_list.official_location
+        ):
             missing.append("název volební obce (na kandidátní listině)")
         if not self.candidates_list.title:
             missing.append("název volební strany (na kandidátní listině)")
