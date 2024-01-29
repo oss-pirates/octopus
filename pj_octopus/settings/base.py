@@ -230,6 +230,7 @@ if SENTRY_DSN:
 CELERY_BROKER_URL = env("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = "django-db"
 CELERY_RESULT_EXTENDED = True
+CELERY_RESULT_EXPIRES = 60 * 60 * 24 * 365  # year
 CELERY_TASK_ANNOTATIONS = {
     "messaging.tasks.send_message_by_email": {"rate_limit": "20/m"}
 }
