@@ -146,8 +146,6 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 * `clearsessions` - maže expirované sessions (denně až týdně)
 * `clean_duplicate_history --auto` - maže duplicitní záznamy v historii, viz
   dokumentace [django-simple-history](https://django-simple-history.readthedocs.io/en/latest/utils.html)
-* `fetch_payments` - stahuje platby členských příspěvků z API Fio banky
-* `process_payments` - zpracovává notifikace a události plateb
 * `background_tasks` - různé úlohy na pozadí (úklid, odesílání emailů které selhaly, ...)
 * `send_payments_summary_notifications` - notifikace AO, KoKS a POS na členy po
   splatnosti
@@ -156,7 +154,9 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 
 Pomocí Django Celery Beat je třeba nastavit pravidelné spouštění tasků:
 
-* `messages.tasks.send_scheduled_messages` - každých 5 min
+* `messages.tasks.send_scheduled_messages` - posílá naplánované zprávy (~ 5 min)
+* `payments.tasks.fetch_payments` - stahuje platby členských příspěvků z API Fio banky (~ 5 min)
+* `payments.tasks.process_payments` - zpracovává notifikace a události plateb (~ 1 hod, ve dne)
 
 ### Téma pro admin
 
