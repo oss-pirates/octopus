@@ -37,6 +37,11 @@ def test_save__check_substitutes__municipal__ok(
         pytest.fail()
 
 
+def test_save__freeze_when_is_handed(candidates_list_factory):
+    candidates_list = candidates_list_factory(is_handed_in=True)
+    assert candidates_list.is_frozen == True
+
+
 def test_solo_type_gets_title_from_party(candidates_list, election_party):
     assert candidates_list.title is None
     candidates_list.parties.add(election_party)

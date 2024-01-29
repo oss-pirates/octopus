@@ -151,6 +151,7 @@ class Election(models.Model):
                 hours=48
             )
             self.ovk_deadline = self.first_round_start - relativedelta(days=30, hour=16)
+
         if self.candidates_deadline:
             self.coalition_intention_deadline = (
                 self.candidates_deadline - relativedelta(months=2)
@@ -164,7 +165,13 @@ class Election(models.Model):
             self.our_candidates_deadline = self.candidates_deadline - relativedelta(
                 weeks=3
             )
+
         super().save(*args, **kwargs)
+
+        if not self.is_actual:
+            for candidates_list in self.candidateslist_set.filter(is_frozen=False):
+                candidates_list.is_frozen = True
+                candidates_list.save()
 
     @admin.display(description="volby")
     def change_link(self):
@@ -447,6 +454,9 @@ class CandidatesList(models.Model):
 
         if self.election.type in [Election.Type.EUROPEAN, Election.Type.PRESIDENT]:
             self.location = self.election.get_type_display()
+
+        if self.is_handed_in:
+            self.is_frozen = True
 
         # There is also setup of field title hooked by signal because of M2M
         # relation. See parties_changed function.
