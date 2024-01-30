@@ -91,24 +91,47 @@ class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
 
     def get(self, request, *args, **kwargs):
         if "empty" in kwargs:
-            param = request.GET.get("type", "pirate")
-            if param == "pirate":
+            param = request.GET.get("type", "municipal_pirate")
+            if param == "municipal_pirate":
                 self.candidate = SimpleNamespace(
+                    candidates_list=SimpleNamespace(
+                        election=SimpleNamespace(type=Election.Type.MUNICIPAL)
+                    ),
                     is_nominated_by_pirates=True,
                     is_photo_and_profile_mandatory=True,
-                    get_declaration_pdf_filename=lambda: "prohlaseni_pirati.pdf",
+                    get_declaration_pdf_filename=lambda: "prohlaseni_komunal_pirati.pdf",
                 )
-            elif param == "pirate_down":
+            elif param == "municipal_pirate_down":
                 self.candidate = SimpleNamespace(
+                    candidates_list=SimpleNamespace(
+                        election=SimpleNamespace(type=Election.Type.MUNICIPAL)
+                    ),
                     is_nominated_by_pirates=True,
                     is_photo_and_profile_mandatory=False,
-                    get_declaration_pdf_filename=lambda: "prohlaseni_pirati_dole.pdf",
+                    get_declaration_pdf_filename=lambda: "prohlaseni_komunal_pirati_dole.pdf",
                 )
-            elif param == "others":
+            elif param == "municipal_others":
                 self.candidate = SimpleNamespace(
+                    candidates_list=SimpleNamespace(
+                        election=SimpleNamespace(type=Election.Type.MUNICIPAL)
+                    ),
                     is_nominated_by_pirates=False,
                     is_photo_and_profile_mandatory=False,
-                    get_declaration_pdf_filename=lambda: "prohlaseni_ostatni.pdf",
+                    get_declaration_pdf_filename=lambda: "prohlaseni_komunal_ostatni.pdf",
+                )
+            elif param == "european":
+                self.candidate = SimpleNamespace(
+                    candidates_list=SimpleNamespace(
+                        election=SimpleNamespace(type=Election.Type.EUROPEAN)
+                    ),
+                    get_declaration_pdf_filename=lambda: "prohlaseni_ep.pdf",
+                )
+            elif param == "regional":
+                self.candidate = SimpleNamespace(
+                    candidates_list=SimpleNamespace(
+                        election=SimpleNamespace(type=Election.Type.REGIONAL)
+                    ),
+                    get_declaration_pdf_filename=lambda: "prohlaseni_kraje.pdf",
                 )
             else:
                 messages.warning(self.request, "Chybný parametr.")
