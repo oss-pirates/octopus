@@ -67,7 +67,14 @@ class AffiliationAutocomplete(autocomplete.Select2QuerySetView):
 
 
 class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
-    template_name = "admin/candidate_declaration_pdf.html"
+    def get_template_names(self):
+        if self.candidate.candidates_list.election.type == Election.Type.MUNICIPAL:
+            return ["admin/candidate_declaration_pdf_municipal.html"]
+        if self.candidate.candidates_list.election.type == Election.Type.EUROPEAN:
+            return ["admin/candidate_declaration_pdf_european.html"]
+        if self.candidate.candidates_list.election.type == Election.Type.REGIONAL:
+            return ["admin/candidate_declaration_pdf_regional.html"]
+        raise NotImplementedError()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

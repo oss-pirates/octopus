@@ -997,7 +997,14 @@ class CandidateAdmin(
 
     @admin.display(description="PDF pro tisk")
     def declaration_pdf_link(self, obj):
-        if obj.candidates_list.election.type == Election.Type.MUNICIPAL:
+        if not obj.candidates_list.election.is_declaration_ready:
+            return "-"
+
+        if obj.candidates_list.election.type in [
+            Election.Type.MUNICIPAL,
+            Election.Type.EUROPEAN,
+            Election.Type.REGIONAL,
+        ]:
             if obj.can_print_declaration(self.request.user):
                 address_info = ""
                 if not obj.permanent_address:
@@ -1030,6 +1037,7 @@ class CandidateAdmin(
                     if address_info
                     else link
                 )
+
         return "-"
 
     @admin.display(

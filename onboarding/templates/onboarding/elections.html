@@ -104,7 +104,7 @@
                   <form class="mt-6" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
                     {% csrf_token %}
                     {{ candidate.declaration_form.as_p }}
-                    <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-1 mb-4">
+                    <button name="{{ candidate.declaration_form.prefix }}" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-1 mb-4">
                       <div class="btn__body">nahrát nový scan prohlášení</div>
                     </button>
                   </form>
@@ -113,7 +113,7 @@
                 <form class="mt-4" method="post" {% if candidate.declaration_form.is_multipart %}enctype="multipart/form-data"{% endif %}>
                   {% csrf_token %}
                   {{ candidate.declaration_form.as_p }}
-                  <button class="btn btn--blue-300 btn--hoveractive btn--to-black mt-2 mb-4">
+                  <button name="{{ candidate.declaration_form.prefix }}" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-2 mb-4">
                     <div class="btn__body">nahrát scan prohlášení</div>
                   </button>
                 </form>
