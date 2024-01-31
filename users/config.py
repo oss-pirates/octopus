@@ -1179,6 +1179,9 @@ def has_change_permission(user, obj, team):
     if not user.is_staff:
         return False
 
+    if not team:
+        return False
+
     model = obj.__class__
 
     gconfig = user.get_active_group_config()
