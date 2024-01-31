@@ -11,7 +11,7 @@ from sentry_sdk.integrations.logging import LoggingIntegration
 ROOT_DIR = Path(__file__).parents[2]
 PROJECT_DIR = Path(__file__).parents[1]
 
-env = environ.Env()
+env = environ.FileAwareEnv()
 environ.Env.read_env(str(ROOT_DIR / ".env"))
 
 # GENERAL
@@ -416,6 +416,9 @@ SMS_GATE_TOKEN = env.str("SMS_GATE_TOKEN", default="")
 
 HELIOS_URL = env.str("HELIOS_URL", default="https://helios.pirati.cz")
 
+PZ_API_URL = env.str("PZ_API_URL", default="https://z.pirati.cz/api/")
+PZ_API_SECRET = env.str("PZ_API_SECRET", default="")
+PZ_SHORT_URL = env.str("PZ_SHORT_URL", default="https://pi2.cz/")
 
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------

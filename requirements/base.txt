@@ -240,6 +240,8 @@ pydyf==0.6.0
     # via weasyprint
 pygments==2.15.1
     # via ipython
+pyjwt==2.8.0
+    # via -r base.in
 pyopenssl==23.2.0
     # via josepy
 pyphen==0.14.0
