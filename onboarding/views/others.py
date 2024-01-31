@@ -12,8 +12,8 @@ from django.shortcuts import redirect
 from django.views.generic import TemplateView
 
 from elections.models import Candidate
+from sync.connections import zulip_api
 from sync.process import create_zulip_user
-from sync.zulipapi import ZulipAPI
 
 from ..forms import CreateZulipUserForm
 
@@ -59,8 +59,7 @@ class SystemsView(LoginRequiredMixin, TemplateView):
             form = CreateZulipUserForm(request.POST)
             if form.is_valid():
                 if request.user.person.zulip_id is None:
-                    zapi = ZulipAPI()
-                    zulip_id = create_zulip_user(zapi, request.user.person)
+                    zulip_id = create_zulip_user(zulip_api, request.user.person)
                     if zulip_id:
                         messages.success(request, "Účet v Zulipu byl vytvořen.")
                     else:
