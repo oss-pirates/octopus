@@ -3,6 +3,9 @@
 <li><a href="{% url "admin:organization_groupmembership_changelist" %}?person__id__exact={{ person.id }}">skupiny</a></li>
 <li><a href="{% url "admin:person_full_history" pk=person.id %}">transakční historie</a></li>
 <li><a href="{% url "admin:person_applications" pk=person.id %}">žádosti</a></li>
+<li><a href="{% url "admin:messaging_message_changelist" %}?person_recipients__id__exact={{ person.id }}">zprávy</a></li>
+{% if perms.emails.view_emailaccount %}
 <li><a href="{% url "admin:emails_emailaccount_changelist" %}?person__id__exact={{ person.id }}">emaily</a></li>
+{% endif %}
 <li><a href="{% url "admin:person_actions" pk=person.id %}">akce</a></li>
 <li><a href="{% url "admin:people_person_history" object_id=person.id %}">historie</a></li>

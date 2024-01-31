@@ -10,6 +10,7 @@ from shared.search import search
 
 from .filters import (
     MessageIsSentListFilter,
+    MessagePersonRecipientFilter,
     MessageUserFilter,
     VotingMessageIsSentListFilter,
 )
@@ -39,6 +40,7 @@ class MessageAdmin(SimpleHistoryAdmin):
         ("created_at", DateRangeFilter),
         MessageIsSentListFilter,
         MessageUserFilter,
+        MessagePersonRecipientFilter,
         ("is_private", RadioBooleanListFilter),
         RegionListFilter,
     )

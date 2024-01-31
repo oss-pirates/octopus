@@ -61,3 +61,13 @@ class MessageUserFilter(AutocompleteFilter):
     field_name = "user"
     autocomplete_url = "admin:message_user_autocomplete"
     widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
+
+
+class MessagePersonRecipientFilter(AutocompleteFilter):
+    title = "příjemce osoba"
+    field_name = "person_recipients"
+    autocomplete_url = "admin:message_person_recipient_autocomplete"
+    widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
+
+    def get_queryset_for_field(self, model, name):
+        return model.person_recipients.through.person.get_queryset()

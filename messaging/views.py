@@ -3,13 +3,15 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from django.shortcuts import redirect
+from django.utils.html import format_html
 from django.views.generic import TemplateView
 from django.views.generic.detail import SingleObjectMixin
 
+from people.models import Person
 from shared.utils import running_in_test_env
 from sync.connections import zulip_api_messages, zulip_api_voting
 
-from .models import Message, VotingMessage
+from .models import Message, MessagePersonRecipient, VotingMessage
 
 
 class MessageSendView(SingleObjectMixin, TemplateView):
@@ -79,10 +81,35 @@ class VotingMessageSendView(MessageSendView):
 
 class MessageUserAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
-        qs = get_user_model().objects.exclude(message=None)
+        qs = (
+            get_user_model()
+            .objects.exclude(message=None)
+            .order_by("last_name", "first_name")
+        )
         if self.q:
             qs = qs.filter(
                 Q(first_name__unaccent__icontains=self.q)
                 | Q(last_name__unaccent__icontains=self.q)
             )
         return qs
+
+
+class MessagePersonRecipientAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        ids = MessagePersonRecipient.objects.values_list(
+            "person_id", flat=True
+        ).distinct()
+        qs = Person.objects.active().filter(id__in=ids)
+
+        if self.q:
+            qs = qs.search(self.q)
+
+        return qs.select_related("home_team__region")
+
+    def get_result_label(self, item):
+        team_name = item.home_team_full_name() if item.home_team else "bez zařazení"
+        return format_html(
+            '{} <span class="text-quiet">&nbsp;|&nbsp; {}</span>',
+            item.name_with_status_mark(),
+            team_name,
+        )
