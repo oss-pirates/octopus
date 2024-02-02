@@ -294,6 +294,15 @@ def test_get_sms_costs__not_sent(voting_message_factory, voters):
     assert message.get_sms_costs() == 160
 
 
+def test_get_sms_costs__is_sent(voting_message_factory, voters, mocker):
+    mocker.patch("messaging.tasks.send_voting_message")
+    message = voting_message_factory(by_sms_voting=True)
+    message.send()
+    message.refresh_from_db()
+    assert message.sms_costs == 0
+    assert message.get_sms_costs() == 160
+
+
 def test_get_sms_costs__sms_is_sent(voting_message_factory, voters, mocker):
     mocker.patch("messaging.tasks.send_voting_message_sms")
     message = voting_message_factory(by_sms_voting=True)
@@ -370,6 +379,17 @@ def test_get_zulip_recipients_count__is_sent(voting_message_factory, voters, moc
 
 def test_get_sms_voting_recipients_count__not_sent(voting_message_factory, voters):
     message = voting_message_factory(by_email=True)
+    message.refresh_from_db()
+    assert message.sms_voting_recipients_count == 0
+    assert message.get_sms_voting_recipients_count() == 2
+
+
+def test_get_sms_voting_recipients_count__is_sent(
+    voting_message_factory, voters, mocker
+):
+    mocker.patch("messaging.tasks.send_voting_message")
+    message = voting_message_factory(by_email=True)
+    message.send()
     message.refresh_from_db()
     assert message.sms_voting_recipients_count == 0
     assert message.get_sms_voting_recipients_count() == 2

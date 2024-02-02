@@ -579,14 +579,14 @@ class VotingMessage(MessageBase):
         return False
 
     def get_sms_costs(self):
-        if self.is_sent:
+        if self.is_sms_sent:
             return self.sms_costs
         if self.by_sms_voting:
             return self.get_sms_voting_recipients_count() * settings.SMS_PRICE
         return 0
 
     def get_sms_voting_recipients_count(self):
-        if self.is_sent:
+        if self.is_sms_sent:
             return self.sms_voting_recipients_count
         return self.get_sms_voting_recipients().count()
 
