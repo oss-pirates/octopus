@@ -1,5 +1,10 @@
 import pytest
 
+from applications.models import (
+    MembershipApplication,
+    SupporterApplication,
+    VerificationApplication,
+)
 from people.models import PersonEvent
 
 from ..models import Team
@@ -42,6 +47,19 @@ def test_transfer_person__transfer_new_verification_application(
     assert application.team == teams_set["ms_b"]
 
 
+def test_transfer_person__transfer_inactive_verification_application(
+    person_factory, teams_set, verification_application_factory
+):
+    person = person_factory(home_team=teams_set["ms_a"])
+    application = verification_application_factory(person=person)
+    application.status = VerificationApplication.Status.INACTIVE
+    application.save()
+    assert application.team == teams_set["ms_a"]
+    transfer_person(person, teams_set["ms_b"])
+    application.refresh_from_db(fields=["team"])
+    assert application.team == teams_set["ms_b"]
+
+
 def test_transfer_person__keep_cancelled_verification_application(
     person_factory, teams_set, verification_application_factory, user
 ):
@@ -77,6 +95,19 @@ def test_transfer_person__transfer_new_supporter_application(
     assert application.team == teams_set["ms_b"]
 
 
+def test_transfer_person__transfer_inactive_supporter_application(
+    person_factory, teams_set, supporter_application_factory
+):
+    person = person_factory(home_team=teams_set["ms_a"])
+    application = supporter_application_factory(person=person)
+    application.status = SupporterApplication.Status.INACTIVE
+    application.save()
+    assert application.team == teams_set["ms_a"]
+    transfer_person(person, teams_set["ms_b"])
+    application.refresh_from_db(fields=["team"])
+    assert application.team == teams_set["ms_b"]
+
+
 def test_transfer_person__keep_cancelled_supporter_application(
     person_factory, teams_set, supporter_application_factory, user
 ):
@@ -106,6 +137,19 @@ def test_transfer_person__transfer_new_membership_application(
 ):
     person = person_factory(home_team=teams_set["ms_a"])
     application = membership_application_factory(person=person)
+    assert application.team == teams_set["ms_a"]
+    transfer_person(person, teams_set["ms_b"])
+    application.refresh_from_db(fields=["team"])
+    assert application.team == teams_set["ms_b"]
+
+
+def test_transfer_person__transfer_inactive_membership_application(
+    person_factory, teams_set, membership_application_factory
+):
+    person = person_factory(home_team=teams_set["ms_a"])
+    application = membership_application_factory(person=person)
+    application.status = MembershipApplication.Status.INACTIVE
+    application.save()
     assert application.team == teams_set["ms_a"]
     transfer_person(person, teams_set["ms_b"])
     application.refresh_from_db(fields=["team"])

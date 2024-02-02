@@ -36,19 +36,28 @@ def transfer_person(person, team, user=None):
     )
 
     for application in person.verificationapplication_set.filter(
-        status=VerificationApplication.Status.NEW
+        status__in=[
+            VerificationApplication.Status.NEW,
+            VerificationApplication.Status.INACTIVE,
+        ]
     ):
         application.team = team
         application.save()
 
     for application in person.supporterapplication_set.filter(
-        status=SupporterApplication.Status.NEW
+        status__in=[
+            SupporterApplication.Status.NEW,
+            SupporterApplication.Status.INACTIVE,
+        ]
     ):
         application.team = team
         application.save()
 
     for application in person.membershipapplication_set.filter(
-        status=MembershipApplication.Status.NEW
+        status__in=[
+            MembershipApplication.Status.NEW,
+            MembershipApplication.Status.INACTIVE,
+        ]
     ):
         application.team = team
         application.save()
