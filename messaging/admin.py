@@ -407,15 +407,27 @@ class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.annotate(
-            costs_message_total=Sum("message__sms_costs", default=0),
-            costs_voting_total=Sum("votingmessage__sms_costs", default=0),
+            costs_message_total=Sum(
+                "message__sms_costs",
+                default=0,
+                distinct=True,
+            ),
+            costs_voting_total=Sum(
+                "votingmessage__sms_costs",
+                default=0,
+                distinct=True,
+            ),
             costs_message_2024=Sum(
-                "message__sms_costs", filter=Q(message__sent_at__year=2024), default=0
+                "message__sms_costs",
+                filter=Q(message__sent_at__year=2024),
+                default=0,
+                distinct=True,
             ),
             costs_voting_2024=Sum(
                 "votingmessage__sms_costs",
                 filter=Q(votingmessage__sent_at__year=2024),
                 default=0,
+                distinct=True,
             ),
         )
 
