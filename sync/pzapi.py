@@ -4,7 +4,7 @@ import jwt
 import requests
 from django.conf import settings
 
-from .utils import DryRunMixin
+from .utils import DryRunMixin, skip_on_dry_run
 
 
 class PZAPI(DryRunMixin):
@@ -46,6 +46,7 @@ class PZAPI(DryRunMixin):
         response.raise_for_status()
         return response.json()
 
+    @skip_on_dry_run(return_value={"short_url": "https://pirati.cz"})
     def create_shortcut(self, user_keycloak_id, url, title=None):
         headers = {"X-Auth-Token": self.make_token(user_keycloak_id)}
         payload = {"url": url}

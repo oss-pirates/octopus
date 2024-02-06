@@ -80,18 +80,21 @@ class Timer:
         self.printer(f"\nelapsed: {minutes}m {seconds}s\n\n")
 
 
-def skip_on_dry_run(func):
-    @functools.wraps(func)
-    def wrapper(self, *args, **kwargs):
-        if self.dry_run:
-            logger.info(
-                "Dry run skip of method '%s.%s' | args: %s | kwargs: %s",
-                self.__class__.__name__,
-                func.__name__,
-                args,
-                kwargs,
-            )
-            return True
-        return func(self, *args, **kwargs)
+def skip_on_dry_run(return_value=True):
+    def decorate(func):
+        @functools.wraps(func)
+        def wrapper(self, *args, **kwargs):
+            if self.dry_run:
+                logger.info(
+                    "Dry run skip of method '%s.%s' | args: %s | kwargs: %s",
+                    self.__class__.__name__,
+                    func.__name__,
+                    args,
+                    kwargs,
+                )
+                return return_value
+            return func(self, *args, **kwargs)
 
-    return wrapper
+        return wrapper
+
+    return decorate

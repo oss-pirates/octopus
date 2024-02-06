@@ -344,7 +344,5 @@ class ProxyAwareHistoricalRecords(HistoricalRecords):
         return meta_options
 
 
-def render_datetime(value):
-    return defaultfilters.date(
-        value.astimezone(get_current_timezone()), "DATETIME_FORMAT"
-    )
+def render_datetime(value, format="DATETIME_FORMAT"):
+    return defaultfilters.date(value.astimezone(get_current_timezone()), format)

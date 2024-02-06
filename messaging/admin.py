@@ -3,6 +3,7 @@ from django.db.models import Q, Sum
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
@@ -269,6 +270,7 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
         "election_link_short",
         "send_info",
         "sms_send_info",
+        "template_info",
     )
 
     search_fields = ("subject", "body", "sms_body")
@@ -279,7 +281,7 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
 
     def get_fieldsets(self, request, obj=None):
         if not obj:
-            return [(None, {"fields": ("election_uuid",)})]
+            return [(None, {"fields": ("election_uuid", "template", "template_info")})]
 
         if self.has_change_permission(request, obj):
             if request.user.has_perm("messaging.send_sms_voting"):
@@ -354,11 +356,26 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
         if not obj.pk:
             # only set user during the first save
             obj.user = request.user
-            obj.subject = obj.get_election()["name"]
+
+            template = form.cleaned_data["template"]
+            election = obj.get_election()
+            obj.subject = template.render_subject(election)
+            obj.body = template.render_body(election, request.user)
+
+            if obj.body:
+                obj.by_email = True
+                obj.by_zulip = True
+
             if request.user.has_perm("messaging.send_sms_voting"):
+                obj.sms_body = template.render_sms_body(election, request.user)
+
+                if obj.sms_body:
+                    obj.by_sms_voting = True
+
                 obj.sms_counter = SmsCounter.get_avaliable_counters(
                     request.user
                 ).first()
+
         super().save_model(request, obj, form, change)
 
     def has_change_permission(self, request, obj=None):
@@ -392,6 +409,15 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
             )
             return redirect("admin:messaging_votingmessage_change", object_id=obj.id)
         return super().response_post_save_change(request, obj)
+
+    @admin.display(description="Nápověda")
+    def template_info(self, obj):
+        return mark_safe(
+            "Hlasovací zprávy ze šablony mohou automaticky vytvořit zkrácené URL adresy na "
+            'hlasování pomocí <a href="https://z.pirati.cz/" target="_blank">Pirátského zkracovače</a>. '
+            "Jsou unikátní pro každou hlasovací zprávu. Autor zprávy je nalezne po "
+            "přihlášení do Pirátského zkracovače, kde může vidět i počty kliknutí."
+        )
 
 
 @admin.register(SmsCounter)

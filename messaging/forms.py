@@ -167,6 +167,15 @@ class MessageForm(MessageFormBase):
 
 class VotingMessageForm(MessageFormBase):
     election_uuid = forms.ChoiceField(label="Hlasování", required=False)
+    template = forms.ModelChoiceField(
+        label="šablona",
+        required=False,
+        queryset=MessageTemplate.objects.filter(type=MessageTemplate.Type.VOTING),
+        initial=lambda: MessageTemplate.objects.filter(
+            type=MessageTemplate.Type.VOTING
+        ).first(),
+        widget=forms.RadioSelect(),
+    )
 
     class Meta(MessageForm.Meta):
         model = VotingMessage

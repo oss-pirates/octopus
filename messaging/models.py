@@ -1,10 +1,12 @@
 import textwrap
 
+from dateutil.parser import parse
 from django.conf import settings
 from django.contrib import admin
 from django.core.mail import EmailMessage
 from django.db import models, transaction
 from django.db.models import Q, Subquery
+from django.template import engines
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from django.utils.timezone import now
@@ -15,7 +17,7 @@ from unidecode import unidecode
 from octopus.models import UserAsRoleMixin
 from octopus.utils import format_grey, format_orange, format_red, render_datetime
 from people.models import Person
-from sync.connections import helios_api
+from sync.connections import helios_api, pz_api
 
 from .utils import calc_ratio, format_sms_costs
 
@@ -864,4 +866,59 @@ class MessageTemplate(UserAsRoleMixin):
             self.is_shared = False
             self.is_public = False
 
+        # remove ToastUiWidget escaping
+        if self.body:
+            self.body = self.body.replace("{{ election\_", "{{ election_")
+        if self.sms_body:
+            self.sms_body = self.sms_body.replace("{{ election\_", "{{ election_")
+
         super().save(*args, **kwargs)
+
+    @staticmethod
+    def get_election_context(election):
+        start_dt = election.get("voting_start_at")
+        if start_dt:
+            start_dt = render_datetime(parse(start_dt), "SHORT_DATETIME_FORMAT")
+
+        end_dt = election.get("voting_end_at")
+        if end_dt:
+            end_dt = render_datetime(parse(end_dt), "SHORT_DATETIME_FORMAT")
+
+        context = {
+            "election_name": election["name"],
+            "election_url": election["url"],
+            "election_start": start_dt,
+            "election_end": end_dt,
+        }
+        return context
+
+    def render_subject(self, election):
+        django_engine = engines["django"]
+        template = django_engine.from_string(self.subject)
+        return template.render(self.get_election_context(election))
+
+    def render_body(self, election, user):
+        django_engine = engines["django"]
+        template = django_engine.from_string(self.body)
+        context = self.get_election_context(election)
+        if "{{ election_url }}" in self.body:
+            response = pz_api.create_shortcut(
+                user.sso_id,
+                election["url"],
+                title=f"Hlasovací zpráva: {election['name']}",
+            )
+            context["election_url"] = response["short_url"]
+        return template.render(context)
+
+    def render_sms_body(self, election, user):
+        django_engine = engines["django"]
+        template = django_engine.from_string(self.sms_body)
+        context = self.get_election_context(election)
+        if "{{ election_url }}" in self.sms_body:
+            response = pz_api.create_shortcut(
+                user.sso_id,
+                election["url"],
+                title=f"Hlasovací SMS: {election['name']}",
+            )
+            context["election_url"] = response["short_url"]
+        return template.render(context)
