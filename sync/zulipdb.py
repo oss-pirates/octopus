@@ -103,7 +103,7 @@ class ZulipDB(LazyDB):
         )
         return [inv[0] for inv in self.fetchall(statement)]
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_delivery_email(self, user_id, email):
         statement = (
             update(self.userprofile)

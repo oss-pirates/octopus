@@ -36,7 +36,7 @@ class ZulipAPI(DryRunMixin):
             )
         return self._client
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def send_message_to_user(self, user_id, message):
         payload = {"type": "private", "to": [user_id], "content": message}
         result = self.client.send_message(payload)
@@ -49,7 +49,7 @@ class ZulipAPI(DryRunMixin):
             )
             return False
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def send_message_to_stream(self, stream_id, message):
         payload = {
             "type": "stream",
@@ -78,7 +78,7 @@ class ZulipAPI(DryRunMixin):
             )
             return None
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def create_user(self, email, name):
         payload = {
             "email": email,
@@ -95,7 +95,7 @@ class ZulipAPI(DryRunMixin):
             )
             raise RuntimeError
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_user(self, user_id, **kwargs):
         result = self.client.update_user_by_id(user_id, **kwargs)
         if result["result"] == ZulipAPI.SUCCESS:
@@ -130,7 +130,7 @@ class ZulipAPI(DryRunMixin):
             logger.error("ZulipAPI get_streams failed", extra={"result": result})
             raise RuntimeError
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def add_subscriptions(self, user_id, stream_names):
         streams = [{"name": name, "description": ""} for name in stream_names]
         result = self.client.add_subscriptions(streams=streams, principals=[user_id])
@@ -147,7 +147,7 @@ class ZulipAPI(DryRunMixin):
             )
             raise RuntimeError
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def remove_subscriptions(self, user_id, stream_names):
         result = self.client.remove_subscriptions(
             streams=stream_names, principals=[user_id]

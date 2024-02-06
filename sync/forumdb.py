@@ -307,7 +307,7 @@ class ForumDB(LazyDB):
             return True
         return False
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_user(self, user_id, **values):
         statement = (
             update(self.phpbb_users)
@@ -316,7 +316,7 @@ class ForumDB(LazyDB):
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_group(self, group_id, **values):
         statement = (
             update(self.phpbb_groups)
@@ -325,7 +325,7 @@ class ForumDB(LazyDB):
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_username(self, user_id, username):
         self.update_user(user_id, username=username, username_clean=username.lower())
 
@@ -333,7 +333,7 @@ class ForumDB(LazyDB):
         statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_email)
         return self.fetchall(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_email(self, user_id, email):
         self.update_user(user_id, user_email=email)
 
@@ -341,11 +341,11 @@ class ForumDB(LazyDB):
         statement = select(self.phpbb_users.c.user_id, self.phpbb_users.c.user_password)
         return self.fetchall(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_password(self, user_id, password):
         self.update_user(user_id, user_password=password)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_user(self, username, email, reg_date):
         data = get_default_user_data()
         data.update(
@@ -359,25 +359,25 @@ class ForumDB(LazyDB):
         statement = insert(self.phpbb_users).values(**data)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_default_profile(self, user_id):
         data = get_default_user_profile_data()
         data.update({"user_id": user_id})
         statement = insert(self.phpbb_profile_fields_data).values(**data)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_user_group(self, user_id, group_id):
         data = {"group_id": group_id, "user_id": user_id, "user_pending": 0}
         statement = insert(self.phpbb_user_group).values(**data)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_default_groups(self, user_id):
         for group_id in DEFAULT_GROUPS:
             self.insert_user_group(user_id, group_id)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def create_user(self, username, email, reg_date, keycloak_id):
         self.insert_user(username, email, reg_date)
         user = self.select_user_by_username(username)
@@ -386,7 +386,7 @@ class ForumDB(LazyDB):
         self.insert_oauth_account(user.user_id, keycloak_id)
         return user
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def delete_user_group(self, user_id, group_id):
         statement = delete(self.phpbb_user_group).where(
             self.phpbb_user_group.c.user_id == user_id,
@@ -394,7 +394,7 @@ class ForumDB(LazyDB):
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_oauth_account(self, user_id, keycloak_id):
         data = {
             "user_id": user_id,
@@ -404,11 +404,11 @@ class ForumDB(LazyDB):
         statement = insert(self.phpbb_oauth_accounts).values(**data)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def clear_user_permissions_cache(self, user_id):
         self.update_user(user_id, user_permissions="")
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def delete_user(self, user_id):
         statement = delete(self.phpbb_user_group).where(
             self.phpbb_user_group.c.user_id == user_id

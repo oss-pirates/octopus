@@ -32,14 +32,14 @@ class CodiMDDB(LazyDB):
         statement = select(self.users).where(self.users.c.id == user_id)
         return self.to_namespace(self.fetchone(statement))
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_user(self, user_id, **values):
         statement = (
             update(self.users).where(self.users.c.id == user_id).values(**values)
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_username(self, user_id, username):
         username = username.lower()
         user = self.select_user_by_id(user_id)

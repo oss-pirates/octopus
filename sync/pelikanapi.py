@@ -29,7 +29,7 @@ class PelikanAPI(DryRunMixin):
             raise RuntimeError("V konfiguraci chybí SMS_GATE_TOKEN.")
         return settings.SMS_GATE_TOKEN
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def send_sms(self, phone, text):
         url = urljoin(self.api_url, "/v1/send/to-number")
         payload = {

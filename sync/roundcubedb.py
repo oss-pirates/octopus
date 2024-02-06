@@ -29,7 +29,7 @@ class RoundcubeDB(LazyDB):
         statement = select(self.contacts).where(self.contacts.c.user_id == user_id)
         return [self.to_namespace(row) for row in self.fetchall(statement)]
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_contact(
         self, user_id, email, name, first_name="", last_name="", vcard="", words=""
     ):
@@ -45,7 +45,7 @@ class RoundcubeDB(LazyDB):
         statement = insert(self.contacts).values(**data)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_contact(self, contact_id, **values):
         statement = (
             update(self.contacts)

@@ -42,11 +42,11 @@ class MailtrainAPI(DryRunMixin):
         response.raise_for_status()
         return response.json()
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def rebuild_permissions(self):
         return self.get("rebuild-permissions")
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def subscribe(
         self,
         list_id,

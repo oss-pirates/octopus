@@ -60,7 +60,7 @@ class MailtrainDB(LazyDB):
         statement = select(self.users)
         return [self.to_namespace(row) for row in self.fetchall(statement)]
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_users(self, username, email, name):
         last_id = self.execute(select(func.max(self.users.c.id))).scalar()
         data = {
@@ -97,22 +97,22 @@ class MailtrainDB(LazyDB):
         )
         return self.to_namespace(self.fetchone(statement))
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_user(self, user_id, **values):
         statement = (
             update(self.users).where(self.users.c.id == user_id).values(**values)
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_username(self, user_id, username):
         self.update_user(user_id, username=username.lower())
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_user_role(self, user_id, role):
         self.update_user(user_id, role=role)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_shares_namespace(self, user_id, namespace_id):
         data = {
             "entity": namespace_id,
@@ -123,7 +123,7 @@ class MailtrainDB(LazyDB):
         statement = insert(self.shares_namespace).values(**data)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_shares_mosaico_template(self, user_id):
         data = {
             "entity": settings.MAILTRAIN_MOSAICO_TEMPLATE_ID,
@@ -134,7 +134,7 @@ class MailtrainDB(LazyDB):
         statement = insert(self.shares_mosaico_template).values(**data)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_shares_send_configuration(self, user_id):
         data = {
             "entity": settings.MAILTRAIN_SEND_CONFIGURATION_ID,
@@ -145,7 +145,7 @@ class MailtrainDB(LazyDB):
         statement = insert(self.shares_send_configuration).values(**data)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def delete_shares_namespace(self, user_id, namespace_id):
         statement = delete(self.shares_namespace).where(
             self.shares_namespace.c.user == user_id,
@@ -153,7 +153,7 @@ class MailtrainDB(LazyDB):
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def delete_shares_mosaico_template(self, user_id):
         statement = delete(self.shares_mosaico_template).where(
             self.shares_mosaico_template.c.user == user_id,
@@ -162,7 +162,7 @@ class MailtrainDB(LazyDB):
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def delete_shares_send_configuration(self, user_id):
         statement = delete(self.shares_send_configuration).where(
             self.shares_send_configuration.c.user == user_id,

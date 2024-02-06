@@ -144,18 +144,18 @@ class NalodeniDB(LazyDB):
         )
         return self.fetchall_to_namespaces(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_user(self, user_id, **values):
         statement = (
             update(self.appuser).where(self.appuser.c.id == user_id).values(**values)
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_octopus_id(self, user_id, octopus_id):
         self.update_user(user_id, octopus_id=octopus_id)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def delete_user(self, user_id):
         statement = delete(self.subscribed_newsletters).where(
             self.subscribed_newsletters.c.appuser_id == user_id

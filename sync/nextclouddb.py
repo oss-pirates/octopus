@@ -35,12 +35,12 @@ class NextcloudDB(LazyDB):
         statement = select(self.oc_group_user)
         return [self.to_namespace(row) for row in self.fetchall(statement)]
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_group(self, gid, displayname):
         statement = insert(self.oc_groups).values(gid=gid, displayname=displayname)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def update_group_name(self, gid, displayname):
         statement = (
             update(self.oc_groups)
@@ -49,12 +49,12 @@ class NextcloudDB(LazyDB):
         )
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def insert_group_user(self, gid, uid):
         statement = insert(self.oc_group_user).values(gid=gid, uid=uid)
         self.execute(statement)
 
-    @skip_on_dry_run
+    @skip_on_dry_run()
     def delete_group_user(self, gid, uid):
         statement = delete(self.oc_group_user).where(
             self.oc_group_user.c.gid == gid, self.oc_group_user.c.uid == uid
