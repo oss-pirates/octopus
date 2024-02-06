@@ -14,6 +14,7 @@ from .connections import (
     mailtrain_db,
     nalodeni_db,
     roundcube_db,
+    zulip_api,
 )
 from .mailtrain import get_managed_namespaces, get_person_namespaces
 
@@ -184,10 +185,20 @@ def deactivate_keycloak_user(keycloak_id):
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
-def activate_keycloak_user(keycloak_id):
+def reactivate_keycloak_user(keycloak_id):
     keycloak_api.activate_user(keycloak_id)
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
 def delete_nalodeni_user(nalodeni_id):
     nalodeni_db.delete_user(nalodeni_id)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def deactivate_zulip_user(zulip_id):
+    zulip_api.deactivate_user(zulip_id)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def reactivate_zulip_user(zulip_id):
+    zulip_api.reactivate_user(zulip_id)

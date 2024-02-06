@@ -6,11 +6,11 @@ from django.utils.html import format_html
 from people.models import Person, PersonActionLog, PersonEvent
 from sync.process import (
     deactivate_user_in_other_systems,
+    reactivate_user_in_other_systems,
     update_username_in_other_systems,
 )
 from sync.tasks import (
-    activate_keycloak_user,
-    deactivate_keycloak_user,
+    deactivate_zulip_user,
     delete_forum_user,
     delete_keycloak_user,
     delete_nalodeni_user,
@@ -208,6 +208,7 @@ def delete_person(person, user, change_reason=None):
     keycloak_id = person.keycloak_id
     forum_id = person.forum_id
     nalodeni_id = person.nalodeni_db_id
+    zulip_id = person.zulip_id
 
     person.delete()
 
@@ -219,6 +220,8 @@ def delete_person(person, user, change_reason=None):
         delete_forum_user.delay(forum_id)
     if nalodeni_id:
         delete_nalodeni_user.delay(nalodeni_id)
+    if zulip_id:
+        deactivate_zulip_user.delay(zulip_id)
     # TODO other systems
 
 
@@ -239,8 +242,7 @@ def deactivate_person(person, user, change_reason=None):
 
     log.save()
 
-    if person.keycloak_id:
-        deactivate_keycloak_user.delay(person.keycloak_id)
+    deactivate_user_in_other_systems(person)
 
 
 def reactivate_person(person, user, change_reason=None):
@@ -260,5 +262,4 @@ def reactivate_person(person, user, change_reason=None):
 
     log.save()
 
-    if person.keycloak_id:
-        activate_keycloak_user.delay(person.keycloak_id)
+    reactivate_user_in_other_systems(person)

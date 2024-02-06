@@ -20,7 +20,9 @@ class ZulipAPI(DryRunMixin):
     MODERATOR = 300
     MEMBER = 400
     GUEST = 600
+
     SUCCESS = "success"
+    ERROR = "error"
 
     def __init__(self, api_email, api_key):
         super().__init__()
@@ -170,3 +172,32 @@ class ZulipAPI(DryRunMixin):
             if stream.stream_id == stream_id:
                 return stream
         return None
+
+    @skip_on_dry_run()
+    def deactivate_user(self, user_id):
+        result = self.client.deactivate_user_by_id(user_id)
+        if result["result"] == ZulipAPI.SUCCESS:
+            return True
+        elif (
+            result["result"] == ZulipAPI.ERROR
+            and result["msg"] == "User is deactivated"
+        ):
+            return True
+        else:
+            logger.error(
+                "ZulipAPI deactivate_user failed",
+                extra={"user_id": user_id, "result": result},
+            )
+            raise RuntimeError
+
+    @skip_on_dry_run()
+    def reactivate_user(self, user_id):
+        result = self.client.reactivate_user_by_id(user_id)
+        if result["result"] == ZulipAPI.SUCCESS:
+            return True
+        else:
+            logger.error(
+                "ZulipAPI reactivate_user failed",
+                extra={"user_id": user_id, "result": result},
+            )
+            raise RuntimeError

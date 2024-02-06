@@ -17,6 +17,9 @@ from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
 from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP, exclude_forum_specific_groups
 from .tasks import (
     deactivate_keycloak_user,
+    deactivate_zulip_user,
+    reactivate_keycloak_user,
+    reactivate_zulip_user,
     update_username_in_codimd,
     update_username_in_forum,
     update_username_in_keycloak,
@@ -731,3 +734,12 @@ def finish_registration_by_keycloak(keydb, *, dry_run=False, printer=print):
 def deactivate_user_in_other_systems(person):
     if person.keycloak_id:
         deactivate_keycloak_user.delay(person.keycloak_id)
+    if person.zulip_id:
+        deactivate_zulip_user.delay(person.zulip_id)
+
+
+def reactivate_user_in_other_systems(person):
+    if person.keycloak_id:
+        reactivate_keycloak_user.delay(person.keycloak_id)
+    if person.zulip_id:
+        reactivate_zulip_user.delay(person.zulip_id)

@@ -12,6 +12,7 @@ from ..actions import (
     deactivate_person,
     delete_person,
     get_anonymous_username,
+    reactivate_person,
 )
 
 pytestmark = pytest.mark.django_db
@@ -52,6 +53,7 @@ def test_get_anonymous_username__exists_collision(mocker, person_factory):
 
 def test_anonymize_person(person_factory, user, team_factory, mocker):
     m_update = mocker.patch("sync.actions.update_username_in_other_systems")
+    m_deactivate = mocker.patch("sync.actions.deactivate_user_in_other_systems")
     person = person_factory(
         birth_date=fake.date(),
         can_be_contacted=True,
@@ -154,14 +156,19 @@ def test_anonymize_person(person_factory, user, team_factory, mocker):
         note="too late",
     ).exists()
     m_update.assert_called_once_with(person)
+    m_deactivate.assert_called_once_with(person)
 
 
 def test_delete_person(person_factory, user, mocker):
     m_forum = mocker.patch("sync.actions.delete_forum_user")
     m_keycloak = mocker.patch("sync.actions.delete_keycloak_user")
+    m_zulip = mocker.patch("sync.actions.deactivate_zulip_user")
     forum_id = fake.pyint()
     keycloak_id = fake.uuid4()
-    person = person_factory(forum_id=forum_id, keycloak_id=keycloak_id)
+    zulip_id = fake.pyint()
+    person = person_factory(
+        forum_id=forum_id, keycloak_id=keycloak_id, zulip_id=zulip_id
+    )
     username = person.username
     octopus_id = person.id
     delete_person(person, user, "bye")
@@ -175,12 +182,15 @@ def test_delete_person(person_factory, user, mocker):
     ).exists()
     m_forum.delay.assert_called_once_with(forum_id)
     m_keycloak.delay.assert_called_once_with(keycloak_id)
+    m_zulip.delay.assert_called_once_with(zulip_id)
 
 
 def test_deactivate_person(person_factory, user, mocker):
-    m_keycloak = mocker.patch("sync.actions.deactivate_keycloak_user")
+    m_keycloak = mocker.patch("sync.process.deactivate_keycloak_user")
+    m_zulip = mocker.patch("sync.process.deactivate_zulip_user")
     keycloak_id = fake.uuid4()
-    person = person_factory(keycloak_id=keycloak_id)
+    zulip_id = fake.pyint()
+    person = person_factory(keycloak_id=keycloak_id, zulip_id=zulip_id)
     username = person.username
     deactivate_person(person, user, "idk")
     person.refresh_from_db()
@@ -194,3 +204,26 @@ def test_deactivate_person(person_factory, user, mocker):
         note="idk",
     ).exists()
     m_keycloak.delay.assert_called_once_with(keycloak_id)
+    m_zulip.delay.assert_called_once_with(zulip_id)
+
+
+def test_reactivate_person(person_factory, user, mocker):
+    m_keycloak = mocker.patch("sync.process.reactivate_keycloak_user")
+    m_zulip = mocker.patch("sync.process.reactivate_zulip_user")
+    keycloak_id = fake.uuid4()
+    zulip_id = fake.pyint()
+    person = person_factory(keycloak_id=keycloak_id, zulip_id=zulip_id, is_active=False)
+    username = person.username
+    reactivate_person(person, user, "idk")
+    person.refresh_from_db()
+    assert person.is_active is True
+    assert PersonActionLog.objects.filter(
+        action=PersonActionLog.Action.REACTIVATE,
+        user=user,
+        person=person,
+        username=username,
+        octopus_id=person.id,
+        note="idk",
+    ).exists()
+    m_keycloak.delay.assert_called_once_with(keycloak_id)
+    m_zulip.delay.assert_called_once_with(zulip_id)
