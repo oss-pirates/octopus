@@ -1184,9 +1184,6 @@ def has_change_permission(user, obj, team):
     if not user.is_staff:
         return False
 
-    if not team:
-        return False
-
     model = obj.__class__
 
     gconfig = user.get_active_group_config()
@@ -1194,14 +1191,23 @@ def has_change_permission(user, obj, team):
 
     if can_change and model in MODEL_CHANGE_RESTRICTIONS:
         if gconfig.limit_change_by_region(model):
+            if not team:
+                return False
+
             regions = user.get_active_regions()
             return team in regions or team.region in regions
 
         if gconfig.limit_change_by_region_only(model):
+            if not team:
+                return False
+
             regions = user.get_active_regions()
             return team in regions
 
         if gconfig.limit_change_by_district(model):
+            if not team:
+                return False
+
             districts = user.get_active_districts()
             return team in districts
 
