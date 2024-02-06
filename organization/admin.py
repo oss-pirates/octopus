@@ -454,7 +454,10 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
             )
 
         group.forum_id = forum_group.forum_id
-        group.rejman_code = group.rejman_code or forum_group.rejman_code
+        if forum_group.sync_to_keycloak:
+            group.rejman_code = forum_group.rejman_code or group.rejman_code
+        else:
+            group.rejman_code = group.rejman_code or forum_group.rejman_code
         group.sync_to_forum = True
         group.sync_to_keycloak = group.sync_to_keycloak or forum_group.sync_to_keycloak
         group.sync_to_nextcloud = (
