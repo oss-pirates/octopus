@@ -36,6 +36,7 @@ from emails.views import EmailAccountAutocomplete, ResetEmailAccountPasswordView
 from messaging.views import (
     MessagePersonRecipientAutocomplete,
     MessageSendView,
+    MessageTemplateUserAutocomplete,
     MessageUserAutocomplete,
     VotingMessageSendView,
 )
@@ -480,6 +481,11 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/message_user/",
                 MessageUserAutocomplete,
                 "message_user_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/message_template_user/",
+                MessageTemplateUserAutocomplete,
+                "message_template_user_autocomplete",
             ),
             self.make_url(
                 "_autocomplete/message_person_recipient/",

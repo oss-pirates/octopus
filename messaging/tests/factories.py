@@ -5,7 +5,7 @@ from factory.django import DjangoModelFactory
 
 from users.tests.factories import UserFactory
 
-from ..models import Message, SmsCounter, VotingMessage
+from ..models import Message, MessageTemplate, SmsCounter, VotingMessage
 
 
 class MessageFactory(DjangoModelFactory):
@@ -34,3 +34,13 @@ class SmsCounterFactory(DjangoModelFactory):
 
     class Meta:
         model = SmsCounter
+
+
+class MessageTemplateFactory(DjangoModelFactory):
+    user = SubFactory(UserFactory)
+    name = Faker("sentence")
+    subject = Faker("sentence")
+    body = Faker("paragraph")
+
+    class Meta:
+        model = MessageTemplate

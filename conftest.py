@@ -23,6 +23,7 @@ from elections.tests.factories import (
 from emails.tests.factories import EmailAccountFactory, EmailDomainFactory
 from messaging.tests.factories import (
     MessageFactory,
+    MessageTemplateFactory,
     SmsCounterFactory,
     VotingMessageFactory,
 )
@@ -69,6 +70,7 @@ register(GroupMembershipFactory)
 register(MailtrainTeamShareFactory)
 register(MembershipApplicationFactory)
 register(MessageFactory)
+register(MessageTemplateFactory)
 register(NotificationFactory)
 register(PaymentFactory)
 register(PersonActionLogFactory)

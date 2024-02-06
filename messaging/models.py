@@ -818,3 +818,50 @@ class VotingMessageRecipient(models.Model):
     class Meta:
         verbose_name = "příjemce hlasovací zprávy"
         verbose_name_plural = "příjemci hlasovacích zpráv"
+
+
+class MessageTemplate(UserAsRoleMixin):
+    """
+    Třída pro šablony zpráv
+    """
+
+    class Type(models.TextChoices):
+        COMMON = "common", "zpráva"
+        VOTING = "voting", "hlasovací zpráva"
+
+    type = models.CharField(
+        "typ", max_length=10, choices=Type.choices, default=Type.COMMON, db_index=True
+    )
+    name = models.CharField("název šablony", max_length=255)
+    is_public = models.BooleanField("viditelná pro všechny", default=False)
+    is_shared = models.BooleanField("všichni můžou upravovat", default=False)
+    # content
+    subject = models.CharField("předmět", null=True, blank=True, max_length=255)
+    body = models.TextField("obsah", null=True, blank=True)
+    sms_body = models.TextField("obsah SMS", max_length=160, null=True, blank=True)
+
+    history = HistoricalRecords()
+
+    class Meta:
+        verbose_name = "šablona zprávy"
+        verbose_name_plural = "šablony zpráv"
+        ordering = ("-type", "name")
+        permissions = [
+            ("edit_voting_message_templates", "Editovat šablony hlasovacích zpráv"),
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if self.sms_body and len(self.sms_body) > 70:
+            self.sms_body = unidecode(self.sms_body)
+
+        if self.is_shared:
+            self.is_public = True
+
+        if self.type == MessageTemplate.Type.VOTING:
+            self.is_shared = False
+            self.is_public = False
+
+        super().save(*args, **kwargs)

@@ -573,6 +573,10 @@ message_permissions = [
     "add_message",
     "change_message",
     "delete_message",
+    "add_messagetemplate",
+    "view_messagetemplate",
+    "change_messagetemplate",
+    "delete_messagetemplate",
 ]
 
 voting_message_permissions = [
@@ -940,6 +944,7 @@ AUTH_GROUPS = {
                     "send_sms_info",
                     "send_sms_for_cf",
                     "send_sms_voting",
+                    "edit_voting_message_templates",
                 ]
             ),
             table_column=COL_AO,

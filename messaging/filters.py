@@ -63,6 +63,13 @@ class MessageUserFilter(AutocompleteFilter):
     widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
 
 
+class MessageTemplateUserFilter(AutocompleteFilter):
+    title = "uživatel"
+    field_name = "user"
+    autocomplete_url = "admin:message_template_user_autocomplete"
+    widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
+
+
 class MessagePersonRecipientFilter(AutocompleteFilter):
     title = "příjemce osoba"
     field_name = "person_recipients"

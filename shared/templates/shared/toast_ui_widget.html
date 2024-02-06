@@ -23,12 +23,7 @@ $(document).ready(function() {
 
   editor.getMarkdown();
 
-  django.jQuery('#message_form').on('submit', function() {
-    textarea.val(editor.getMarkdown());
-    return true;
-  });
-
-  django.jQuery('#votingmessage_form').on('submit', function() {
+  django.jQuery('#editor').parents("form").on('submit', function() {
     textarea.val(editor.getMarkdown());
     return true;
   });

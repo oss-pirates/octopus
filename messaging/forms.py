@@ -6,9 +6,14 @@ from django.utils.timezone import now
 from octopus.utils import ToastUiWidget
 from sync.connections import helios_api
 
-from .models import Message, SmsCounter, VotingMessage
+from .models import Message, MessageTemplate, SmsCounter, VotingMessage
 
 MULTISELECT_HELP_TEXT = "vybrané položky odstraňujte kliknutím na křížek"
+SUBJECT_HELP_TEXT = "použije se jako předmět e-mailu, v Zulipu, apod., nebo jen k rozlišení zpráv v Chobotnici"
+SMS_BODY_HELP_TEXT = (
+    "Maximálně 160 znaků. U zpráv nad 70 znaků se ruší diakritika. Nedávejte odkaz "
+    "úplně na konec (iPhone to špatně zobrazí), přidejte za něj třeba mezeru a tečku."
+)
 
 
 class MessageFormBase(forms.ModelForm):
@@ -42,7 +47,7 @@ class MessageFormBase(forms.ModelForm):
         super().__init__(*args, **kwargs)
 
         help_texts = {
-            "subject": "použije se jako předmět e-mailu, v Zulipu, apod., nebo jen k rozlišení zpráv v Chobotnici",
+            "subject": SUBJECT_HELP_TEXT,
             "teams": MULTISELECT_HELP_TEXT,
             "groups": MULTISELECT_HELP_TEXT,
             "people": MULTISELECT_HELP_TEXT,
@@ -53,11 +58,7 @@ class MessageFormBase(forms.ModelForm):
             "by_sms_for_cf": "přijde členům strany, kteří mají nastaven příjem mimořádných SMS pro CF",
             "by_sms_voting": "přijde členům strany a RegP, kteří mají nastaven příjem SMS upozornění na hlasování",
             "user_as_email_sender": "pokud není zvoleno, e-maily přijdou od odesílatele „Zprávy od Pirátů“",
-            "sms_body": (
-                "Maximálně 160 znaků. U zpráv nad 70 znaků se ruší diakritika. "
-                "Nedávejte odkaz úplně na konec (iPhone to špatně zobrazí), "
-                "přidejte za něj třeba mezeru a tečku."
-            ),
+            "sms_body": SMS_BODY_HELP_TEXT,
             "schedule_send_at": "Ponechte nevyplněné pro okamžité odeslání.",
             "sms_schedule_send_at": "Ponechte nevyplněné pro odeslání společně se zprávou.",
         }
@@ -210,3 +211,31 @@ class SmsCounterForm(forms.ModelForm):
                 attrs={"data-html": True, "class": "wide-input"},
             ),
         }
+
+
+class MessageTemplateForm(forms.ModelForm):
+    class Meta:
+        model = MessageTemplate
+        fields = "__all__"
+        widgets = {
+            "name": forms.TextInput(attrs={"class": "wide-input"}),
+            "subject": forms.TextInput(attrs={"class": "wide-input"}),
+            "body": ToastUiWidget(),
+            "sms_body": forms.Textarea(attrs={"rows": 3, "cols": 120}),
+        }
+
+    class Media:
+        css = {"all": ("/static/shared/vendor/toastui/toastui-editor.min.css",)}
+        js = ("/static/shared/vendor/toastui/toastui-editor-all.min.js",)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        help_texts = {
+            "subject": SUBJECT_HELP_TEXT,
+            "sms_body": SMS_BODY_HELP_TEXT,
+        }
+
+        for name, help_text in help_texts.items():
+            if name in self.fields:
+                self.fields[name].help_text = help_text

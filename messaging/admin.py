@@ -1,6 +1,8 @@
 from django.contrib import admin, messages
 from django.db.models import Q, Sum
 from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils.html import format_html
 from rangefilter.filters import DateRangeFilter
 from simple_history.admin import SimpleHistoryAdmin
 
@@ -11,11 +13,12 @@ from shared.search import search
 from .filters import (
     MessageIsSentListFilter,
     MessagePersonRecipientFilter,
+    MessageTemplateUserFilter,
     MessageUserFilter,
     VotingMessageIsSentListFilter,
 )
-from .forms import MessageForm, SmsCounterForm, VotingMessageForm
-from .models import Message, SmsCounter, VotingMessage
+from .forms import MessageForm, MessageTemplateForm, SmsCounterForm, VotingMessageForm
+from .models import Message, MessageTemplate, SmsCounter, VotingMessage
 from .utils import format_sms_costs
 
 
@@ -27,12 +30,7 @@ class MessageAdmin(SimpleHistoryAdmin):
     actions = None
     preserve_filters = True
 
-    list_display = (
-        "subject",
-        "user_info",
-        "send_info",
-        "is_private_icon",
-    )
+    list_display = ("subject", "user_info", "send_info", "is_private_icon")
 
     list_display_links = ("subject",)
 
@@ -185,10 +183,20 @@ class MessageAdmin(SimpleHistoryAdmin):
         return request.user == obj.user
 
     def get_changeform_initial_data(self, request):
+        template_id = request.GET.get("template_id")
+        if template_id:
+            template = MessageTemplate.objects.get(id=template_id)
+            return {
+                "subject": template.subject,
+                "body": template.body,
+                "sms_body": template.sms_body,
+            }
+
         copy_id = request.GET.get("copy_id")
         if copy_id:
             original = Message.objects.get(id=copy_id)
             return {"body": original.body}
+
         return None
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
@@ -440,3 +448,103 @@ class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
     def costs_2024(self, obj):
         costs = obj.costs_message_2024 + obj.costs_voting_2024
         return f"{format_sms_costs(costs)} Kč"
+
+
+@admin.register(MessageTemplate)
+class MessageTemplateAdmin(SimpleHistoryAdmin):
+    change_form_template = "admin/message_template_change_form.html"
+    form = MessageTemplateForm
+
+    actions = None
+    preserve_filters = True
+
+    list_display_links = ("name",)
+
+    readonly_fields = ("user_info", "use_link")
+
+    search_fields = ("name", "subject", "body", "sms_body")
+
+    def get_list_display(self, request):
+        if request.user.has_perm("messaging.edit_voting_message_templates"):
+            return ("name", "use_link", "is_public", "is_shared", "user_info", "type")
+        return ("name", "use_link", "is_public", "is_shared", "user_info")
+
+    def get_list_filter(self, request):
+        if request.user.has_perm("messaging.edit_voting_message_templates"):
+            return (
+                "type",
+                ("is_public", RadioBooleanListFilter),
+                ("is_shared", RadioBooleanListFilter),
+                MessageTemplateUserFilter,
+            )
+        return (
+            ("is_public", RadioBooleanListFilter),
+            ("is_shared", RadioBooleanListFilter),
+            MessageTemplateUserFilter,
+        )
+
+    def get_fieldsets(self, request, obj=None):
+        if request.user.has_perm("messaging.edit_voting_message_templates"):
+            fields = ("type", "name", "is_public", "is_shared")
+        else:
+            fields = ("name", "is_public", "is_shared")
+
+        fieldsets = [
+            (None, {"fields": fields}),
+            ("šablony", {"fields": ("subject", "body", "sms_body")}),
+        ]
+
+        return fieldsets
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        if not request.user.has_perm("messaging.edit_voting_message_templates"):
+            qs = qs.exclude(type=MessageTemplate.Type.VOTING)
+        return qs.filter(Q(is_public=True) | Q(is_public=False, user=request.user))
+
+    def save_model(self, request, obj, form, change):
+        if not obj.pk:
+            # only set user during the first save
+            obj.user = request.user
+        super().save_model(request, obj, form, change)
+
+    def has_view_permission(self, request, obj=None):
+        can_view = super().has_view_permission(request, obj)
+        if can_view and obj:
+            if obj.is_public:
+                return True
+            if obj.user != request.user:
+                return False
+        return can_view
+
+    def has_change_permission(self, request, obj=None):
+        if not obj:
+            return True
+        if obj.is_shared:
+            return True
+        if obj.type == MessageTemplate.Type.VOTING and request.user.has_perm(
+            "messaging.edit_voting_message_templates"
+        ):
+            return True
+        return request.user == obj.user
+
+    def has_delete_permission(self, request, obj=None):
+        if not obj:
+            return False
+        if request.user == obj.user:
+            return True
+        if obj.type == MessageTemplate.Type.VOTING and request.user.has_perm(
+            "messaging.edit_voting_message_templates"
+        ):
+            return True
+        return False
+
+    @admin.display(description="použít")
+    def use_link(self, obj):
+        if obj.type == MessageTemplate.Type.COMMON:
+            return format_html(
+                '<a href="{}?template_id={}">použít</a>',
+                reverse("admin:messaging_message_add"),
+                obj.id,
+            )
+        return "-"

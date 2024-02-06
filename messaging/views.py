@@ -94,6 +94,21 @@ class MessageUserAutocomplete(autocomplete.Select2QuerySetView):
         return qs
 
 
+class MessageTemplateUserAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = (
+            get_user_model()
+            .objects.exclude(messagetemplate=None)
+            .order_by("last_name", "first_name")
+        )
+        if self.q:
+            qs = qs.filter(
+                Q(first_name__unaccent__icontains=self.q)
+                | Q(last_name__unaccent__icontains=self.q)
+            )
+        return qs
+
+
 class MessagePersonRecipientAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         ids = MessagePersonRecipient.objects.values_list(
