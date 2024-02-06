@@ -486,8 +486,6 @@ class MessageTemplateAdmin(SimpleHistoryAdmin):
 
     list_display_links = ("name",)
 
-    readonly_fields = ("user_info", "use_link")
-
     search_fields = ("name", "subject", "body", "sms_body")
 
     def get_list_display(self, request):
@@ -511,9 +509,13 @@ class MessageTemplateAdmin(SimpleHistoryAdmin):
 
     def get_fieldsets(self, request, obj=None):
         if request.user.has_perm("messaging.edit_voting_message_templates"):
-            fields = ("type", "name", "is_public", "is_shared")
+            fields = ["type", "name", "is_public", "is_shared"]
         else:
-            fields = ("name", "is_public", "is_shared")
+            fields = ["name", "is_public", "is_shared"]
+
+        if obj and obj.type == MessageTemplate.Type.VOTING:
+            fields.remove("is_public")
+            fields.remove("is_shared")
 
         fieldsets = [
             (None, {"fields": fields}),
@@ -522,11 +524,17 @@ class MessageTemplateAdmin(SimpleHistoryAdmin):
 
         return fieldsets
 
+    def get_readonly_fields(self, request, obj=None):
+        if obj and obj.type == MessageTemplate.Type.VOTING:
+            return ("user_info", "use_link", "type")
+        return ("user_info", "use_link")
+
     def get_queryset(self, request):
         qs = super().get_queryset(request)
+        qs = qs.filter(Q(is_public=True) | Q(is_public=False, user=request.user))
         if not request.user.has_perm("messaging.edit_voting_message_templates"):
             qs = qs.exclude(type=MessageTemplate.Type.VOTING)
-        return qs.filter(Q(is_public=True) | Q(is_public=False, user=request.user))
+        return qs
 
     def save_model(self, request, obj, form, change):
         if not obj.pk:

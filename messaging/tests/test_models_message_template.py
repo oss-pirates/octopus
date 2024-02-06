@@ -62,11 +62,11 @@ def test_save__shared_is_always_public(
     "is_shared, is_public",
     [(False, False), (False, True), (True, False), (True, True)],
 )
-def test_save__voting_not_shared_not_public(
+def test_save__voting_is_always_shared_not_public(
     message_template_factory, is_shared, is_public
 ):
     template = message_template_factory(
         type=MessageTemplate.Type.VOTING, is_shared=is_shared, is_public=is_public
     )
+    assert template.is_public is True
     assert template.is_shared is False
-    assert template.is_public is False

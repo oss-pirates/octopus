@@ -863,8 +863,8 @@ class MessageTemplate(UserAsRoleMixin):
             self.is_public = True
 
         if self.type == MessageTemplate.Type.VOTING:
+            self.is_public = True
             self.is_shared = False
-            self.is_public = False
 
         # remove ToastUiWidget escaping
         if self.body:
