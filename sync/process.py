@@ -655,6 +655,7 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
 
     if refresh_groups:
         groups = keydb.select_groups()
+        groups = [(g[0], g[1], int(g[2])) for g in groups]
 
     printer("\n. update groups...")
     octo_names = dict(
