@@ -54,7 +54,7 @@ class MessageFormBase(forms.ModelForm):
             "by_email": "přijde osobě na kontaktní nebo pirátský nebo registrační e-mail",
             "by_zulip": "přijde osobě přímou (soukromou) zprávou v Zulipu",
             "by_team_zulip": "přijde do týmového Zulip kanálu (pokud má tým vyplněn Zulip kanál)",
-            "by_sms_info": "přijde členům strany a RegP, kteří mají nastaven příjem informačních SMS",
+            "by_sms_info": "přijde osobám, které mají nastaven příjem informačních SMS",
             "by_sms_for_cf": "přijde členům strany, kteří mají nastaven příjem mimořádných SMS pro CF",
             "by_sms_voting": "přijde členům strany a RegP, kteří mají nastaven příjem SMS upozornění na hlasování",
             "user_as_email_sender": "pokud není zvoleno, e-maily přijdou od odesílatele „Zprávy od Pirátů“",

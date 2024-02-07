@@ -116,8 +116,9 @@ def test_get_sms_info_recipients(person_factory, message):
     p4 = person_factory(
         status=Person.Status.SUPPORTER, phone=fake.pyint(), sms_info=True
     )
-    message.people.add(p1, p2, p3, p4)
-    assert set(message.get_sms_info_recipients()) == {p3, p4}
+    p5 = person_factory(phone=fake.pyint(), sms_info=False)
+    message.people.add(p1, p2, p3, p4, p5)
+    assert set(message.get_sms_info_recipients()) == {p1, p3, p4}
 
 
 def test_get_sms_for_cf_recipients(person_factory, message):
@@ -308,9 +309,7 @@ def test_has_any_recipient__sms_info(person_factory, message_factory, by_sms_inf
 def test_has_any_recipient__none(
     person_factory, team_factory, team_membership_factory, message_factory
 ):
-    person = person_factory(
-        zulip_id=None, phone=fake.pyint(), sms_info=True, sms_for_cf=True
-    )
+    person = person_factory(zulip_id=None, phone=None, sms_info=True, sms_for_cf=True)
     team = team_factory(zulip_id=None)
     team_membership_factory(team=team, person=person)
     message = message_factory(

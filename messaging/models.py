@@ -291,14 +291,7 @@ class Message(MessageBase):
         )
 
     def get_sms_info_recipients(self):
-        return (
-            self.get_person_recipients()
-            .filter(
-                status__in=[Person.Status.MEMBER, Person.Status.SUPPORTER],
-                sms_info=True,
-            )
-            .exclude(phone=None)
-        )
+        return self.get_person_recipients().filter(sms_info=True).exclude(phone=None)
 
     def get_team_zulip_recipients(self):
         return self.teams.exclude(zulip_id=None)
