@@ -73,6 +73,7 @@ class Registration(models.Model):
         self.save()
 
         self.person.is_active = True
+        self.person.sms_info = self.person.contact_by_koks
         self.person._change_reason = "aktivace po dokončení registrace"
         self.person.save()
 

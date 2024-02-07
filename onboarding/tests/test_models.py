@@ -91,3 +91,19 @@ def test_registration__finish__subscribe_region_newsletter(
             mocker.call(registration.person.id, "abcdef", False),
         ]
     )
+
+
+@pytest.mark.parametrize("contact_by_koks", [True, False])
+@pytest.mark.django_db(transaction=True)
+def test_registration__finish__sms_info(
+    person_factory, registration_factory, mocker, contact_by_koks
+):
+    m_verify = mocker.patch("onboarding.models.verify_email_in_keycloak")
+    m_forum = mocker.patch("onboarding.models.create_forum_user")
+    m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
+    person = person_factory(is_active=False, contact_by_koks=contact_by_koks)
+    registration = registration_factory(person=person)
+    registration.finish()
+    registration.refresh_from_db()
+    person.refresh_from_db(fields=["sms_info"])
+    assert person.sms_info is contact_by_koks
