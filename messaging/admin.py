@@ -525,9 +525,13 @@ class MessageTemplateAdmin(SimpleHistoryAdmin):
         return fieldsets
 
     def get_readonly_fields(self, request, obj=None):
+        fields = ["user_info", "use_link"]
         if obj and obj.type == MessageTemplate.Type.VOTING:
-            return ("user_info", "use_link", "type")
-        return ("user_info", "use_link")
+            fields.append("type")
+        if obj and obj.user != request.user:
+            fields.append("is_public")
+            fields.append("is_shared")
+        return fields
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
