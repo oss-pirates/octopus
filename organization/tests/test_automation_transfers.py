@@ -21,7 +21,7 @@ fake = Faker()
 
 
 @pytest.fixture(autouse=True)
-def automock_process_team_membership(mocker):
+def automock_process_team_membership():
     pass
 
 

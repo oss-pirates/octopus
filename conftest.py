@@ -265,3 +265,13 @@ def automock_send_person_event_notifications(mocker):
 @pytest.fixture(autouse=True)
 def automock_update_person_email_aliases(mocker):
     mocker.patch("people.models.person.update_person_email_aliases")
+
+
+@pytest.fixture(autouse=True)
+def automock_update_related_candidates(mocker):
+    mocker.patch("people.models.person.update_related_candidates")
+
+
+@pytest.fixture(autouse=True)
+def automock_update_related_agents(mocker):
+    mocker.patch("people.models.person.update_related_agents")

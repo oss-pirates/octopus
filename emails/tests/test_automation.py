@@ -11,12 +11,12 @@ fake = Faker()
 
 
 @pytest.fixture(autouse=True)
-def automock_process_email_account(mocker):
+def automock_process_email_account():
     pass
 
 
 @pytest.fixture(autouse=True)
-def automock_update_person_email_aliases(mocker):
+def automock_update_person_email_aliases():
     pass
 
 

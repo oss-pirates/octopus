@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils.html import format_html
 from taggit.managers import TaggableManager
 
+from elections.automation import update_related_agents, update_related_candidates
 from emails.automation import update_person_email_aliases
 from emails.models import EmailAccount
 from emails.utils import make_pirate_email
@@ -407,9 +408,9 @@ class Person(FieldChangeMixin, models.Model):
 
         super().save(*args, **kwargs)
 
-        self._update_related_candidates()
-        self._update_related_agents()
         self._update_related_user()
+        update_related_candidates(self)
+        update_related_agents(self)
 
         if self.field_has_changed("registration_email"):
             update_person_email_aliases(self)
@@ -433,16 +434,6 @@ class Person(FieldChangeMixin, models.Model):
                 changed = True
             if changed:
                 user.save()
-
-    def _update_related_candidates(self):
-        for candidate in self.candidate_set.filter(candidates_list__is_frozen=False):
-            candidate.save()
-
-    def _update_related_agents(self):
-        for candidates_list in self.agents.filter(is_frozen=False):
-            candidates_list.save()
-        for candidates_list in self.agent_substitutes.filter(is_frozen=False):
-            candidates_list.save()
 
     def get_user(self):
         return self.user_set.first()
