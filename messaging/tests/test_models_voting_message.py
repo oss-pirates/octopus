@@ -180,11 +180,13 @@ def test_has_any_recipient__none(voting_message_factory):
     assert message.has_any_recipient() is False
 
 
-@pytest.mark.django_db(transaction=True)
-def test_send(voting_message_factory, voters, mocker):
+def test_send(
+    voting_message_factory, voters, mocker, django_capture_on_commit_callbacks
+):
     m_send = mocker.patch("messaging.tasks.send_voting_message")
     message = voting_message_factory(by_email=True)
-    message.send()
+    with django_capture_on_commit_callbacks(execute=True):
+        message.send()
     message.refresh_from_db()
     assert message.sent_at is not None
     assert set(message.get_person_recipients()) == set(voters)
@@ -193,21 +195,25 @@ def test_send(voting_message_factory, voters, mocker):
     m_send.delay.assert_called_once_with(message.id)
 
 
-@pytest.mark.django_db(transaction=True)
-def test_get_person_recipients__after_send(voting_message_factory, voters, mocker):
+def test_get_person_recipients__after_send(
+    voting_message_factory, voters, mocker, django_capture_on_commit_callbacks
+):
     mocker.patch("messaging.tasks.send_voting_message")
     message = voting_message_factory(by_email=True)
-    message.send()
+    with django_capture_on_commit_callbacks(execute=True):
+        message.send()
     message.refresh_from_db()
     assert set(message.person_recipients.all()) == set(voters)
     assert set(message.get_person_recipients()) == set(voters)
 
 
-@pytest.mark.django_db(transaction=True)
-def test_send_sms(voting_message_factory, voters, mocker):
+def test_send_sms(
+    voting_message_factory, voters, mocker, django_capture_on_commit_callbacks
+):
     m_send_sms = mocker.patch("messaging.tasks.send_voting_message_sms")
     message = voting_message_factory(by_sms_voting=True)
-    message.send_sms()
+    with django_capture_on_commit_callbacks(execute=True):
+        message.send_sms()
     message.refresh_from_db()
     assert message.sms_sent_at is not None
     assert message.sent_at is None

@@ -551,21 +551,25 @@ def test_save__update_auto_group_memberships__suspension(
     ).exists()
 
 
-@pytest.mark.django_db(transaction=True)
 def test_save__refresh_mailtrain_shares(
-    person, mocker, team_membership_factory, mailtrain_team_share
+    person,
+    mocker,
+    team_membership_factory,
+    mailtrain_team_share,
+    django_capture_on_commit_callbacks,
 ):
     m_refresh = mocker.patch("sync.tasks.refresh_mailtrain_shares")
-    team_membership_factory(person=person, team=mailtrain_team_share.team)
+    with django_capture_on_commit_callbacks(execute=True):
+        team_membership_factory(person=person, team=mailtrain_team_share.team)
     m_refresh.delay.assert_called_once_with(person.id)
 
 
-@pytest.mark.django_db(transaction=True)
 def test_save__refresh_mailtrain_shares__no_shares(
-    person, mocker, team_membership_factory
+    person, mocker, team_membership_factory, django_capture_on_commit_callbacks
 ):
     m_refresh = mocker.patch("sync.tasks.refresh_mailtrain_shares")
-    team_membership_factory(person=person)
+    with django_capture_on_commit_callbacks(execute=True):
+        team_membership_factory(person=person)
     m_refresh.delay.assert_not_called()
 
 

@@ -192,7 +192,6 @@ def test_get_team_zulip_recipients(team_factory, message):
     assert set(message.get_team_zulip_recipients()) == {t1, t3}
 
 
-@pytest.mark.django_db(transaction=True)
 def test_send(
     person_factory,
     team_factory,
@@ -201,6 +200,7 @@ def test_send(
     group_membership_factory,
     message_factory,
     mocker,
+    django_capture_on_commit_callbacks,
 ):
     m_send = mocker.patch("messaging.tasks.send_message")
 
@@ -216,7 +216,8 @@ def test_send(
     message.teams.add(t1)
     message.groups.add(g1)
 
-    message.send()
+    with django_capture_on_commit_callbacks(execute=True):
+        message.send()
 
     message.refresh_from_db()
     assert message.sent_at is not None
@@ -226,7 +227,6 @@ def test_send(
     m_send.delay.assert_called_once_with(message.id)
 
 
-@pytest.mark.django_db(transaction=True)
 def test_get_person_recipients__after_send(
     person_factory,
     team_factory,
@@ -235,6 +235,7 @@ def test_get_person_recipients__after_send(
     group_membership_factory,
     message_factory,
     mocker,
+    django_capture_on_commit_callbacks,
 ):
     mocker.patch("messaging.tasks.send_message")
 
@@ -251,7 +252,8 @@ def test_get_person_recipients__after_send(
     message.teams.add(t1)
     message.groups.add(g1)
 
-    message.send()
+    with django_capture_on_commit_callbacks(execute=True):
+        message.send()
 
     message.refresh_from_db()
     message.people.add(p4)
@@ -630,26 +632,30 @@ def test_get_zulip_recipients_count__is_sent(message_factory, person_factory, mo
     assert message.get_zulip_recipients_count() == 1
 
 
-@pytest.mark.django_db(transaction=True)
-def test_schedule_send_or_send_now__send_now(message_factory, person_factory, mocker):
+def test_schedule_send_or_send_now__send_now(
+    message_factory, person_factory, mocker, django_capture_on_commit_callbacks
+):
     m_send = mocker.patch("messaging.tasks.send_message")
     message = message_factory(by_email=True)
     p1 = person_factory()
     message.people.add(p1)
-    message.schedule_send_or_send_now()
+    with django_capture_on_commit_callbacks(execute=True):
+        message.schedule_send_or_send_now()
     message.refresh_from_db()
     assert message.is_sent is True
     assert message.is_scheduled is False
     m_send.delay.assert_called_once_with(message.id)
 
 
-@pytest.mark.django_db(transaction=True)
-def test_schedule_send_or_send_now__schedule(message_factory, person_factory, mocker):
+def test_schedule_send_or_send_now__schedule(
+    message_factory, person_factory, mocker, django_capture_on_commit_callbacks
+):
     m_send = mocker.patch("messaging.tasks.send_message")
     message = message_factory(by_email=True, schedule_send_at=fake.future_datetime())
     p1 = person_factory()
     message.people.add(p1)
-    message.schedule_send_or_send_now()
+    with django_capture_on_commit_callbacks(execute=True):
+        message.schedule_send_or_send_now()
     message.refresh_from_db()
     assert message.is_sent is False
     assert message.is_scheduled is True

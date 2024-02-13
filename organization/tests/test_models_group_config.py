@@ -96,10 +96,12 @@ def test_precondition_roles(group_config_factory):
     ]
 
 
-@pytest.mark.django_db(transaction=True)
-def test_save__calls_refresh_groups_task(group_config_factory, mocker):
+def test_save__calls_refresh_groups_task(
+    group_config_factory, mocker, django_capture_on_commit_callbacks
+):
     m_task = mocker.patch("organization.tasks.refresh_groups")
-    group_config_factory()
+    with django_capture_on_commit_callbacks(execute=True):
+        group_config_factory()
     m_task.delay.assert_called_once()
 
 

@@ -1,5 +1,6 @@
 import secrets
 from datetime import date
+from functools import partial
 
 from django.conf import settings
 from django.core.mail import EmailMessage
@@ -85,19 +86,25 @@ class Registration(models.Model):
             note=note,
         )
 
-        transaction.on_commit(lambda: verify_email_in_keycloak.delay(self.person.id))
+        transaction.on_commit(partial(verify_email_in_keycloak.delay, self.person.id))
 
-        transaction.on_commit(lambda: create_forum_user.delay(self.person.id))
+        transaction.on_commit(partial(create_forum_user.delay, self.person.id))
 
         if self.subscribe_newsletter:
             transaction.on_commit(
-                lambda: subscribe_newsletter.delay(
-                    self.person.id, settings.MAIN_MAILTRAIN_LIST_ID, False
+                partial(
+                    subscribe_newsletter.delay,
+                    self.person.id,
+                    settings.MAIN_MAILTRAIN_LIST_ID,
+                    False,
                 )
             )
             if self.person.region and self.person.region.mailtrain_list_id:
                 transaction.on_commit(
-                    lambda: subscribe_newsletter.delay(
-                        self.person.id, self.person.region.mailtrain_list_id, False
+                    partial(
+                        subscribe_newsletter.delay,
+                        self.person.id,
+                        self.person.region.mailtrain_list_id,
+                        False,
                     )
                 )

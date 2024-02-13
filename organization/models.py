@@ -1,7 +1,7 @@
 import logging
 import re
 from datetime import date
-from functools import reduce
+from functools import partial, reduce
 from operator import or_
 
 from django.conf import settings
@@ -357,7 +357,7 @@ class TeamMembership(models.Model):
             from sync.tasks import refresh_mailtrain_shares  # circular import
 
             transaction.on_commit(
-                lambda: refresh_mailtrain_shares.delay(self.person.id)
+                partial(refresh_mailtrain_shares.delay, self.person.id)
             )
 
     @admin.display(description="role", ordering="role")
@@ -872,7 +872,7 @@ class GroupConfig(models.Model):
 
         from .tasks import refresh_groups  # circular import
 
-        transaction.on_commit(lambda: refresh_groups.delay())
+        transaction.on_commit(refresh_groups.delay)
 
     @property
     def bound_roles(self):

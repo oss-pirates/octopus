@@ -1,3 +1,5 @@
+from functools import partial
+
 from django.contrib import admin
 from django.db import models, transaction
 
@@ -35,8 +37,10 @@ class MailtrainTeamShare(models.Model):
             "person_id", flat=True
         ):
             transaction.on_commit(
-                lambda: refresh_mailtrain_shares.delay(
-                    person_id, extra_managed_namespaces=extra_managed_namespaces
+                partial(
+                    refresh_mailtrain_shares.delay,
+                    person_id,
+                    extra_managed_namespaces=extra_managed_namespaces,
                 )
             )
 

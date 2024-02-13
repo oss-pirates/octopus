@@ -1,4 +1,5 @@
 import textwrap
+from functools import partial
 
 from dateutil.parser import parse
 from django.conf import settings
@@ -357,7 +358,7 @@ class Message(MessageBase):
         self.save()
 
         if settings.SEND_MESSAGES:
-            transaction.on_commit(lambda: send_message.delay(self.id))
+            transaction.on_commit(partial(send_message.delay, self.id))
 
     @admin.display(description="osoby")
     def recipients_info(self):
@@ -637,7 +638,7 @@ class VotingMessage(MessageBase):
             self.save()
 
         if settings.SEND_MESSAGES:
-            transaction.on_commit(lambda: send_voting_message.delay(self.id))
+            transaction.on_commit(partial(send_voting_message.delay, self.id))
 
     def send_sms(self, *, dt_now=None, skip_save=False):
         from .tasks import send_voting_message_sms  # NOQA circular import
@@ -653,7 +654,7 @@ class VotingMessage(MessageBase):
             self.save()
 
         if settings.SEND_MESSAGES:
-            transaction.on_commit(lambda: send_voting_message_sms.delay(self.id))
+            transaction.on_commit(partial(send_voting_message_sms.delay, self.id))
 
     @admin.display(description="osoby")
     def recipients_info(self):

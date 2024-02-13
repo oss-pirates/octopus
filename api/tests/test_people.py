@@ -7,7 +7,7 @@ from .. import types
 from ..models import ApiToken
 from .utils import get_global_id
 
-pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.urls("pj_api.urls")]
+pytestmark = [pytest.mark.django_db(), pytest.mark.urls("pj_api.urls")]
 
 
 @pytest.fixture

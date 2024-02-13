@@ -40,14 +40,16 @@ def test_registration__send_confirmation_email(
 
 
 @pytest.mark.freeze_time("2023-01-22T14:15:16")
-@pytest.mark.django_db(transaction=True)
-def test_registration__finish(person_factory, registration_factory, mocker):
+def test_registration__finish(
+    person_factory, registration_factory, mocker, django_capture_on_commit_callbacks
+):
     m_verify = mocker.patch("onboarding.models.verify_email_in_keycloak")
     m_forum = mocker.patch("onboarding.models.create_forum_user")
     m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
     person = person_factory(is_active=False)
     registration = registration_factory(person=person)
-    registration.finish()
+    with django_capture_on_commit_callbacks(execute=True):
+        registration.finish()
     registration.refresh_from_db()
     person.refresh_from_db(fields=["is_active"])
     assert registration.is_finished
@@ -61,30 +63,34 @@ def test_registration__finish(person_factory, registration_factory, mocker):
     m_subscribe.delay.assert_not_called()
 
 
-@pytest.mark.django_db(transaction=True)
 def test_registration__finish__subscribe_main_newsletter(
-    registration_factory, mocker, settings
+    registration_factory, mocker, settings, django_capture_on_commit_callbacks
 ):
     mocker.patch("onboarding.models.verify_email_in_keycloak")
     mocker.patch("onboarding.models.create_forum_user")
     m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
     registration = registration_factory(subscribe_newsletter=True)
-    registration.finish()
+    with django_capture_on_commit_callbacks(execute=True):
+        registration.finish()
     m_subscribe.delay.assert_called_once_with(
         registration.person.id, settings.MAIN_MAILTRAIN_LIST_ID, False
     )
 
 
-@pytest.mark.django_db(transaction=True)
 def test_registration__finish__subscribe_region_newsletter(
-    registration_factory, person_wht, mocker, settings
+    registration_factory,
+    person_wht,
+    mocker,
+    settings,
+    django_capture_on_commit_callbacks,
 ):
     mocker.patch("onboarding.models.verify_email_in_keycloak")
     mocker.patch("onboarding.models.create_forum_user")
     m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
     person_wht.region.mailtrain_list_id = "abcdef"
     registration = registration_factory(subscribe_newsletter=True, person=person_wht)
-    registration.finish()
+    with django_capture_on_commit_callbacks(execute=True):
+        registration.finish()
     m_subscribe.delay.assert_has_calls(
         [
             mocker.call(registration.person.id, settings.MAIN_MAILTRAIN_LIST_ID, False),
@@ -94,16 +100,20 @@ def test_registration__finish__subscribe_region_newsletter(
 
 
 @pytest.mark.parametrize("contact_by_koks", [True, False])
-@pytest.mark.django_db(transaction=True)
 def test_registration__finish__sms_info(
-    person_factory, registration_factory, mocker, contact_by_koks
+    person_factory,
+    registration_factory,
+    mocker,
+    contact_by_koks,
+    django_capture_on_commit_callbacks,
 ):
     m_verify = mocker.patch("onboarding.models.verify_email_in_keycloak")
     m_forum = mocker.patch("onboarding.models.create_forum_user")
     m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
     person = person_factory(is_active=False, contact_by_koks=contact_by_koks)
     registration = registration_factory(person=person)
-    registration.finish()
+    with django_capture_on_commit_callbacks(execute=True):
+        registration.finish()
     registration.refresh_from_db()
     person.refresh_from_db(fields=["sms_info"])
     assert person.sms_info is contact_by_koks
