@@ -109,9 +109,9 @@ class TeamMembershipForm(forms.ModelForm):
             team = Team.objects.get(id=self.initial["team"])
             self.fields["role"].choices = team.available_roles_choices
         if "expected_end_at" in self.fields:
-            self.fields[
-                "expected_end_at"
-            ].help_text = "očekávaný konec mandátu u volených funkcí apod."
+            self.fields["expected_end_at"].help_text = (
+                "očekávaný konec mandátu u volených funkcí apod."
+            )
         if "started_at" in self.fields:
             self.fields["started_at"].help_text = "prázdná hodnota znamená „odjakživa“"
         if "ended_at" in self.fields:

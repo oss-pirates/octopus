@@ -159,9 +159,9 @@ class ContactsForm(forms.ModelForm):
         self.fields["registration_email"].disabled = True
         self.fields["username"].required = True
         self.fields["username"].disabled = True
-        self.fields[
-            "permanent_address_name"
-        ].help_text = "Nezadávejte své jméno, ale jméno instituce, radnice, apod., pokud tam máte trvalý pobyt."
+        self.fields["permanent_address_name"].help_text = (
+            "Nezadávejte své jméno, ale jméno instituce, radnice, apod., pokud tam máte trvalý pobyt."
+        )
 
         if is_member_like or has_membership_application or is_candidate:
             self.fields["phone"].required = True
@@ -401,18 +401,18 @@ class MembershipApplicationForm(forms.ModelForm):
         self.fields["birth_date"].required = True
         self.fields["citizenship"].required = True
         self.fields["phone"].required = True
-        self.fields[
-            "permanent_address_name"
-        ].help_text = "Nezadávejte své jméno, ale jméno instituce, radnice, apod., pokud tam máte trvalý pobyt."
+        self.fields["permanent_address_name"].help_text = (
+            "Nezadávejte své jméno, ale jméno instituce, radnice, apod., pokud tam máte trvalý pobyt."
+        )
         self.fields["permanent_address_street"].required = True
         self.fields["permanent_address_city"].required = True
         self.fields["permanent_address_zip"].required = True
         self.fields["applying_first_time"].required = True
         self.fields["past_political_membership"].required = True
         self.fields["criminal_record"].required = True
-        self.fields[
-            "criminal_record"
-        ].label = "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti Vám v současnosti vedeno trestní stíhání?"
+        self.fields["criminal_record"].label = (
+            "Odsoudil Vás v minulosti soud pravomocně za úmyslný trestný čin, či je proti Vám v současnosti vedeno trestní stíhání?"
+        )
         self.fields["sms_voting"].label = LABEL_SMS_VOTING
         self.fields["sms_info"].label = LABEL_SMS_INFO
         self.fields["sms_for_cf"].label = LABEL_SMS_FOR_CF

@@ -136,9 +136,13 @@ class Command(BaseCommand):
                                 " ; ".join(
                                     find_inviters(zulip_db, user.delivery_email, users)
                                 ),
-                                user.last_activity.date().isoformat().replace("-", "x")
-                                if user.last_activity
-                                else "",
+                                (
+                                    user.last_activity.date()
+                                    .isoformat()
+                                    .replace("-", "x")
+                                    if user.last_activity
+                                    else ""
+                                ),
                                 str(user.message_count),
                                 " ; ".join(sorted(stream_names)),
                             ),
@@ -164,9 +168,13 @@ class Command(BaseCommand):
                                 " ; ".join(
                                     find_inviters(zulip_db, user.delivery_email, users)
                                 ),
-                                user.last_activity.date().isoformat().replace("-", "x")
-                                if user.last_activity
-                                else "",
+                                (
+                                    user.last_activity.date()
+                                    .isoformat()
+                                    .replace("-", "x")
+                                    if user.last_activity
+                                    else ""
+                                ),
                                 str(user.message_count),
                                 " ; ".join(sorted(stream_names)),
                             ),

@@ -65,9 +65,11 @@ class ApplicationsView(
             context["home_team_form"] = HomeTeamForm(
                 initial={
                     "region": person.region.id,
-                    "district": person.district.id
-                    if person.district
-                    else HomeTeamForm.NO_DISTRICT,
+                    "district": (
+                        person.district.id
+                        if person.district
+                        else HomeTeamForm.NO_DISTRICT
+                    ),
                 },
                 district_choices=district_choices,
             )

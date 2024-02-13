@@ -66,11 +66,11 @@ class PersonActionsView(SingleObjectMixin, TemplateView):
         person = self.object
 
         context["person"] = person
-        context[
-            "has_verification_application"
-        ] = VerificationApplication.objects.filter(
-            person=person, status=VerificationApplication.Status.NEW
-        ).exists()
+        context["has_verification_application"] = (
+            VerificationApplication.objects.filter(
+                person=person, status=VerificationApplication.Status.NEW
+            ).exists()
+        )
 
         if self.request.user.has_perm("people.transfer_person"):
             context["transfer_form"] = PersonTransferForm()
