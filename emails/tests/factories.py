@@ -16,6 +16,7 @@ class EmailAccountFactory(DjangoModelFactory):
     type = EmailAccount.Type.ALIAS
     domain = SubFactory(EmailDomainFactory)
     email = Faker("ascii_email")
+    password = Faker("password")
 
     class Meta:
         model = EmailAccount
