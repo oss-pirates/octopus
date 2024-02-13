@@ -14,9 +14,8 @@ fake = Faker()
 
 
 @pytest.fixture(autouse=True)
-def person_events_side_effects_mock(mocker):
-    mocker.patch("people.models.person_event.send_person_event_notifications")
-    mocker.patch("people.models.person_event.process_email_account")
+def automock_process_team_membership(mocker):
+    pass
 
 
 def assert_member(

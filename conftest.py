@@ -239,3 +239,29 @@ def group_config_cf(group_config_factory):
             ).to_dict()
         ],
     )
+
+
+###############################################################################
+# These automock fixtures are used to disable some side effects which generates
+# database load but are not useful for most of the tests. Where these features
+# are actually tested, there are these fixtures overwritten to do nothing.
+
+
+@pytest.fixture(autouse=True)
+def automock_process_email_account(mocker):
+    mocker.patch("people.models.person_event.process_email_account")
+
+
+@pytest.fixture(autouse=True)
+def automock_process_team_membership(mocker):
+    mocker.patch("people.models.person_event.process_team_membership")
+
+
+@pytest.fixture(autouse=True)
+def automock_send_person_event_notifications(mocker):
+    mocker.patch("people.models.person_event.send_person_event_notifications")
+
+
+@pytest.fixture(autouse=True)
+def automock_update_person_email_aliases(mocker):
+    mocker.patch("people.models.person.update_person_email_aliases")

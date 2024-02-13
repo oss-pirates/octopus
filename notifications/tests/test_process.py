@@ -23,13 +23,6 @@ from ..process import (
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture(autouse=True)
-def person_events_side_effects_mock(mocker):
-    mocker.patch("people.models.person_event.process_email_account")
-    mocker.patch("people.models.person_event.process_team_membership")
-    mocker.patch("people.models.person_event.send_person_event_notifications")
-
-
 @pytest.fixture
 def membership_begin_email_template(email_template_factory):
     body = """

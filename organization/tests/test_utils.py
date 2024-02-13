@@ -13,13 +13,6 @@ from ..utils import create_default_district_teams, transfer_person
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture(autouse=True)
-def person_events_side_effects_mock(mocker):
-    mocker.patch("people.models.person_event.process_email_account")
-    mocker.patch("people.models.person_event.process_team_membership")
-    mocker.patch("people.models.person_event.send_person_event_notifications")
-
-
 def test_transfer_person(person_factory, teams_set, user):
     person = person_factory(home_team=teams_set["ms_a"])
     transfer_person(person, teams_set["ms_b"], user)

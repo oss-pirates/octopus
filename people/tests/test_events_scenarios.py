@@ -13,13 +13,6 @@ from .utils import create_member, create_member_former_supporter, create_support
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture(autouse=True)
-def person_events_side_effects_mock(mocker):
-    mocker.patch("people.models.person_event.process_email_account")
-    mocker.patch("people.models.person_event.process_team_membership")
-    mocker.patch("people.models.person_event.send_person_event_notifications")
-
-
 def has_status(person, status):
     person.refresh_from_db(fields=["status"])
     return person.status == status

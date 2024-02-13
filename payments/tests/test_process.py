@@ -18,13 +18,6 @@ from ..process import (
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture(autouse=True)
-def person_events_side_effects_mock(mocker):
-    mocker.patch("people.models.person_event.process_email_account")
-    mocker.patch("people.models.person_event.process_team_membership")
-    mocker.patch("people.models.person_event.send_person_event_notifications")
-
-
 @pytest.mark.freeze_time("2020-06-10")
 def test_people_to_be_notified__filtered_by_timeframe(person_factory):
     person_factory(status=Person.Status.MEMBER, next_payment=date(2020, 6, 9))
