@@ -9,6 +9,16 @@ from ..models import GroupMembership, GroupMembershipLog
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture(autouse=True)
+def automock_group_membership_log_add():
+    pass
+
+
+@pytest.fixture(autouse=True)
+def automock_group_membership_log_remove():
+    pass
+
+
 @pytest.mark.parametrize("auto", [True, False])
 def test_save__log(person, group, auto):
     GroupMembership.objects.create(person=person, group=group, is_auto=auto)

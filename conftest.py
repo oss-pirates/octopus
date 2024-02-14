@@ -129,8 +129,6 @@ def teams_set(team_factory):
     party = team_factory(type=Team.Type.PARTY, name="Party")
     cen = team_factory(type=Team.Type.CEN, parent=party, name="Centrála")
     cf = team_factory(type=Team.Type.CF, parent=cen, name="Celostátní fórum")
-    regp = team_factory(type=Team.Type.REGP, parent=cen, name="RegP")
-    some_team = team_factory(type=Team.Type.TEAM, parent=cf, name="some team")
     ks_a = team_factory(
         type=Team.Type.KS,
         parent=party,
@@ -149,69 +147,89 @@ def teams_set(team_factory):
     kf_b = team_factory(type=Team.Type.KF, parent=ks_b, name="KF B")
     pks_a = team_factory(type=Team.Type.PKS, parent=ks_a, name="PKS A")
     pks_b = team_factory(type=Team.Type.PKS, parent=ks_b, name="PKS B")
-    regp_ks_a = team_factory(type=Team.Type.KS_REGP, parent=ks_a, name="RegP KS A")
-    regp_ks_b = team_factory(type=Team.Type.KS_REGP, parent=ks_b, name="RegP KS B")
-    team_ks_a = team_factory(type=Team.Type.KS_TEAM, parent=kf_a, name="Team KS A")
-    team_ks_b = team_factory(type=Team.Type.KS_TEAM, parent=kf_b, name="Team KS B")
-    koks_a = team_factory(type=Team.Type.KOKS, parent=ks_a, name="KoKS A")
-    koks_b = team_factory(type=Team.Type.KOKS, parent=ks_b, name="KoKS B")
     ms_a = team_factory(
         type=Team.Type.MS, parent=ks_a, name="MS A", shortcut_part="MSA"
-    )
-    ms_a2 = team_factory(
-        type=Team.Type.MS, parent=ks_a, name="MS A2", shortcut_part="MSA2"
     )
     ms_b = team_factory(
         type=Team.Type.MS, parent=ks_b, name="MS B", shortcut_part="MSB"
     )
     mf_a = team_factory(type=Team.Type.MF, parent=ms_a, name="MF A")
-    mf_a2 = team_factory(type=Team.Type.MF, parent=ms_a2, name="MF A2")
     mf_b = team_factory(type=Team.Type.MF, parent=ms_b, name="MF B")
     pms_a = team_factory(type=Team.Type.PMS, parent=ms_a, name="PMS A")
-    pms_a2 = team_factory(type=Team.Type.PMS, parent=ms_a2, name="PMS A2")
     pms_b = team_factory(type=Team.Type.PMS, parent=ms_b, name="PMS B")
-    regp_ms_a = team_factory(type=Team.Type.MS_REGP, parent=ms_a, name="RegP MS A")
-    regp_ms_a2 = team_factory(type=Team.Type.MS_REGP, parent=ms_a2, name="RegP MS A2")
-    regp_ms_b = team_factory(type=Team.Type.MS_REGP, parent=ms_b, name="RegP MS B")
-    team_ms_a = team_factory(
-        type=Team.Type.MS_TEAM, parent=ms_a, name="Team MS A", shortcut_part="tma1"
-    )
-    team_ms_b = team_factory(
-        type=Team.Type.MS_TEAM, parent=ms_b, name="Team MS B", shortcut_part="tmb1"
-    )
     return {
         "party": party,
         "cen": cen,
         "cf": cf,
-        "regp": regp,
-        "some_team": some_team,
         "ks_a": ks_a,
         "ks_b": ks_b,
         "kf_a": kf_a,
         "kf_b": kf_b,
         "pks_a": pks_a,
         "pks_b": pks_b,
-        "regp_ks_a": regp_ks_a,
-        "regp_ks_b": regp_ks_b,
-        "team_ks_a": team_ks_a,
-        "team_ks_b": team_ks_b,
-        "koks_a": koks_a,
-        "koks_b": koks_b,
         "ms_a": ms_a,
-        "ms_a2": ms_a2,
         "ms_b": ms_b,
         "mf_a": mf_a,
-        "mf_a2": mf_a2,
         "mf_b": mf_b,
         "pms_a": pms_a,
-        "pms_a2": pms_a2,
         "pms_b": pms_b,
-        "regp_ms_a": regp_ms_a,
-        "regp_ms_a2": regp_ms_a2,
-        "regp_ms_b": regp_ms_b,
-        "team_ms_a": team_ms_a,
-        "team_ms_b": team_ms_b,
     }
+
+
+@pytest.fixture
+def teams_extra(teams_set, team_factory):
+    teams_set["regp"] = team_factory(
+        type=Team.Type.REGP, parent=teams_set["cen"], name="RegP"
+    )
+    teams_set["some_team"] = team_factory(
+        type=Team.Type.TEAM, parent=teams_set["cf"], name="some team"
+    )
+    teams_set["regp_ks_a"] = team_factory(
+        type=Team.Type.KS_REGP, parent=teams_set["ks_a"], name="RegP KS A"
+    )
+    teams_set["regp_ks_b"] = team_factory(
+        type=Team.Type.KS_REGP, parent=teams_set["ks_b"], name="RegP KS B"
+    )
+    teams_set["koks_a"] = team_factory(
+        type=Team.Type.KOKS, parent=teams_set["ks_a"], name="KoKS A"
+    )
+    teams_set["koks_b"] = team_factory(
+        type=Team.Type.KOKS, parent=teams_set["ks_b"], name="KoKS B"
+    )
+    teams_set["team_ks_a"] = team_factory(
+        type=Team.Type.KS_TEAM, parent=teams_set["kf_a"], name="Team KS A"
+    )
+    teams_set["team_ks_b"] = team_factory(
+        type=Team.Type.KS_TEAM, parent=teams_set["kf_b"], name="Team KS B"
+    )
+    teams_set["ms_a2"] = team_factory(
+        type=Team.Type.MS, parent=teams_set["ks_a"], name="MS A2", shortcut_part="MSA2"
+    )
+    teams_set["mf_a2"] = team_factory(
+        type=Team.Type.MF, parent=teams_set["ms_a2"], name="MF A2"
+    )
+    teams_set["regp_ms_a"] = team_factory(
+        type=Team.Type.MS_REGP, parent=teams_set["ms_a"], name="RegP MS A"
+    )
+    teams_set["regp_ms_a2"] = team_factory(
+        type=Team.Type.MS_REGP, parent=teams_set["ms_a2"], name="RegP MS A2"
+    )
+    teams_set["regp_ms_b"] = team_factory(
+        type=Team.Type.MS_REGP, parent=teams_set["ms_b"], name="RegP MS B"
+    )
+    teams_set["team_ms_a"] = team_factory(
+        type=Team.Type.MS_TEAM,
+        parent=teams_set["ms_a"],
+        name="Team MS A",
+        shortcut_part="tma1",
+    )
+    teams_set["team_ms_b"] = team_factory(
+        type=Team.Type.MS_TEAM,
+        parent=teams_set["ms_b"],
+        name="Team MS B",
+        shortcut_part="tmb1",
+    )
+    return teams_set
 
 
 @pytest.fixture
@@ -275,3 +293,48 @@ def automock_update_related_candidates(mocker):
 @pytest.fixture(autouse=True)
 def automock_update_related_agents(mocker):
     mocker.patch("people.models.person.update_related_agents")
+
+
+@pytest.fixture(autouse=True)
+def automock_update_related_user(mocker):
+    mocker.patch("people.models.person.Person._update_related_user")
+
+
+@pytest.fixture(autouse=True)
+def automock_update_related_groups_names(mocker):
+    mocker.patch("organization.models.Team._update_related_groups_names")
+
+
+@pytest.fixture(autouse=True)
+def automock_group_update_email_alias_targets(mocker):
+    mocker.patch("organization.models.Group.update_email_alias_targets")
+
+
+@pytest.fixture(autouse=True)
+def automock_group_membership_log_add(mocker):
+    mocker.patch("organization.models.GroupMembership._log_add")
+
+
+@pytest.fixture(autouse=True)
+def automock_group_membership_log_remove(mocker):
+    mocker.patch("organization.models.GroupMembership._log_remove")
+
+
+@pytest.fixture(autouse=True)
+def automock_team_membership_process_auto_groups(mocker):
+    mocker.patch("organization.models.TeamMembership._process_auto_groups")
+
+
+@pytest.fixture(autouse=True)
+def automock_team_membership_reset_user_auth_groups(mocker):
+    mocker.patch("organization.models.TeamMembership._reset_user_auth_groups")
+
+
+@pytest.fixture(autouse=True)
+def automock_team_membership_refresh_mailtrain_shares(mocker):
+    mocker.patch("organization.models.TeamMembership._refresh_mailtrain_shares")
+
+
+@pytest.fixture(autouse=True)
+def automock_group_config_refresh_groups(mocker):
+    mocker.patch("organization.models.GroupConfig._refresh_groups")

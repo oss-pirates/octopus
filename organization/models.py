@@ -341,18 +341,23 @@ class TeamMembership(models.Model):
 
         super().save(*args, **kwargs)
 
+        self._process_auto_groups()
+        self._reset_user_auth_groups()
+        self._refresh_mailtrain_shares()
+
+    def _process_auto_groups(self):
         group_configs = GroupConfig.objects.all()
         self.create_auto_groups(group_configs)
         self.update_auto_group_memberships(group_configs)
 
-        # reset user groups for roles and persmissions
+    def _reset_user_auth_groups(self):
         user = self.person.get_user()
         if user:
             from users.utils import reset_user_auth_groups  # circular import
 
             reset_user_auth_groups(user)
 
-        # refresh mailtrain shares
+    def _refresh_mailtrain_shares(self):
         if self.team.mailtrainteamshare_set.exists():
             from sync.tasks import refresh_mailtrain_shares  # circular import
 
@@ -740,27 +745,39 @@ class GroupMembership(models.Model):
 
     def save(self, *args, **kwargs):
         adding = self._state.adding is True
+
         if adding:
-            GroupMembershipLog.objects.create(
-                event=GroupMembershipLog.ADD,
-                person_id=self.person_id,
-                group_id=self.group_id,
-                is_auto=self.is_auto,
-            )
+            self._log_add()
+
         super().save(*args, **kwargs)
+
         if adding:
             self.group.update_email_alias_targets()
 
     def delete(self, *args, **kwargs):
+        self._log_remove()
+
+        result = super().delete(*args, **kwargs)
+
+        self.group.update_email_alias_targets()
+
+        return result
+
+    def _log_add(self):
+        GroupMembershipLog.objects.create(
+            event=GroupMembershipLog.ADD,
+            person_id=self.person_id,
+            group_id=self.group_id,
+            is_auto=self.is_auto,
+        )
+
+    def _log_remove(self):
         GroupMembershipLog.objects.create(
             event=GroupMembershipLog.REMOVE,
             person_id=self.person_id,
             group_id=self.group_id,
             is_auto=self.is_auto,
         )
-        result = super().delete(*args, **kwargs)
-        self.group.update_email_alias_targets()
-        return result
 
     # pomocné funkce pro admin
 
@@ -870,6 +887,9 @@ class GroupConfig(models.Model):
 
         super().save(*args, **kwargs)
 
+        self._refresh_groups()
+
+    def _refresh_groups(self):
         from .tasks import refresh_groups  # circular import
 
         transaction.on_commit(refresh_groups.delay)

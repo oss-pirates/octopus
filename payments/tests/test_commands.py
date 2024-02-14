@@ -102,7 +102,7 @@ def test_create_summary_email_to_ao(
 def test_create_summary_email_to_koks(
     email_template_factory,
     dummy_people,
-    teams_set,
+    teams_extra,
     person_factory,
     team_membership_factory,
     snapshot,
@@ -113,9 +113,9 @@ def test_create_summary_email_to_koks(
         subject=subject,
         body=dummy_body,
     )
-    team = teams_set["ks_a"]
+    team = teams_extra["ks_a"]
     koks_email = fake.email()
-    koks_team = teams_set["koks_a"]
+    koks_team = teams_extra["koks_a"]
     team_membership_factory(
         team=koks_team,
         person=person_factory(registration_email=koks_email, contact_email=None),

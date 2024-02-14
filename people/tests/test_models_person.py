@@ -16,6 +16,11 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
+@pytest.fixture
+def automock_update_related_user():
+    pass
+
+
 @pytest.mark.parametrize(
     "status, expected",
     [
@@ -743,7 +748,7 @@ def test_is_suspended_by_payment__not_suspended(person, person_event_factory, da
     assert person.is_suspended_by_payment is False
 
 
-def test_set_name_of_user__official_name(user):
+def test_set_name_of_user__official_name(user, automock_update_related_user):
     person = user.person
     person.official_first_name = fake.first_name()
     person.official_last_name = fake.last_name()
@@ -755,7 +760,9 @@ def test_set_name_of_user__official_name(user):
     assert user.last_name == person.official_last_name
 
 
-def test_set_name_of_user__display_name__not_approved(user):
+def test_set_name_of_user__display_name__not_approved(
+    user, automock_update_related_user
+):
     person = user.person
     person.official_first_name = fake.first_name()
     person.official_last_name = fake.last_name()
@@ -768,7 +775,7 @@ def test_set_name_of_user__display_name__not_approved(user):
     assert user.last_name == person.official_last_name
 
 
-def test_set_name_of_user__display_name__approved(user):
+def test_set_name_of_user__display_name__approved(user, automock_update_related_user):
     person = user.person
     person.official_first_name = fake.first_name()
     person.official_last_name = fake.last_name()
@@ -781,7 +788,7 @@ def test_set_name_of_user__display_name__approved(user):
     assert user.last_name == person.display_last_name
 
 
-def test_set_name_of_user__unknown(user):
+def test_set_name_of_user__unknown(user, automock_update_related_user):
     person = user.person
     person.official_first_name = None
     person.official_last_name = None
@@ -820,9 +827,9 @@ def test_guest_team__wrong_type(person_factory, teams_set):
 
 @pytest.mark.parametrize("home_team", ["ks_a", "ms_a"])
 @pytest.mark.parametrize("guest_team", ["ks_b", "ms_b", "ms_a2"])
-def test_guest_team(person_factory, teams_set, home_team, guest_team):
-    person = person_factory(home_team=teams_set[home_team])
-    person.guest_team = teams_set[guest_team]
+def test_guest_team(person_factory, teams_extra, home_team, guest_team):
+    person = person_factory(home_team=teams_extra[home_team])
+    person.guest_team = teams_extra[guest_team]
     try:
         person.save()
     except ValueError:

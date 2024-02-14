@@ -305,18 +305,18 @@ def test_can_process__koks(
     approver,
     team_membership_factory,
     person_factory,
-    teams_set,
+    teams_extra,
     team_key,
     expected,
 ):
-    person = person_factory(home_team=teams_set[team_key].parent)
+    person = person_factory(home_team=teams_extra[team_key].parent)
     team_membership_factory(
-        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+        person=person, team=teams_extra[team_key], role=TeamMembership.Role.MEMBER
     )
     membership_application = membership_application_factory(person=person)
     team_membership_factory(
         person=approver.person,
-        team=teams_set["koks_a"],
+        team=teams_extra["koks_a"],
         role=TeamMembership.Role.MEMBER,
     )
     approver.set_active_group(AuthGroup.objects.get(name="KoKS"))
@@ -411,18 +411,18 @@ def test_can_deactivate__koks(
     approver,
     team_membership_factory,
     person_factory,
-    teams_set,
+    teams_extra,
     team_key,
     expected,
 ):
-    person = person_factory(home_team=teams_set[team_key].parent)
+    person = person_factory(home_team=teams_extra[team_key].parent)
     team_membership_factory(
-        person=person, team=teams_set[team_key], role=TeamMembership.Role.MEMBER
+        person=person, team=teams_extra[team_key], role=TeamMembership.Role.MEMBER
     )
     membership_application = membership_application_factory(person=person)
     team_membership_factory(
         person=approver.person,
-        team=teams_set["koks_a"],
+        team=teams_extra["koks_a"],
         role=TeamMembership.Role.MEMBER,
     )
     approver.set_active_group(AuthGroup.objects.get(name="KoKS"))

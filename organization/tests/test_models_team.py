@@ -15,6 +15,11 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
+@pytest.fixture(autouse=True)
+def automock_update_related_groups_names():
+    pass
+
+
 @pytest.mark.parametrize(
     "type, level",
     [
@@ -221,23 +226,23 @@ def test_members_emails(
     }
 
 
-def test_save__denormalize_region_and_district(teams_set):
-    assert teams_set["party"].region is None
-    assert teams_set["party"].district is None
-    assert teams_set["cf"].region is None
-    assert teams_set["cf"].district is None
-    assert teams_set["ks_a"].region is None
-    assert teams_set["ks_a"].district is None
-    assert teams_set["pks_a"].region == teams_set["ks_a"]
-    assert teams_set["pks_a"].district is None
-    assert teams_set["team_ks_a"].region == teams_set["ks_a"]
-    assert teams_set["team_ks_a"].district is None
-    assert teams_set["ms_a"].region == teams_set["ks_a"]
-    assert teams_set["ms_a"].district is None
-    assert teams_set["pms_a"].region == teams_set["ks_a"]
-    assert teams_set["pms_a"].district == teams_set["ms_a"]
-    assert teams_set["mf_a"].region == teams_set["ks_a"]
-    assert teams_set["mf_a"].district == teams_set["ms_a"]
+def test_save__denormalize_region_and_district(teams_extra):
+    assert teams_extra["party"].region is None
+    assert teams_extra["party"].district is None
+    assert teams_extra["cf"].region is None
+    assert teams_extra["cf"].district is None
+    assert teams_extra["ks_a"].region is None
+    assert teams_extra["ks_a"].district is None
+    assert teams_extra["pks_a"].region == teams_extra["ks_a"]
+    assert teams_extra["pks_a"].district is None
+    assert teams_extra["team_ks_a"].region == teams_extra["ks_a"]
+    assert teams_extra["team_ks_a"].district is None
+    assert teams_extra["ms_a"].region == teams_extra["ks_a"]
+    assert teams_extra["ms_a"].district is None
+    assert teams_extra["pms_a"].region == teams_extra["ks_a"]
+    assert teams_extra["pms_a"].district == teams_extra["ms_a"]
+    assert teams_extra["mf_a"].region == teams_extra["ks_a"]
+    assert teams_extra["mf_a"].district == teams_extra["ms_a"]
 
 
 def test_save__set_is_terminated_when_terminated_date(team_factory):

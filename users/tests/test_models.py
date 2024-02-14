@@ -93,18 +93,20 @@ def test_user__missing_related_person(caplog):
     ],
 )
 def test_user__get_active_regions(
-    group_name, teams, expected, team_membership_factory, teams_set, user
+    group_name, teams, expected, team_membership_factory, teams_extra, user
 ):
     for team in teams:
         team_membership_factory(
-            person=user.person, team=teams_set[team], role=TeamMembership.Role.HEAD
+            person=user.person, team=teams_extra[team], role=TeamMembership.Role.HEAD
         )
     team_membership_factory(
-        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.Role.MEMBER
+        person=user.person,
+        team=teams_extra["team_ks_b"],
+        role=TeamMembership.Role.MEMBER,
     )
     group = AuthGroup.objects.get(name=group_name)
     user.set_active_group(group)
-    assert set(user.get_active_regions()) == {teams_set[t] for t in expected}
+    assert set(user.get_active_regions()) == {teams_extra[t] for t in expected}
 
 
 @pytest.mark.parametrize(
@@ -116,15 +118,17 @@ def test_user__get_active_regions(
     ],
 )
 def test_user__get_active_districts(
-    group_name, teams, expected, team_membership_factory, teams_set, user
+    group_name, teams, expected, team_membership_factory, teams_extra, user
 ):
     for team in teams:
         team_membership_factory(
-            person=user.person, team=teams_set[team], role=TeamMembership.Role.HEAD
+            person=user.person, team=teams_extra[team], role=TeamMembership.Role.HEAD
         )
     team_membership_factory(
-        person=user.person, team=teams_set["team_ks_b"], role=TeamMembership.Role.MEMBER
+        person=user.person,
+        team=teams_extra["team_ks_b"],
+        role=TeamMembership.Role.MEMBER,
     )
     group = AuthGroup.objects.get(name=group_name)
     user.set_active_group(group)
-    assert set(user.get_active_districts()) == {teams_set[t] for t in expected}
+    assert set(user.get_active_districts()) == {teams_extra[t] for t in expected}

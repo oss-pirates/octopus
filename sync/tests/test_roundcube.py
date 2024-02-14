@@ -49,14 +49,14 @@ END:VCARD"""
 
 def test_get_person_search_words(person_factory, teams_set):
     person = person_factory(
-        home_team=teams_set["ms_a2"],
+        home_team=teams_set["ms_a"],
         username="Smazny.Smak",
         display_first_name="Smažný",
         display_last_name="Šmak",
         pirate_email="smazny.smak@pirati.cz",
     )
     words = get_person_search_words(person)
-    assert words == "smazny smak smazny.smak@pirati.cz smazny.smak ks a ms a2"
+    assert words == "smazny smak smazny.smak@pirati.cz smazny.smak ks a ms a"
 
 
 def test_get_person_search_words__no_home_team(person_factory):

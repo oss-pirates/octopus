@@ -17,6 +17,11 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
+@pytest.fixture
+def automock_group_update_email_alias_targets():
+    pass
+
+
 def test_make_shortcut__under_party(teams_set, group_config_factory):
     config = group_config_factory(team_type=Team.Type.PARTY, shortcut_part="sheeps")
     shortcut = Group.make_shortcut(config, teams_set["party"])
@@ -53,9 +58,9 @@ def test_make_shortcut__district(teams_set, group_config_factory):
     assert shortcut == "ksb-msb_birds"
 
 
-def test_make_shortcut__no_shortcut(teams_set, group_config_factory):
+def test_make_shortcut__no_shortcut(teams_extra, group_config_factory):
     config = group_config_factory(team_type=Team.Type.REGP, shortcut_part="")
-    shortcut = Group.make_shortcut(config, teams_set["regp"])
+    shortcut = Group.make_shortcut(config, teams_extra["regp"])
     assert shortcut == "cen_regp"
 
 
@@ -320,7 +325,11 @@ def test_update_name__team_not_terminated__no_config(group_factory, team_factory
 
 
 def test_update_email_alias_targets(
-    group, group_membership_factory, email_account_factory, settings
+    group,
+    group_membership_factory,
+    email_account_factory,
+    settings,
+    automock_group_update_email_alias_targets,
 ):
     email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
     with mock.patch.object(group, "update_email_alias_targets"):
@@ -337,7 +346,10 @@ def test_update_email_alias_targets(
 
 
 def test_update_email_alias_targets__active_only(
-    group, group_membership_factory, email_account_factory
+    group,
+    group_membership_factory,
+    email_account_factory,
+    automock_group_update_email_alias_targets,
 ):
     email_account = email_account_factory(
         type=EmailAccount.Type.ALIAS, group=group, is_active=False

@@ -20,6 +20,11 @@ from ..models import Team, TeamMembership
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture
+def automock_group_config_refresh_groups():
+    pass
+
+
 def test_bound_roles__undefined(group_config_factory):
     group_config = group_config_factory(bound_roles_json=None)
     assert group_config.bound_roles == []
@@ -97,7 +102,10 @@ def test_precondition_roles(group_config_factory):
 
 
 def test_save__calls_refresh_groups_task(
-    group_config_factory, mocker, django_capture_on_commit_callbacks
+    group_config_factory,
+    mocker,
+    django_capture_on_commit_callbacks,
+    automock_group_config_refresh_groups,
 ):
     m_task = mocker.patch("organization.tasks.refresh_groups")
     with django_capture_on_commit_callbacks(execute=True):
@@ -124,11 +132,11 @@ def test_make_name__constant(group_config_factory, team):
     ],
 )
 def test_make_name__with_placeholders(
-    group_config_factory, teams_set, team_id, expected
+    group_config_factory, teams_extra, team_id, expected
 ):
     name_format = f"Cool {TEAM_NAME_PLACEHOLDER} | {TEAM_SHORTCUT_PLACEHOLDER} | {REGION_NAME_PLACEHOLDER} | {REGION_SHORTCUT_PLACEHOLDER} | {DISTRICT_NAME_PLACEHOLDER} | {DISTRICT_SHORTCUT_PLACEHOLDER}"
     group_config = group_config_factory(name_format=name_format)
-    assert group_config.make_name(teams_set[team_id]) == expected
+    assert group_config.make_name(teams_extra[team_id]) == expected
 
 
 def test_make_name__terminated_team(group_config_factory, team_factory):
