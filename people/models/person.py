@@ -18,6 +18,7 @@ from emails.automation import update_person_email_aliases
 from emails.models import EmailAccount
 from emails.utils import make_pirate_email
 from octopus.utils import Color, ProxyAwareHistoricalRecords, bool_icon_alt
+from organization.autogroups import refresh_contact_by_koks_groups
 from shared.utils import FieldChangeMixin
 
 from ..managers import PersonQuerySet
@@ -411,9 +412,9 @@ class Person(FieldChangeMixin, models.Model):
         self._update_related_user()
         update_related_candidates(self)
         update_related_agents(self)
-
         if self.field_has_changed("registration_email"):
             update_person_email_aliases(self)
+        self._refresh_contact_by_koks_groups()
 
     def save_without_historical_record(self, *args, **kwargs):
         self.skip_history_when_saving = True
@@ -434,6 +435,15 @@ class Person(FieldChangeMixin, models.Model):
                 changed = True
             if changed:
                 user.save()
+
+    def _refresh_contact_by_koks_groups(self):
+        if (
+            self.field_has_changed("contact_by_koks")
+            or self.field_has_changed("is_active")
+            or self.field_has_changed("status")
+            or self.field_has_changed("home_team")
+        ):
+            refresh_contact_by_koks_groups(self)
 
     def get_user(self):
         return self.user_set.first()

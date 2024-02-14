@@ -540,6 +540,9 @@ class Group(models.Model):
     sync_to_nextcloud = models.BooleanField("sync do Mraku", default=False)
     voting = models.BooleanField("hlasovací", default=False)
     note = models.TextField("poznámka", null=True, blank=True)
+    system_identifier = models.CharField(
+        "systémový identifikátor", max_length=50, null=True, blank=True, db_index=True
+    )
 
     history = HistoricalRecords()
 

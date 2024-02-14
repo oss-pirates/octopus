@@ -338,3 +338,8 @@ def automock_team_membership_refresh_mailtrain_shares(mocker):
 @pytest.fixture(autouse=True)
 def automock_group_config_refresh_groups(mocker):
     mocker.patch("organization.models.GroupConfig._refresh_groups")
+
+
+@pytest.fixture(autouse=True)
+def automock_refresh_contact_by_koks_groups(mocker):
+    mocker.patch("people.models.person.refresh_contact_by_koks_groups")

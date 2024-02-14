@@ -857,3 +857,31 @@ def test_update_email_accounts__registration_email_changed(person, mocker):
     person.registration_email = fake.ascii_email()
     person.save()
     m_update.assert_called_once_with(person)
+
+
+def test_refresh_contact_by_koks_groups__contact_by_koks_changed(person, mocker):
+    m_refresh = mocker.patch("people.models.person.refresh_contact_by_koks_groups")
+    person.contact_by_koks = not person.contact_by_koks
+    person.save()
+    m_refresh.assert_called_once_with(person)
+
+
+def test_refresh_contact_by_koks_groups__is_active_changed(person, mocker):
+    m_refresh = mocker.patch("people.models.person.refresh_contact_by_koks_groups")
+    person.is_active = not person.is_active
+    person.save()
+    m_refresh.assert_called_once_with(person)
+
+
+def test_refresh_contact_by_koks_groups__home_team_changed(person_wht, mocker):
+    m_refresh = mocker.patch("people.models.person.refresh_contact_by_koks_groups")
+    person_wht.home_team = None
+    person_wht.save()
+    m_refresh.assert_called_once_with(person_wht)
+
+
+def test_refresh_contact_by_koks_groups__status_changed(person, mocker):
+    m_refresh = mocker.patch("people.models.person.refresh_contact_by_koks_groups")
+    person.status = Person.Status.DEAD
+    person.save()
+    m_refresh.assert_called_once_with(person)

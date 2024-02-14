@@ -812,3 +812,14 @@ class MembershipCondition:
             return "ano"
         if self.is_suspended is False:
             return "ne"
+
+
+# zvláštní auto skupiny
+CONTACT_BY_KOKS_SYSTEM_IDENTIFIER = "contact-by-koks"
+PIR_CONTACT_BY_KOKS_NAME = "Osoby možné kontaktovat KoKS"
+PIR_CONTACT_BY_KOKS_SHORTCUT = "pir_contact-by-koks"
+PIR_CONTACT_BY_KOKS_TEAM_SHORTCUT = "PIR"
+KS_CONTACT_BY_KOKS_NAME = "KS {team_shortcut} osoby možné kontaktovat KoKS"
+KS_CONTACT_BY_KOKS_SHORTCUT = "{team_shortcut}_contact-by-koks"
+MS_CONTACT_BY_KOKS_NAME = "MS {team_shortcut} osoby možné kontaktovat KoKS"
+MS_CONTACT_BY_KOKS_SHORTCUT = "{team_shortcut}_contact-by-koks"
