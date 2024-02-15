@@ -15,6 +15,10 @@ from unidecode import unidecode
 
 from comments.models import Comment
 from octopus.utils import bool_icon, bool_icon_alt, bool_icon_optional, format_red
+from organization.autogroups import (
+    add_candidate_to_candidates_groups,
+    remove_candidate_from_candidates_groups,
+)
 from organization.models import Team, TeamMembership
 from people.models import Person
 from people.utils import make_name
@@ -791,7 +795,25 @@ class Candidate(models.Model):
     def save(self, *args, **kwargs):
         if self.person:
             self.update_from_person()
+
         super().save(*args, **kwargs)
+
+        if self.candidates_list.election.type in [
+            Election.Type.PARLIMENT,
+            Election.Type.EUROPEAN,
+            Election.Type.REGIONAL,
+        ]:
+            add_candidate_to_candidates_groups(self)
+
+    def delete(self, *args, **kwargs):
+        if self.candidates_list.election.type in [
+            Election.Type.PARLIMENT,
+            Election.Type.EUROPEAN,
+            Election.Type.REGIONAL,
+        ]:
+            remove_candidate_from_candidates_groups(self)
+
+        return super().delete(*args, **kwargs)
 
     @property
     def is_frozen(self):

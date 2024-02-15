@@ -343,3 +343,13 @@ def automock_group_config_refresh_groups(mocker):
 @pytest.fixture(autouse=True)
 def automock_refresh_contact_by_koks_groups(mocker):
     mocker.patch("people.models.person.refresh_contact_by_koks_groups")
+
+
+@pytest.fixture(autouse=True)
+def automock_add_candidate_to_candidates_groups(mocker):
+    mocker.patch("elections.models.add_candidate_to_candidates_groups")
+
+
+@pytest.fixture(autouse=True)
+def automock_remove_candidate_from_candidates_groups(mocker):
+    mocker.patch("elections.models.remove_candidate_from_candidates_groups")

@@ -240,3 +240,52 @@ def test_is_photo_and_profile_mandatory__nominated_by_other(
 def test_position(candidate_factory, number, expected):
     candidate = candidate_factory(candidates_list__elected_num=14, number=number)
     assert candidate.position() == expected
+
+
+@pytest.mark.parametrize(
+    "election_type, expected_call",
+    [
+        (Election.Type.SENATE, False),
+        (Election.Type.PRESIDENT, False),
+        (Election.Type.PARLIMENT, True),
+        (Election.Type.EUROPEAN, True),
+        (Election.Type.REGIONAL, True),
+        (Election.Type.MUNICIPAL, False),
+    ],
+)
+def test_save__add_candidate_to_candidates_groups(
+    candidate_factory, election_type, expected_call, mocker
+):
+    m_add = mocker.patch("elections.models.add_candidate_to_candidates_groups")
+    candidate = candidate_factory(
+        candidates_list__election__type=election_type,
+    )
+    if expected_call:
+        m_add.assert_called_once_with(candidate)
+    else:
+        m_add.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "election_type, expected_call",
+    [
+        (Election.Type.SENATE, False),
+        (Election.Type.PRESIDENT, False),
+        (Election.Type.PARLIMENT, True),
+        (Election.Type.EUROPEAN, True),
+        (Election.Type.REGIONAL, True),
+        (Election.Type.MUNICIPAL, False),
+    ],
+)
+def test_delete__remove_candidate_from_candidates_groups(
+    candidate_factory, election_type, expected_call, mocker
+):
+    m_remove = mocker.patch("elections.models.remove_candidate_from_candidates_groups")
+    candidate = candidate_factory(
+        candidates_list__election__type=election_type,
+    )
+    candidate.delete()
+    if expected_call:
+        m_remove.assert_called_once_with(candidate)
+    else:
+        m_remove.assert_not_called()

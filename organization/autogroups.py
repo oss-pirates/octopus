@@ -1,5 +1,9 @@
+import logging
+
 from . import config
 from .models import Group, GroupMembership, Team
+
+logger = logging.getLogger()
 
 
 def get_party_contact_by_koks_group():
@@ -90,3 +94,91 @@ def refresh_contact_by_koks_groups(person):
         for group in groups - expected_groups:
             gm = GroupMembership.objects.get(person=person, group=group)
             gm.delete()
+
+
+def make_election_group_shortcut(election):
+    if election.type not in [
+        election.Type.EUROPEAN,
+        election.Type.PARLIMENT,
+        election.Type.REGIONAL,
+    ]:
+        raise NotImplementedError()
+
+    return f"{config.CANDIDATES_GROUP_SHORTCUT_PREFIX}_{election.type}-{election.year}"
+
+
+def make_candidates_list_group_shortcut(candidates_list):
+    election_shortcut = make_election_group_shortcut(candidates_list.election)
+    if candidates_list.team:
+        return "_".join((election_shortcut, candidates_list.team.shortcut.lower()))
+    return election_shortcut
+
+
+def get_election_group(election):
+    shortcut = make_election_group_shortcut(election)
+    name = config.CANDIDATES_GROUP_NAME.format(
+        election_name=election.get_type_display(), election_year=election.year
+    )
+    group, _ = Group.objects.get_or_create(
+        shortcut=shortcut,
+        defaults={
+            "system_identifier": config.CANDIDATES_GROUP_SYSTEM_IDENTIFIER,
+            "management": Group.Management.AUTO,
+            "name": name,
+        },
+    )
+    return group
+
+
+def get_candidates_list_group(candidates_list):
+    shortcut = make_candidates_list_group_shortcut(candidates_list)
+    name = config.CANDIDATES_GROUP_NAME.format(
+        election_name=candidates_list.election.get_type_display(),
+        election_year=candidates_list.election.year,
+    )
+    if candidates_list.team:
+        name = f"{name} - {candidates_list.team.name}"
+
+    group, _ = Group.objects.get_or_create(
+        shortcut=shortcut,
+        defaults={
+            "system_identifier": config.CANDIDATES_GROUP_SYSTEM_IDENTIFIER,
+            "management": Group.Management.AUTO,
+            "name": name,
+            "team": candidates_list.team,
+        },
+    )
+    return group
+
+
+def add_candidate_to_candidates_groups(candidate):
+    if not candidate.person:
+        logger.warning(
+            "Tried to add candidate without person into candidates group.",
+            extra={"candidate_id": candidate.id},
+        )
+        return
+
+    expected_groups = set(
+        (
+            get_election_group(candidate.candidates_list.election),
+            get_candidates_list_group(candidate.candidates_list),
+        )
+    )
+    for group in expected_groups:
+        GroupMembership.objects.get_or_create(
+            person=candidate.person, is_auto=True, group=group
+        )
+
+
+def remove_candidate_from_candidates_groups(candidate):
+    expected_groups = set(
+        (
+            get_election_group(candidate.candidates_list.election),
+            get_candidates_list_group(candidate.candidates_list),
+        )
+    )
+    for gm in GroupMembership.objects.filter(
+        person=candidate.person, group__in=expected_groups
+    ):
+        gm.delete()

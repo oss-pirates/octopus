@@ -823,3 +823,7 @@ KS_CONTACT_BY_KOKS_NAME = "KS {team_shortcut} osoby možné kontaktovat KoKS"
 KS_CONTACT_BY_KOKS_SHORTCUT = "{team_shortcut}_contact-by-koks"
 MS_CONTACT_BY_KOKS_NAME = "MS {team_shortcut} osoby možné kontaktovat KoKS"
 MS_CONTACT_BY_KOKS_SHORTCUT = "{team_shortcut}_contact-by-koks"
+
+CANDIDATES_GROUP_SYSTEM_IDENTIFIER = "candidates"
+CANDIDATES_GROUP_SHORTCUT_PREFIX = "candidates"
+CANDIDATES_GROUP_NAME = "Kandidáti {election_name} {election_year}"

@@ -1,13 +1,19 @@
 import pytest
 
+from elections.models import Election
 from people.models import Person
 
 from ..autogroups import (
+    get_candidates_list_group,
     get_district_contact_by_koks_group,
+    get_election_group,
     get_party_contact_by_koks_group,
     get_region_contact_by_koks_group,
+    make_candidates_list_group_shortcut,
+    make_election_group_shortcut,
 )
 from ..config import (
+    CANDIDATES_GROUP_SYSTEM_IDENTIFIER,
     CONTACT_BY_KOKS_SYSTEM_IDENTIFIER,
     PIR_CONTACT_BY_KOKS_NAME,
     PIR_CONTACT_BY_KOKS_SHORTCUT,
@@ -20,6 +26,16 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture(autouse=True)
 def automock_refresh_contact_by_koks_groups():
+    pass
+
+
+@pytest.fixture(autouse=True)
+def automock_add_candidate_to_candidates_groups():
+    pass
+
+
+@pytest.fixture(autouse=True)
+def automock_remove_candidate_from_candidates_groups():
     pass
 
 
@@ -220,3 +236,351 @@ def test_refresh_contact_by_koks_groups__home_team_changes(
             person=person, is_auto=True, group__shortcut=shortcut
         ).exists()
     assert GroupMembership.objects.filter(person=person).count() == len(expected_groups)
+
+
+@pytest.mark.parametrize(
+    "type, year, expected",
+    [
+        (Election.Type.EUROPEAN, 2024, "candidates_european-2024"),
+        (Election.Type.REGIONAL, 2020, "candidates_regional-2020"),
+        (Election.Type.PARLIMENT, 2021, "candidates_parliment-2021"),
+    ],
+)
+def test_make_election_group_shortcut(election_factory, type, year, expected):
+    election = election_factory(type=type, year=year)
+    assert make_election_group_shortcut(election) == expected
+
+
+@pytest.mark.parametrize(
+    "type",
+    [Election.Type.MUNICIPAL, Election.Type.SENATE, Election.Type.PRESIDENT],
+)
+def test_make_election_group_shortcut__wrong_type(election_factory, type):
+    election = election_factory(type=type)
+    with pytest.raises(NotImplementedError):
+        make_election_group_shortcut(election)
+
+
+@pytest.mark.parametrize(
+    "election_type, election_year, team, expected",
+    [
+        (Election.Type.EUROPEAN, 2024, None, "candidates_european-2024"),
+        (Election.Type.EUROPEAN, 2029, None, "candidates_european-2029"),
+        (Election.Type.REGIONAL, 2020, "ks_a", "candidates_regional-2020_ksa"),
+        (Election.Type.REGIONAL, 2024, "ks_b", "candidates_regional-2024_ksb"),
+        (Election.Type.PARLIMENT, 2021, "ks_a", "candidates_parliment-2021_ksa"),
+        (Election.Type.PARLIMENT, 2025, "ks_b", "candidates_parliment-2025_ksb"),
+    ],
+)
+def test_make_candidates_list_group_shortcut(
+    candidates_list_factory, teams_set, election_type, election_year, team, expected
+):
+    team = teams_set[team] if team else None
+    candidates_list = candidates_list_factory(
+        election__type=election_type, election__year=election_year, team=team
+    )
+    assert make_candidates_list_group_shortcut(candidates_list) == expected
+
+
+@pytest.mark.parametrize(
+    "election_type",
+    [Election.Type.MUNICIPAL, Election.Type.SENATE, Election.Type.PRESIDENT],
+)
+def test_make_candidates_list_group_shortcut__wrong_election_type(
+    candidates_list_factory, election_type
+):
+    candidates_list = candidates_list_factory(election__type=election_type)
+    with pytest.raises(NotImplementedError):
+        make_candidates_list_group_shortcut(candidates_list)
+
+
+@pytest.mark.parametrize(
+    "type, year, expected_shortcut, expected_name",
+    [
+        (
+            Election.Type.EUROPEAN,
+            2024,
+            "candidates_european-2024",
+            "Kandidáti Evropský parlament 2024",
+        ),
+        (
+            Election.Type.REGIONAL,
+            2020,
+            "candidates_regional-2020",
+            "Kandidáti Zastupitelstva krajů 2020",
+        ),
+        (
+            Election.Type.PARLIMENT,
+            2025,
+            "candidates_parliment-2025",
+            "Kandidáti Poslanecká sněmovna 2025",
+        ),
+    ],
+)
+def test_get_election_group__new(
+    election_factory, type, year, expected_shortcut, expected_name
+):
+    election = election_factory(type=type, year=year)
+    group = get_election_group(election)
+    assert group.config is None
+    assert group.management == Group.Management.AUTO
+    assert group.system_identifier == CANDIDATES_GROUP_SYSTEM_IDENTIFIER
+    assert group.shortcut == expected_shortcut
+    assert group.name == expected_name
+    assert group.team is None
+
+
+@pytest.mark.parametrize(
+    "type, year, expected_shortcut, expected_name",
+    [
+        (
+            Election.Type.EUROPEAN,
+            2024,
+            "candidates_european-2024",
+            "Kandidáti Evropský parlament 2024",
+        ),
+        (
+            Election.Type.REGIONAL,
+            2020,
+            "candidates_regional-2020",
+            "Kandidáti Zastupitelstva krajů 2020",
+        ),
+        (
+            Election.Type.PARLIMENT,
+            2025,
+            "candidates_parliment-2025",
+            "Kandidáti Poslanecká sněmovna 2025",
+        ),
+    ],
+)
+def test_get_election_group__already_exists(
+    group_factory, election_factory, type, year, expected_shortcut, expected_name
+):
+    group_factory(
+        system_identifier=CANDIDATES_GROUP_SYSTEM_IDENTIFIER,
+        management=Group.Management.AUTO,
+        name=expected_name,
+        shortcut=expected_shortcut,
+        team=None,
+    )
+    election = election_factory(type=type, year=year)
+    group = get_election_group(election)
+    assert group.config is None
+    assert group.management == Group.Management.AUTO
+    assert group.system_identifier == CANDIDATES_GROUP_SYSTEM_IDENTIFIER
+    assert group.shortcut == expected_shortcut
+    assert group.name == expected_name
+    assert group.team is None
+
+
+@pytest.mark.parametrize(
+    "election_type, election_year, team, expected_shortcut, expected_name",
+    [
+        (
+            Election.Type.EUROPEAN,
+            2024,
+            None,
+            "candidates_european-2024",
+            "Kandidáti Evropský parlament 2024",
+        ),
+        (
+            Election.Type.REGIONAL,
+            2020,
+            "ks_a",
+            "candidates_regional-2020_ksa",
+            "Kandidáti Zastupitelstva krajů 2020 - KS A",
+        ),
+        (
+            Election.Type.PARLIMENT,
+            2025,
+            "ks_b",
+            "candidates_parliment-2025_ksb",
+            "Kandidáti Poslanecká sněmovna 2025 - KS B",
+        ),
+    ],
+)
+def test_get_candidates_list_group__new(
+    candidates_list_factory,
+    teams_set,
+    election_type,
+    election_year,
+    team,
+    expected_shortcut,
+    expected_name,
+):
+    team = teams_set[team] if team else None
+    candidates_list = candidates_list_factory(
+        election__type=election_type, election__year=election_year, team=team
+    )
+    group = get_candidates_list_group(candidates_list)
+    assert group.config is None
+    assert group.management == Group.Management.AUTO
+    assert group.system_identifier == CANDIDATES_GROUP_SYSTEM_IDENTIFIER
+    assert group.shortcut == expected_shortcut
+    assert group.name == expected_name
+    assert group.team == team
+
+
+@pytest.mark.parametrize(
+    "election_type, election_year, team, expected_shortcut, expected_name",
+    [
+        (
+            Election.Type.EUROPEAN,
+            2024,
+            None,
+            "candidates_european-2024",
+            "Kandidáti Evropský parlament 2024",
+        ),
+        (
+            Election.Type.REGIONAL,
+            2020,
+            "ks_a",
+            "candidates_regional-2020_ksa",
+            "Kandidáti Zastupitelstva krajů 2020 - KS A",
+        ),
+        (
+            Election.Type.PARLIMENT,
+            2025,
+            "ks_b",
+            "candidates_parliment-2025_ksb",
+            "Kandidáti Poslanecká sněmovna 2025 - KS B",
+        ),
+    ],
+)
+def test_get_candidates_list_group__already_exists(
+    group_factory,
+    candidates_list_factory,
+    teams_set,
+    election_type,
+    election_year,
+    team,
+    expected_shortcut,
+    expected_name,
+):
+    team = teams_set[team] if team else None
+    group_factory(
+        system_identifier=CANDIDATES_GROUP_SYSTEM_IDENTIFIER,
+        management=Group.Management.AUTO,
+        name=expected_name,
+        shortcut=expected_shortcut,
+        team=team,
+    )
+    candidates_list = candidates_list_factory(
+        election__type=election_type, election__year=election_year, team=team
+    )
+    group = get_candidates_list_group(candidates_list)
+    assert group.config is None
+    assert group.management == Group.Management.AUTO
+    assert group.system_identifier == CANDIDATES_GROUP_SYSTEM_IDENTIFIER
+    assert group.shortcut == expected_shortcut
+    assert group.name == expected_name
+    assert group.team == team
+
+
+@pytest.mark.parametrize(
+    "election_type, election_year, team, expected",
+    [
+        (Election.Type.EUROPEAN, 2024, None, ("candidates_european-2024",)),
+        (
+            Election.Type.PARLIMENT,
+            2021,
+            "ks_a",
+            ("candidates_parliment-2021", "candidates_parliment-2021_ksa"),
+        ),
+        (
+            Election.Type.PARLIMENT,
+            2025,
+            "ks_b",
+            ("candidates_parliment-2025", "candidates_parliment-2025_ksb"),
+        ),
+        (
+            Election.Type.REGIONAL,
+            2020,
+            "ks_a",
+            ("candidates_regional-2020", "candidates_regional-2020_ksa"),
+        ),
+        (
+            Election.Type.REGIONAL,
+            2024,
+            "ks_b",
+            ("candidates_regional-2024", "candidates_regional-2024_ksb"),
+        ),
+    ],
+)
+def test_add_candidate_to_candidates_groups(
+    person, candidate_factory, teams_set, election_type, election_year, team, expected
+):
+    team = teams_set[team] if team else None
+    candidate = candidate_factory(
+        person=person,
+        candidates_list__election__type=election_type,
+        candidates_list__election__year=election_year,
+        candidates_list__team=team,
+    )
+    for shortcut in expected:
+        assert GroupMembership.objects.filter(
+            person=person, is_auto=True, group__shortcut=shortcut
+        ).exists()
+    assert GroupMembership.objects.filter(person=candidate.person).count() == len(
+        expected
+    )
+
+
+def test_add_candidate_to_candidates_groups__not_a_person(candidate_factory, caplog):
+    candidate = candidate_factory(
+        candidates_list__election__type=Election.Type.EUROPEAN
+    )
+    if not caplog.records:
+        pytest.fail("Missing expected logging message.")
+    for record in caplog.records:
+        assert record.levelname == "WARNING"
+        msg = "Tried to add candidate without person into candidates group."
+        assert record.message == msg
+        assert record.candidate_id == candidate.id
+
+
+@pytest.mark.parametrize(
+    "election_type, election_year, team, expected",
+    [
+        (Election.Type.EUROPEAN, 2024, None, ("candidates_european-2024",)),
+        (
+            Election.Type.PARLIMENT,
+            2021,
+            "ks_a",
+            ("candidates_parliment-2021", "candidates_parliment-2021_ksa"),
+        ),
+        (
+            Election.Type.PARLIMENT,
+            2025,
+            "ks_b",
+            ("candidates_parliment-2025", "candidates_parliment-2025_ksb"),
+        ),
+        (
+            Election.Type.REGIONAL,
+            2020,
+            "ks_a",
+            ("candidates_regional-2020", "candidates_regional-2020_ksa"),
+        ),
+        (
+            Election.Type.REGIONAL,
+            2024,
+            "ks_b",
+            ("candidates_regional-2024", "candidates_regional-2024_ksb"),
+        ),
+    ],
+)
+def test_remove_candidate_from_candidates_groups(
+    person, candidate_factory, teams_set, election_type, election_year, team, expected
+):
+    team = teams_set[team] if team else None
+    candidate = candidate_factory(
+        person=person,
+        candidates_list__election__type=election_type,
+        candidates_list__election__year=election_year,
+        candidates_list__team=team,
+    )
+    assert GroupMembership.objects.filter(person=candidate.person).count() == len(
+        expected
+    )
+    candidate.delete()
+    assert GroupMembership.objects.filter(person=candidate.person).count() == 0
