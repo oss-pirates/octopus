@@ -241,9 +241,9 @@ def test_refresh_contact_by_koks_groups__home_team_changes(
 @pytest.mark.parametrize(
     "type, year, expected",
     [
-        (Election.Type.EUROPEAN, 2024, "candidates_european-2024"),
-        (Election.Type.REGIONAL, 2020, "candidates_regional-2020"),
-        (Election.Type.PARLIMENT, 2021, "candidates_parliment-2021"),
+        (Election.Type.EUROPEAN, 2024, "pir_candidates_european-2024"),
+        (Election.Type.REGIONAL, 2020, "pir_candidates_regional-2020"),
+        (Election.Type.PARLIMENT, 2021, "pir_candidates_parliment-2021"),
     ],
 )
 def test_make_election_group_shortcut(election_factory, type, year, expected):
@@ -264,12 +264,12 @@ def test_make_election_group_shortcut__wrong_type(election_factory, type):
 @pytest.mark.parametrize(
     "election_type, election_year, team, expected",
     [
-        (Election.Type.EUROPEAN, 2024, None, "candidates_european-2024"),
-        (Election.Type.EUROPEAN, 2029, None, "candidates_european-2029"),
-        (Election.Type.REGIONAL, 2020, "ks_a", "candidates_regional-2020_ksa"),
-        (Election.Type.REGIONAL, 2024, "ks_b", "candidates_regional-2024_ksb"),
-        (Election.Type.PARLIMENT, 2021, "ks_a", "candidates_parliment-2021_ksa"),
-        (Election.Type.PARLIMENT, 2025, "ks_b", "candidates_parliment-2025_ksb"),
+        (Election.Type.EUROPEAN, 2024, None, "pir_candidates_european-2024"),
+        (Election.Type.EUROPEAN, 2029, None, "pir_candidates_european-2029"),
+        (Election.Type.REGIONAL, 2020, "ks_a", "ksa_candidates_regional-2020"),
+        (Election.Type.REGIONAL, 2024, "ks_b", "ksb_candidates_regional-2024"),
+        (Election.Type.PARLIMENT, 2021, "ks_a", "ksa_candidates_parliment-2021"),
+        (Election.Type.PARLIMENT, 2025, "ks_b", "ksb_candidates_parliment-2025"),
     ],
 )
 def test_make_candidates_list_group_shortcut(
@@ -300,25 +300,25 @@ def test_make_candidates_list_group_shortcut__wrong_election_type(
         (
             Election.Type.EUROPEAN,
             2024,
-            "candidates_european-2024",
+            "pir_candidates_european-2024",
             "Kandidáti Evropský parlament 2024",
         ),
         (
             Election.Type.REGIONAL,
             2020,
-            "candidates_regional-2020",
+            "pir_candidates_regional-2020",
             "Kandidáti Zastupitelstva krajů 2020",
         ),
         (
             Election.Type.PARLIMENT,
             2025,
-            "candidates_parliment-2025",
+            "pir_candidates_parliment-2025",
             "Kandidáti Poslanecká sněmovna 2025",
         ),
     ],
 )
 def test_get_election_group__new(
-    election_factory, type, year, expected_shortcut, expected_name
+    election_factory, teams_set, type, year, expected_shortcut, expected_name
 ):
     election = election_factory(type=type, year=year)
     group = get_election_group(election)
@@ -327,7 +327,7 @@ def test_get_election_group__new(
     assert group.system_identifier == CANDIDATES_GROUP_SYSTEM_IDENTIFIER
     assert group.shortcut == expected_shortcut
     assert group.name == expected_name
-    assert group.team is None
+    assert group.team == teams_set["party"]
 
 
 @pytest.mark.parametrize(
@@ -336,32 +336,38 @@ def test_get_election_group__new(
         (
             Election.Type.EUROPEAN,
             2024,
-            "candidates_european-2024",
+            "pir_candidates_european-2024",
             "Kandidáti Evropský parlament 2024",
         ),
         (
             Election.Type.REGIONAL,
             2020,
-            "candidates_regional-2020",
+            "pir_candidates_regional-2020",
             "Kandidáti Zastupitelstva krajů 2020",
         ),
         (
             Election.Type.PARLIMENT,
             2025,
-            "candidates_parliment-2025",
+            "pir_candidates_parliment-2025",
             "Kandidáti Poslanecká sněmovna 2025",
         ),
     ],
 )
 def test_get_election_group__already_exists(
-    group_factory, election_factory, type, year, expected_shortcut, expected_name
+    group_factory,
+    election_factory,
+    teams_set,
+    type,
+    year,
+    expected_shortcut,
+    expected_name,
 ):
     group_factory(
         system_identifier=CANDIDATES_GROUP_SYSTEM_IDENTIFIER,
         management=Group.Management.AUTO,
         name=expected_name,
         shortcut=expected_shortcut,
-        team=None,
+        team=teams_set["party"],
     )
     election = election_factory(type=type, year=year)
     group = get_election_group(election)
@@ -370,7 +376,7 @@ def test_get_election_group__already_exists(
     assert group.system_identifier == CANDIDATES_GROUP_SYSTEM_IDENTIFIER
     assert group.shortcut == expected_shortcut
     assert group.name == expected_name
-    assert group.team is None
+    assert group.team == teams_set["party"]
 
 
 @pytest.mark.parametrize(
@@ -380,21 +386,21 @@ def test_get_election_group__already_exists(
             Election.Type.EUROPEAN,
             2024,
             None,
-            "candidates_european-2024",
+            "pir_candidates_european-2024",
             "Kandidáti Evropský parlament 2024",
         ),
         (
             Election.Type.REGIONAL,
             2020,
             "ks_a",
-            "candidates_regional-2020_ksa",
+            "ksa_candidates_regional-2020",
             "Kandidáti Zastupitelstva krajů 2020 - KS A",
         ),
         (
             Election.Type.PARLIMENT,
             2025,
             "ks_b",
-            "candidates_parliment-2025_ksb",
+            "ksb_candidates_parliment-2025",
             "Kandidáti Poslanecká sněmovna 2025 - KS B",
         ),
     ],
@@ -428,21 +434,21 @@ def test_get_candidates_list_group__new(
             Election.Type.EUROPEAN,
             2024,
             None,
-            "candidates_european-2024",
+            "pir_candidates_european-2024",
             "Kandidáti Evropský parlament 2024",
         ),
         (
             Election.Type.REGIONAL,
             2020,
             "ks_a",
-            "candidates_regional-2020_ksa",
+            "ksa_candidates_regional-2020",
             "Kandidáti Zastupitelstva krajů 2020 - KS A",
         ),
         (
             Election.Type.PARLIMENT,
             2025,
             "ks_b",
-            "candidates_parliment-2025_ksb",
+            "ksb_candidates_parliment-2025",
             "Kandidáti Poslanecká sněmovna 2025 - KS B",
         ),
     ],
@@ -480,30 +486,30 @@ def test_get_candidates_list_group__already_exists(
 @pytest.mark.parametrize(
     "election_type, election_year, team, expected",
     [
-        (Election.Type.EUROPEAN, 2024, None, ("candidates_european-2024",)),
+        (Election.Type.EUROPEAN, 2024, None, ("pir_candidates_european-2024",)),
         (
             Election.Type.PARLIMENT,
             2021,
             "ks_a",
-            ("candidates_parliment-2021", "candidates_parliment-2021_ksa"),
+            ("pir_candidates_parliment-2021", "ksa_candidates_parliment-2021"),
         ),
         (
             Election.Type.PARLIMENT,
             2025,
             "ks_b",
-            ("candidates_parliment-2025", "candidates_parliment-2025_ksb"),
+            ("pir_candidates_parliment-2025", "ksb_candidates_parliment-2025"),
         ),
         (
             Election.Type.REGIONAL,
             2020,
             "ks_a",
-            ("candidates_regional-2020", "candidates_regional-2020_ksa"),
+            ("pir_candidates_regional-2020", "ksa_candidates_regional-2020"),
         ),
         (
             Election.Type.REGIONAL,
             2024,
             "ks_b",
-            ("candidates_regional-2024", "candidates_regional-2024_ksb"),
+            ("pir_candidates_regional-2024", "ksb_candidates_regional-2024"),
         ),
     ],
 )
@@ -542,30 +548,30 @@ def test_add_candidate_to_candidates_groups__not_a_person(candidate_factory, cap
 @pytest.mark.parametrize(
     "election_type, election_year, team, expected",
     [
-        (Election.Type.EUROPEAN, 2024, None, ("candidates_european-2024",)),
+        (Election.Type.EUROPEAN, 2024, None, ("pir_candidates_european-2024",)),
         (
             Election.Type.PARLIMENT,
             2021,
             "ks_a",
-            ("candidates_parliment-2021", "candidates_parliment-2021_ksa"),
+            ("pir_candidates_parliment-2021", "ksa_candidates_parliment-2021"),
         ),
         (
             Election.Type.PARLIMENT,
             2025,
             "ks_b",
-            ("candidates_parliment-2025", "candidates_parliment-2025_ksb"),
+            ("pir_candidates_parliment-2025", "ksb_candidates_parliment-2025"),
         ),
         (
             Election.Type.REGIONAL,
             2020,
             "ks_a",
-            ("candidates_regional-2020", "candidates_regional-2020_ksa"),
+            ("pir_candidates_regional-2020", "ksa_candidates_regional-2020"),
         ),
         (
             Election.Type.REGIONAL,
             2024,
             "ks_b",
-            ("candidates_regional-2024", "candidates_regional-2024_ksb"),
+            ("pir_candidates_regional-2024", "ksb_candidates_regional-2024"),
         ),
     ],
 )

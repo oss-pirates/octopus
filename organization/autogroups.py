@@ -96,7 +96,7 @@ def refresh_contact_by_koks_groups(person):
             gm.delete()
 
 
-def make_election_group_shortcut(election):
+def make_election_group_shortcut(election, prefix=None):
     if election.type not in [
         election.Type.EUROPEAN,
         election.Type.PARLIMENT,
@@ -104,30 +104,40 @@ def make_election_group_shortcut(election):
     ]:
         raise NotImplementedError()
 
-    return f"{config.CANDIDATES_GROUP_SHORTCUT_PREFIX}_{election.type}-{election.year}"
+    if prefix is None:
+        prefix = config.CANDIDATED_GROUP_MAIN_TEAM_SHORTCUT
+
+    parts = [
+        prefix,
+        config.CANDIDATES_GROUP_SHORTCUT,
+        f"{election.type}-{election.year}",
+    ]
+    return "_".join(parts).lower()
 
 
 def make_candidates_list_group_shortcut(candidates_list):
-    election_shortcut = make_election_group_shortcut(candidates_list.election)
+    prefix = None
     if candidates_list.team:
-        return "_".join((election_shortcut, candidates_list.team.shortcut.lower()))
-    return election_shortcut
+        prefix = candidates_list.team.shortcut
+    return make_election_group_shortcut(candidates_list.election, prefix)
 
 
 def get_election_group(election):
     shortcut = make_election_group_shortcut(election)
-    name = config.CANDIDATES_GROUP_NAME.format(
-        election_name=election.get_type_display(), election_year=election.year
-    )
-    group, _ = Group.objects.get_or_create(
-        shortcut=shortcut,
-        defaults={
-            "system_identifier": config.CANDIDATES_GROUP_SYSTEM_IDENTIFIER,
-            "management": Group.Management.AUTO,
-            "name": name,
-        },
-    )
-    return group
+    try:
+        return Group.objects.get(shortcut=shortcut)
+    except Group.DoesNotExist:
+        name = config.CANDIDATES_GROUP_NAME.format(
+            election_name=election.get_type_display(), election_year=election.year
+        )
+        team = Team.objects.get(shortcut=config.CANDIDATED_GROUP_MAIN_TEAM_SHORTCUT)
+        return Group.objects.create(
+            shortcut=shortcut,
+            system_identifier=config.CANDIDATES_GROUP_SYSTEM_IDENTIFIER,
+            management=Group.Management.AUTO,
+            name=name,
+            team=team,
+        )
 
 
 def get_candidates_list_group(candidates_list):

@@ -21,6 +21,7 @@ NO_TEAM_LABEL = "bez zařazení"
 class RegionListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
     title = "krajské sdružení"
     parameter_name = "region"
+    include_self = False
 
     def __init__(self, request, params, model, model_admin):
         self.model = model
@@ -43,7 +44,12 @@ class RegionListFilter(admin.SimpleListFilter, RelatedPrefixFieldLookupMixin):
         if self.value():
             if self.value() == NONE:
                 return queryset.filter(self.field_lookup("region_id__isnull", True))
-            return queryset.filter(self.field_lookup("region_id", self.value()))
+            condition = self.field_lookup("region_id", self.value())
+            if self.include_self and not self.related_prefix:
+                condition |= Q(id=self.value())
+            if self.include_self and self.related_prefix:
+                condition |= Q(**{f"{self.related_prefix}_id": self.value()})
+            return queryset.filter(condition)
         return queryset
 
 

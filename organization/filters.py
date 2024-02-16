@@ -24,11 +24,21 @@ class TeamAutocompleteFilter(AutocompleteFilter):
 
 
 class TeamRegionListFilter(RegionListFilter):
-    related_prefix = "team"
+    include_self = True
 
 
 class TeamDistrictListFilter(DistrictListFilter):
+    include_self = True
+
+
+class RelatedTeamRegionListFilter(RegionListFilter):
     related_prefix = "team"
+    include_self = True
+
+
+class RelatedTeamDistrictListFilter(DistrictListFilter):
+    related_prefix = "team"
+    include_self = True
 
 
 class GroupAutocompleteFilter(AutocompleteFilter):

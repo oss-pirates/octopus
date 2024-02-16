@@ -36,6 +36,8 @@ from .filters import (
     GroupAutocompleteFilter,
     GroupConfigAutocompleteFilter,
     IsTerminatedFilter,
+    RelatedTeamDistrictListFilter,
+    RelatedTeamRegionListFilter,
     TeamAutocompleteFilter,
     TeamDistrictListFilter,
     TeamRegionListFilter,
@@ -90,8 +92,8 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
         IsTerminatedFilter,
         "level",
         ("type", DropdownListFilter),
-        RegionListFilter,
-        DistrictListFilter,
+        TeamRegionListFilter,
+        TeamDistrictListFilter,
     )
 
     fieldsets = [
@@ -261,8 +263,8 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
         "team__level",
         ("team__type", DropdownListFilter),
         ("role", DropdownListFilter),
-        TeamRegionListFilter,
-        TeamDistrictListFilter,
+        RelatedTeamRegionListFilter,
+        RelatedTeamDistrictListFilter,
     )
 
     search_fields = ("team__name", "team__shortcut")
@@ -492,8 +494,8 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
             "management",
             ("voting", RadioBooleanListFilter),
             TeamAutocompleteFilter,
-            TeamRegionListFilter,
-            TeamDistrictListFilter,
+            RelatedTeamRegionListFilter,
+            RelatedTeamDistrictListFilter,
             ("sync_to_forum", RadioBooleanListFilter),
             ("sync_to_keycloak", RadioBooleanListFilter),
             ("sync_to_nextcloud", RadioBooleanListFilter),

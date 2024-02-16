@@ -825,5 +825,6 @@ MS_CONTACT_BY_KOKS_NAME = "MS {team_shortcut} osoby možné kontaktovat KoKS"
 MS_CONTACT_BY_KOKS_SHORTCUT = "{team_shortcut}_contact-by-koks"
 
 CANDIDATES_GROUP_SYSTEM_IDENTIFIER = "candidates"
-CANDIDATES_GROUP_SHORTCUT_PREFIX = "candidates"
+CANDIDATES_GROUP_SHORTCUT = "candidates"
 CANDIDATES_GROUP_NAME = "Kandidáti {election_name} {election_year}"
+CANDIDATED_GROUP_MAIN_TEAM_SHORTCUT = "PIR"
