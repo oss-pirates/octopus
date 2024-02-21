@@ -18,9 +18,14 @@ class HeliosAPI(DryRunMixin):
         return urljoin(settings.HELIOS_URL, "/api/")
 
     @property
+    def api_token(self):
+        return settings.HELIOS_API_TOKEN
+
+    @property
     def session(self):
         if not hasattr(self, "_session"):
             self._session = requests.Session()
+            self._session.headers.update({"Authorization": f"Bearer {self.api_token}"})
         return self._session
 
     def get(self, path):

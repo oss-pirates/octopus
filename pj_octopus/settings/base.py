@@ -415,6 +415,7 @@ SMS_GATE_APPID = env.str("SMS_GATE_APPID", default="octopus")
 SMS_GATE_TOKEN = env.str("SMS_GATE_TOKEN", default="")
 
 HELIOS_URL = env.str("HELIOS_URL", default="https://helios.pirati.cz")
+HELIOS_API_TOKEN = env.str("HELIOS_API_TOKEN", default="")
 
 PZ_API_URL = env.str("PZ_API_URL", default="https://z.pirati.cz/api/")
 PZ_API_SECRET = env.str("PZ_API_SECRET", default="")

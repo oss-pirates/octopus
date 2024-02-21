@@ -128,6 +128,7 @@ Různé:
 | `EMPTY_ALIAS_EMAIL` | `ztraceno@pirati.cz` | cíl pro emailové účty typu alias bez definovaných cílů |
 | `ROUNDCUBE_DB_DSN` | | DSN k databázi Roundcube |
 | `HELIOS_URL` | https://helios.pirati.cz | URL k Helios |
+| `HELIOS_API_TOKEN` | | API token pro Helios |
 | `PZ_API_URL` | https://z.pirati.cz/api | URL k API Pirátského zkracovače |
 | `PZ_API_SECRET_FILE` | | cesta k Docker secret s klíčem pro API Pirátského zkracovače |
 | `PZ_SHORT_URL` | https://pi2.cz/ | základ pro zkrácené URL Pirátského zkracovače |
