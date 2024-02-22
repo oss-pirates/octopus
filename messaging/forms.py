@@ -166,7 +166,9 @@ class MessageForm(MessageFormBase):
 
 
 class VotingMessageForm(MessageFormBase):
-    election_uuid = forms.ChoiceField(label="Hlasování", required=False)
+    election_uuid = forms.ChoiceField(
+        label="Hlasování", required=False, widget=autocomplete.ListSelect2()
+    )
     template = forms.ModelChoiceField(
         label="šablona",
         required=False,
@@ -185,6 +187,9 @@ class VotingMessageForm(MessageFormBase):
         if "election_uuid" in self.fields and not self.fields["election_uuid"].disabled:
             self.fields["election_uuid"].choices = self.get_election_choices()
             self.fields["election_uuid"].required = True
+            self.fields["election_uuid"].help_text = (
+                "Ve výběru je 100 nejnovějších hlasování z Heliosu."
+            )
 
     def get_election_choices(self):
         elections = helios_api.get_elections()["elections"]
