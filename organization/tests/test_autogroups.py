@@ -43,7 +43,7 @@ def test_get_party_contact_by_koks_group__new(teams_set):
     group = get_party_contact_by_koks_group()
     assert group.config is None
     assert group.management == Group.Management.AUTO
-    assert group.name == "Osoby možné kontaktovat KoKS"
+    assert group.name == "Osoby lze kontaktovat - zapojení"
     assert group.shortcut == "pir_contact-by-koks"
     assert group.team == teams_set["party"]
     assert group.system_identifier == CONTACT_BY_KOKS_SYSTEM_IDENTIFIER
@@ -60,7 +60,7 @@ def test_get_party_contact_by_koks_group__exists(teams_set, group_factory):
     group = get_party_contact_by_koks_group()
     assert group.config is None
     assert group.management == Group.Management.AUTO
-    assert group.name == "Osoby možné kontaktovat KoKS"
+    assert group.name == "Osoby lze kontaktovat - zapojení"
     assert group.shortcut == "pir_contact-by-koks"
     assert group.team == teams_set["party"]
     assert group.system_identifier == CONTACT_BY_KOKS_SYSTEM_IDENTIFIER
@@ -70,7 +70,7 @@ def test_get_region_contact_by_koks_group__new(teams_set):
     group = get_region_contact_by_koks_group(teams_set["ks_a"])
     assert group.config is None
     assert group.management == Group.Management.AUTO
-    assert group.name == "KS KSA osoby možné kontaktovat KoKS"
+    assert group.name == "KS KSA osoby lze kontaktovat - zapojení"
     assert group.shortcut == "ksa_contact-by-koks"
     assert group.team == teams_set["ks_a"]
     assert group.system_identifier == CONTACT_BY_KOKS_SYSTEM_IDENTIFIER
@@ -80,14 +80,14 @@ def test_get_region_contact_by_koks_group__exists(teams_set, group_factory):
     group_factory(
         system_identifier=CONTACT_BY_KOKS_SYSTEM_IDENTIFIER,
         management=Group.Management.AUTO,
-        name="KS KSA osoby možné kontaktovat KoKS",
+        name="KS KSA osoby lze kontaktovat - zapojení",
         shortcut="ksa_contact-by-koks",
         team=teams_set["ks_a"],
     )
     group = get_region_contact_by_koks_group(teams_set["ks_a"])
     assert group.config is None
     assert group.management == Group.Management.AUTO
-    assert group.name == "KS KSA osoby možné kontaktovat KoKS"
+    assert group.name == "KS KSA osoby lze kontaktovat - zapojení"
     assert group.shortcut == "ksa_contact-by-koks"
     assert group.team == teams_set["ks_a"]
     assert group.system_identifier == CONTACT_BY_KOKS_SYSTEM_IDENTIFIER
@@ -97,7 +97,7 @@ def test_get_district_contact_by_koks_group__new(teams_set):
     group = get_district_contact_by_koks_group(teams_set["ms_a"])
     assert group.config is None
     assert group.management == Group.Management.AUTO
-    assert group.name == "MS KSA-MSA osoby možné kontaktovat KoKS"
+    assert group.name == "MS KSA-MSA osoby lze kontaktovat - zapojení"
     assert group.shortcut == "ksa-msa_contact-by-koks"
     assert group.team == teams_set["ms_a"]
     assert group.system_identifier == CONTACT_BY_KOKS_SYSTEM_IDENTIFIER
@@ -107,14 +107,14 @@ def test_get_district_contact_by_koks_group__exists(teams_set, group_factory):
     group_factory(
         system_identifier=CONTACT_BY_KOKS_SYSTEM_IDENTIFIER,
         management=Group.Management.AUTO,
-        name="MS KSA-MSA osoby možné kontaktovat KoKS",
+        name="MS KSA-MSA osoby lze kontaktovat - zapojení",
         shortcut="ksa-msa_contact-by-koks",
         team=teams_set["ms_a"],
     )
     group = get_district_contact_by_koks_group(teams_set["ms_a"])
     assert group.config is None
     assert group.management == Group.Management.AUTO
-    assert group.name == "MS KSA-MSA osoby možné kontaktovat KoKS"
+    assert group.name == "MS KSA-MSA osoby lze kontaktovat - zapojení"
     assert group.shortcut == "ksa-msa_contact-by-koks"
     assert group.team == teams_set["ms_a"]
     assert group.system_identifier == CONTACT_BY_KOKS_SYSTEM_IDENTIFIER

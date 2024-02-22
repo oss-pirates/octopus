@@ -816,12 +816,12 @@ class MembershipCondition:
 
 # zvláštní auto skupiny
 CONTACT_BY_KOKS_SYSTEM_IDENTIFIER = "contact-by-koks"
-PIR_CONTACT_BY_KOKS_NAME = "Osoby možné kontaktovat KoKS"
+PIR_CONTACT_BY_KOKS_NAME = "Osoby lze kontaktovat - zapojení"
 PIR_CONTACT_BY_KOKS_SHORTCUT = "pir_contact-by-koks"
 PIR_CONTACT_BY_KOKS_TEAM_SHORTCUT = "PIR"
-KS_CONTACT_BY_KOKS_NAME = "KS {team_shortcut} osoby možné kontaktovat KoKS"
+KS_CONTACT_BY_KOKS_NAME = "KS {team_shortcut} osoby lze kontaktovat - zapojení"
 KS_CONTACT_BY_KOKS_SHORTCUT = "{team_shortcut}_contact-by-koks"
-MS_CONTACT_BY_KOKS_NAME = "MS {team_shortcut} osoby možné kontaktovat KoKS"
+MS_CONTACT_BY_KOKS_NAME = "MS {team_shortcut} osoby lze kontaktovat - zapojení"
 MS_CONTACT_BY_KOKS_SHORTCUT = "{team_shortcut}_contact-by-koks"
 
 CANDIDATES_GROUP_SYSTEM_IDENTIFIER = "candidates"
