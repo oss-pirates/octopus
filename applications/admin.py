@@ -45,6 +45,13 @@ class ExtraFieldsMixin:
 
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):
+        if obj.person.status == Person.Status.PERSON:
+            url = reverse("admin:person_actions", args=(obj.person.id,))
+            return format_html(
+                '{} (<a href="{}">změna v akcích osoby</a>)',
+                obj.team.full_name(),
+                url,
+            )
         return obj.team.full_name()
 
     @admin.display(description="ID ve fóru")
