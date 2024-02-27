@@ -45,6 +45,10 @@ class ExtraFieldsMixin:
 
     @admin.display(description="oblastní sdružení", ordering="team")
     def team_name(self, obj):
+        return obj.team.full_name()
+
+    @admin.display(description="oblastní sdružení", ordering="team")
+    def team_name_with_change(self, obj):
         if obj.person.status == Person.Status.PERSON:
             url = reverse("admin:person_actions", args=(obj.person.id,))
             return format_html(
@@ -102,6 +106,7 @@ class VerificationApplicationAdmin(
         "forum_link",
         "is_ready_help",
         "team_name",
+        "team_name_with_change",
         "approved_by",
         "changed_at",
     )
@@ -218,7 +223,7 @@ class VerificationApplicationAdmin(
                         "person_link",
                         "forum_link",
                         "is_verified",
-                        "team_name",
+                        "team_name_with_change",
                     ]
                 },
             ),
@@ -347,6 +352,7 @@ class SupporterApplicationAdmin(
         "forum_link",
         "is_verified",
         "team_name",
+        "team_name_with_change",
         "approved_by",
         "changed_at",
     )
@@ -442,7 +448,7 @@ class SupporterApplicationAdmin(
                         "person_link",
                         "forum_link",
                         "is_verified",
-                        "team_name",
+                        "team_name_with_change",
                     ]
                 },
             ),
@@ -610,7 +616,7 @@ class MembershipApplicationAdmin(
                     "fields": (
                         "colored_status",
                         "person_link",
-                        "team_name",
+                        "team_name_with_change",
                         "has_payment",
                         "redmine_issue_url",
                         "redmine_issue_link",

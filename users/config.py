@@ -182,6 +182,7 @@ membership_application_field_persmissions = {
     "redmine_issue_link_short":     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "redmine_issue_url":            (_,  _,  W,  _,  _,  W,  W,  W,  _,  _,  _,  _),
     "team_name":                    (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
+    "team_name_with_change":        (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
 }
 
 payment_field_permissions = {
