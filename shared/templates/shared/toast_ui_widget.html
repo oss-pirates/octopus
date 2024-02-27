@@ -22,6 +22,8 @@ $(document).ready(function() {
     usageStatistics: false
   });
 
+  editor.removeHook('addImageBlobHook');
+
   editor.getMarkdown();
 
   django.jQuery('#editor').parents("form").on('submit', function() {
