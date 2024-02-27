@@ -142,6 +142,10 @@ class MessageFormBase(forms.ModelForm):
             raise ValidationError("Plánované odeslání musí být v budoucnu.")
         return value
 
+    def clean_body(self):
+        value = self.cleaned_data["body"]
+        return ToastUiWidget.clean_content(value)
+
 
 class MessageForm(MessageFormBase):
     class Meta(MessageFormBase.Meta):

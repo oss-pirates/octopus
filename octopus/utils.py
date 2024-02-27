@@ -1,3 +1,4 @@
+import re
 from functools import partial
 
 from django import forms
@@ -228,6 +229,10 @@ class OctopusAdminMarkdownxWidget(AdminMarkdownxWidget):
 
 class ToastUiWidget(forms.Widget):
     template_name = "shared/toast_ui_widget.html"
+
+    @staticmethod
+    def clean_content(value):
+        return re.sub(r"\!\[.+\]\(data:image.+\)", "", value)
 
 
 class AutocompleteCheckMixin:
