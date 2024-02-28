@@ -534,7 +534,9 @@ class CandidatesList(models.Model):
             .replace(".", "")
             .replace(",", "")
         )
-        return f"kandidatni_listina_{self.id}_{name}.pdf"
+        if name:
+            return f"kandidatni_listina_{self.id}_{name}.pdf"
+        return f"kandidatni_listina_{self.id}.pdf"
 
     @property
     def is_municipal_coalition_with_independent(self):
@@ -593,9 +595,6 @@ class CandidatesList(models.Model):
         if not self.title:
             missing.append("název volební strany")
 
-        if not self.official_location:
-            missing.append("název volební obce")
-
         if not self.agent_first_name:
             missing.append("jméno zmocněnce")
 
@@ -613,6 +612,10 @@ class CandidatesList(models.Model):
 
         if not self.agent_substitute_address:
             missing.append("trvalý pobyt náhradníka zmocněnce")
+
+        if self.election.type == Election.Type.MUNICIPAL:
+            if not self.official_location:
+                missing.append("název volební obce")
 
         if not all(
             (

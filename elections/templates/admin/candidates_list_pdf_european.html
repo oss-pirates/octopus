@@ -1,0 +1,201 @@
+{% load static %}
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <title>Kandidátní listina</title>
+  <style type="text/css">
+    @page {
+      size: A4;
+      margin: 1cm;
+    }
+    body {
+      font-family: "Roboto Condensed", Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      font-size: 0.9rem;
+      line-height: 1.2;
+    }
+    h1 {
+      font-size: 1.1rem;
+      margin-top: 2rem;
+      margin-bottom: 2rem;
+    }
+    p {
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    ul {
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    table {
+      border: 0;
+      border-collapse: collapse;
+      margin: 1rem 0;
+    }
+    td {
+      border: 0;
+      text-align: left;
+      padding: 0.4rem;
+      vertical-align: top;
+    }
+    tbody {
+      break-inside: avoid;
+    }
+    td.label {
+      white-space: nowrap;
+    }
+    td.value {
+      border: 1px solid #CCCCCC;
+      width: 100%;
+    }
+    td:first-child {
+      padding-left: 0;
+    }
+    th {
+      border: 1px solid #CCCCCC;
+      text-align: center;
+      padding: 0.4rem;
+      background-color: #EEEEEE;
+      font-weight: normal;
+    }
+    .half .value{
+      width: 50%;
+    }
+    img {
+      float: left;
+      height: 3rem;
+    }
+    .footer {
+      text-align: center;
+      font-size: 80%;
+    }
+    em {
+      color: #666666;
+    }
+    .right {
+      float: right;
+      margin-top: 0;
+    }
+    .clear {
+      clear: both;
+    }
+    .middle {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .candidates {
+      border: 1px solid #CCCCCC;
+      font-size: 90%;
+      width: 100%;
+    }
+    .candidates td {
+      border: 1px solid #CCCCCC;
+      padding: 0.4rem;
+    }
+    .signatures {
+      width: 100%;
+      margin-top: 3rem;
+    }
+    .signatures td {
+      padding: 2rem;
+      width: 50%;
+    }
+    .signatures .line {
+      border-top: 1px solid #CCCCCC;
+      margin-bottom: 0.3rem;
+    }
+    .bottom-line {
+      border-bottom: 1px solid #CCCCCC;
+      width: 10rem;
+      display: inline-block;
+    }
+    .nobreak {
+      break-inside: avoid;
+    }
+  </style>
+</head>
+<body>
+
+<p class="right">
+  {% if candidates_list.municipality_address_name %}
+    {{ candidates_list.municipality_address_name }}<br>
+  {% endif %}
+  {{ candidates_list.municipality_address_street|default:"" }}<br>
+  {{ candidates_list.municipality_address_zip|default:"" }} {{ candidates_list.municipality_address_city|default:"" }}
+</p>
+
+<img src="{% static "applications/logo-pirati.png" %}">
+
+<div class="clear"></div>
+
+<h1>Kandidátní listina České pirátské strany pro volby do Evropského parlamentu<br>
+konané ve dnech 7. a 8. 6. 2024</h1>
+
+<p>
+  {% if candidates_list.type == candidates_list.Type.COALITION %}
+    Volební strana prostřednictvím svého zmocněnce
+  {% else %}
+    Česká pirátská strana, zkratka Piráti, se sídlem Na Moráni 360/3, 128 00 Praha 2, IČO 71339698, datová schránka b2i4r6j, prostřednictvím svého zmocněnce
+  {% endif %}
+<p>
+<p class="middle"><b>podává</b></p>
+<p>v souladu s § 21 odst. 3 zákona č. 62/2003 Sb., o volbách do Evropského parlamentu, tuto kandidátní listinu:</p>
+
+<table class="candidates">
+  <tr>
+    <th>pořadí</th>
+    <th>jméno a příjmení</th>
+    <th>pohlaví</th>
+    <th>věk</th>
+    <th>povolání</th>
+    <th>obec<br>(část&nbsp;obce)</th>
+    {% if candidates_list.type == candidates_list.Type.COALITION %}
+      <th>navrhující<br>strana</th>
+    {% endif %}
+    <th>politická<br>příslušnost</th>
+  </tr>
+  {% for candidate in candidates_list.get_candidates_for_print %}
+    <tbody>
+    <tr>
+      <td>{{ candidate.number }}</td>
+      <td>{{ candidate.full_name }}</td>
+      <td>{{ candidate.get_official_sex_display|default:"" }}</td>
+      <td>{{ candidate.age|default:"" }}</td>
+      <td>{{ candidate.occupation|default:"" }}</td>
+      <td>{{ candidate.residence|default:"" }}</td>
+      {% if candidates_list.type == candidates_list.Type.COALITION %}
+        <td>{{ candidate.nominated_by.name }}</td>
+      {% endif %}
+      <td>{{ candidate.affiliation.name }}</td>
+    </tr>
+    </tbody>
+  {% endfor %}
+</table>
+
+<div class="nobreak">
+  <p>Zmocněnec volební strany: {{ candidates_list.agent_print }}</p>
+  <p>Náhradník zmocněnce: {{ candidates_list.agent_substitute_print }}</p>
+  <p>Za Českou pirátskou stranu jedná předseda strany Ivan Bartoš.</p>
+
+  <p><br><br>V <span class="bottom-line">&nbsp;</span><span class="bottom-line">&nbsp;</span> dne <span class="bottom-line">&nbsp;</span></p>
+
+  <table class="signatures">
+    {% for signatures in candidates_list.get_signatures_for_print %}
+      <tr>
+        {% for sig in signatures %}
+          <td>
+            {% if sig %}
+              <div class="line"></div>
+              {{ sig }}
+            {% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </table>
+</div>
+
+</body>
+</html>

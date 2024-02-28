@@ -161,10 +161,13 @@ class CandidatesListPrintView(SingleObjectMixin, TemplateView):
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
-        if not self.object.election.type == Election.Type.MUNICIPAL:
+        if not self.object.election.type in [
+            Election.Type.MUNICIPAL,
+            Election.Type.EUROPEAN,
+        ]:
             messages.warning(
                 self.request,
-                "Zatím lze tisknout pouze kandidátní listiny do komunálních voleb.",
+                "Zatím lze tisknout pouze kandidátní listiny do komunálních a evropských voleb.",
             )
             return redirect(
                 reverse("admin:elections_candidateslist_change", args=(self.object.id,))
@@ -190,8 +193,14 @@ class CandidatesListPrintView(SingleObjectMixin, TemplateView):
 class CandidatesListPdfView(
     WeasyTemplateResponseMixin, SingleObjectMixin, TemplateView
 ):
-    template_name = "admin/candidates_list_pdf.html"
     model = CandidatesList
+
+    def get_template_names(self):
+        if self.object.election.type == Election.Type.MUNICIPAL:
+            return ["admin/candidates_list_pdf_municipal.html"]
+        if self.object.election.type == Election.Type.EUROPEAN:
+            return ["admin/candidates_list_pdf_european.html"]
+        raise NotImplementedError()
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -203,10 +212,13 @@ class CandidatesListPdfView(
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
-        if not self.object.election.type == Election.Type.MUNICIPAL:
+        if not self.object.election.type in [
+            Election.Type.MUNICIPAL,
+            Election.Type.EUROPEAN,
+        ]:
             messages.warning(
                 self.request,
-                "Zatím lze tisknout pouze kandidátní listiny do komunálních voleb.",
+                "Zatím lze tisknout pouze kandidátní listiny do komunálních a evropských voleb.",
             )
             return redirect(
                 reverse("admin:elections_candidateslist_change", args=(self.object.id,))
