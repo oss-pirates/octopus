@@ -1171,6 +1171,8 @@ AUTH_GROUPS = {
                 ),
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.HEAD),
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.ASSISTANT),
+                MembershipCondition(shortcut="SnP", role=TeamMembership.Role.ASSISTANT),
+                MembershipCondition(shortcut="RRT", role=TeamMembership.Role.ASSISTANT),
             },
             permissions=message_permissions
             + ["view_message", "view_smscounter", "send_sms_info"],
