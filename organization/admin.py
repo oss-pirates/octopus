@@ -343,6 +343,8 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
             "started_at": obj.started_at or "",
             "ended_at": obj.ended_at or "",
             "expected_end_at": obj.expected_end_at or "",
+            "started_url": obj.started_url or "",
+            "note": obj.note or "",
         }
         if obj.role == TeamMembership.Role.MEMBER:
             params["role"] = obj.role
