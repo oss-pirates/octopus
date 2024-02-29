@@ -806,6 +806,7 @@ class Candidate(models.Model):
             Election.Type.PARLIMENT,
             Election.Type.EUROPEAN,
             Election.Type.REGIONAL,
+            Election.Type.SENATE,
         ]:
             add_candidate_to_candidates_groups(self)
 
@@ -814,6 +815,7 @@ class Candidate(models.Model):
             Election.Type.PARLIMENT,
             Election.Type.EUROPEAN,
             Election.Type.REGIONAL,
+            Election.Type.SENATE,
         ]:
             remove_candidate_from_candidates_groups(self)
 

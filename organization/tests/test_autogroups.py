@@ -244,6 +244,7 @@ def test_refresh_contact_by_koks_groups__home_team_changes(
         (Election.Type.EUROPEAN, 2024, "pir_candidates_european-2024"),
         (Election.Type.REGIONAL, 2020, "pir_candidates_regional-2020"),
         (Election.Type.PARLIMENT, 2021, "pir_candidates_parliment-2021"),
+        (Election.Type.SENATE, 2020, "pir_candidates_senate-2020"),
     ],
 )
 def test_make_election_group_shortcut(election_factory, type, year, expected):
@@ -253,7 +254,7 @@ def test_make_election_group_shortcut(election_factory, type, year, expected):
 
 @pytest.mark.parametrize(
     "type",
-    [Election.Type.MUNICIPAL, Election.Type.SENATE, Election.Type.PRESIDENT],
+    [Election.Type.MUNICIPAL, Election.Type.PRESIDENT],
 )
 def test_make_election_group_shortcut__wrong_type(election_factory, type):
     election = election_factory(type=type)
@@ -270,6 +271,8 @@ def test_make_election_group_shortcut__wrong_type(election_factory, type):
         (Election.Type.REGIONAL, 2024, "ks_b", "ksb_candidates_regional-2024"),
         (Election.Type.PARLIMENT, 2021, "ks_a", "ksa_candidates_parliment-2021"),
         (Election.Type.PARLIMENT, 2025, "ks_b", "ksb_candidates_parliment-2025"),
+        (Election.Type.SENATE, 2026, "ks_a", "ksa_candidates_senate-2026"),
+        (Election.Type.SENATE, 2028, "ks_b", "ksb_candidates_senate-2028"),
     ],
 )
 def test_make_candidates_list_group_shortcut(
@@ -284,7 +287,7 @@ def test_make_candidates_list_group_shortcut(
 
 @pytest.mark.parametrize(
     "election_type",
-    [Election.Type.MUNICIPAL, Election.Type.SENATE, Election.Type.PRESIDENT],
+    [Election.Type.MUNICIPAL, Election.Type.PRESIDENT],
 )
 def test_make_candidates_list_group_shortcut__wrong_election_type(
     candidates_list_factory, election_type
@@ -314,6 +317,12 @@ def test_make_candidates_list_group_shortcut__wrong_election_type(
             2025,
             "pir_candidates_parliment-2025",
             "Kandidáti Poslanecká sněmovna 2025",
+        ),
+        (
+            Election.Type.SENATE,
+            2026,
+            "pir_candidates_senate-2026",
+            "Kandidáti Senát 2026",
         ),
     ],
 )
@@ -350,6 +359,12 @@ def test_get_election_group__new(
             2025,
             "pir_candidates_parliment-2025",
             "Kandidáti Poslanecká sněmovna 2025",
+        ),
+        (
+            Election.Type.SENATE,
+            2026,
+            "pir_candidates_senate-2026",
+            "Kandidáti Senát 2026",
         ),
     ],
 )
@@ -403,6 +418,13 @@ def test_get_election_group__already_exists(
             "ksb_candidates_parliment-2025",
             "Kandidáti Poslanecká sněmovna 2025 - KS B",
         ),
+        (
+            Election.Type.SENATE,
+            2026,
+            "ks_a",
+            "ksa_candidates_senate-2026",
+            "Kandidáti Senát 2026 - KS A",
+        ),
     ],
 )
 def test_get_candidates_list_group__new(
@@ -450,6 +472,13 @@ def test_get_candidates_list_group__new(
             "ks_b",
             "ksb_candidates_parliment-2025",
             "Kandidáti Poslanecká sněmovna 2025 - KS B",
+        ),
+        (
+            Election.Type.SENATE,
+            2026,
+            "ks_a",
+            "ksa_candidates_senate-2026",
+            "Kandidáti Senát 2026 - KS A",
         ),
     ],
 )
@@ -510,6 +539,18 @@ def test_get_candidates_list_group__already_exists(
             2024,
             "ks_b",
             ("pir_candidates_regional-2024", "ksb_candidates_regional-2024"),
+        ),
+        (
+            Election.Type.SENATE,
+            2024,
+            "ks_a",
+            ("pir_candidates_senate-2024", "ksa_candidates_senate-2024"),
+        ),
+        (
+            Election.Type.SENATE,
+            2026,
+            "ks_b",
+            ("pir_candidates_senate-2026", "ksb_candidates_senate-2026"),
         ),
     ],
 )
@@ -572,6 +613,18 @@ def test_add_candidate_to_candidates_groups__not_a_person(candidate_factory, cap
             2024,
             "ks_b",
             ("pir_candidates_regional-2024", "ksb_candidates_regional-2024"),
+        ),
+        (
+            Election.Type.SENATE,
+            2024,
+            "ks_a",
+            ("pir_candidates_senate-2024", "ksa_candidates_senate-2024"),
+        ),
+        (
+            Election.Type.SENATE,
+            2026,
+            "ks_b",
+            ("pir_candidates_senate-2026", "ksb_candidates_senate-2026"),
         ),
     ],
 )

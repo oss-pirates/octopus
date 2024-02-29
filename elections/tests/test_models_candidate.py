@@ -245,7 +245,7 @@ def test_position(candidate_factory, number, expected):
 @pytest.mark.parametrize(
     "election_type, expected_call",
     [
-        (Election.Type.SENATE, False),
+        (Election.Type.SENATE, True),
         (Election.Type.PRESIDENT, False),
         (Election.Type.PARLIMENT, True),
         (Election.Type.EUROPEAN, True),
@@ -269,7 +269,7 @@ def test_save__add_candidate_to_candidates_groups(
 @pytest.mark.parametrize(
     "election_type, expected_call",
     [
-        (Election.Type.SENATE, False),
+        (Election.Type.SENATE, True),
         (Election.Type.PRESIDENT, False),
         (Election.Type.PARLIMENT, True),
         (Election.Type.EUROPEAN, True),

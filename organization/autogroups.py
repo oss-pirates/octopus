@@ -101,6 +101,7 @@ def make_election_group_shortcut(election, prefix=None):
         election.Type.EUROPEAN,
         election.Type.PARLIMENT,
         election.Type.REGIONAL,
+        election.Type.SENATE,
     ]:
         raise NotImplementedError()
 
