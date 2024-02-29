@@ -5,6 +5,8 @@ from django import forms
 from django.contrib.admin.widgets import FilteredSelectMultiple
 from django.utils.safestring import mark_safe
 
+from organization.models import Team
+
 from .config import INDEPENDENT_PARTY_SHORTCUT
 from .models import Candidate, CandidatesList, Election, ElectionParty
 
@@ -107,6 +109,20 @@ class CandidatesListForm(forms.ModelForm):
             if not team:
                 msg = f"Pro volby typu „{election.get_type_display()}“ je třeba zadat oblastní sdružení."
                 self.add_error("team", msg)
+
+        if (
+            election
+            and election.type
+            in [
+                Election.Type.SENATE,
+                Election.Type.REGIONAL,
+                Election.Type.PARLIMENT,
+            ]
+            and team
+            and team.type != Team.Type.KS
+        ):
+            msg = f"Ve volbách typu „{election.get_type_display()}“ sestavují kandidátní listiny krajská sdružení."
+            self.add_error("team", msg)
 
         if type == CandidatesList.Type.INDEPENDENT and election.type not in [
             Election.Type.SENATE,
