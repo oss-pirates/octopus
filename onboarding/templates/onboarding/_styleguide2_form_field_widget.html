@@ -1,0 +1,17 @@
+{% load widget_tweaks %}
+{% if field.widget_type == "select" %}
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="select">
+    {{ field|add_class:"select__control form-field__control" }}
+  </div>
+{% elif field.widget_type == "checkbox" %}
+  <div class="checkbox form-field__control flex items-center">
+    {{ field }}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  </div>
+{% else %}
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="flex gap-2">
+    {{ field|add_class:"form-field__control py-3 px-3 bg-grey-100 border border-grey-200 w-72 text-lg" }}
+  </div>
+{% endif %}

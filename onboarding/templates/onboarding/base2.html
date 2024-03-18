@@ -1,0 +1,259 @@
+{% load static %}
+<!doctype html>
+<html lang="cs">
+<head>
+  <!-- Meta -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width" />
+  {% if settings.OCTOPUS_ENV == "test" %}
+    <meta name="robots" content="noindex, nofollow">
+  {% endif %}
+
+  <!-- Favicon -->
+  {% include "shared/favicon_snippet.html" %}
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="{% static "onboarding/css/styleguide2.css" %}" media="all" />
+  <style type="text/css">
+    .form-field--required label:after {
+       content: "*";
+       color: #d60d53;
+       margin-left: .25rem;
+    }
+    @media (min-width: 1200px) {
+      .select {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+      .select__control {
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+      }
+  </style>
+
+  {% if settings.OCTOPUS_ENV == "prod" and settings.ONBOARDING_MATOMO_ID %}
+    {% include "shared/matomo_snippet.html" with matomo_id=settings.ONBOARDING_MATOMO_ID %}
+  {% endif %}
+
+  <title>{% block title %}Nalodění{% endblock %}</title>
+</head>
+
+<body>
+
+  {% if settings.OCTOPUS_ENV == "test" %}
+    <div class="bg-yellow-200 p-2 text-center flex-grow"><b>TESTOVACÍ VERZE!</b> &nbsp;&nbsp; Informace nemusejí odpovídat skutečnosti.</div>
+  {% endif %}
+
+  <!-- Navbar -->
+  <nav id="navbar" class="fixed left-0 top-[-1px] z-20 w-full duration-200 navbar xl:absolute xl:bg-transparent navbar--onboarding {% block navbar_style %}{% endblock %}">
+    <div class="container--wide py-3 xl:py-6 flex justify-between items-center">
+      <div class="flex items-center xl:items-start">
+        <!-- BEGIN Logo-->
+        <a href="/" class="z-20 xl:mt-2">
+          <img class="navbar__logo--white w-[150px] lg:w-[180px]" src="{% static "onboarding/img/logo-full-white.svg" %}" alt="" />
+          <img class="navbar__logo--black w-[150px] lg:w-[180px]" src="{% static "onboarding/img/logo-full-black.svg" %}" alt="" />
+        </a>
+        <!-- END Logo -->
+      </div>
+      <div class="flex-col gap-3 xl:flex hidden">
+        <!-- BEGIN Social media-->
+        <div class="flex gap-7 justify-end items-center">
+          <div class="flex gap-5 text-lg">
+            <a href="https://www.facebook.com/ceska.piratska.strana/" class="hover:no-underline">
+              <i class="ico--facebook"></i>
+            </a>
+            <a href="https://www.instagram.com/pirati.cz/" class="hover:no-underline">
+              <i class="ico--instagram"></i>
+            </a>
+            <a href="https://pirati.cz/feeds/atom" class="hover:no-underline">
+              <i class="ico--feed"></i>
+            </a>
+            <a href="https://twitter.com/PiratskaStrana" class="hover:no-underline">
+              <i class="ico--twitter"></i>
+            </a>
+            <a href="https://www.youtube.com/@CeskaPiratskaStrana/featured" class="hover:no-underline">
+              <i class="ico--youtube"></i>
+            </a>
+          </div>
+        </div>
+        <!-- END Social media -->
+        <!-- BEGIN Menu -->
+        <div class="flex text-2xl gap-8 font-alt items-center justify-end">
+          <!-- <a href="#" class="decoration-1 underline-offset-4">Kontakty</a> -->
+          <div class="group uppercase cursor-pointer relative">
+            <div class="w-24 h-11 min-w-[9rem]">
+              <a class="navbar__border-button flex items-center justify-center border-none border-4 w-24 h-11 py-4 px-6 duration-150 hover:no-underline xl:w-auto" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}"> Přihlaš se </a>
+            </div>
+          </div>
+        </div>
+        <!-- END Menu -->
+      </div>
+      <!-- Hamburger Icon -->
+      <input class="hidden navbar__mobile-menu__toggle" type="checkbox" id="navbar__mobile-menu__toggle" />
+      <label class="z-30 hamb text-black xl:hidden" for="navbar__mobile-menu__toggle">
+        <span>
+          <span class="bar1"></span>
+          <span class="bar2"></span>
+          <span class="bar3"></span>
+        </span>
+      </label>
+      <div class="navbar__mobile-menu absolute top-0 left-0 w-full bg-grey-100 text-black pb-16 font-alt text-4xl drop-shadow-lg flex-col gap-3">
+        <div class="grid-container">
+          <div class="grid-left-side">
+            <img class="w-[150px] mt-3" src="{% static "onboarding/img/logo-full-black.svg" %}" alt="" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-8 md:flex-row pt-6 px-8 md:justify-between xl:pl-32">
+          <div class="flex flex-col gap-1.5 items-start">
+            <!-- <a href="#" class="decoration-1 underline-offset-4 navbar__menu-item">Kontakty</a> -->
+            <div class="mt-8 mb-6 flex flex-col gap-1.5">
+              <a href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}" class="decoration-1 underline-offset-4 navbar__menu-item">Přihlaš se</a>
+            </div>
+          </div>
+          <div class="flex gap-5 text-lg md:justify-end">
+            <a href="https://www.facebook.com/ceska.piratska.strana/" class="hover:no-underline">
+              <i class="ico--facebook"></i>
+            </a>
+            <a href="https://www.instagram.com/pirati.cz/" class="hover:no-underline">
+              <i class="ico--instagram"></i>
+            </a>
+            <a href="https://pirati.cz/feeds/atom" class="hover:no-underline">
+              <i class="ico--feed"></i>
+            </a>
+            <a href="https://twitter.com/PiratskaStrana" class="hover:no-underline">
+              <i class="ico--twitter"></i>
+            </a>
+            <a href="https://www.youtube.com/@CeskaPiratskaStrana/featured" class="hover:no-underline">
+              <i class="ico--youtube"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <script>
+    const navbar = document.querySelector("#navbar");
+    const transparentClass = "navbar--transparent";
+    let initiallyHadTransparentClass = false;
+    if (navbar.classList.contains(transparentClass)) {
+      initiallyHadTransparentClass = true;
+    }
+    console.log(initiallyHadTransparentClass);
+    window.onscroll = () => {
+      const screenWidth = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+      if (screenWidth > 1199) {
+        return;
+      }
+      if (window.scrollY === 0) {
+        if (initiallyHadTransparentClass) {
+          navbar.classList.add(transparentClass);
+        }
+      } else {
+        navbar.classList.remove(transparentClass);
+      }
+    };
+    const menuItems = document.querySelectorAll(".navbar__menu-item");
+    menuItems.forEach((element) => {
+      element.addEventListener("click", (event) => {
+        document.getElementById("navbar__mobile-menu__toggle").checked = false;
+      });
+    });
+  </script>
+
+  {% if messages %}
+    <div class="container container--default pt-3">
+      {% for message in messages %}
+        <div class="alert alert--{{ message.level_tag }} bg-opacity-25 text-black">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content_wrapper %}
+  <main role="main">
+    {% block content %}{% endblock %}
+  </main>
+  {% endblock %}
+
+  <footer class="bg-black text-white __js-root py-4 xl:py-24 pb-8 xl:pb-24">
+    <ui-app inline-template>
+      <div class="container--wide gap-16 grid grid-cols-1 lg:grid-cols-2 lg:gap-2">
+        <section class="text-white md:flex md:flex-col md:justify-between gap-8">
+          <div class="py-4 xl:py-0">
+            <div class="footer-collapsible">
+              <span class="head-8xl xl:head-9xl footer-collapsible__toggle">Transparence</span>
+              <div class="">
+                <ul class="text-white py-8 max-w-max text-xl flex flex-col gap-3 md:text-base md:grid md:grid-cols-2 md:auto-rows-auto md:gap-y-5 md:gap-x-14">
+                  <li><a href="https://wiki.pirati.cz/rules/st">Stanovy</a></li>
+                  <li><a href="https://evidence.pirati.cz/">Registr schůzek</a></li>
+                  <li><a href="https://calendar.google.com/calendar/embed?showTitle=0&amp;showPrint=0&amp;height=600&amp;wkst=1&amp;bgcolor=%23FFFFFF&amp;src=kddvdvu3adcjef2kro4j6mm838%40group.calendar.google.com&amp;color=%232952A3&amp;ctz=Europe%2FPrague">Kalendář</a></li>
+                  <li><a href="https://smlouvy.pirati.cz/">Registr smluv</a></li>
+                  <li><a href="https://piroplaceni.pirati.cz/zadosti/year/2024/">Účetnictví</a></li>
+                  <li><a href="https://wiki.pirati.cz/ft/start#informace_pro_verejnost">Financování kampaní</a></li>
+                  <li><a href="https://forum.pirati.cz/viewforum.php?f=572">Výběrová řízení</a></li>
+                  <li><a href="https://lide.pirati.cz/">Seznam členů</a></li>
+                  <li><a href="https://www.pirati.cz/ochrana-osobnich-udaju/">Ochrana osobních údajů</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="flex flex-col xl:items-end">
+          <div class="py-4 xl:py-0">
+            <div class="footer-collapsible">
+              <span class="head-8xl xl:head-9xl footer-collapsible__toggle">Další projekty</span>
+              <div class="">
+                <ul class="text-white py-8 max-w-max text-xl flex flex-col gap-3 md:text-base md:grid md:grid-cols-2 md:auto-rows-auto md:gap-y-5 md:gap-x-14">
+                  <li><a href="https://socialnisystem.cz">socialnisystem.cz</a></li>
+                  <li><a href="https://regulacekonopi.cz">regulacekonopi.cz</a></li>
+                  <li><a href="https://vzdelavani2030.cz">vzdelavani2030.cz</a></li>
+                  <li><a href="https://mladi.pirati.cz">Mladé Pirátstvo</a></li>
+                  <li><a href="https://zo.pirati.cz/tojestwojna">zo.pirati.cz/tojestwojna</a></li>
+                  <li><a href="https://zazivoubecvu.cz">Za živou Bečvu</a></li>
+                  <li><a href="https://okd.pirati.cz">okd.pirati.cz</a></li>
+                  <li><a href="https://voda.pirati.cz/">voda.pirati.cz</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </ui-app>
+    <div class="container--wide flex flex-col gap-8 pt-16 xl:pt-8">
+      <section>
+        <div class="flex flex-col items-start gap-y-4 xl:flex-row xl:items-center xl:gap-x-8">
+          <a href="" class="flex gap-2 items-center hover:no-underline">
+            <i class="ico--facebook"></i>
+            <span class="text-sm">@ceska.piratska.strana</span>
+          </a>
+          <a href="" class="flex gap-2 items-center hover:no-underline">
+            <i class="ico--twitter"></i>
+            <span class="text-sm">@piratskastrana</span>
+          </a>
+          <a href="" class="flex gap-2 items-center hover:no-underline">
+            <i class="ico--feed"></i>
+            <span class="text-sm">RSS</span>
+          </a>
+          <a href="" class="flex gap-2 items-center hover:no-underline">
+            <i class="ico--instagram"></i>
+            <span class="text-sm">@pirati.cz</span>
+          </a>
+          <a href="" class="flex gap-2 items-center hover:no-underline">
+            <i class="ico--youtube"></i>
+            <span class="text-sm">pirati.cz</span>
+          </a>
+        </div>
+      </section>
+      <section>
+        <span class="text-xs text-grey-350">
+          <span class="-scale-x-100 inline-block">©</span> Piráti, {% now "Y" %}. Všechna práva vyhlazena. <br /> Sdílejte a nechte ostatní sdílet za stejných podmínek.
+        </span>
+      </section>
+    </div>
+  </footer>
+
+  <script src="{% static "onboarding/js/styleguide2.js" %}"></script>
+  <script src="{% static "shared/vendor/jquery/jquery-3.4.1.min.js" %}"></script>
+  <script src="{% static "onboarding/js/onboarding.js" %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

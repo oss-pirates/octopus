@@ -1,0 +1,47 @@
+{% extends "onboarding/base.html" %}
+{% load static shared_extras %}
+
+{% block content_wrapper %}
+
+  <div class="container container--default py-8 lg:py-16">
+    <h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte v Nalodění!</h1>
+    <div class="content-block">
+      <p><i>Taky jsme mu říkali „Profil“. Byl ale s Naloděním sloučen do jednoho systému.</i></p>
+      {% if user.person.is_member_like %}
+        <p>Jako {% gender_title user.person "člen/ka" "člen" "členka" %} zde můžete:</p>
+        <ul>
+          <li>Spravovat nastavení související s <a href="{% url "onboarding:membership" %}">členstvím</a>.</li>
+      {% elif user.person.is_supporter_like %}
+        <p>Jako {% gender_title user.person "registrovaný/á příznivec/kyně" "registrovaný příznivec" "registrovaná příznivkyně" %} zde můžete:</p>
+        <ul>
+          <li>Spravovat nastavení související s <a href="{% url "onboarding:supporter" %}">příznivectvím</a>.</li>
+          <li>Podat <a href="{% url "onboarding:applications" %}">žádost</a> stát se členem Pirátské strany.</li>
+      {% else %}
+        <p>Můžete zde:</p>
+        <ul>
+          <li>Podat <a href="{% url "onboarding:applications" %}">žádost</a> stát se registrovaným příznivcem nebo členem Pirátské strany.</li>
+      {% endif %}
+        <li>Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a>, <a href="{% url "onboarding:contacts" %}">kontakty</a>, <a href="{% url "onboarding:skills_and_interests" %}">dovednosti a zájmy</a>.</li>
+        <li>Vytvářet a měnit osobní <a href="{% url "onboarding:profiles" %}">medailonky</a> pro veřejnost.</li>
+        <li>Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.</li>
+        <li>Vytvořit si Zulip účet na stránce <a href="{% url "onboarding:systems" %}">systémy</a>.</li>
+      </ul>
+
+      <p>Spravovat své přijmy z veřejných rozpočtů můžete provizorně ve <a href="https://nalodeni.pir-test.eu/incomes/">starém nalodění</a>, kde je taky <a href="https://nalodeni.pir-test.eu/odmeny/">přehled odměn</a>.</p>
+    </div>
+  </div>
+
+  {% if not user.person.contact_by_koks %}
+    <div class="container container--default mt-2 mb-8">
+      <div class="alert alert--warning bg-opacity-25 text-black">
+        <div class="content-block">
+          Nemáme od vás <a href="{% url "onboarding:consents" %}">souhlas</a> s kontaktováním
+          s možnostmi zapojení se do aktivit Pirátů (pomáhat jako dobrovolník, stát se
+          registrovaným příznivcem, členem, apod.). Můžete is ho doplnit na stránce
+          <a href="{% url "onboarding:consents" %}">souhlasy</a>.
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+{% endblock %}

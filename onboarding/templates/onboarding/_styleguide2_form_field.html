@@ -1,0 +1,9 @@
+<div class="form-field flex flex-col gap-2 {% if field.errors %}form-field--error{% endif %} {% if field.field.required %}form-field--required{% endif %}">
+  {% include "onboarding/_styleguide2_form_field_widget.html" %}
+  {% if field.help_text %}
+    <div class="text-grey-250 text-sm">{{ field.help_text }}</div>
+  {% endif %}
+  {% if field.errors %}
+    <div class="text-red-600">{{ field.errors }}</div>
+  {% endif %}
+</div>

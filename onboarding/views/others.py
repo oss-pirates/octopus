@@ -21,8 +21,6 @@ logger = logging.getLogger()
 
 
 class HomeView(TemplateView):
-    template_name = "onboarding/home.html"
-
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             if request.user.person is None:
@@ -30,6 +28,11 @@ class HomeView(TemplateView):
                 messages.warning(request, msg)
                 logout(request)
         return super().dispatch(request, *args, **kwargs)
+
+    def get_template_names(self):
+        if self.request.user.is_authenticated:
+            return ["onboarding/home_user.html"]
+        return ["onboarding/home.html"]
 
 
 class SystemsView(LoginRequiredMixin, TemplateView):

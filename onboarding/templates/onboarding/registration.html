@@ -1,10 +1,15 @@
-{% extends "onboarding/base.html" %}
+{% extends "onboarding/base2.html" %}
 
 {% block title %}Jdu do toho | {{ block.super }}{% endblock %}
 
-{% block content %}
+{% block content_wrapper %}
+<main role="main" class="universal-content-container">
 
-<h1 class="head-alt-md md:head-alt-lg mb-4">Naloďte se</h1>
+<h1 class="head-7xl mb-4">Naloďte se</h1>
+
+<div class="content-block mb-12">
+  <p>Naloděním si vytoříte uživatelský účet v <a href="https://auth.pirati.cz" target="_blank">Pirátské identitě</a>, která slouží k přihlášení do všech Pirátských aplikací a systémů.</p>
+</div>
 
 <form method="post">
   {% csrf_token %}
@@ -14,62 +19,48 @@
     {{ hidden_field }}
   {% endfor %}
 
-  <div class="content-block mt-4 mb-8">
-    <p>Naloděním si vytoříte uživatelský účet v <a href="https://auth.pirati.cz" target="_blank">Pirátské identitě</a>, která slouží k přihlášení do všech Pirátských aplikací a systémů.</p>
+  <div class="grid grid-cols-1 gap-6 max-w-max mb-8 lg:grid-cols-2">
+    {% include "onboarding/_styleguide2_form_field_half.html" with field=form.registration_email %}
+    {% include "onboarding/_styleguide2_form_field_half.html" with field=form.username %}
+    {% include "onboarding/_styleguide2_form_field_half.html" with field=form.password %}
+    {% include "onboarding/_styleguide2_form_field_half.html" with field=form.password_copy %}
+    {% include "onboarding/_styleguide2_form_field_half.html" with field=form.official_first_name %}
+    {% include "onboarding/_styleguide2_form_field_half.html" with field=form.official_last_name %}
+    {% include "onboarding/_styleguide2_form_field_half.html" with field=form.phone %}
   </div>
-
-  <div class="flex flex-col md:flex-row-reverse">
-    <div class="content-block my-4 md:pl-16 md:w-2/5">
-    </div>
-    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
-      {% include "onboarding/_form_field_half.html" with field=form.registration_email %}
-      {% include "onboarding/_form_field_half.html" with field=form.username %}
-      {% include "onboarding/_form_field_half.html" with field=form.password %}
-      {% include "onboarding/_form_field_half.html" with field=form.password_copy %}
-      {% include "onboarding/_form_field_half.html" with field=form.official_first_name %}
-      {% include "onboarding/_form_field_half.html" with field=form.official_last_name %}
-      {% include "onboarding/_form_field_half.html" with field=form.phone %}
-    </div>
+  <div class="grid grid-cols-1 gap-6 max-w-max mb-8">
+    {% include "onboarding/_styleguide2_form_field.html" with field=form.contact_by_koks %}
   </div>
-  <div class="flex flex-col">
-    <div class="grid grid-cols-2 col-gap-4 mt-6 mb-4">
-      {% include "onboarding/_form_field.html" with field=form.contact_by_koks %}
-    </div>
+  <div class="grid grid-cols-1 gap-6 max-w-max mb-8">
+    {% include "onboarding/_styleguide2_form_field.html" with field=form.home_team %}
   </div>
-  <div class="flex flex-col md:flex-row-reverse">
-    <div class="content-block my-4 md:pl-16 md:w-2/5">
-    </div>
-    <div class="grid grid-cols-2 gap-4 row-gap-6 mb-4 md:w-3/5">
-      {% include "onboarding/_form_field_half.html" with field=form.home_team %}
-    </div>
+  <div class="grid grid-cols-1 gap-6 max-w-max mb-12">
+    {% include "onboarding/_styleguide2_form_field.html" with field=form.contact_for_donations %}
+    {% include "onboarding/_styleguide2_form_field.html" with field=form.subscribe_newsletter %}
   </div>
-  <div class="flex flex-col">
-    <div class="grid grid-cols-2 col-gap-4 my-4">
-      {% include "onboarding/_form_field.html" with field=form.contact_for_donations %}
-      {% include "onboarding/_form_field.html" with field=form.subscribe_newsletter %}
-    </div>
-  </div>
-
-  <div class="flex flex-col md:flex-row-reverse">
-    <div class="content-block my-4 md:pl-16 md:w-2/5">
-    </div>
-    <div class="grid grid-cols-2 gap-4 row-gap-6 my-4 md:w-3/5">
-      {% include "onboarding/_form_field_half.html" with field=form.captcha %}
-    </div>
+  <div class="grid grid-cols-1 gap-6 max-w-max mb-12">
+    {% include "onboarding/_styleguide2_form_field.html" with field=form.captcha %}
   </div>
 
   <div class="content-block mt-8">
     <p>Odesláním formuláře souhlasíte se <a href="https://www.pirati.cz/ochrana-osobnich-udaju/" target="_blank">zpracováním osobních údajů</a>.</p>
   </div>
 
-  <div id="registration-missing-phone" class="content-block px-4 py-2 mt-6 bg-yellow-100 hidden">
+  <div id="registration-missing-phone" class="content-block px-4 py-2 mt-6 hidden" style="background-color: #fff7bf;">
     <p>Pro zvolené možnosti kontaktování bychom uvítali také vaše <b>telefonní číslo</b> (nepovinné).</p>
   </div>
 
   {% if settings.OCTOPUS_ENV == "test" %}
 
-    <button id="registration-submit" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4" disabled>
-      <div class="btn__body">nalodit se</div>
+    <button id="registration-submit" disabled class="flex items-center group rounded-full font-condensed uppercase font-semibold tracking-normal hover:no-underline max-w-max bg-black text-white pl-8 pr-3 py-3 xl:text-lg xl:pl-8 xl:pr-3 xl:py-4 mt-6 mb-12">
+      <span class="group-hover:-translate-x-2 duration-200">Nalodit se</span>
+      <span class="opacity-0 group-hover:opacity-100 duration-200 mb-[0.03rem]">
+        <svg width="20" height="21" viewBox="0 0 10 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g id="Icon / Placeholder">
+            <path id="" d="M0 16.5H4.40178L11 10.0002L4.40228 3.5H0L6.60069 10.0002L0 16.5Z" fill="#FEC900" class="arrow-icon" />
+          </g>
+        </svg>
+      </span>
     </button>
 
     <div class="content-block mt-8">
@@ -78,12 +69,20 @@
 
   {% else %}
 
-    <button id="registration-submit" class="btn btn--blue-300 btn--hoveractive btn--to-black mt-6 mb-4">
-      <div class="btn__body">nalodit se</div>
+    <button id="registration-submit" class="flex items-center group rounded-full font-condensed uppercase font-semibold tracking-normal hover:no-underline max-w-max bg-black text-white pl-8 pr-3 py-3 xl:text-lg xl:pl-8 xl:pr-3 xl:py-4 mt-6 mb-12">
+      <span class="group-hover:-translate-x-2 duration-200">Nalodit se</span>
+      <span class="opacity-0 group-hover:opacity-100 duration-200 mb-[0.03rem]">
+        <svg width="20" height="21" viewBox="0 0 10 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g id="Icon / Placeholder">
+            <path id="" d="M0 16.5H4.40178L11 10.0002L4.40228 3.5H0L6.60069 10.0002L0 16.5Z" fill="#FEC900" class="arrow-icon" />
+          </g>
+        </svg>
+      </span>
     </button>
 
   {% endif %}
 
 </form>
 
+</main>
 {% endblock %}

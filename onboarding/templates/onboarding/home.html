@@ -1,78 +1,242 @@
-{% extends "onboarding/base.html" %}
+{% extends "onboarding/base2.html" %}
 {% load static shared_extras %}
+
+{% block navbar_style %}navbar--transparent{% endblock %}
 
 {% block content_wrapper %}
 
-  {% if user.is_authenticated %}
-
-    <div class="container container--default py-8 lg:py-16">
-      <h1 class="head-alt-md md:head-alt-lg mb-4">Vítejte v Nalodění!</h1>
-      <div class="content-block">
-        <p><i>Taky jsme mu říkali „Profil“. Byl ale s Naloděním sloučen do jednoho systému.</i></p>
-        {% if user.person.is_member_like %}
-          <p>Jako {% gender_title user.person "člen/ka" "člen" "členka" %} zde můžete:</p>
-          <ul>
-            <li>Spravovat nastavení související s <a href="{% url "onboarding:membership" %}">členstvím</a>.</li>
-        {% elif user.person.is_supporter_like %}
-          <p>Jako {% gender_title user.person "registrovaný/á příznivec/kyně" "registrovaný příznivec" "registrovaná příznivkyně" %} zde můžete:</p>
-          <ul>
-            <li>Spravovat nastavení související s <a href="{% url "onboarding:supporter" %}">příznivectvím</a>.</li>
-            <li>Podat <a href="{% url "onboarding:applications" %}">žádost</a> stát se členem Pirátské strany.</li>
-        {% else %}
-          <p>Můžete zde:</p>
-          <ul>
-            <li>Podat <a href="{% url "onboarding:applications" %}">žádost</a> stát se registrovaným příznivcem nebo členem Pirátské strany.</li>
-        {% endif %}
-          <li>Spravovat svoje <a href="{% url "onboarding:personal_details" %}">osobní údaje</a>, <a href="{% url "onboarding:contacts" %}">kontakty</a>, <a href="{% url "onboarding:skills_and_interests" %}">dovednosti a zájmy</a>.</li>
-          <li>Vytvářet a měnit osobní <a href="{% url "onboarding:profiles" %}">medailonky</a> pro veřejnost.</li>
-          <li>Podat <a href="{% url "onboarding:applications" %}">žádost</a> o ověření {% if user.person.is_verified %}nové{% endif %} totožnosti.</li>
-          <li>Vytvořit si Zulip účet na stránce <a href="{% url "onboarding:systems" %}">systémy</a>.</li>
-        </ul>
-
-        <p>Spravovat své přijmy z veřejných rozpočtů můžete provizorně ve <a href="https://nalodeni.pir-test.eu/incomes/">starém nalodění</a>, kde je taky <a href="https://nalodeni.pir-test.eu/odmeny/">přehled odměn</a>.</p>
-      </div>
-    </div>
-
-    {% if not user.person.contact_by_koks %}
-      <div class="container container--default mt-2 mb-8">
-        <div class="alert alert--warning bg-opacity-25 text-black">
-          <div class="content-block">
-            Nemáme od vás <a href="{% url "onboarding:consents" %}">souhlas</a> s kontaktováním
-            s možnostmi zapojení se do aktivit Pirátů (pomáhat jako dobrovolník, stát se
-            registrovaným příznivcem, členem, apod.). Můžete is ho doplnit na stránce
-            <a href="{% url "onboarding:consents" %}">souhlasy</a>.
+  <div class="__js-root">
+    <div class="header-carousel">
+      <div class="block h-[700px] xl:h-screen relative">
+        <img class="header-carousel--image lg:hidden" src="{% static "onboarding/img/onboarding_mobile.png" %}" />
+        <img class="header-carousel--image hidden lg:block" src="{% static "onboarding/img/onboarding.jpg" %}" />
+        <div class="onboarding--header-carousel-text-wrapper h-full" style="box-sizing: border-box;">
+          <div class="container--wide px-0 h-full flex flex-col justify-center items-start gap-6" style="box-sizing: border-box;">
+            <h1 class="px-5 flex flex-col text-black whitespace-pre-line">
+              Jsou ti blízké
+              pirátské hodnoty?
+              Chceš se zapojit do dění
+              na české politické scéně?
+            </h1>
+            <div class="ml-4 text-lg">
+              <a href="{% url "onboarding:registration" %}" class="flex items-center group rounded-full font-condensed uppercase font-semibold tracking-normal hover:no-underline max-w-max bg-white text-black duration-300 hover:bg-black hover:text-white pl-8 pr-3 py-3 xl:text-lg xl:pl-8 xl:pr-3 xl:py-4">
+                <span class="group-hover:-translate-x-2 duration-200">Přidej se k nám!</span>
+                <span class="opacity-0 group-hover:opacity-100 duration-200 mb-[0.03rem]">
+                  <svg width="20" height="21" viewBox="0 0 10 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="Icon / Placeholder">
+                      <path id="" d="M0 16.5H4.40178L11 10.0002L4.40228 3.5H0L6.60069 10.0002L0 16.5Z" fill="#FEC900" class="arrow-icon" />
+                    </g>
+                  </svg>
+                </span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
-    {% endif %}
-
-  {% else %}
-
-    <div class="container container--default py-8 lg:pt-10 lg:pb-24 max-w-3xl">
-      <div class="flex flex-col justify-center">
-        <img src="{% static "onboarding/img/pirati-vlajky.jpg" %}">
-        <h1 class="head-alt-md md:head-alt-lg mt-8 mb-4 text-center">Naloďte se na palubu!</h1>
-        <div class="content-block">
-          <p>Ceníte si svobody a demokracie? Chcete se zapojit do dění na české politické scéně? Připojte se k nám! Členům, příznivcům i podporovatelům nabízí „Nalodění“ snadný vstup.</p>
+    </div>
+  </div>
+  <div class="container--wide my-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 content-stretch gap-4">
+      <div class="flip-card" tabindex="0">
+        <div class="flip-card-inner">
+          <div class="flip-card-front">
+            <div class="relative h-[33rem] rounded-3xl overflow-hidden bg-cover" style="
+                background-color: #fec900;
+                background-image: url('{% static "onboarding/img/member.webp" %}');
+              ">
+              <div class="absolute top-0 left-0 border border-r-[27rem] border-r-[transparent] border-l-0 border-t-[33rem]" style="border-top-color: #fec900;"></div>
+              <h1 class="font-alt text-5xl whitespace-pre-line absolute top-10 left-10 max-w-[60%]">Staň se členkou nebo členem</h1>
+              <div class="absolute bottom-4 right-4 block text-white opacity-75 text-right leading-5 font-condensed md:hidden"> Pro zobrazení detailů <br /> se dotkni karty. </div>
+            </div>
+          </div>
+          <div class="flip-card-back rounded-3xl p-10" style="background-color: #fec900;">
+            <div class="prose prose-black">
+              <h2> Chceš se aktivně zapojit do politiky? Rád bys byl součástí pozitivních změn? Staň se naším členem! </h2>
+              <p>
+                <u>Jako člen pirátské strany máš právo:</u>
+              </p>
+              <ul>
+                <li> být informován o činnostech strany </li>
+                <li> podílet se na utváření politiky strany </li>
+                <li> kandidovat za Piráty, být volen i do vnitrostranických funkcí a mnoho dalšího </li>
+              </ul>
+              <p> Ozve se ti koordinátor/ka a provede tě přijímacím procesem.</p>
+            </div>
+            <div class="flex justify-center items-center my-5">
+              <a href="{% url "onboarding:registration" %}" class="flex items-center group rounded-full font-condensed uppercase font-semibold tracking-normal hover:no-underline max-w-max bg-black text-white pl-8 pr-3 py-3 xl:text-lg xl:pl-8 xl:pr-3 xl:py-4">
+                <span class="group-hover:-translate-x-2 duration-200">Chci se zapojit!</span>
+                <span class="opacity-0 group-hover:opacity-100 duration-200 mb-[0.03rem]">
+                  <svg width="20" height="21" viewBox="0 0 10 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="Icon / Placeholder">
+                      <path id="" d="M0 16.5H4.40178L11 10.0002L4.40228 3.5H0L6.60069 10.0002L0 16.5Z" fill="#FEC900" class="arrow-icon" />
+                    </g>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
         </div>
-        <div class="my-5 text-center">
-          <a class="btn btn--inline-icon btn--green-400 btn--hoveractive btn--autowidth text-lg" href="{% url "onboarding:registration" %}">
-            <div class="btn__body font-bold">Přidat se k nám <i class="btn__inline-icon ico--thumbs-up ml-4 mr-0"></i></div>
-          </a>
+      </div>
+      <div class="flip-card" tabindex="0">
+        <div class="flip-card-inner">
+          <div class="flip-card-front">
+            <div class="relative h-[33rem] rounded-3xl overflow-hidden bg-cover" style="
+                background-color: #fec900;
+                background-image: url('{% static "onboarding/img/regp.webp" %}');
+              ">
+              <div class="absolute top-0 left-0 border border-r-[27rem] border-r-[transparent] border-l-0 border-t-[33rem]" style="border-top-color: #fec900;"></div>
+              <h1 class="font-alt text-5xl whitespace-pre-line absolute top-10 left-10 max-w-[60%]">Registrovaný příznivec</h1>
+              <div class="absolute bottom-4 right-4 block text-white opacity-75 text-right leading-5 font-condensed md:hidden"> Pro zobrazení detailů <br /> se dotkni karty. </div>
+            </div>
+          </div>
+          <div class="flip-card-back rounded-3xl p-10" style="background-color: #fec900;">
+            <div class="prose prose-black">
+              <h2>Chtěl/a by ses zapojit o něco víc, ale necítíš se na členství? Příznivectví je pro tebe jako dělané.</h2>
+              <p>
+                <u>Jako registrovaný příznivec můžeš:</u>
+              </p>
+              <ul>
+                <li>přispívat do online diskusí na pirátských platformách</li>
+                <li>být za Piráty volen/a do komisí a jmenován/a do odborů strany (mimo jejich vedení)</li>
+                <li>zapojovat se do týmů strany</li>
+                <li>kandidovat za Piráty</li>
+              </ul>
+              <p>Ozve se ti koordinátor/ka a provede tě přijímacím procesem.</p>
+            </div>
+            <div class="flex justify-center items-center my-5">
+              <a href="{% url "onboarding:registration" %}" class="flex items-center group rounded-full font-condensed uppercase font-semibold tracking-normal hover:no-underline max-w-max bg-black text-white pl-8 pr-3 py-3 xl:text-lg xl:pl-8 xl:pr-3 xl:py-4">
+                <span class="group-hover:-translate-x-2 duration-200">Chci se zapojit!</span>
+                <span class="opacity-0 group-hover:opacity-100 duration-200 mb-[0.03rem]">
+                  <svg width="20" height="21" viewBox="0 0 10 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="Icon / Placeholder">
+                      <path id="" d="M0 16.5H4.40178L11 10.0002L4.40228 3.5H0L6.60069 10.0002L0 16.5Z" fill="#FEC900" class="arrow-icon" />
+                    </g>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
         </div>
-        <h1 class="head-alt-md md:head-alt-md mt-8 mb-4 text-center">Pro koho je nalodění?</h1>
-        <div class="content-block">
-          <p>Nalodění slouží jak zájemcům o spolupráci s Piráty, tak členům a příznivcům Pirátů. Můžete zde spravovat své osobní informace, kontaktní údaje, veřejné medailonky, a další. Můžete zde podat žádost stát se registrovaným příznivcem či vyplnit elektronickou přihlášku k členství u Pirátů.</p>
-          <p><a href="{% url "onboarding:registration" %}">Registrací v Nalodění</a> si vytoříte účet v <a href="https://auth.pirati.cz">Pirátské identitě</a>, která slouží k přihlášení do všech Pirátských aplikací a systémů. Pokud již máte účet v Pirátské identitě, pokračujte přihlášením:</p>
+      </div>
+      <div class="flip-card" tabindex="0">
+        <div class="flip-card-inner">
+          <div class="flip-card-front">
+            <div class="relative h-[33rem] rounded-3xl overflow-hidden bg-cover" style="
+                background-color: #fec900;
+                background-image: url('{% static "onboarding/img/volunteer.webp" %}');
+              ">
+              <div class="absolute top-0 left-0 border border-r-[27rem] border-r-[transparent] border-l-0 border-t-[33rem]" style="border-top-color: #fec900;"></div>
+              <h1 class="font-alt text-5xl whitespace-pre-line absolute top-10 left-10 max-w-[60%]">Zapoj se jako dobrovolník</h1>
+              <div class="absolute bottom-4 right-4 block text-white opacity-75 text-right leading-5 font-condensed md:hidden"> Pro zobrazení detailů <br /> se dotkni karty. </div>
+            </div>
+          </div>
+          <div class="flip-card-back rounded-3xl p-10" style="background-color: #fec900;">
+            <div class="prose prose-black">
+              <h2>Naloděním získáš pirátskou identitu, budeš se tak moci přihlásit do pirátských systémů a přidat ruku k dílu.</h2>
+            </div>
+            <div class="flex justify-center items-center my-5">
+              <a href="{% url "onboarding:registration" %}" class="flex items-center group rounded-full font-condensed uppercase font-semibold tracking-normal hover:no-underline max-w-max bg-black text-white pl-8 pr-3 py-3 xl:text-lg xl:pl-8 xl:pr-3 xl:py-4">
+                <span class="group-hover:-translate-x-2 duration-200">Chci se zapojit!</span>
+                <span class="opacity-0 group-hover:opacity-100 duration-200 mb-[0.03rem]">
+                  <svg width="20" height="21" viewBox="0 0 10 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="Icon / Placeholder">
+                      <path id="" d="M0 16.5H4.40178L11 10.0002L4.40228 3.5H0L6.60069 10.0002L0 16.5Z" fill="#FEC900" class="arrow-icon" />
+                    </g>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
         </div>
-        <div class="my-5 text-center">
-          <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}">
-            <span class="btn__body">Přihlásit se Pirátskou identitou</span>
-          </a>
+      </div>
+      <div class="flip-card" tabindex="0">
+        <div class="flip-card-inner">
+          <div class="flip-card-front">
+            <div class="relative h-[33rem] rounded-3xl overflow-hidden bg-cover" style="
+                background-color: #fec900;
+                background-image: url('{% static "onboarding/img/newsletter.webp" %}');
+              ">
+              <div class="absolute top-0 left-0 border border-r-[27rem] border-r-[transparent] border-l-0 border-t-[33rem]" style="border-top-color: #fec900;"></div>
+              <h1 class="font-alt text-5xl whitespace-pre-line absolute top-10 left-10 max-w-[60%]">Přihlaš se k novinkám</h1>
+              <div class="absolute bottom-4 right-4 block text-white opacity-75 text-right leading-5 font-condensed md:hidden"> Pro zobrazení detailů <br /> se dotkni karty. </div>
+            </div>
+          </div>
+          <div class="flip-card-back rounded-3xl p-10" style="background-color: #fec900;">
+            <div class="prose prose-black">
+              <h2>Zajímá tě, na čem pracujeme a co se nám už povedlo? Přihlaš se k odběru a budeme tě pravidelně informovat na meail.</h2>
+            </div>
+            <div class="flex justify-center items-center my-5">
+              <a href="https://lists.pirati.cz/subscription/owbQAhrDPt?locale=cs-CZ" class="flex items-center group rounded-full font-condensed uppercase font-semibold tracking-normal hover:no-underline max-w-max bg-black text-white pl-8 pr-3 py-3 xl:text-lg xl:pl-8 xl:pr-3 xl:py-4">
+                <span class="group-hover:-translate-x-2 duration-200">Chci dostávat novinky</span>
+                <span class="opacity-0 group-hover:opacity-100 duration-200 mb-[0.03rem]">
+                  <svg width="20" height="21" viewBox="0 0 10 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="Icon / Placeholder">
+                      <path id="" d="M0 16.5H4.40178L11 10.0002L4.40228 3.5H0L6.60069 10.0002L0 16.5Z" fill="#FEC900" class="arrow-icon" />
+                    </g>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flip-card" tabindex="0">
+        <div class="flip-card-inner">
+          <div class="flip-card-front">
+            <div class="relative h-[33rem] rounded-3xl overflow-hidden bg-cover" style="
+                background-color: #fec900;
+                background-image: url('{% static "onboarding/img/donate.webp" %}');
+              ">
+              <div class="absolute top-0 left-0 border border-r-[27rem] border-r-[transparent] border-l-0 border-t-[33rem]" style="border-top-color: #fec900;"></div>
+              <h1 class="font-alt text-5xl whitespace-pre-line absolute top-10 left-10 max-w-[60%]">Podpoř nás finančně</h1>
+              <div class="absolute bottom-4 right-4 block text-white opacity-75 text-right leading-5 font-condensed md:hidden"> Pro zobrazení detailů <br /> se dotkni karty. </div>
+            </div>
+          </div>
+          <div class="flip-card-back rounded-3xl p-10" style="background-color: #fec900;">
+            <div class="prose prose-black">
+              <h2>Rád bys Pirátskou stranu podpořil finančním darem? Díky tobě a dalších tisíců drobných dárců můžeme být nezávislí a transparentní.</h2>
+            </div>
+            <div class="flex justify-center items-center my-5">
+              <a href="https://dary.pirati.cz" class="flex items-center group rounded-full font-condensed uppercase font-semibold tracking-normal hover:no-underline max-w-max bg-black text-white pl-8 pr-3 py-3 xl:text-lg xl:pl-8 xl:pr-3 xl:py-4">
+                <span class="group-hover:-translate-x-2 duration-200">Darovat</span>
+                <span class="opacity-0 group-hover:opacity-100 duration-200 mb-[0.03rem]">
+                  <svg width="20" height="21" viewBox="0 0 10 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="Icon / Placeholder">
+                      <path id="" d="M0 16.5H4.40178L11 10.0002L4.40228 3.5H0L6.60069 10.0002L0 16.5Z" fill="#FEC900" class="arrow-icon" />
+                    </g>
+                  </svg>
+                </span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
+  </div>
 
-  {% endif %}
+  <!-- <div class="container container--default py-8 lg:pt-10 lg:pb-24 max-w-3xl"> -->
+  <!--   <div class="flex flex-col justify-center"> -->
+  <!--     <img src="{% static "onboarding/img/pirati-vlajky.jpg" %}"> -->
+  <!--     <h1 class="head-alt-md md:head-alt-lg mt-8 mb-4 text-center">Naloďte se na palubu!</h1> -->
+  <!--     <div class="content-block"> -->
+  <!--       <p>Ceníte si svobody a demokracie? Chcete se zapojit do dění na české politické scéně? Připojte se k nám! Členům, příznivcům i podporovatelům nabízí „Nalodění“ snadný vstup.</p> -->
+  <!--     </div> -->
+  <!--     <div class="my-5 text-center"> -->
+  <!--       <a class="btn btn--inline-icon btn--green-400 btn--hoveractive btn--autowidth text-lg" href="{% url "onboarding:registration" %}"> -->
+  <!--         <div class="btn__body font-bold">Přidat se k nám <i class="btn__inline-icon ico--thumbs-up ml-4 mr-0"></i></div> -->
+  <!--       </a> -->
+  <!--     </div> -->
+  <!--     <h1 class="head-alt-md md:head-alt-md mt-8 mb-4 text-center">Pro koho je nalodění?</h1> -->
+  <!--     <div class="content-block"> -->
+  <!--       <p>Nalodění slouží jak zájemcům o spolupráci s Piráty, tak členům a příznivcům Pirátů. Můžete zde spravovat své osobní informace, kontaktní údaje, veřejné medailonky, a další. Můžete zde podat žádost stát se registrovaným příznivcem či vyplnit elektronickou přihlášku k členství u Pirátů.</p> -->
+  <!--       <p><a href="{% url "onboarding:registration" %}">Registrací v Nalodění</a> si vytoříte účet v <a href="https://auth.pirati.cz">Pirátské identitě</a>, která slouží k přihlášení do všech Pirátských aplikací a systémů. Pokud již máte účet v Pirátské identitě, pokračujte přihlášením:</p> -->
+  <!--     </div> -->
+  <!--     <div class="my-5 text-center"> -->
+  <!--       <a class="btn btn--blue-300 btn--hoveractive btn--to-black" href="{% url "oidc_authentication_init" %}?next={{ request.GET.next }}"> -->
+  <!--         <span class="btn__body">Přihlásit se Pirátskou identitou</span> -->
+  <!--       </a> -->
+  <!--     </div> -->
+  <!--   </div> -->
+  <!-- </div> -->
 
 {% endblock %}
