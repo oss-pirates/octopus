@@ -41,7 +41,9 @@
 <body>
 
   {% if settings.OCTOPUS_ENV == "test" %}
-    <div class="bg-yellow-200 p-2 text-center flex-grow"><b>TESTOVACÍ VERZE!</b> &nbsp;&nbsp; Informace nemusejí odpovídat skutečnosti.</div>
+    <div class="text-center bg-transparent absolute left-0 top-0 flex" style="width: 100%; z-index: 21">
+      <div style="padding: 5px; margin: 0 auto; background-color: #f7f38a;"><b>TESTOVACÍ VERZE!</b> &nbsp;&nbsp; Informace nemusejí odpovídat skutečnosti.</div>
+    </div>
   {% endif %}
 
   <!-- Navbar -->
