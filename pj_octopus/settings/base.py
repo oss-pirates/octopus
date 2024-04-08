@@ -286,11 +286,6 @@ PAYMENT_SUSPENSION_DAYS = 31
 # doba po kterou se platba počítá do stejného roku jako opakovaná
 PAYMENT_REPEATED_MONTHS = 10
 
-# dny ve kterých se posílají přehledy členů s příspěvkem po splatnosti
-PAYMENT_EMAIL_AO_WEEKDAYS = [3, 7]
-PAYMENT_EMAIL_KOKS_WEEKDAYS = [3, 7]
-PAYMENT_EMAIL_POS_WEEKDAYS = [7]
-
 # dny kdy se posílají přehledy nových žádostí pro POS
 APPLICATIONS_EMAIL_KOKS_WEEKDAYS = [7]
 APPLICATIONS_EMAIL_POS_WEEKDAYS = [7]

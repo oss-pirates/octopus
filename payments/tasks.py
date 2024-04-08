@@ -5,11 +5,17 @@ from celery.utils.log import get_task_logger
 from django.conf import settings
 from fiobank import FioBank
 
+from notifications.models import Notification
+
 from .models import Payment
 from .process import (
+    create_summary_email_to_ao,
+    create_summary_email_to_koks,
+    create_summary_email_to_pos,
     people_to_be_notified,
     people_to_be_reminded,
     people_to_be_suspended,
+    people_with_overdue_payment,
     process_payment_notification,
     process_payment_reminder,
     process_suspension,
@@ -101,3 +107,72 @@ def process_payments():
     for person in people_to_be_suspended():
         logger.info(f" - {person}")
         process_suspension(person)
+
+
+@shared_task
+def payments_summary_to_ao():
+    """
+    Send payments summary email to AO
+    """
+    today = date.today()
+    year, week, weekday = today.isocalendar()
+
+    mark = f"overdue_payments_ao_y-{year}_w-{week}_d-{weekday}"
+    if not Notification.objects.filter(mark=mark).exists():
+        email = create_summary_email_to_ao(mark)
+        try:
+            email.send()
+        except Exception:
+            logger.error("Payments summary email send failed.", exc_info=True)
+
+
+@shared_task
+def payments_summary_to_koks():
+    """
+    Send payments summary email to KoKS
+    """
+    today = date.today()
+    year, week, weekday = today.isocalendar()
+
+    all_people = people_with_overdue_payment()
+
+    for team in {p.region for p in all_people if p.region}:
+        mark = f"overdue_payments_koks_team-{team.id}_y-{year}_w-{week}_d-{weekday}"
+        if not Notification.objects.filter(mark=mark).exists():
+            people = [p for p in all_people if p.region == team]
+            email = create_summary_email_to_koks(mark, people, team)
+            try:
+                email.send()
+            except Exception:
+                logger.error("Payments summary email send failed.", exc_info=True)
+
+
+@shared_task
+def payments_summary_to_pos():
+    """
+    Send payments summary email to POS
+    """
+    today = date.today()
+    year, week, weekday = today.isocalendar()
+
+    all_people = people_with_overdue_payment()
+
+    for team in {p.region for p in all_people if p.region}:
+        mark = f"overdue_payments_pos_team-{team.id}_y-{year}_w-{week}_d-{weekday}"
+        if not Notification.objects.filter(mark=mark).exists():
+            people = [p for p in all_people if p.region == team]
+            email = create_summary_email_to_pos(mark, people, team)
+            try:
+                email.send()
+            except Exception:
+                logger.error("Payments summary email send failed.", exc_info=True)
+
+    for team in {p.district for p in all_people if p.district}:
+        mark = f"overdue_payments_pos_team-{team.id}_y-{year}_w-{week}_d-{weekday}"
+        if not Notification.objects.filter(mark=mark).exists():
+            people = [p for p in all_people if p.district == team]
+            email = create_summary_email_to_pos(mark, people, team)
+            try:
+                email.send()
+            except Exception:
+                logger.error("Payments summary email send failed.", exc_info=True)
