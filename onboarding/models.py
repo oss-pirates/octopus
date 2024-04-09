@@ -33,6 +33,7 @@ class Registration(models.Model):
         "potvrzovací email odeslán", null=True, blank=True
     )
     subscribe_newsletter = models.BooleanField("newsletter", default=False)
+    referer = models.CharField(max_length=255, null=True, blank=True)
 
     class Meta:
         verbose_name = "registrace"

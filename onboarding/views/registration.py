@@ -5,6 +5,7 @@ from django.views.generic import FormView
 from django.views.generic.edit import CreateView
 
 from people.models import Person
+from shared.sanitizers import extract_text
 from sync.connections import keycloak_api
 
 from ..forms import RegistrationForm, SkillsAndInterestsForm
@@ -21,10 +22,12 @@ class RegistrationView(AnonymousRequiredMixin, CreateView):
     def form_valid(self, form):
         super().form_valid(form)
         person = self.object
+        referer = extract_text(self.request.GET.get("r", "")) or None
 
         registration = Registration.objects.create(
             person=person,
             subscribe_newsletter=form.cleaned_data["subscribe_newsletter"],
+            referer=referer,
         )
         registration.send_confirmation_email()
 

@@ -494,6 +494,7 @@ class NewPersonAdmin(PeopleAdmin):
         "city",
         "forum_link",
         "applications",
+        "registration_referer",
     )
 
     list_display_links = None
@@ -525,6 +526,7 @@ class NewPersonAdmin(PeopleAdmin):
                 ),
             ),
             registration_is_finished=Coalesce(F("registration__is_finished"), True),
+            registration_referer=Coalesce(F("registration__referer"), None),
             verification_application_cnt=Count(
                 "verificationapplication",
                 filter=~Q(
@@ -599,6 +601,10 @@ class NewPersonAdmin(PeopleAdmin):
                 )
             )
         )
+
+    @admin.display(description="karta")
+    def registration_referer(self, obj):
+        return obj.registration_referer or ""
 
 
 @admin.register(PersonContactsProxy)
