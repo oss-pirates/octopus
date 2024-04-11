@@ -15,6 +15,7 @@ from django.views.generic.edit import UpdateView
 from qrplatba import QRPlatbaGenerator
 
 from people.models import EmailChangeRequest, Person
+from shared.templatetags.shared_extras import gender_title
 
 from ..forms import (
     ConsentsForm,
@@ -181,24 +182,37 @@ class ConsentsView(
     def get_object(self):
         return self.request.user.person
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["hide_contact_by_koks"] = self.hide_contact_by_koks()
-        return context
-
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["hide_contact_by_koks"] = self.hide_contact_by_koks()
+        kwargs["hide_contact_by_koks"], kwargs["hide_contact_by_koks_help"] = (
+            self.hide_contact_by_koks()
+        )
         return kwargs
 
     def hide_contact_by_koks(self):
         person = self.get_object()
-        return (
-            person.is_member_like
-            or person.is_supporter_like
-            or self.active_membership_application
-            or self.active_supporter_application
-        )
+        if person.is_member_like:
+            title = gender_title(person, "člen/ka", "člen", "členka")
+            return True, f"Souhlas nelze odvolat, protože jste {title}."
+        if person.is_supporter_like:
+            title = gender_title(
+                person,
+                "registrovaný/á příznivec/kyně",
+                "registrovaný příznivec",
+                "registrovaná příznivkyně",
+            )
+            return True, f"Souhlas nelze odvolat, protože jste {title}."
+        if self.active_membership_application:
+            return (
+                True,
+                "Souhlas nelze odvolat, protože máte aktivní žádost stát se členem či členkou.",
+            )
+        if self.active_supporter_application:
+            return (
+                True,
+                "Souhlas nelze odvolat, protože máte aktivní žádost stát se registrovaným příznivcem či příznivkyní.",
+            )
+        return False, None
 
 
 class EmailChangeRequestResendView(LoginRequiredMixin, View):

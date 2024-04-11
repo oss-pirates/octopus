@@ -569,7 +569,13 @@ class ConsentsForm(forms.ModelForm):
             "sms_for_cf",
         ]
 
-    def __init__(self, *args, hide_contact_by_koks=False, **kwargs):
+    def __init__(
+        self,
+        *args,
+        hide_contact_by_koks=False,
+        hide_contact_by_koks_help=None,
+        **kwargs,
+    ):
         super().__init__(*args, **kwargs)
         self.fields["sms_voting"].label = LABEL_SMS_VOTING
         self.fields["sms_info"].label = LABEL_SMS_INFO
@@ -578,4 +584,5 @@ class ConsentsForm(forms.ModelForm):
         self.fields["contact_for_donations"].label = LABEL_CONTACT_FOR_DONATIONS
 
         if hide_contact_by_koks:
-            self.fields["contact_by_koks"].widget = forms.HiddenInput()
+            self.fields["contact_by_koks"].disabled = True
+            self.fields["contact_by_koks"].help_text = hide_contact_by_koks_help
