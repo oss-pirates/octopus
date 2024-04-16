@@ -42,31 +42,33 @@ class LazyDB(DryRunMixin):
             self._metadata.reflect(bind=self.engine, only=self.REFLECT_TABLES)
         return self._metadata
 
-    def execute(self, statement):
+    def execute(self, statement, *args, **kwargs):
         with self.engine.connect() as conn:
-            return conn.execute(statement)
+            return conn.execute(statement, *args, **kwargs)
 
-    def fetchall(self, statement):
+    def fetchall(self, statement, *args, **kwargs):
         with self.engine.connect() as conn:
-            return conn.execute(statement).fetchall()
+            return conn.execute(statement, *args, **kwargs).fetchall()
 
-    def fetchone(self, statement):
+    def fetchone(self, statement, *args, **kwargs):
         with self.engine.connect() as conn:
-            return conn.execute(statement).fetchone()
+            return conn.execute(statement, *args, **kwargs).fetchone()
 
-    def scalar_one(self, statement):
+    def scalar_one(self, statement, *args, **kwargs):
         with self.engine.connect() as conn:
-            return conn.execute(statement).scalar_one()
+            return conn.execute(statement, *args, **kwargs).scalar_one()
 
     @staticmethod
     def to_namespace(row):
         return SimpleNamespace(**row._mapping) if row is not None else None
 
-    def fetchall_to_namespaces(self, statement):
-        return [self.to_namespace(row) for row in self.fetchall(statement)]
+    def fetchall_to_namespaces(self, statement, *args, **kwargs):
+        return [
+            self.to_namespace(row) for row in self.fetchall(statement, *args, **kwargs)
+        ]
 
-    def fetchone_to_namespace(self, statement):
-        return self.to_namespace(self.fetchone(statement))
+    def fetchone_to_namespace(self, statement, *args, **kwargs):
+        return self.to_namespace(self.fetchone(statement, *args, **kwargs))
 
 
 class Timer:

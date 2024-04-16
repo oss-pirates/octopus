@@ -68,3 +68,7 @@ class MailtrainAPI(DryRunMixin):
         if last_name:
             data["MERGE_LAST_NAME"] = last_name
         return self.post(path, data)
+
+    def get_lists_for_email(self, email):
+        path = f"lists/{email}"
+        return self.get(path)

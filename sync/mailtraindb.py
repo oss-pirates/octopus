@@ -50,15 +50,15 @@ class MailtrainDB(LazyDB):
 
     def select_user_by_id(self, user_id):
         statement = select(self.users).where(self.users.c.id == user_id)
-        return self.to_namespace(self.fetchone(statement))
+        return self.fetchone_to_namespace(statement)
 
     def select_user_by_username(self, username):
         statement = select(self.users).where(self.users.c.username == username)
-        return self.to_namespace(self.fetchone(statement))
+        return self.fetchone_to_namespace(statement)
 
     def select_users(self):
         statement = select(self.users)
-        return [self.to_namespace(row) for row in self.fetchall(statement)]
+        return self.fetchall_to_namespaces(statement)
 
     @skip_on_dry_run()
     def insert_users(self, username, email, name):
@@ -87,7 +87,7 @@ class MailtrainDB(LazyDB):
             self.shares_mosaico_template.c.entity
             == settings.MAILTRAIN_MOSAICO_TEMPLATE_ID,
         )
-        return self.to_namespace(self.fetchone(statement))
+        return self.fetchone_to_namespace(statement)
 
     def select_shares_send_configuration(self, user_id):
         statement = select(self.shares_send_configuration).where(
@@ -95,7 +95,7 @@ class MailtrainDB(LazyDB):
             self.shares_send_configuration.c.entity
             == settings.MAILTRAIN_SEND_CONFIGURATION_ID,
         )
-        return self.to_namespace(self.fetchone(statement))
+        return self.fetchone_to_namespace(statement)
 
     @skip_on_dry_run()
     def update_user(self, user_id, **values):
@@ -175,8 +175,8 @@ class MailtrainDB(LazyDB):
         statement = select(self.namespaces).order_by(
             self.namespaces.c.namespace, self.namespaces.c.name
         )
-        return [self.to_namespace(row) for row in self.fetchall(statement)]
+        return self.fetchall_to_namespaces(statement)
 
     def select_namespace(self, namespace_id):
         statement = select(self.namespaces).where(self.namespaces.c.id == namespace_id)
-        return self.to_namespace(self.fetchone(statement))
+        return self.fetchone_to_namespace(statement)
