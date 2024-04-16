@@ -59,7 +59,6 @@ class CandidatesListForm(forms.ModelForm):
 
         type = cleaned_data.get("type")
         location = cleaned_data.get("location")
-        team = cleaned_data.get("team")
         parties = cleaned_data.get("parties")
         elected_num = cleaned_data.get("elected_num")
         substitutes_num = cleaned_data.get("substitutes_num")
@@ -73,8 +72,10 @@ class CandidatesListForm(forms.ModelForm):
 
         if self.instance.id:
             election = self.instance.election
+            team = self.instance.team
         else:
             election = cleaned_data.get("election")
+            team = cleaned_data.get("team")
 
         if "substitutes_num" in self.fields:
             if (
