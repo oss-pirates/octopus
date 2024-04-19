@@ -490,14 +490,6 @@ class PersonForMesagingAutocomplete(autocomplete.Select2QuerySetView):
             .select_related("home_team__region")
         )
 
-        gconfig = self.request.user.get_active_group_config()
-
-        if gconfig.limit_messaging_by_region(Person):
-            qs = qs.filter(region__in=self.request.user.get_active_regions())
-
-        if gconfig.limit_messaging_by_district(Person):
-            qs = qs.filter(district__in=self.request.user.get_active_districts())
-
         if self.q:
             qs = qs.search(self.q)
 
