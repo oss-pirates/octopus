@@ -71,21 +71,17 @@
 
 <h1>PROHLÁŠENÍ KANDIDÁTA</h1>
 
-<h1>TOHLE JEŠŤE NENÍ PŘIPRAVENO!</h1>
-<h1>TOHLE JEŠŤE NENÍ PŘIPRAVENO!</h1>
-<h1>TOHLE JEŠŤE NENÍ PŘIPRAVENO!</h1>
-
 <table>
   <tr>
     <td class="label">Příloha ke kandidátní listině (volební strana):</td>
     <td class="value">{{ candidate.candidates_list.title|default:"" }}</td>
   </tr>
   <tr>
-    <td class="label">pro volby do zastupitelstva obce:</td>
+    <td class="label">pro volby do zastupitelstva kraje:</td>
     <td class="value">{{ candidate.candidates_list.location|default:"" }}</td>
   </tr>
   <tr>
-    <td class="label" colspan="2">konané ve dnech 23. a 24. září 2022.</td>
+    <td class="label" colspan="2">konané ve dnech 20. a 21. září 2024.</td>
   </tr>
 </table>
 
@@ -117,37 +113,22 @@
   </tr>
 </table>
 
-<p>V souladu se zákonem o volbách do zastupitelstev obcí prohlašuji, že:</p>
+<p>V souladu se zákonem o volbách do zastupitelstev krajů prohlašuji, že:</p>
 <ul>
   <li>souhlasím se svou kandidaturou,</li>
-  <li>nejsou mi známy překážky volitelnosti, popřípadě tyto překážky pominou ke dni voleb,</li>
-  <li>nedal jsem souhlas k tomu, abych byl uveden na jiné kandidátní listině pro volby do téhož zastupitelstva obce,</li>
-  <li>jsem občanem České republiky nebo Evropské unie,</li>
-  <li>jsem přihlášen k pobytu na území obce,</li>
-  <li>splňuji věk 18 let (k 2. dni voleb).</li>
+  <li>nejsou mi známy překážky volitelnosti, popřípadě tyto překážky pominou ke dni voleb do zastupitelstva kraje, a</li>
+  <li>nedal jsem souhlas k tomu, abych byl uveden na jiné kandidátní listině pro volby do zastupitelstva kraje.</li>
 </ul>
 
 {% if candidate.is_nominated_by_pirates %}
   <p>Dále v souladu s volebním řádem Pirátů prohlašuji, že souhlasím:</p>
   <ul>
-    <li>s Demokratickým minimem (https://wiki.pirati.cz/program/minimum),</li>
-    <li>s Kodexem zastupitele (https://wiki.pirati.cz/program/kodex_zastupitele),</li>
-    <li>se základními programovými cíli Pirátů (https://wiki.pirati.cz/rules/st#cl_2_poslani_a_programove_cile),</li>
-  {% if candidate.is_photo_and_profile_mandatory %}
-    <li>s Volebním programem strany a/nebo koalice pro tyto volby,</li>
+    <li>s volebním programem strany pro krajské volby na adrese: https://wiki.pirati.cz/program/volebni/2024/kraje</li>
+    <li>s všeobecným kodexem zastupitele na adrese: https://wiki.pirati.cz/program/kodex_zastupitele</li>
+    <li>s demokratickým minimem na adrese: https://wiki.pirati.cz/program/minimum</li>
+    <li>s volebním programem a povolební strategií volební strany, jsou-li schváleny, a</li>
     <li>se zveřejněním své fotografie a životopisu na webu volební strany.</li>
   </ul>
-  {% else %}
-    <li>s Volebním programem strany a/nebo koalice pro tyto volby.</li>
-  </ul>
-
-  <p>Volitelně souhlasím se zveřejněním: <em>(nehodící se škrtněte)</em></p>
-  <ul>
-    <li>své fotografie na webu volební strany,</li>
-    <li>svého životopisu na webu volební strany.</li>
-  </ul>
-
-  {% endif %}
 {% else %}
   <p>Dále prohlašuji, že souhlasím s Volebním programem strany a/nebo koalice pro tyto volby.</p>
 
