@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import admin, messages
 from django.db.models import Count, DateField, F, Func, IntegerField, Max, Min, Q, Value
 from django.db.models.functions import Cast, Coalesce
+from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -81,7 +82,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
     change_form_template = "admin/person_change_form.html"
     form = HistoryPersonForm
 
-    actions = None
+    actions = ["add_recipients_to_message"]
     preserve_filters = True
 
     history_list_display = ("colored_status",)
@@ -330,6 +331,15 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     instance.author = request.user
             instance.save()
         formset.save_m2m()
+
+    @admin.action(permissions=["add_message"], description="přidat příjemce do zprávy")
+    def add_recipients_to_message(self, request, queryset):
+        ids = ",".join(map(str, queryset.values_list("id", flat=True)))
+        url = reverse("admin:add_recipients_to_message")
+        return HttpResponseRedirect(f"{url}?person_ids={ids}")
+
+    def has_add_message_permission(self, request):
+        return request.user.has_perm("messaging.add_message")
 
     @admin.display(description="domácí sdružení")
     def home_team_info(self, obj):

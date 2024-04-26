@@ -128,3 +128,29 @@ class MessagePersonRecipientAutocomplete(autocomplete.Select2QuerySetView):
             item.name_with_status_mark(),
             team_name,
         )
+
+
+class AddRecipientsToMessageView(TemplateView):
+    template_name = "admin/add_recipients_to_message.html"
+
+    def get_people(self):
+        ids = self.request.GET.get("person_ids", set())
+        if ids:
+            ids = set(map(int, ids.split(",")))
+        return Person.objects.filter(id__in=ids, contact_by_koks=True)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["people"] = self.get_people()
+        context["messages_list"] = Message.objects.filter(
+            user=self.request.user, sent_at=None, is_scheduled=False
+        ).order_by("-created_at")
+        return context
+
+    def post(self, request, *args, **kwargs):
+        message_id = int(request.POST.get("message_id"))
+        message = Message.objects.get(id=message_id)
+        people = self.get_people()
+        message.people.add(*people)
+        messages.success(request, "Vybrané osoby byly přidány jako příjmeci zprávy.")
+        return redirect("admin:messaging_message_change", object_id=message.id)
