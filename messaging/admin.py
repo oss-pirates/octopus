@@ -25,6 +25,7 @@ from .utils import format_sms_costs
 
 @admin.register(Message)
 class MessageAdmin(SimpleHistoryAdmin):
+    change_list_template = "admin/message_change_list.html"
     change_form_template = "admin/message_change_form.html"
     form = MessageForm
 
