@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from django.shortcuts import redirect
+from django.utils import timezone
 from django.utils.html import format_html
 from django.views.generic import TemplateView
 from django.views.generic.detail import SingleObjectMixin
@@ -31,6 +32,17 @@ class MessageSendView(SingleObjectMixin, TemplateView):
         context["title"] = "zpráva: odeslání"
         context["message"] = self.object
         context["running_in_test_env"] = running_in_test_env()
+
+        context["late_sms_warning"] = False
+        if self.object.by_sms_info or self.object.by_sms_for_cf:
+            if self.object.schedule_send_at:
+                when = self.object.schedule_send_at
+            else:
+                when = timezone.now()
+            hour = timezone.localtime(when).hour
+            if hour >= 20 or hour < 8:
+                context["late_sms_warning"] = True
+
         return context
 
     def post(self, request, *args, **kwargs):

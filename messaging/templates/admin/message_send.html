@@ -99,6 +99,14 @@
                 ihned
               {% endif %}
             </div>
+            {% if late_sms_warning %}
+              <ul class="messagelist">
+                <li class="warning">
+                  Nedoporučujeme posílat SMS mezi 20:00 a 8:00. Pokud k tomu
+                  nemáte vážný důvod, naplánujte odeslání až po 8:00.
+                </li>
+              </ul>
+            {% endif %}
           </div>
         </div>
       </fieldset>
