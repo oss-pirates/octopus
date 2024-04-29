@@ -250,6 +250,7 @@ class Message(MessageBase):
             ("view_all_messages", "Vidí všechny zprávy"),
             ("send_sms_for_cf", "Může poslat mimořádnou SMS"),
             ("send_sms_info", "Může poslat informační SMS"),
+            ("add_recipients_action", "Může hromadně přidat osoby do zprávy"),
         ]
 
     def from_email(self):

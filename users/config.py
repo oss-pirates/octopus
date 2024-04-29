@@ -890,6 +890,7 @@ AUTH_GROUPS = {
                     "send_sms_info",
                     "send_sms_for_cf",
                     "send_sms_voting",
+                    "add_recipients_action",
                 ]
             ),
             table_column=COL_TO,
@@ -947,6 +948,7 @@ AUTH_GROUPS = {
                     "send_sms_for_cf",
                     "send_sms_voting",
                     "edit_voting_message_templates",
+                    "add_recipients_action",
                 ]
             ),
             table_column=COL_AO,
@@ -1005,6 +1007,7 @@ AUTH_GROUPS = {
                     "send_sms_info",
                     "send_sms_for_cf",
                     "send_sms_voting",
+                    "add_recipients_action",
                 ]
             ),
             table_column=COL_PO,
@@ -1034,6 +1037,7 @@ AUTH_GROUPS = {
                     "transfer_person_limited",
                     "send_sms_info",
                     "send_sms_voting",
+                    "add_recipients_action",
                 ]
             ),
             table_column=COL_KOKS,
@@ -1176,7 +1180,11 @@ AUTH_GROUPS = {
                 MembershipCondition(shortcut="RRT", role=TeamMembership.Role.ASSISTANT),
             },
             permissions=message_permissions
-            + ["view_message", "view_smscounter", "send_sms_info"],
+            + [
+                "view_message",
+                "view_smscounter",
+                "send_sms_info",
+            ],
             table_column=COL_MAIL,
             requires_nda=False,
         ),

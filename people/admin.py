@@ -332,14 +332,16 @@ class PeopleAdmin(SimpleHistoryAdmin):
             instance.save()
         formset.save_m2m()
 
-    @admin.action(permissions=["add_message"], description="přidat příjemce do zprávy")
+    @admin.action(
+        permissions=["add_recipients_action"], description="přidat příjemce do zprávy"
+    )
     def add_recipients_to_message(self, request, queryset):
         ids = ",".join(map(str, queryset.values_list("id", flat=True)))
         url = reverse("admin:add_recipients_to_message")
         return HttpResponseRedirect(f"{url}?person_ids={ids}")
 
-    def has_add_message_permission(self, request):
-        return request.user.has_perm("messaging.add_message")
+    def has_add_recipients_action_permission(self, request):
+        return request.user.has_perm("messaging.add_recipients_action")
 
     @admin.display(description="domácí sdružení")
     def home_team_info(self, obj):
