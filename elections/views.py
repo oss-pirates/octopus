@@ -131,7 +131,15 @@ class CandidateDeclarationPdfView(WeasyTemplateResponseMixin, TemplateView):
                     candidates_list=SimpleNamespace(
                         election=SimpleNamespace(type=Election.Type.REGIONAL)
                     ),
+                    is_nominated_by_pirates=True,
                     get_declaration_pdf_filename=lambda: "prohlaseni_kraje.pdf",
+                )
+            elif param == "regional_others":
+                self.candidate = SimpleNamespace(
+                    candidates_list=SimpleNamespace(
+                        election=SimpleNamespace(type=Election.Type.REGIONAL)
+                    ),
+                    get_declaration_pdf_filename=lambda: "prohlaseni_kraje_ostatni.pdf",
                 )
             else:
                 messages.warning(self.request, "Chybný parametr.")
