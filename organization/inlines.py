@@ -54,8 +54,12 @@ class ChildTeamsInline(admin.TabularInline):
     model = Team
     verbose_name_plural = "podřazené týmy"
     extra = 0
-    fields = ("change_link", "type", "is_terminated_alt")
+    fields = ("change_link", "type")
     fk_name = "parent"
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.live()
 
     def has_add_permission(self, request, obj=None):
         return False
