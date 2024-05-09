@@ -1179,12 +1179,16 @@ AUTH_GROUPS = {
                 MembershipCondition(shortcut="SnP", role=TeamMembership.Role.ASSISTANT),
                 MembershipCondition(shortcut="RRT", role=TeamMembership.Role.ASSISTANT),
             },
-            permissions=message_permissions
-            + [
-                "view_message",
-                "view_smscounter",
-                "send_sms_info",
-            ],
+            permissions=(
+                message_permissions
+                + voting_message_permissions
+                + [
+                    "view_message",
+                    "view_smscounter",
+                    "send_sms_info",
+                    "send_sms_voting",
+                ]
+            ),
             table_column=COL_MAIL,
             requires_nda=False,
         ),
