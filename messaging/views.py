@@ -34,14 +34,15 @@ class MessageSendView(SingleObjectMixin, TemplateView):
         context["running_in_test_env"] = running_in_test_env()
 
         context["late_sms_warning"] = False
-        if self.object.by_sms_info or self.object.by_sms_for_cf:
-            if self.object.schedule_send_at:
-                when = self.object.schedule_send_at
-            else:
-                when = timezone.now()
-            hour = timezone.localtime(when).hour
-            if hour >= 20 or hour < 8:
-                context["late_sms_warning"] = True
+        if isinstance(self.object, Message):
+            if self.object.by_sms_info or self.object.by_sms_for_cf:
+                if self.object.schedule_send_at:
+                    when = self.object.schedule_send_at
+                else:
+                    when = timezone.now()
+                hour = timezone.localtime(when).hour
+                if hour >= 20 or hour < 8:
+                    context["late_sms_warning"] = True
 
         return context
 
