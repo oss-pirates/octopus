@@ -32,18 +32,7 @@ class MessageSendView(SingleObjectMixin, TemplateView):
         context["title"] = "zpráva: odeslání"
         context["message"] = self.object
         context["running_in_test_env"] = running_in_test_env()
-
-        context["late_sms_warning"] = False
-        if isinstance(self.object, Message):
-            if self.object.by_sms_info or self.object.by_sms_for_cf:
-                if self.object.schedule_send_at:
-                    when = self.object.schedule_send_at
-                else:
-                    when = timezone.now()
-                hour = timezone.localtime(when).hour
-                if hour >= 20 or hour < 8:
-                    context["late_sms_warning"] = True
-
+        context["late_sms_warning"] = self.late_sms_warning()
         return context
 
     def post(self, request, *args, **kwargs):
@@ -83,6 +72,17 @@ class MessageSendView(SingleObjectMixin, TemplateView):
 
         return redirect(self.change_page_redirect, object_id=message.id)
 
+    def late_sms_warning(self):
+        if self.object.by_sms_info or self.object.by_sms_for_cf:
+            if self.object.schedule_send_at:
+                when = self.object.schedule_send_at
+            else:
+                when = timezone.now()
+            hour = timezone.localtime(when).hour
+            if hour >= 20 or hour < 8:
+                return True
+        return False
+
 
 class VotingMessageSendView(MessageSendView):
     template_name = "admin/voting_message_send.html"
@@ -90,6 +90,9 @@ class VotingMessageSendView(MessageSendView):
     self_page_redirect = "admin:messaging_votingmessage_send"
     change_page_redirect = "admin:messaging_votingmessage_change"
     zulip_api = zulip_api_voting
+
+    def late_sms_warning(self):
+        return False
 
 
 class MessageUserAutocomplete(autocomplete.Select2QuerySetView):
