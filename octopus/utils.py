@@ -232,7 +232,9 @@ class ToastUiWidget(forms.Widget):
 
     @staticmethod
     def clean_content(value):
-        return re.sub(r"\!\[.+\]\(data:image.+\)", "", value)
+        value = re.sub(r"\!\[.+\]\(data:image.+\)", "", value)
+        # https://github.com/nhn/tui.editor/issues/2813
+        return re.sub(r"\\([,\.])", r"\1", value)
 
 
 class AutocompleteCheckMixin:

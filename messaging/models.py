@@ -863,9 +863,9 @@ class MessageTemplate(UserAsRoleMixin):
 
         # remove ToastUiWidget escaping
         if self.body:
-            self.body = self.body.replace("{{ election\_", "{{ election_")
+            self.body = self.body.replace(r"{{ election\_", "{{ election_")
         if self.sms_body:
-            self.sms_body = self.sms_body.replace("{{ election\_", "{{ election_")
+            self.sms_body = self.sms_body.replace(r"{{ election\_", "{{ election_")
 
         super().save(*args, **kwargs)
 
