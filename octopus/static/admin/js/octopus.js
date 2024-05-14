@@ -46,10 +46,20 @@ function mergeTabs(mainName, otherName) {
 
 function toggleNewApplicationsDashboard() {
   $("#new_applications_dashboard > tbody").children("tr").slice(10).toggle();
-  console.log("toggle");
 }
 
+
+// Django adds colons to labels, we don't want them
+function hideLabelColons() {
+  $("label").text(function(index, text) {
+    return text.replace(/:/g, "");
+  });
+}
+
+
 $(document).ready(function() {
+  hideLabelColons();
+
   mergeTabs("komentare", "novy-komentar");
   mergeTabs("datovane-poznamky", "nova-datovana-poznamka");
 
@@ -61,7 +71,6 @@ $(document).ready(function() {
       $("tr.full-history__" + $(this).val()).hide();
     }
   });
-
 
   if ($("#new_applications_dashboard > tbody").children("tr").length > 10) {
     toggleNewApplicationsDashboard();

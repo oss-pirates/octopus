@@ -1,55 +1,85 @@
+/****************************************************************************/
+/* Various hacks and fixes                                                  */
+
+/* custom fonts because admin defaults has big and colored symbols */
+:root {
+    --font-family-primary:
+        Roboto,
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+}
+
+/* star after required fields */
+.required label, label.required {
+    font-weight: normal !important;
+    color: var(--body-quiet-color) !important;
+}
+.required label::after, label.required::after {
+    content: '*' !important;
+    display: initial !important;
+    padding-left: 0.3rem;
+}
+
+/* icon after external links */
+a[target="_blank"]::after {
+    content: url(../external-link.png);
+    margin: 0 3px 0 5px;
+}
+
+/* column with link to object detail is `th` */
 tbody th {
     font-weight: normal;
 }
+
+/* center logo on login page */
+.login #branding {
+    margin: 0 auto;
+    padding-right: 15px;
+}
+
+/* inline admin tweaks */
 .inline-group .tabular tr.has_original td {
     padding-top: 8px !important;
 }
 .original {
     display: none;
 }
-a[target="_blank"]::after {
-    content: url(../external-link.png);
-    margin: 0 3px 0 5px;
-}
 fieldset.module {
     overflow-x: visible !important;
 }
-.login #branding {
-    margin: 0 auto;
-    padding-right: 15px;
+.field-text_html {
+    white-space: normal !important;
 }
-.user-groups-change {
-    margin: 0 0 20px 0;
-}
-.user-groups-change li {
-    list-style-type: none;
-    margin: 5px 0;
-}
-.aligned .form-row input[type="checkbox"] {
-    margin-top: 8px;
-}
-.left {
-    text-align: left !important;
-}
+
+/* grey button */
 .button-grey {
     background: #777777 !important;
 }
 .button-grey:hover {
     background: #333333 !important;
 }
+
+/* wide inputs more wide */
 .wide-input {
     width: 48em;
-}
-#user-tools {
-    font-size: 13px;
-}
-.text-quiet {
-    color: #888888;
 }
 .wide-drop {
     width: 415px !important;
     margin-left: -200px;
 }
+
+/* header user info and links size */
+#user-tools {
+    font-size: 13px;
+}
+
+/* hide add new related object near field */
+.related-widget-wrapper-link {
+    display: none !important;
+}
+
+/* fieldset description */
 .description {
     font-size: 13px;
     padding: 10px;
@@ -57,14 +87,10 @@ fieldset.module {
     color: var(--body-quiet-color);
     border-bottom: 1px solid var(--hairline-color);
 }
-.admin-interface .tabbed-changeform-tabs .tabbed-changeform-tablink.active {
-    color: var(--admin-interface-module-text-color);
-}
-.related-widget-wrapper-link {
-    display: none;
-}
-.field-text_html {
-    white-space: normal !important;
+
+/* various */
+.text-quiet {
+    color: #888888;
 }
 
 /****************************************************************************/
@@ -212,6 +238,9 @@ fieldset.module {
 /****************************************************************************/
 /* ToastUI                                                                  */
 
+#editor {
+    width: 100%;
+}
 .toastui-editor-contents ul,
 .toastui-editor-contents ol,
 .markdown-preview ul,
