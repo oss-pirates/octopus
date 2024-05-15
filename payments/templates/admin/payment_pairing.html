@@ -38,69 +38,87 @@
 
         <div class="form-row">
           <div>
-            <label for="">ID transakce</label>
-            <div class="readonly">{{ payment.transaction_id|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">ID transakce</label>
+              <div class="readonly">{{ payment.transaction_id|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Datum platby</label>
-            <div class="readonly">{{ payment.date|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">Datum platby</label>
+              <div class="readonly">{{ payment.date|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Částka</label>
-            <div class="readonly">{{ payment.amount_with_currency|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">Částka</label>
+              <div class="readonly">{{ payment.amount_with_currency|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Variabilní symbol</label>
-            <div class="readonly">{{ payment.variable_symbol|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">Variabilní symbol</label>
+              <div class="readonly">{{ payment.variable_symbol|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Specifický symbol</label>
-            <div class="readonly">{{ payment.specific_symbol|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">Specifický symbol</label>
+              <div class="readonly">{{ payment.specific_symbol|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Zpráva pro příjemce</label>
-            <div class="readonly">{{ payment.recipient_message|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">Zpráva pro příjemce</label>
+              <div class="readonly">{{ payment.recipient_message|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Protiúčet</label>
-            <div class="readonly">{{ payment.account_number_full|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">Protiúčet</label>
+              <div class="readonly">{{ payment.account_number_full|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Název účtu</label>
-            <div class="readonly">{{ payment.account_name|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">Název účtu</label>
+              <div class="readonly">{{ payment.account_name|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Uživatelská identifikace</label>
-            <div class="readonly">{{ payment.user_identification|default_if_none:"-" }}</div>
+            <div class="flex-container">
+              <label for="">Uživatelská identifikace</label>
+              <div class="readonly">{{ payment.user_identification|default_if_none:"-" }}</div>
+            </div>
           </div>
         </div>
 
         {% for field in form %}
-          {% include "admin/includes/field.html" %}
+          {% include "admin/_field.html" %}
         {% endfor %}
       </fieldset>
 

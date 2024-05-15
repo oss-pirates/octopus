@@ -73,33 +73,39 @@ náležet.
 
         <div class="form-row">
           <div>
-            <label for="">Osoba</label>
-            <div class="readonly"><a href="{% url "admin:people_person_change" object_id=application.person.id %}">{{ application.person }}</a></div>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label for="">Totožnost ověřena</label>
-            <div class="readonly">
-              {% if application.person.is_verified %}
-                <img src="{% static "admin/img/icon-yes.svg" %}" alt="True">
-              {% else %}
-                <img src="{% static "admin/img/icon-no.svg" %}" alt="False">
-              {% endif %}
+            <div class="flex-container">
+              <label for="">Osoba</label>
+              <div class="readonly"><a href="{% url "admin:people_person_change" object_id=application.person.id %}">{{ application.person }}</a></div>
             </div>
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="">Oblastní sdružení</label>
-            <div class="readonly">{{ application.team.full_name }}</div>
+            <div class="flex-container">
+              <label for="">Totožnost ověřena</label>
+              <div class="readonly">
+                {% if application.person.is_verified %}
+                  <img src="{% static "admin/img/icon-yes.svg" %}" alt="True">
+                {% else %}
+                  <img src="{% static "admin/img/icon-no.svg" %}" alt="False">
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <div class="flex-container">
+              <label for="">Oblastní sdružení</label>
+              <div class="readonly">{{ application.team.full_name }}</div>
+            </div>
           </div>
         </div>
 
         {% for field in form %}
-          {% include "admin/includes/field.html" %}
+          {% include "admin/_field.html" %}
         {% endfor %}
       </fieldset>
 

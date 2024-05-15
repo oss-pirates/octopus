@@ -26,23 +26,29 @@
       <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
-            <label>předmět</label>
-            <div class="readonly">{{ message.subject }}</div>
+            <div class="flex-container">
+              <label>předmět</label>
+              <div class="readonly">{{ message.subject }}</div>
+            </div>
           </div>
         </div>
         {% if message.body %}
           <div class="form-row field-name">
             <div>
-              <label>obsah</label>
-              <div class="readonly">{{ message.body_preview }}</div>
+              <div class="flex-container">
+                <label>obsah</label>
+                <div class="readonly">{{ message.body_preview }}</div>
+              </div>
             </div>
           </div>
         {% endif %}
         {% if message.sms_body %}
           <div class="form-row field-name">
             <div>
-              <label>obsah SMS</label>
-              <div class="readonly">{{ message.sms_body }}</div>
+              <div class="flex-container">
+                <label>obsah SMS</label>
+                <div class="readonly">{{ message.sms_body }}</div>
+              </div>
             </div>
           </div>
         {% endif %}
@@ -50,14 +56,16 @@
       <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
-            <label></label>
-            {% if settings.SEND_MESSAGES %}
-              <input class="button-grey" type="submit" value="pošli mi test na email" name="_send_test_email" style="margin-right: 20px">
-              <input class="button-grey" type="submit" value="pošli mi test na Zulip" name="_send_test_zulip" style="margin-right: 20px">
-            {% else %}
-              <input class="button-grey" type="submit" value="pošli mi test na email" name="_send_test_email" style="margin-right: 20px" disabled>
-              <input class="button-grey" type="submit" value="pošli mi test na Zulip" name="_send_test_zulip" style="margin-right: 20px" disabled>
-            {% endif %}
+            <div class="flex-container">
+              <label></label>
+              {% if settings.SEND_MESSAGES %}
+                <input class="button-grey" type="submit" value="pošli mi test na email" name="_send_test_email" style="margin-right: 20px">
+                <input class="button-grey" type="submit" value="pošli mi test na Zulip" name="_send_test_zulip" style="margin-right: 20px">
+              {% else %}
+                <input class="button-grey" type="submit" value="pošli mi test na email" name="_send_test_email" style="margin-right: 20px" disabled>
+                <input class="button-grey" type="submit" value="pošli mi test na Zulip" name="_send_test_zulip" style="margin-right: 20px" disabled>
+              {% endif %}
+            </div>
           </div>
         </div>
       </fieldset>
@@ -65,15 +73,19 @@
         <h2>příjemci</h2>
         <div class="form-row field-name">
           <div>
-            <label>osoby</label>
-            <div class="readonly">{{ message.recipients_info }}</div>
+            <div class="flex-container">
+              <label>osoby</label>
+              <div class="readonly">{{ message.recipients_info }}</div>
+            </div>
           </div>
         </div>
         {% if message.by_sms_voting %}
           <div class="form-row field-name">
             <div>
-              <label>SMS</label>
-              <div class="readonly">{{ message.sms_info }}</div>
+              <div class="flex-container">
+                <label>SMS</label>
+                <div class="readonly">{{ message.sms_info }}</div>
+              </div>
             </div>
           </div>
         {% endif %}
@@ -82,31 +94,35 @@
         <h2>odeslání</h2>
         <div class="form-row field-name">
           <div>
-            <label>odešle se</label>
-            <div class="readonly">
-              {% if message.schedule_send_at %}
-                {{ message.schedule_send_at }}
-                <span style="color: #888888;">(cca)</span>
-              {% else %}
-                ihned
-              {% endif %}
+            <div class="flex-container">
+              <label>odešle se</label>
+              <div class="readonly">
+                {% if message.schedule_send_at %}
+                  {{ message.schedule_send_at }}
+                  <span style="color: #888888;">(cca)</span>
+                {% else %}
+                  ihned
+                {% endif %}
+              </div>
             </div>
           </div>
         </div>
         {% if message.by_sms_voting %}
           <div class="form-row field-name">
             <div>
-              <label>SMS se odešlou</label>
-              <div class="readonly">
-                {% if message.sms_schedule_send_at %}
-                  {{ message.sms_schedule_send_at }}
-                  <span style="color: #888888;">(cca)</span>
-                {% elif message.schedule_send_at %}
-                  {{ message.schedule_send_at }}
-                  <span style="color: #888888;">(cca)</span>
-                {% else %}
-                  ihned
-                {% endif %}
+              <div class="flex-container">
+                <label>SMS se odešlou</label>
+                <div class="readonly">
+                  {% if message.sms_schedule_send_at %}
+                    {{ message.sms_schedule_send_at }}
+                    <span style="color: #888888;">(cca)</span>
+                  {% elif message.schedule_send_at %}
+                    {{ message.schedule_send_at }}
+                    <span style="color: #888888;">(cca)</span>
+                  {% else %}
+                    ihned
+                  {% endif %}
+                </div>
               </div>
             </div>
           </div>

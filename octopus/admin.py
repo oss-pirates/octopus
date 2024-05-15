@@ -92,7 +92,7 @@ class OctopusAdminSite(AdminSite):
     site_header = "Chobotnice"
     site_title = "Chobotnice"
     site_url = None
-    index_title = "Vítejte v chobotnici"
+    index_title = "Vítejte v Chobotnici"
     final_catch_all_view = False
 
     def get_app_list(self, request, app_label=None):

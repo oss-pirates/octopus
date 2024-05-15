@@ -51,8 +51,8 @@ function toggleNewApplicationsDashboard() {
 
 // Django adds colons to labels, we don't want them
 function hideLabelColons() {
-  $("label").text(function(index, text) {
-    return text.replace(/:/g, "");
+  $("label").html(function() {
+    return $(this).html().replace(/:/g, "");
   });
 }
 

@@ -88,6 +88,11 @@ fieldset.module {
     border-bottom: 1px solid var(--hairline-color);
 }
 
+/* ul as readonly form field content */
+.flex-container ul {
+    margin-left: 0 !important;
+}
+
 /* various */
 .text-quiet {
     color: #888888;

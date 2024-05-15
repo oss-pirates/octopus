@@ -24,31 +24,33 @@
       <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
-            <label>následující osoby</label>
-            <div>
-              <p>
+            <div class="flex-container">
+              <label>následující osoby</label>
+              <div>
                 <ul>
                   {% for person in people %}
                     <li>&bull; {{ person }}</li>
                   {% endfor %}
                 </ul>
-              </p>
+              </div>
             </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label>přidat jako příjemce zprávy</label>
-            <div>
-              {% if messages_list %}
-                <select name="message_id">
-                  {% for message in messages_list %}
-                    <option value="{{ message.id }}">{{ message }}</option>
-                  {% endfor %}
-                </select>
-              {% else %}
-                <p><em>Nemáte žádnou rozepsanou zprávu. Nějakou vytvořte a znovu načtěte tuto stránku.</em></p>
-              {% endif %}
+            <div class="flex-container">
+              <label>přidat jako příjemce zprávy</label>
+              <div>
+                {% if messages_list %}
+                  <select name="message_id">
+                    {% for message in messages_list %}
+                      <option value="{{ message.id }}">{{ message }}</option>
+                    {% endfor %}
+                  </select>
+                {% else %}
+                  <p><em>Nemáte žádnou rozepsanou zprávu. Nějakou vytvořte a znovu načtěte tuto stránku.</em></p>
+                {% endif %}
+              </div>
             </div>
           </div>
         </div>
@@ -56,10 +58,12 @@
       <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
-            <label></label>
-            {% if messages_list %}
-              <input type="submit" value="přidat příjemce" style="margin-right: 20px">
-            {% endif %}
+            <div class="flex-container">
+              <label></label>
+              {% if messages_list %}
+                <input type="submit" value="přidat příjemce" style="margin-right: 20px">
+              {% endif %}
+            </div>
           </div>
         </div>
       </fieldset>

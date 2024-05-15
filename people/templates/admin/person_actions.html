@@ -38,26 +38,34 @@
       <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
-            <label>Současné domácí sdružení</label>
-            <div class="readonly">{{ person.home_team_full_name }}</div>
+            <div class="flex-container">
+              <label>Současné domácí sdružení</label>
+              <div class="readonly">{{ person.home_team_full_name }}</div>
+            </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label>Nové domácí sdružení</label>
-            {{ transfer_form.home_team }}
+            <div class="flex-container">
+              <label>Nové domácí sdružení</label>
+              {{ transfer_form.home_team }}
+            </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label></label>
-            <p>Nezpracované žádosti (ověření, RegP, členství) budou také přesunuty.</p>
+            <div class="flex-container">
+              <label></label>
+              <p>Nezpracované žádosti (ověření, RegP, členství) budou také přesunuty.</p>
+            </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label></label>
-            <input type="submit" value="změnit sdružení" name="_transfer">
+            <div class="flex-container">
+              <label></label>
+              <input type="submit" value="změnit sdružení" name="_transfer">
+            </div>
           </div>
         </div>
       </fieldset>
@@ -83,26 +91,34 @@
         <fieldset class="module aligned">
           <div class="form-row field-name">
             <div>
-              <label for="">{{ guest_membership_form.guest_team.label }}</label>
-              {{ guest_membership_form.guest_team }}
+              <div class="flex-container">
+                <label for="">{{ guest_membership_form.guest_team.label }}</label>
+                {{ guest_membership_form.guest_team }}
+              </div>
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for="">{{ guest_membership_form.started_at.label }}</label>
-              {{ guest_membership_form.started_at }}
+              <div class="flex-container">
+                <label for="">{{ guest_membership_form.started_at.label }}</label>
+                {{ guest_membership_form.started_at }}
+              </div>
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for="">{{ guest_membership_form.note.label }}</label>
-              {{ guest_membership_form.note }}
+              <div class="flex-container">
+                <label for="">{{ guest_membership_form.note.label }}</label>
+                {{ guest_membership_form.note }}
+              </div>
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for=""></label>
-              <input type="submit" value="zahájit hostování" name="_begin_guest_membership">
+              <div class="flex-container">
+                <label for=""></label>
+                <input type="submit" value="zahájit hostování" name="_begin_guest_membership">
+              </div>
             </div>
           </div>
         </fieldset>
@@ -126,32 +142,42 @@
       <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
-            <label for="">Uživatelské jméno</label>
-            <p>{{ person.username }}</p>
+            <div class="flex-container">
+              <label for="">Uživatelské jméno</label>
+              <p>{{ person.username }}</p>
+            </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label for="">Nové uživatelské jméno</label>
-            {{ change_username_form.new_username }}
+            <div class="flex-container">
+              <label for="">Nové uživatelské jméno</label>
+              {{ change_username_form.new_username }}
+            </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label for="">{{ change_username_form.history_change_reason.label }}</label>
-            {{ change_username_form.history_change_reason }}
+            <div class="flex-container">
+              <label for="">{{ change_username_form.history_change_reason.label }}</label>
+              {{ change_username_form.history_change_reason }}
+            </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label for="">{{ change_username_form.send_notification.label }}</label>
-            {{ change_username_form.send_notification }}
+            <div class="flex-container">
+              <label for="">{{ change_username_form.send_notification.label }}</label>
+              {{ change_username_form.send_notification }}
+            </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label for="">{{ change_username_form.lock_old_username.label }}</label>
-            {{ change_username_form.lock_old_username }}
+            <div class="flex-container">
+              <label for="">{{ change_username_form.lock_old_username.label }}</label>
+              {{ change_username_form.lock_old_username }}
+            </div>
           </div>
         </div>
 
@@ -164,14 +190,18 @@
           </div>
           <div class="form-row field-name">
             <div>
-              <label for="">{{ change_username_form.create_alias.label }}</label>
-              {{ change_username_form.create_alias }}
+              <div class="flex-container">
+                <label for="">{{ change_username_form.create_alias.label }}</label>
+                {{ change_username_form.create_alias }}
+              </div>
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for=""></label>
-              <input type="submit" value="změnit uživatelské jméno" name="_change_username_with_alias">
+              <div class="flex-container">
+                <label for=""></label>
+                <input type="submit" value="změnit uživatelské jméno" name="_change_username_with_alias">
+              </div>
             </div>
           </div>
 
@@ -190,8 +220,10 @@
 
           <div class="form-row field-name">
             <div>
-              <label for=""></label>
-              <input type="submit" value="změnit uživatelské jméno" name="_change_username">
+              <div class="flex-container">
+                <label for=""></label>
+                <input type="submit" value="změnit uživatelské jméno" name="_change_username">
+              </div>
             </div>
           </div>
 
@@ -237,20 +269,26 @@
         <fieldset class="module aligned">
           <div class="form-row field-name">
             <div>
-              <label for="">{{ anonymize_person_form.history_change_reason.label }}</label>
-              {{ anonymize_person_form.history_change_reason }}
+              <div class="flex-container">
+                <label for="">{{ anonymize_person_form.history_change_reason.label }}</label>
+                {{ anonymize_person_form.history_change_reason }}
+              </div>
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for="">{{ anonymize_person_form.confirm.label }}</label>
-              {{ anonymize_person_form.confirm }}
+              <div class="flex-container">
+                <label for="">{{ anonymize_person_form.confirm.label }}</label>
+                {{ anonymize_person_form.confirm }}
+              </div>
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for=""></label>
-              <input type="submit" value="anonymizovat osobu" name="_anonymize_person">
+              <div class="flex-container">
+                <label for=""></label>
+                <input type="submit" value="anonymizovat osobu" name="_anonymize_person">
+              </div>
             </div>
           </div>
         </fieldset>
@@ -266,20 +304,26 @@
         <fieldset class="module aligned">
           <div class="form-row field-name">
             <div>
-              <label for="">{{ delete_person_form.history_change_reason.label }}</label>
-              {{ delete_person_form.history_change_reason }}
+              <div class="flex-container">
+                <label for="">{{ delete_person_form.history_change_reason.label }}</label>
+                {{ delete_person_form.history_change_reason }}
+              </div>
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for="">{{ delete_person_form.confirm.label }}</label>
-              {{ delete_person_form.confirm }}
+              <div class="flex-container">
+                <label for="">{{ delete_person_form.confirm.label }}</label>
+                {{ delete_person_form.confirm }}
+              </div>
             </div>
           </div>
           <div class="form-row field-name">
             <div>
-              <label for=""></label>
-              <input type="submit" value="smazat osobu" name="_delete_person">
+              <div class="flex-container">
+                <label for=""></label>
+                <input type="submit" value="smazat osobu" name="_delete_person">
+              </div>
             </div>
           </div>
         </fieldset>
@@ -297,14 +341,18 @@
       <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
-            <label for="">{{ reactivate_form.history_change_reason.label }}</label>
-            {{ reactivate_form.history_change_reason }}
+            <div class="flex-container">
+              <label for="">{{ reactivate_form.history_change_reason.label }}</label>
+              {{ reactivate_form.history_change_reason }}
+            </div>
           </div>
         </div>
         <div class="form-row field-name">
           <div>
-            <label for=""></label>
-            <input type="submit" value="aktivovat osobu" name="_reactivate_person">
+            <div class="flex-container">
+              <label for=""></label>
+              <input type="submit" value="aktivovat osobu" name="_reactivate_person">
+            </div>
           </div>
         </div>
       </fieldset>
