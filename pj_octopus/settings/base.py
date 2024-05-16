@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "django.forms",
     "django_extensions",
     "simple_history",
+    "strawberry_django",
     "admin_interface",
     "colorfield",
     "widget_tweaks",
@@ -255,6 +256,11 @@ CAPTCHA_IMAGE_SIZE = (120, 47)
 
 TAGGIT_CASE_INSENSITIVE = True
 TAGGIT_STRIP_UNICODE_WHEN_SLUGIFYING = True
+
+STRAWBERRY_DJANGO = {
+    "MAP_AUTO_ID_AS_GLOBAL_ID": True,
+    "USE_DEPRECATED_FILTERS": True,
+}
 
 # CUSTOM SETTINGS
 # ------------------------------------------------------------------------------

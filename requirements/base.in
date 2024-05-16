@@ -38,8 +38,8 @@ qrplatba
 redis
 sentry-sdk[celery]
 sorl-thumbnail
-strawberry-django-plus
 strawberry-graphql
+strawberry-graphql-django
 unidecode
 uvicorn
 whitenoise

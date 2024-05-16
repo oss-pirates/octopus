@@ -1,19 +1,23 @@
 from typing import Optional
 
 import strawberry
-from strawberry_django_plus import gql
-from strawberry_django_plus.gql import relay
-from strawberry_django_plus.optimizer import DjangoOptimizerExtension
+import strawberry_django
+from strawberry_django.optimizer import DjangoOptimizerExtension
+from strawberry_django.relay import ListConnectionWithTotalCount
 
 from . import types
 
 
 @strawberry.type
 class Query:
-    person: Optional[types.PersonType] = gql.django.node()
-    all_people: relay.Connection[types.PersonType] = gql.django.connection()
-    group: Optional[types.GroupType] = gql.django.node()
-    all_groups: relay.Connection[types.GroupType] = gql.django.connection()
+    person: Optional[types.PersonType] = strawberry_django.node()
+    all_people: ListConnectionWithTotalCount[types.PersonType] = (
+        strawberry_django.connection()
+    )
+    group: Optional[types.GroupType] = strawberry_django.node()
+    all_groups: ListConnectionWithTotalCount[types.GroupType] = (
+        strawberry_django.connection()
+    )
 
 
 schema = strawberry.Schema(query=Query, extensions=[DjangoOptimizerExtension])

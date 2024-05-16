@@ -7,7 +7,3 @@ LOGIN_URL = "/"
 FORMAT_MODULE_PATH = None
 DATABASES["default"]["ATOMIC_REQUESTS"] = False
 MIDDLEWARE += ["api.middleware.token_authorization"]
-
-# STRAWBERRY
-# ------------------------------------------------------------------------------
-STRAWBERRY_DJANGO_RELAY_MAX_RESULTS = None

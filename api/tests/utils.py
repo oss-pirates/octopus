@@ -1,4 +1,4 @@
-from strawberry_django_plus.relay import GlobalID
+from strawberry.relay import GlobalID
 
 
 def get_global_id(type_, node_id):
