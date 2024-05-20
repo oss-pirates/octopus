@@ -582,6 +582,11 @@ class Person(FieldChangeMixin, models.Model):
             f"{related_name}__id",
         ]
 
+    @property
+    def payment_vs(self):
+        return self.forum_id
+
+    @cached_property
     def payment_instructions(self):
         if self.region:
             specific_symbol = self.region.people_db_id
@@ -592,7 +597,7 @@ class Person(FieldChangeMixin, models.Model):
         return {
             "last_payment": self.last_payment,
             "next_payment": self.next_payment,
-            "variable_symbol": self.forum_id,
+            "variable_symbol": self.payment_vs,
             "specific_symbol": specific_symbol,
             "note": note,
             "account_number": settings.PAYMENTS_ACCOUNT_NUMBER,

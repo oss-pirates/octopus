@@ -670,6 +670,20 @@ class MembershipApplicationAdmin(
                     )
                 },
             ),
+        ]
+
+        if obj and obj.is_approved:
+            fieldsets += [
+                (
+                    "pokyny k platbě členského příspěvku",
+                    {
+                        "fields": ("payment_vs", "payment_ss", "payment_note"),
+                        "classes": ("collapse",),
+                    },
+                ),
+            ]
+
+        fieldsets += [
             (
                 "AO",
                 {"fields": ("is_confirmed_with_link", "confirmed_by")},
@@ -773,6 +787,18 @@ class MembershipApplicationAdmin(
     @admin.display(description="platba", boolean=True)
     def has_payment(self, obj):
         return obj.person.last_payment is not None
+
+    @admin.display(description="VS")
+    def payment_vs(self, obj):
+        return obj.person.payment_instructions["variable_symbol"]
+
+    @admin.display(description="SS")
+    def payment_ss(self, obj):
+        return obj.person.payment_instructions["specific_symbol"]
+
+    @admin.display(description="poznámka")
+    def payment_note(self, obj):
+        return obj.person.payment_instructions["note"]
 
     @admin.display(description="odkaz na podání v Redmine")
     def redmine_issue_link(self, obj):

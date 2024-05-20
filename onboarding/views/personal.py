@@ -311,7 +311,7 @@ class SupporterView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
 
 @login_required
 def payment_image_view(request):
-    instructions = request.user.person.payment_instructions()
+    instructions = request.user.person.payment_instructions
     generator = QRPlatbaGenerator(
         settings.PAYMENTS_ACCOUNT_NUMBER,
         x_vs=instructions["variable_symbol"],
