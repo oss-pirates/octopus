@@ -1,35 +1,68 @@
-<div id="editor"></div>
+<div id="editor-{{ widget.name }}" style="width: 100%"></div>
 
-<textarea name="{{ widget.name }}" id="editor_text" style="display: none">
+<textarea name="{{ widget.name }}" id="editor_text-{{ widget.name }}" style="display: none">
 {% if widget.value %}{{ widget.value }}{% endif %}</textarea>
 
 <script type="text/javascript">
+  django.jQuery(document).ready(function() {
+    const textarea = django.jQuery('#editor_text-{{ widget.name }}');
+    window['editor-{{ widget.name }}'] = new toastui.Editor({
+      el: document.querySelector('#editor-{{ widget.name }}'),
+      height: '500px',
+      initialEditType: 'wysiwyg',
+      previewStyle: 'vertical',
+      initialValue: textarea.val(),
+      toolbarItems: [
+          ['heading', 'bold', 'italic', 'strike'],
+          ['ul', 'ol'],
+          ['hr'],
+          ['link', 'table']
+      ],
+      usageStatistics: false
+    });
 
-$(document).ready(function() {
-  const textarea = django.jQuery('#editor_text');
-  const editor = new toastui.Editor({
-    el: document.querySelector('#editor'),
-    height: '500px',
-    initialEditType: 'wysiwyg',
-    previewStyle: 'vertical',
-    initialValue: textarea.val(),
-    toolbarItems: [
-        ['heading', 'bold', 'italic', 'strike'],
-        ['ul', 'ol'],
-        ['hr', 'quote'],
-        ['link', 'table'],
-    ],
-    usageStatistics: false
+    window['editor-{{ widget.name }}'].removeHook('addImageBlobHook');
+
+    let insertBodyHtml = document.createElement('div');
+
+    insertBodyHtml.innerHTML = `
+    <label>URL Obrázku</label>
+    <input
+      id="imageUrl"
+      type="text"
+    />
+    <label>Název obrázku</label>
+    <input
+      id="imageAltText"
+      type="text"
+    />
+    <br><br>
+    <div class="toastui-editor-button-container">
+      <button type="button" class="toastui-editor-close-button" onClick="javascript:window['editor-{{ widget.name }}'].eventEmitter.emit('closePopup'); window['editor-{{ widget.name }}'].focus();">
+        Zrušit
+      </button>
+      <button type="button" class="toastui-editor-ok-button" onClick="javascript:window['editor-{{ widget.name }}'].exec('addImage', { imageUrl: document.getElementById('imageUrl').value, altText: document.getElementById('imageAltText').value }); window['editor-{{ widget.name }}'].eventEmitter.emit('closePopup'); window['editor-{{ widget.name }}'].focus();">
+        Vložit
+      </button>
+    </div>
+    `
+
+    window['editor-{{ widget.name }}'].insertToolbarItem({ groupIndex: 3, itemIndex: 0 }, {
+        name: 'imageUrl',
+        tooltip: 'Vložit obrázek',
+        popup: {
+            body: insertBodyHtml
+        },
+        text: '',
+        className: 'image toastui-editor-toolbar-icons',
+        style: {  }
+    });
+
+    window['editor-{{ widget.name }}'].getMarkdown();
+
+    django.jQuery('#editor-{{ widget.name }}').parents("form").on('submit', function() {
+      textarea.val(window['editor-{{ widget.name }}'].getMarkdown());
+      return true;
+    });
   });
-
-  editor.removeHook('addImageBlobHook');
-
-  editor.getMarkdown();
-
-  django.jQuery('#editor').parents("form").on('submit', function() {
-    textarea.val(editor.getMarkdown());
-    return true;
-  });
-});
-
 </script>

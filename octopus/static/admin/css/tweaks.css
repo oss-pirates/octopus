@@ -243,9 +243,6 @@ fieldset.module {
 /****************************************************************************/
 /* ToastUI                                                                  */
 
-#editor {
-    width: 100%;
-}
 .toastui-editor-contents ul,
 .toastui-editor-contents ol,
 .markdown-preview ul,
@@ -254,7 +251,7 @@ fieldset.module {
     margin: 10px 0 !important;
 }
 .toastui-editor-contents ul p,
-.toastui-editor-contents ol p{
+.toastui-editor-contents ol p {
     margin: 0 !important;
     padding: 0 !important;
 }
@@ -264,6 +261,15 @@ fieldset.module {
 .toastui-editor-popup-add-heading ul {
     margin-left: 0 !important;
     padding-left: 0 !important;
+}
+.toastui-editor-popup-add-heading ul li[data-level="4"] {
+    display: none !important;
+}
+.toastui-editor-popup-add-heading ul li[data-level="5"] {
+    display: none !important;
+}
+.toastui-editor-popup-add-heading ul li[data-level="6"] {
+    display: none !important;
 }
 .markdown-preview ul li {
     list-style: disc !important;
