@@ -5,7 +5,7 @@ from django.db.models import Q
 from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.html import format_html
-from django.views.generic import TemplateView
+from django.views.generic import TemplateView, View
 from django.views.generic.detail import SingleObjectMixin
 
 from people.models import Person
@@ -24,6 +24,13 @@ class MessageSendView(SingleObjectMixin, TemplateView):
 
     def get(self, request, *args, **kwargs):
         self.object = self.get_object()
+
+        if request.user != self.object.user:
+            return redirect(self.change_page_redirect, object_id=self.object.id)
+
+        if self.object.is_sent:
+            return redirect(self.change_page_redirect, object_id=self.object.id)
+
         return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -37,6 +44,9 @@ class MessageSendView(SingleObjectMixin, TemplateView):
 
     def post(self, request, *args, **kwargs):
         message = self.get_object()
+
+        if message.is_sent:
+            return redirect(self.change_page_redirect, object_id=self.object.id)
 
         if "_send_test_email" in request.POST:
             email = message.make_email_message(
@@ -170,3 +180,52 @@ class AddRecipientsToMessageView(TemplateView):
         message.people.add(*people)
         messages.success(request, "Vybrané osoby byly přidány jako příjmeci zprávy.")
         return redirect("admin:messaging_message_change", object_id=message.id)
+
+
+class MessageCancelSendView(SingleObjectMixin, View):
+    model = Message
+    change_page_redirect = "admin:messaging_message_change"
+
+    def get(self, request, *args, **kwargs):
+        message = self.get_object()
+
+        if request.user != message.user:
+            return redirect(self.change_page_redirect, object_id=message.id)
+
+        if message.is_sent:
+            messages.warning(
+                request, "Zpráva již byla odeslána. Odeslání nejde zrušit."
+            )
+        elif not message.is_scheduled:
+            messages.error(request, "Zpráva není naplánována. Odeslání nejde zrušit.")
+        else:
+            message.is_scheduled = False
+            message.save()
+            messages.success(request, "Plánované odeslání zprávy bylo zrušeno.")
+
+        return redirect(self.change_page_redirect, object_id=message.id)
+
+
+class VotingMessageCancelSendView(SingleObjectMixin, View):
+    model = VotingMessage
+    change_page_redirect = "admin:messaging_votingmessage_change"
+
+    def get(self, request, *args, **kwargs):
+        message = self.get_object()
+
+        if request.user != message.user:
+            return redirect(self.change_page_redirect, object_id=message.id)
+
+        if message.is_sent or message.is_sms_sent:
+            messages.warning(
+                request, "Zpráva již byla odeslána. Odeslání nejde zrušit."
+            )
+        elif not (message.is_scheduled or message.is_sms_scheduled):
+            messages.error(request, "Zpráva není naplánována. Odeslání nejde zrušit.")
+        else:
+            message.is_scheduled = False
+            message.is_sms_scheduled = False
+            message.save()
+            messages.success(request, "Plánované odeslání zprávy bylo zrušeno.")
+
+        return redirect(self.change_page_redirect, object_id=message.id)

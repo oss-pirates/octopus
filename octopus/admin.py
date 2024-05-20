@@ -35,10 +35,12 @@ from elections.views import (
 from emails.views import EmailAccountAutocomplete, ResetEmailAccountPasswordView
 from messaging.views import (
     AddRecipientsToMessageView,
+    MessageCancelSendView,
     MessagePersonRecipientAutocomplete,
     MessageSendView,
     MessageTemplateUserAutocomplete,
     MessageUserAutocomplete,
+    VotingMessageCancelSendView,
     VotingMessageSendView,
 )
 from organization.views import (
@@ -478,9 +480,19 @@ class OctopusAdminSite(AdminSite):
                 "messaging_message_send",
             ),
             self.make_url(
+                "messaging/message/<int:pk>/cancel_send/",
+                MessageCancelSendView,
+                "messaging_message_cancel_send",
+            ),
+            self.make_url(
                 "messaging/votingmessage/<int:pk>/send/",
                 VotingMessageSendView,
                 "messaging_votingmessage_send",
+            ),
+            self.make_url(
+                "messaging/votingmessage/<int:pk>/cancel_send/",
+                VotingMessageCancelSendView,
+                "messaging_votingmessage_cancel_send",
             ),
             self.make_url(
                 "_autocomplete/message_user/",

@@ -131,13 +131,15 @@
       <fieldset class="module aligned">
         <div class="form-row field-name">
           <div>
-            <label></label>
-            {% if settings.SEND_MESSAGES %}
-              <input type="submit" value="odeslat" name="_send" style="margin-right: 20px">
-            {% else %}
-              <input type="submit" value="odeslat" name="_send" style="margin-right: 20px" disabled>
-            {% endif %}
-            <input type="submit" value="zpět k úpravám" name="_back">
+            <div class="flex-container">
+              <label></label>
+              {% if settings.SEND_MESSAGES %}
+                <input type="submit" value="odeslat" name="_send" style="margin-right: 20px">
+              {% else %}
+                <input type="submit" value="odeslat" name="_send" style="margin-right: 20px" disabled>
+              {% endif %}
+              <input type="submit" value="zpět k úpravám" name="_back">
+            </div>
           </div>
         </div>
       </fieldset>

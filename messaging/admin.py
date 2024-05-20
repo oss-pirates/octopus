@@ -230,6 +230,19 @@ class MessageAdmin(SimpleHistoryAdmin):
             return redirect("admin:messaging_message_change", object_id=obj.id)
         return super().response_post_save_change(request, obj)
 
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        extra_context = extra_context or {}
+        obj = self.get_object(request, object_id)
+
+        if obj.is_scheduled and not obj.is_sent and request.user == obj.user:
+            extra_context["show_cancel"] = True
+        else:
+            extra_context["show_cancel"] = False
+
+        return super().change_view(
+            request, object_id, form_url, extra_context=extra_context
+        )
+
     @admin.display(description="důvěrná")
     def is_private_icon(self, obj):
         return bool_icon_optional(obj.is_private)
@@ -410,6 +423,23 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
             )
             return redirect("admin:messaging_votingmessage_change", object_id=obj.id)
         return super().response_post_save_change(request, obj)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        extra_context = extra_context or {}
+        obj = self.get_object(request, object_id)
+
+        if (
+            (obj.is_scheduled or obj.is_sms_scheduled)
+            and not (obj.is_sent or obj.is_sms_sent)
+            and request.user == obj.user
+        ):
+            extra_context["show_cancel"] = True
+        else:
+            extra_context["show_cancel"] = False
+
+        return super().change_view(
+            request, object_id, form_url, extra_context=extra_context
+        )
 
     @admin.display(description="Nápověda")
     def template_info(self, obj):
