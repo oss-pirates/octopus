@@ -64,6 +64,7 @@ from people.views import (
     PersonFullHistoryView,
     PersonWithTeamAutocomplete,
     ProblemTagAutocomplete,
+    SkillTagAutocomplete,
     SystemTagAutocomplete,
 )
 from sync.views import ZulipChannelsAutocomplete
@@ -321,6 +322,9 @@ class OctopusAdminSite(AdminSite):
                 "_tags/person_nalodeni_tags/",
                 NalodeniTagAutocomplete,
                 "person_nalodeni_tags",
+            ),
+            self.make_url(
+                "_tags/person_skill_tags/", SkillTagAutocomplete, "person_skill_tags"
             ),
             self.make_url(
                 "_autocomplete/person_with_team/",

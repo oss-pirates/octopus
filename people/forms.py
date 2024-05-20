@@ -32,6 +32,9 @@ class HistoryPersonForm(HistoryForm, autocomplete.FutureModelForm):
             "nalodeni_tags": autocomplete.TaggitSelect2(
                 url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
             ),
+            "skill_tags": autocomplete.TaggitSelect2(
+                url="admin:person_skill_tags", attrs={"class": "wide-input"}
+            ),
         }
 
 
@@ -47,6 +50,9 @@ class MemberProxyForm(HistoryForm, autocomplete.FutureModelForm):
             ),
             "nalodeni_tags": autocomplete.TaggitSelect2(
                 url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
+            ),
+            "skill_tags": autocomplete.TaggitSelect2(
+                url="admin:person_skill_tags", attrs={"class": "wide-input"}
             ),
         }
 
@@ -64,6 +70,9 @@ class SupporterProxyForm(HistoryForm, autocomplete.FutureModelForm):
             "nalodeni_tags": autocomplete.TaggitSelect2(
                 url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
             ),
+            "skill_tags": autocomplete.TaggitSelect2(
+                url="admin:person_skill_tags", attrs={"class": "wide-input"}
+            ),
         }
 
 
@@ -80,6 +89,9 @@ class NewPersonProxyForm(HistoryForm, autocomplete.FutureModelForm):
             "nalodeni_tags": autocomplete.TaggitSelect2(
                 url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
             ),
+            "skill_tags": autocomplete.TaggitSelect2(
+                url="admin:person_skill_tags", attrs={"class": "wide-input"}
+            ),
         }
 
 
@@ -95,6 +107,9 @@ class PersonContactsProxyForm(HistoryForm, autocomplete.FutureModelForm):
             ),
             "nalodeni_tags": autocomplete.TaggitSelect2(
                 url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
+            ),
+            "skill_tags": autocomplete.TaggitSelect2(
+                url="admin:person_skill_tags", attrs={"class": "wide-input"}
             ),
         }
 

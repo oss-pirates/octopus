@@ -127,7 +127,7 @@ person_field_permissions = {
     "registration_email":           (R,  W,  W,  R,  _,  _,  _,  _,  _,  _,  _,  _),
     "registration_email_link":      (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "registration_referer":         (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
-    "skill_tags":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
+    "skill_tags":                   (R,  R,  W,  R,  R,  W,  R,  R,  _,  _,  _,  _),
     "skill_tags_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "sms_for_cf":                   (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "sms_info":                     (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),

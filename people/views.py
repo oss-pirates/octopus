@@ -44,6 +44,7 @@ from .models import (
     Person,
     PersonEvent,
     ProblemTag,
+    SkillTag,
     SystemTag,
     UsernameLock,
 )
@@ -430,6 +431,14 @@ class ProblemTagAutocomplete(autocomplete.Select2QuerySetView):
 class NalodeniTagAutocomplete(autocomplete.Select2QuerySetView):
     def get_queryset(self):
         qs = NalodeniTag.objects.all()
+        if self.q:
+            qs = qs.filter(name__istartswith=self.q)
+        return qs
+
+
+class SkillTagAutocomplete(autocomplete.Select2QuerySetView):
+    def get_queryset(self):
+        qs = SkillTag.objects.all()
         if self.q:
             qs = qs.filter(name__istartswith=self.q)
         return qs
