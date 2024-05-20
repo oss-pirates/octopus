@@ -23,6 +23,13 @@ class TeamAutocompleteFilter(AutocompleteFilter):
     widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
 
 
+class ParentTeamAutocompleteFilter(AutocompleteFilter):
+    title = "nadřazený tým"
+    field_name = "parent"
+    autocomplete_url = "admin:team_with_parent_autocomplete"
+    widget_attrs = {"data-html": True, "data-dropdown-css-class": "wide-drop"}
+
+
 class TeamRegionListFilter(RegionListFilter):
     include_self = True
 

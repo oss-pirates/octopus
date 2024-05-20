@@ -22,11 +22,7 @@ from octopus.utils import (
     bool_icon_alt,
     get_verbose_name,
 )
-from people.filters import (
-    DistrictListFilter,
-    PersonAutocompleteFilter,
-    RegionListFilter,
-)
+from people.filters import PersonAutocompleteFilter
 from people.search import related_person_search
 from shared.search import search
 from users.config import ModelPermissionsMixin
@@ -36,6 +32,7 @@ from .filters import (
     GroupAutocompleteFilter,
     GroupConfigAutocompleteFilter,
     IsTerminatedFilter,
+    ParentTeamAutocompleteFilter,
     RelatedTeamDistrictListFilter,
     RelatedTeamRegionListFilter,
     TeamAutocompleteFilter,
@@ -92,6 +89,7 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
         IsTerminatedFilter,
         "level",
         ("type", DropdownListFilter),
+        ParentTeamAutocompleteFilter,
         TeamRegionListFilter,
         TeamDistrictListFilter,
     )
