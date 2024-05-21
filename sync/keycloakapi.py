@@ -29,15 +29,11 @@ class KeycloakAPI(DryRunMixin):
                 password=settings.KEYCLOAK_API_PASS,
                 realm_name=self.REALM_ID,
                 user_realm_name=user_realm_name,
-                auto_refresh_token=["get", "put", "post", "delete"],
             )
         return self._api
 
     def get_realm(self):
-        # tahle metoda chybí v KeycloakAdmin
-        params = {"realm-name": self.REALM_ID}
-        data_raw = self.api.raw_get(URL_ADMIN_REALM.format(**params))
-        return raise_error_from_response(data_raw, KeycloakGetError)
+        return self.api.get_realm(self.REALM_ID)
 
     def is_username_change_allowed(self):
         return self.get_realm()["editUsernameAllowed"]
