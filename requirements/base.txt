@@ -251,7 +251,7 @@ redis==5.0.4
     # via
     #   -r base.in
     #   celery
-requests[security]==2.32.0
+requests[security]==2.32.1
     # via
     #   fiobank
     #   mozilla-django-oidc
@@ -260,7 +260,7 @@ requests[security]==2.32.0
     #   zulip
 requests-toolbelt==1.0.0
     # via python-keycloak
-sentry-sdk[celery]==2.2.0
+sentry-sdk[celery]==2.2.1
     # via -r base.in
 six==1.16.0
     # via
@@ -326,7 +326,7 @@ vine==5.1.0
     #   kombu
 wcwidth==0.2.13
     # via prompt-toolkit
-weasyprint==58.0
+weasyprint==62.1
     # via
     #   -r base.in
     #   django-weasyprint
