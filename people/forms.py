@@ -14,6 +14,7 @@ from .models import (
     Person,
     PersonContactsProxy,
     PersonEvent,
+    SkillTag,
     SupporterProxy,
     UsernameLock,
 )
@@ -37,81 +38,36 @@ class HistoryPersonForm(HistoryForm, autocomplete.FutureModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "skill_tags" in self.fields:
+            self.fields["skill_tags"].help_text = (
+                "Vybírej existující tagy. Nové budou ingnorovány."
+            )
 
-class MemberProxyForm(HistoryForm, autocomplete.FutureModelForm):
-    class Meta(HistoryForm.Meta):
+    def clean_skill_tags(self):
+        value = self.cleaned_data["skill_tags"]
+        return [name for name in value if SkillTag.objects.filter(name=name).exists()]
+
+
+class MemberProxyForm(HistoryPersonForm):
+    class Meta(HistoryPersonForm.Meta):
         model = MemberProxy
-        widgets = {
-            "problem_tags": autocomplete.TaggitSelect2(
-                url="admin:person_problem_tags", attrs={"class": "wide-input"}
-            ),
-            "system_tags": autocomplete.TaggitSelect2(
-                url="admin:person_system_tags", attrs={"class": "wide-input"}
-            ),
-            "nalodeni_tags": autocomplete.TaggitSelect2(
-                url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
-            ),
-            "skill_tags": autocomplete.TaggitSelect2(
-                url="admin:person_skill_tags", attrs={"class": "wide-input"}
-            ),
-        }
 
 
-class SupporterProxyForm(HistoryForm, autocomplete.FutureModelForm):
-    class Meta(HistoryForm.Meta):
+class SupporterProxyForm(HistoryPersonForm):
+    class Meta(HistoryPersonForm.Meta):
         model = SupporterProxy
-        widgets = {
-            "problem_tags": autocomplete.TaggitSelect2(
-                url="admin:person_problem_tags", attrs={"class": "wide-input"}
-            ),
-            "system_tags": autocomplete.TaggitSelect2(
-                url="admin:person_system_tags", attrs={"class": "wide-input"}
-            ),
-            "nalodeni_tags": autocomplete.TaggitSelect2(
-                url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
-            ),
-            "skill_tags": autocomplete.TaggitSelect2(
-                url="admin:person_skill_tags", attrs={"class": "wide-input"}
-            ),
-        }
 
 
-class NewPersonProxyForm(HistoryForm, autocomplete.FutureModelForm):
-    class Meta(HistoryForm.Meta):
+class NewPersonProxyForm(HistoryPersonForm):
+    class Meta(HistoryPersonForm.Meta):
         model = NewPersonProxy
-        widgets = {
-            "problem_tags": autocomplete.TaggitSelect2(
-                url="admin:person_problem_tags", attrs={"class": "wide-input"}
-            ),
-            "system_tags": autocomplete.TaggitSelect2(
-                url="admin:person_system_tags", attrs={"class": "wide-input"}
-            ),
-            "nalodeni_tags": autocomplete.TaggitSelect2(
-                url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
-            ),
-            "skill_tags": autocomplete.TaggitSelect2(
-                url="admin:person_skill_tags", attrs={"class": "wide-input"}
-            ),
-        }
 
 
-class PersonContactsProxyForm(HistoryForm, autocomplete.FutureModelForm):
-    class Meta(HistoryForm.Meta):
+class PersonContactsProxyForm(HistoryPersonForm):
+    class Meta(HistoryPersonForm.Meta):
         model = PersonContactsProxy
-        widgets = {
-            "problem_tags": autocomplete.TaggitSelect2(
-                url="admin:person_problem_tags", attrs={"class": "wide-input"}
-            ),
-            "system_tags": autocomplete.TaggitSelect2(
-                url="admin:person_system_tags", attrs={"class": "wide-input"}
-            ),
-            "nalodeni_tags": autocomplete.TaggitSelect2(
-                url="admin:person_nalodeni_tags", attrs={"class": "wide-input"}
-            ),
-            "skill_tags": autocomplete.TaggitSelect2(
-                url="admin:person_skill_tags", attrs={"class": "wide-input"}
-            ),
-        }
 
 
 class TeamModelChoiceField(forms.ModelChoiceField):
