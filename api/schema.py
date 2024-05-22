@@ -2,10 +2,14 @@ from typing import Optional
 
 import strawberry
 import strawberry_django
+from strawberry.schema.config import StrawberryConfig
 from strawberry_django.optimizer import DjangoOptimizerExtension
 from strawberry_django.relay import ListConnectionWithTotalCount
 
 from . import types
+
+config = StrawberryConfig()
+config.relay_max_results = 1000
 
 
 @strawberry.type
@@ -20,4 +24,6 @@ class Query:
     )
 
 
-schema = strawberry.Schema(query=Query, extensions=[DjangoOptimizerExtension])
+schema = strawberry.Schema(
+    query=Query, config=config, extensions=[DjangoOptimizerExtension]
+)
