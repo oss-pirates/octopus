@@ -94,7 +94,11 @@ class Profile(models.Model):
 
     @property
     def directory_url(self):
-        return urljoin(settings.DIRECTORY_URL, f"profil/{self.pk}/")
+        return urljoin(settings.DIRECTORY_URL, f"profil/{self.id}/")
+
+    @property
+    def photo_url(self):
+        return urljoin(settings.DIRECTORY_URL, f"media/{self.photo}")
 
     def soft_delete(self):
         self.is_deleted = True

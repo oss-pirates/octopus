@@ -135,7 +135,6 @@ def test_group__with_memberships__not_public_person(
                         status
                         username
                         isVerified
-                        username
                         officialName
                         degreeBeforeName
                         officialFirstName

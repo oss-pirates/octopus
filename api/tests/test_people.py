@@ -2,6 +2,7 @@ import pytest
 from glom import glom
 
 from people.models import Person
+from profiles.models import Profile
 
 from .. import types
 from ..models import ApiToken
@@ -45,7 +46,6 @@ def test_person__public_by_status(api_call, person_factory, status):
                 status
                 username
                 isVerified
-                username
                 officialName
                 degreeBeforeName
                 officialFirstName
@@ -56,6 +56,7 @@ def test_person__public_by_status(api_call, person_factory, status):
                 displayLastName
                 email
                 keycloakId
+                profilePhoto
             }
         }
         """,
@@ -76,6 +77,7 @@ def test_person__public_by_status(api_call, person_factory, status):
         "displayLastName": person.display_last_name,
         "email": None,
         "keycloakId": person.keycloak_id,
+        "profilePhoto": None,
     }
 
 
@@ -96,6 +98,32 @@ def test_person__hidden_by_status(api_call, person_factory, status):
     )
     assert "errors" not in response
     assert glom(response, "data.person") is None
+
+
+def test_person__with_profile_photo(
+    api_call, person_factory, profile_factory, image_file
+):
+    person = person_factory(status=Person.Status.MEMBER)
+    profile = profile_factory(person=person, photo=image_file)
+    id = get_global_id(types.PersonType, person.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            person (id: $id) {
+                status
+                username
+                profilePhoto
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert glom(response, "data.person") == {
+        "status": person.status,
+        "username": person.username,
+        "profilePhoto": profile.photo_url,
+    }
 
 
 def test_person__restricted_email(api_call, person_factory, api_token_factory):
@@ -289,3 +317,32 @@ def test_person__with_group_membeships(
     assert len(memberships) == 2
     assert {"isAuto": True, "group": {"name": g1.name}} in memberships
     assert {"isAuto": False, "group": {"name": g2.name}} in memberships
+
+
+def test_person__with_profiles(api_call, person_factory, profile_factory):
+    p1 = person_factory(status=Person.Status.MEMBER)
+    p2 = person_factory(status=Person.Status.MEMBER)
+    pr1 = profile_factory(person=p1, kind=Profile.Kind.PIRATE)
+    pr2 = profile_factory(person=p2, kind=Profile.Kind.PIRATE)
+    pr3 = profile_factory(person=p1, kind=Profile.Kind.POLITICAL)
+    pr3.soft_delete()
+    pr4 = profile_factory(person=p1, kind=Profile.Kind.POLITICAL)
+    id = get_global_id(types.PersonType, p1.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            person (id: $id) {
+                id
+                profiles {
+                    email
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    profiles = glom(response, "data.person.profiles")
+    assert len(profiles) == 2
+    assert {"email": pr1.email} in profiles
+    assert {"email": pr4.email} in profiles

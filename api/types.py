@@ -9,11 +9,13 @@ from strawberry.types.info import Info
 
 from organization.models import Group, GroupMembership
 from people.models import Person
+from profiles.models import Profile
 
 from .models import ApiToken
 
 PersonStatus = strawberry.enum(Person.Status)
 GroupManagement = strawberry.enum(Group.Management)
+ProfileKind = strawberry.enum(Profile.Kind)
 
 
 @strawberry_django.filter(Person, lookups=True)
@@ -105,6 +107,10 @@ class PersonType(relay.Node):
             return f"{settings.DIRECTORY_URL}/media/{root.profile_photo}"
         return None
 
+    @strawberry_django.field(only=["id"])
+    def profiles(self, root: Person, info: Info) -> Optional[List["ProfileType"]]:
+        return root.profile_set.live()
+
     @classmethod
     def get_queryset(cls, queryset: QuerySet[Person], info: Info) -> QuerySet[Person]:
         return queryset.visible_in_directory()
@@ -139,3 +145,39 @@ class GroupType(relay.Node):
         if ApiToken.GROUP_REJMAN_CODE in info.context.request.auth_scopes:
             return root.rejman_code
         return None
+
+
+@strawberry_django.filter(Profile, lookups=True)
+class ProfileFilter:
+    person: strawberry.auto
+    kind: Optional[ProfileKind]
+
+
+@strawberry_django.type(Profile, filters=ProfileFilter)
+class ProfileType(relay.Node):
+    person: PersonType
+    kind: strawberry.auto
+    email: strawberry.auto
+    phone: strawberry.auto
+    web_url: strawberry.auto
+    facebook_url: strawberry.auto
+    twitter_url: strawberry.auto
+    instagram_url: strawberry.auto
+    youtube_url: strawberry.auto
+    flickr_url: strawberry.auto
+    tiktok_url: strawberry.auto
+    mastodon_url: strawberry.auto
+    text_short: strawberry.auto
+    text_long: Optional[str]
+
+    @strawberry_django.field(only=["id"])
+    def url(self, root: Profile, info: Info) -> Optional[str]:
+        return root.directory_url
+
+    @strawberry_django.field(only=["photo"])
+    def photo(self, root: Profile, info: Info) -> Optional[str]:
+        return root.photo_url
+
+    @classmethod
+    def get_queryset(cls, queryset: QuerySet[Profile], info: Info) -> QuerySet[Profile]:
+        return queryset.live()

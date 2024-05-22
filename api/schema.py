@@ -22,6 +22,10 @@ class Query:
     all_groups: ListConnectionWithTotalCount[types.GroupType] = (
         strawberry_django.connection()
     )
+    profile: Optional[types.ProfileType] = strawberry_django.node()
+    all_profiles: ListConnectionWithTotalCount[types.ProfileType] = (
+        strawberry_django.connection()
+    )
 
 
 schema = strawberry.Schema(

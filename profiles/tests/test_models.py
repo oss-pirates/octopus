@@ -1,15 +1,8 @@
-import tempfile
+import re
 
 import pytest
-from django.core.files.images import ImageFile
 
 pytestmark = pytest.mark.django_db
-
-
-@pytest.fixture
-def image_file():
-    with tempfile.NamedTemporaryFile(suffix=".png") as file:
-        yield ImageFile(file, name=file.name)
 
 
 def test_soft_delete(profile_factory, image_file):
@@ -24,3 +17,17 @@ def test_soft_delete(profile_factory, image_file):
     assert profile.text_short is None
     assert profile.text_long is None
     assert profile.photo.name is None
+
+
+def test_directory_url(settings, profile):
+    settings.DIRECTORY_URL = "https://dir.pirates"
+    assert profile.directory_url == f"https://dir.pirates/profil/{profile.id}/"
+
+
+def test_photo_url(settings, profile_factory, image_file):
+    settings.DIRECTORY_URL = "https://dir.pirates"
+    profile = profile_factory(photo=image_file)
+    assert re.match(
+        r"https://dir\.pirates/media/profile/person_\d+/[a-zA-Z0-9-]+\.png",
+        profile.photo_url,
+    )

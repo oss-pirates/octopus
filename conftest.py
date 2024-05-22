@@ -1,7 +1,9 @@
 import json
+import tempfile
 from datetime import date, timedelta
 
 import pytest
+from django.core.files.images import ImageFile
 from django.core.management import call_command
 from django.urls import reverse
 from pytest_factoryboy import register
@@ -257,6 +259,12 @@ def group_config_cf(group_config_factory):
             ).to_dict()
         ],
     )
+
+
+@pytest.fixture
+def image_file():
+    with tempfile.NamedTemporaryFile(suffix=".png") as file:
+        yield ImageFile(file, name=file.name)
 
 
 ###############################################################################
