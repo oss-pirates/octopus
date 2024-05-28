@@ -86,3 +86,36 @@ def test_president_gets_location_from_election(
     election = election_factory(type=Election.Type.PRESIDENT)
     candidates_list = candidates_list_factory(election=election)
     assert candidates_list.location == "Prezident republiky"
+
+
+@pytest.mark.parametrize(
+    "elected, substitutes, expected",
+    [
+        (40, 0, 40),
+        (45, 5, 50),
+    ],
+)
+def test_total_num(candidates_list_factory, elected, substitutes, expected):
+    candidates_list = candidates_list_factory(
+        election__type=Election.Type.REGIONAL,
+        elected_num=elected,
+        substitutes_num=substitutes,
+    )
+    assert candidates_list.total_num == expected
+
+
+@pytest.mark.parametrize(
+    "elected, substitutes, expected",
+    [
+        (49, 0, 8),
+        (60, 10, 11),
+        (15, 0, 4),
+    ],
+)
+def test_head_num(candidates_list_factory, elected, substitutes, expected):
+    candidates_list = candidates_list_factory(
+        election__type=Election.Type.REGIONAL,
+        elected_num=elected,
+        substitutes_num=substitutes,
+    )
+    assert candidates_list.head_num == expected

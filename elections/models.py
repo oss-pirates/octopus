@@ -442,11 +442,11 @@ class CandidatesList(models.Model):
         if self.substitutes_num > 0 and self.election.type == Election.Type.MUNICIPAL:
             if self.elected_num > 7:
                 raise ValueError(
-                    "V komunálních volbách je možné mít náhradníky pouze na kandidátkách do 7 volených míst."
+                    "V komunálních volbách je možné mít kandidáty navíc pouze na kandidátkách do 7 volených míst."
                 )
 
             if self.substitutes_num > math.floor(self.elected_num / 3):
-                raise ValueError("Příliš mnoho náhradníků.")
+                raise ValueError("Příliš mnoho kandidátů navíc.")
 
         if self.extended_head_num:
             expected_head = math.ceil(self.elected_num / 7)
@@ -497,8 +497,12 @@ class CandidatesList(models.Model):
         return self.candidate_set.count()
 
     @property
+    def total_num(self):
+        return self.elected_num + self.substitutes_num
+
+    @property
     def head_num(self):
-        return self.extended_head_num or (math.ceil(self.elected_num / 7) + 1)
+        return self.extended_head_num or (math.ceil(self.total_num / 7) + 1)
 
     @admin.display(description="název")
     def change_link(self):
@@ -574,9 +578,7 @@ class CandidatesList(models.Model):
         return ", ".join(p for p in info if p)
 
     def get_candidates_for_print(self):
-        return self.candidate_set.filter(
-            number__lte=(self.elected_num + self.substitutes_num)
-        ).order_by("number")
+        return self.candidate_set.filter(number__lte=self.total_num).order_by("number")
 
     def get_signatures_for_print(self):
         signatures_data = self.candidateslistparty_set.exclude(
@@ -938,11 +940,18 @@ class Candidate(models.Model):
     def position(self):
         if self.number == 1:
             return "lídr"
-        if self.number > self.candidates_list.elected_num:
-            return "náhradník"
         if self.number <= self.candidates_list.head_num:
             return "čelo"
-        if self.number <= math.ceil(self.candidates_list.elected_num / 7 * 3):
+        if self.number > self.candidates_list.total_num:
+            return "náhradník"
+        if (
+            self.candidates_list.substitutes_num
+            and self.candidates_list.elected_num
+            < self.number
+            <= self.candidates_list.total_num
+        ):
+            return "navíc"
+        if self.number <= math.ceil(self.candidates_list.total_num / 7 * 3):
             return "3/7"
         return "ostatní"
 

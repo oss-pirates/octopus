@@ -243,6 +243,31 @@ def test_position(candidate_factory, number, expected):
 
 
 @pytest.mark.parametrize(
+    "number,expected",
+    [
+        (1, "lídr"),
+        (2, "čelo"),
+        (4, "čelo"),
+        (5, "3/7"),
+        (9, "3/7"),
+        (10, "ostatní"),
+        (14, "ostatní"),
+        (15, "navíc"),
+        (21, "navíc"),
+        (22, "náhradník"),
+    ],
+)
+def test_position__with_substitute(candidate_factory, number, expected):
+    candidate = candidate_factory(
+        candidates_list__election__type=Election.Type.REGIONAL,
+        candidates_list__elected_num=14,
+        candidates_list__substitutes_num=7,
+        number=number,
+    )
+    assert candidate.position() == expected
+
+
+@pytest.mark.parametrize(
     "election_type, expected_call",
     [
         (Election.Type.SENATE, True),
