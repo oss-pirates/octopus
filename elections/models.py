@@ -1006,7 +1006,7 @@ class Candidate(models.Model):
     @property
     def is_member_or_supporter(self):
         if self.person:
-            if self.person.is_member_like or self.person.is_supporter_like:
+            if self.person.is_member or self.person.is_supporter:
                 return True
         return False
 

@@ -314,3 +314,20 @@ def test_delete__remove_candidate_from_candidates_groups(
         m_remove.assert_called_once_with(candidate)
     else:
         m_remove.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "status, expected",
+    [
+        (Person.Status.PERSON, False),
+        (Person.Status.MEMBER, True),
+        (Person.Status.SUSPENDED_MEMBER, False),
+        (Person.Status.SUPPORTER, True),
+        (Person.Status.SUSPENDED_SUPPORTER, False),
+        (Person.Status.DEAD, False),
+    ],
+)
+def test_is_member_or_supporter(person_factory, candidate_factory, status, expected):
+    person = person_factory(status=status)
+    candidate = candidate_factory(person=person)
+    assert candidate.is_member_or_supporter is expected
