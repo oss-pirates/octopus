@@ -241,7 +241,7 @@ class CandidatesListAdmin(
                     },
                 ),
                 (
-                    "obecní úřad kam se listina podává",
+                    "úřad kam se listina podává",
                     {
                         "fields": (
                             "municipality_address_name",

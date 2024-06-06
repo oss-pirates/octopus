@@ -172,10 +172,11 @@ class CandidatesListPrintView(SingleObjectMixin, TemplateView):
         if not self.object.election.type in [
             Election.Type.MUNICIPAL,
             Election.Type.EUROPEAN,
+            Election.Type.REGIONAL,
         ]:
             messages.warning(
                 self.request,
-                "Zatím lze tisknout pouze kandidátní listiny do komunálních a evropských voleb.",
+                "Zatím lze tisknout pouze kandidátní listiny do komunálních, krajských a evropských voleb.",
             )
             return redirect(
                 reverse("admin:elections_candidateslist_change", args=(self.object.id,))
@@ -208,6 +209,8 @@ class CandidatesListPdfView(
             return ["admin/candidates_list_pdf_municipal.html"]
         if self.object.election.type == Election.Type.EUROPEAN:
             return ["admin/candidates_list_pdf_european.html"]
+        if self.object.election.type == Election.Type.REGIONAL:
+            return ["admin/candidates_list_pdf_regional.html"]
         raise NotImplementedError()
 
     def get_context_data(self, **kwargs):
@@ -223,10 +226,11 @@ class CandidatesListPdfView(
         if not self.object.election.type in [
             Election.Type.MUNICIPAL,
             Election.Type.EUROPEAN,
+            Election.Type.REGIONAL,
         ]:
             messages.warning(
                 self.request,
-                "Zatím lze tisknout pouze kandidátní listiny do komunálních a evropských voleb.",
+                "Zatím lze tisknout pouze kandidátní listiny do komunálních, krajských a evropských voleb.",
             )
             return redirect(
                 reverse("admin:elections_candidateslist_change", args=(self.object.id,))

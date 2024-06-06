@@ -2,7 +2,7 @@
 
 {% block object-tools-items %}
   <li><a href="{% url "admin:elections_candidate_changelist" %}?candidates_list__id__exact={{ original.id }}">kandidáti</a></li>
-  {% if original.election.type == original.election.Type.MUNICIPAL or original.election.type == original.election.Type.EUROPEAN %}
+  {% if original.election.type == original.election.Type.MUNICIPAL or original.election.type == original.election.Type.EUROPEAN or original.election.type == original.election.Type.REGIONAL %}
     <li><a href="{% url "admin:candidates_list_print" pk=original.id %}">tisk</a></li>
   {% endif %}
   {{ block.super }}

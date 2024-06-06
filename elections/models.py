@@ -410,7 +410,7 @@ class CandidatesList(models.Model):
         help_text="nepovinné, slouží pro efektivnější komunikaci",
     )
     municipality_address_name = models.CharField(
-        "název obecního úřadu", max_length=255, null=True, blank=True
+        "název úřadu", max_length=255, null=True, blank=True
     )
     municipality_address_street = models.CharField(
         "ulice a číslo popisné/orientační",
@@ -533,7 +533,7 @@ class CandidatesList(models.Model):
 
     def get_pdf_filename(self):
         name = (
-            unidecode(self.official_location or "")
+            unidecode(self.official_location or self.location or "")
             .replace(" ", "-")
             .replace(".", "")
             .replace(",", "")
@@ -628,7 +628,7 @@ class CandidatesList(models.Model):
                 self.municipality_address_zip,
             )
         ):
-            missing.append("název a adresa obecnho úřadu")
+            missing.append("název a adresa úřadu")
 
         for party in self.candidateslistparty_set.exclude(
             election_party__shortcut=INDEPENDENT_PARTY_SHORTCUT
