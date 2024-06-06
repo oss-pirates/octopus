@@ -593,8 +593,8 @@ class CandidatesList(models.Model):
         ).values_list(
             "eligible_person_name", "eligible_person_job", "election_party__name"
         )
-        items = [f"{self.agent_first_name} {self.agent_last_name}, zmocněnec"]
-        items += [", ".join(i) for i in signatures_data]
+        items = [f"{self.agent_first_name} {self.agent_last_name}<br>zmocněnec"]
+        items += ["<br>".join(i) for i in signatures_data]
         if len(items) % 2 == 1:
             items += [""]
         return [items[i : i + 2] for i in range(0, len(items), 2)]

@@ -159,7 +159,7 @@ konané ve dnech 7. a 8. 6. 2024</h1>
   {% for candidate in candidates_list.get_candidates_for_print %}
     <tbody>
     <tr>
-      <td>{{ candidate.number }}</td>
+      <td>{{ candidate.number }}.</td>
       <td>{{ candidate.full_name }}</td>
       <td>{{ candidate.get_official_sex_display|default:"" }}</td>
       <td>{{ candidate.age|default:"" }}</td>
