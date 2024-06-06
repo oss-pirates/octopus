@@ -460,6 +460,7 @@ class CandidateAdmin(
         "full_name",
         "status",
         "age",
+        "has_official_sex",
         "nominated_by_shortcut",
         "affiliation_shortcut",
         "occupation_alt",

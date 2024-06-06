@@ -150,6 +150,16 @@ def bool_icon_optional(value, title=None):
     return mark_safe(f'<img src="{file}" alt="{bool(value)}">')
 
 
+def bool_icon_dimmed(value, title=None):
+    if value is True:
+        file = static("admin/img/icon-yes-grey.svg")
+    else:
+        file = static("admin/img/icon-no.svg")
+    if title:
+        return mark_safe(f'<img src="{file}" alt="{bool(value)}" title="{title}">')
+    return mark_safe(f'<img src="{file}" alt="{bool(value)}">')
+
+
 class RelatedPrefixFieldLookupMixin:
     related_prefix = None
 

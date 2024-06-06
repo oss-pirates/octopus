@@ -243,6 +243,7 @@ candidate_field_permissions = {
     "full_name":                    (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "has_cv":                       (R,  R,  R,  R,  R,  R,  R,  R,  W,  R,  _,  _),
     "has_cv_icon":                  (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
+    "has_official_sex":             (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "has_photo":                    (R,  R,  R,  R,  R,  R,  R,  R,  W,  R,  _,  _),
     "has_photo_icon":               (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "has_signed_declaration":       (R,  R,  W,  R,  R,  W,  W,  W,  R,  R,  _,  _),

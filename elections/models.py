@@ -10,11 +10,18 @@ from django.db import models
 from django.db.models.signals import m2m_changed
 from django.urls import reverse
 from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from simple_history.models import HistoricalRecords
 from unidecode import unidecode
 
 from comments.models import Comment
-from octopus.utils import bool_icon, bool_icon_alt, bool_icon_optional, format_red
+from octopus.utils import (
+    bool_icon,
+    bool_icon_alt,
+    bool_icon_dimmed,
+    bool_icon_optional,
+    format_red,
+)
 from organization.autogroups import (
     add_candidate_to_candidates_groups,
     remove_candidate_from_candidates_groups,
@@ -990,6 +997,12 @@ class Candidate(models.Model):
     @admin.display(description="úřední pohlaví")
     def official_sex_alt(self):
         return self.get_official_sex_display() or format_red("?")
+
+    @admin.display(description=mark_safe('<abbr title="úřední pohlaví">UP</abbr>'))
+    def has_official_sex(self):
+        if self.official_sex:
+            return bool_icon_dimmed(True)
+        return format_red("?")
 
     @admin.display(description="veřejný profil")
     def has_cv_icon(self):
