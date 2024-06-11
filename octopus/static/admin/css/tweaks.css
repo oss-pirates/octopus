@@ -226,10 +226,12 @@ fieldset.module {
 /****************************************************************************/
 /* Markdownx                                                                */
 
-.grid-container {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    grid-gap: 20px;
+@media (min-width: 767px) {
+    .grid-container {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        grid-gap: 20px;
+    }
 }
 
 .markdownx .markdownx-preview ol li, .markdownx .markdownx-preview ul li {
