@@ -57,7 +57,7 @@ def person_details(person):
     ]
     out = []
     for name, value in lines:
-        value = value or format_red("?")
+        value = value or bool_icon(False)
         out.append(f"{name}: {value}")
     out.append(f"datová schránka: {person.databox_id or ''}")
     return mark_safe("<p>" + "<br>".join(out) + "</p>")
@@ -406,24 +406,24 @@ class CandidatesListAdmin(
 
     @admin.display(description="údaje zmocněnce")
     def agent_info(self, obj):
-        return person_details(obj.agent) if obj.agent else format_red("?")
+        return person_details(obj.agent) if obj.agent else bool_icon(False)
 
     @admin.display(description="údaje náhradníka zmocněnce")
     def agent_substitute_info(self, obj):
         return (
             person_details(obj.agent_substitute)
             if obj.agent_substitute
-            else format_red("?")
+            else bool_icon(False)
         )
 
     @admin.display(description="název volební strany")
     def title_info(self, obj):
-        return obj.title if obj.title else format_red("?")
+        return obj.title if obj.title else bool_icon(False)
 
     @admin.display(description="název volební obce")
     def official_location_info(self, obj):
         if obj.election.type == Election.Type.MUNICIPAL:
-            return obj.official_location if obj.official_location else format_red("?")
+            return obj.official_location if obj.official_location else bool_icon(False)
         return ""
 
 

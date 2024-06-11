@@ -15,13 +15,7 @@ from simple_history.models import HistoricalRecords
 from unidecode import unidecode
 
 from comments.models import Comment
-from octopus.utils import (
-    bool_icon,
-    bool_icon_alt,
-    bool_icon_dimmed,
-    bool_icon_optional,
-    format_red,
-)
+from octopus.utils import bool_icon, bool_icon_alt, bool_icon_dimmed, bool_icon_optional
 from organization.autogroups import (
     add_candidate_to_candidates_groups,
     remove_candidate_from_candidates_groups,
@@ -928,14 +922,14 @@ class Candidate(models.Model):
         parts = [self.degree_before_name, self.first_name, self.last_name]
         return make_name(parts, self.degree_after_name) or f"bezejmenný {self.id}"
 
-    @admin.display(description="věk", empty_value=format_red("?"))
+    @admin.display(description="věk")
     def age(self):
         if self.candidates_list.election.first_round_end and self.birth_date:
             delta = relativedelta(
                 self.candidates_list.election.first_round_end.date(), self.birth_date
             )
             return delta.years
-        return None
+        return bool_icon(False)
 
     @admin.display(description="status")
     def status(self):
@@ -970,7 +964,7 @@ class Candidate(models.Model):
                 self.decision_url,
                 self.decision_url,
             )
-        return format_red("?")
+        return bool_icon(False)
 
     @admin.display(description="odkaz na veřejný profil")
     def profile_url_link(self):
@@ -980,29 +974,29 @@ class Candidate(models.Model):
                 self.profile_url,
                 self.profile_url,
             )
-        return format_red("?")
+        return bool_icon(False)
 
     @admin.display(description="povolání")
     def occupation_alt(self):
-        return self.occupation or format_red("?")
+        return self.occupation or bool_icon(False)
 
     @admin.display(description="bydliště")
     def residence_alt(self):
-        return self.residence or format_red("?")
+        return self.residence or bool_icon(False)
 
     @admin.display(description="datum narození")
     def birth_date_alt(self):
-        return self.birth_date or format_red("?")
+        return self.birth_date or bool_icon(False)
 
     @admin.display(description="úřední pohlaví")
     def official_sex_alt(self):
-        return self.get_official_sex_display() or format_red("?")
+        return self.get_official_sex_display() or bool_icon(False)
 
     @admin.display(description=mark_safe('<abbr title="úřední pohlaví">UP</abbr>'))
     def has_official_sex(self):
         if self.official_sex:
             return bool_icon_dimmed(True)
-        return format_red("?")
+        return bool_icon(False)
 
     @admin.display(description="veřejný profil")
     def has_cv_icon(self):
