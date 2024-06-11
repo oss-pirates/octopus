@@ -10,6 +10,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 
 from notifications.models import EmailTemplate, Notification
+from onboarding.models import Registration
 from organization.models import Team
 
 from ...models import (
@@ -92,12 +93,59 @@ def render_table(team):
     return render_to_string("applications/team_summary_table.html", {"team": team})
 
 
+def weekly_registrations_count(region):
+    midnight = timezone.now().replace(hour=0, minute=0, second=0)
+    week_ago = midnight - relativedelta(days=7)
+    return Registration.objects.filter(
+        created_at__gte=week_ago,
+        is_finished=True,
+        person__region=region,
+        person__is_active=True,
+    ).count()
+
+
+def weekly_registrations_without_applications_count(region):
+    midnight = timezone.now().replace(hour=0, minute=0, second=0)
+    week_ago = midnight - relativedelta(days=7)
+    return (
+        Registration.objects.filter(
+            created_at__gte=week_ago,
+            is_finished=True,
+            person__region=region,
+            person__is_active=True,
+        )
+        .annotate(
+            membership_applications_count=Count(
+                "person__membershipapplication", distinct=True
+            ),
+            supporter_applications_count=Count(
+                "person__supporterapplication", distinct=True
+            ),
+            verification_applications_count=Count(
+                "person__verificationapplication", distinct=True
+            ),
+        )
+        .filter(
+            membership_applications_count=0,
+            supporter_applications_count=0,
+            verification_applications_count=0,
+        )
+        .count()
+    )
+
+
 def create_summary_email_to_koks(mark, target_team, teams):
     template = EmailTemplate.objects.get(
         type=EmailTemplate.Type.APPLICATIONS_SUMMARY_TO_KOKS
     )
     tables = [(t.name, render_table(t)) for t in teams]
-    context = {"tables": tables}
+    context = {
+        "tables": tables,
+        "registrations": weekly_registrations_count(target_team),
+        "registrations_without_applications": weekly_registrations_without_applications_count(
+            target_team
+        ),
+    }
     body = template.render(context)
 
     koks_team = Team.objects.get(type=Team.Type.KOKS, region=target_team)
