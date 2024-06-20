@@ -1,4 +1,5 @@
 from .action_log import PersonActionLog
+from .consent_log import PersonConsentLog
 from .emails import EmailChangeRequest
 from .person import (
     MemberProxy,
