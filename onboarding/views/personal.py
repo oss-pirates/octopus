@@ -14,7 +14,7 @@ from django.views.generic import FormView
 from django.views.generic.edit import UpdateView
 from qrplatba import QRPlatbaGenerator
 
-from people.models import EmailChangeRequest, Person
+from people.models import EmailChangeRequest, Person, PersonConsentLog
 from shared.templatetags.shared_extras import gender_title
 
 from ..forms import (
@@ -213,6 +213,83 @@ class ConsentsView(
                 "Souhlas nelze odvolat, protože máte aktivní žádost stát se registrovaným příznivcem či příznivkyní.",
             )
         return False, None
+
+    def form_valid(self, form):
+        result = super().form_valid(form)
+        messages.success(self.request, "Souhlasy byly uloženy.")
+        person = self.request.user.person
+
+        if "contact_by_koks" in form.changed_data:
+            if form.cleaned_data["contact_by_koks"]:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.CONTACT_BY_KOKS,
+                    action=PersonConsentLog.Action.GIVE,
+                    person=person,
+                )
+            else:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.CONTACT_BY_KOKS,
+                    action=PersonConsentLog.Action.REVOKE,
+                    person=person,
+                )
+
+        if "contact_for_donations" in form.changed_data:
+            if form.cleaned_data["contact_for_donations"]:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.CONTACT_FOR_DONATIONS,
+                    action=PersonConsentLog.Action.GIVE,
+                    person=person,
+                )
+            else:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.CONTACT_FOR_DONATIONS,
+                    action=PersonConsentLog.Action.REVOKE,
+                    person=person,
+                )
+
+        if "sms_voting" in form.changed_data:
+            if form.cleaned_data["sms_voting"]:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.SMS_VOTING,
+                    action=PersonConsentLog.Action.GIVE,
+                    person=person,
+                )
+            else:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.SMS_VOTING,
+                    action=PersonConsentLog.Action.REVOKE,
+                    person=person,
+                )
+
+        if "sms_for_cf" in form.changed_data:
+            if form.cleaned_data["sms_for_cf"]:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.SMS_FOR_CF,
+                    action=PersonConsentLog.Action.GIVE,
+                    person=person,
+                )
+            else:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.SMS_FOR_CF,
+                    action=PersonConsentLog.Action.REVOKE,
+                    person=person,
+                )
+
+        if "sms_info" in form.changed_data:
+            if form.cleaned_data["sms_info"]:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.SMS_INFO,
+                    action=PersonConsentLog.Action.GIVE,
+                    person=person,
+                )
+            else:
+                PersonConsentLog.objects.create(
+                    consent=PersonConsentLog.Consent.SMS_INFO,
+                    action=PersonConsentLog.Action.REVOKE,
+                    person=person,
+                )
+
+        return result
 
 
 class EmailChangeRequestResendView(LoginRequiredMixin, View):
