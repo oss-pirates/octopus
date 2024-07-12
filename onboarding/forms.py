@@ -162,6 +162,9 @@ class ContactsForm(forms.ModelForm):
         self.fields["permanent_address_name"].help_text = (
             "Nezadávejte své jméno, ale jméno instituce, radnice, apod., pokud tam máte trvalý pobyt."
         )
+        self.fields["contact_address_name"].help_text = (
+            "Nezadávejte své jméno, ale jméno firmy, instituce, apod., pokud je to součást adresy."
+        )
 
         if is_member_like or has_membership_application or is_candidate:
             self.fields["phone"].required = True
@@ -172,6 +175,20 @@ class ContactsForm(forms.ModelForm):
         if has_pirate_email:
             self.fields["new_contact_email"].disabled = True
             self.fields["contact_email_visibility"].disabled = True
+
+    def clean_permanent_address_name(self):
+        value = self.cleaned_data["permanent_address_name"]
+        name = f"{self.instance.official_first_name} {self.instance.official_last_name}"
+        if value and value.lower() == name.lower():
+            raise ValidationError("Nezadávejte své jméno.")
+        return value
+
+    def clean_contact_address_name(self):
+        value = self.cleaned_data["contact_address_name"]
+        name = f"{self.instance.official_first_name} {self.instance.official_last_name}"
+        if value and value.lower() == name.lower():
+            raise ValidationError("Nezadávejte své jméno.")
+        return value
 
 
 class RegionChoiceField(forms.ModelChoiceField):

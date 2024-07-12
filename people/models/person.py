@@ -174,7 +174,7 @@ class Person(FieldChangeMixin, models.Model):
         default=Visibility.SHOW_TO_ADMINISTRATION,
     )
     permanent_address_name = models.CharField(
-        "trvalá adresa jméno", max_length=255, null=True, blank=True
+        "trvalá adresa název", max_length=255, null=True, blank=True
     )
     permanent_address_street = models.CharField(
         "trvalá adresa ulice a číslo popisné/orientační",
@@ -189,7 +189,7 @@ class Person(FieldChangeMixin, models.Model):
         "trvalá adresa PSČ", max_length=255, null=True, blank=True
     )
     contact_address_name = models.CharField(
-        "kontaktní adresa jméno", max_length=255, null=True, blank=True
+        "kontaktní adresa název", max_length=255, null=True, blank=True
     )
     contact_address_street = models.CharField(
         "kontaktní adresa ulice a číslo popisné/orientační",
