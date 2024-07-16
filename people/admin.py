@@ -65,6 +65,7 @@ from .models import (
     NewPersonProxy,
     Person,
     PersonActionLog,
+    PersonConsentLog,
     PersonContactsProxy,
     PersonEvent,
     PersonEventSyncProxy,
@@ -940,3 +941,57 @@ class UsernameLockAdmin(admin.ModelAdmin, PersonExtrasMixin):
             )
             return format_html('<a href="{}">{}</a>', url, obj.email_account)
         return "-"
+
+
+@admin.register(PersonConsentLog)
+class PersonConsentLogAdmin(admin.ModelAdmin, PersonExtrasMixin):
+    actions = None
+    preserve_filters = True
+
+    list_display = (
+        "created_at",
+        "person_link",
+        "person_search_icon",
+        "consent",
+        "action_with_icon",
+    )
+
+    list_filter = (
+        ("created_at", DateRangeFilter),
+        "consent",
+        "action",
+        PersonAutocompleteFilter,
+        PersonRegionListFilter,
+        PersonDistrictListFilter,
+    )
+
+    fields = ("person_link", "consent", "action_with_icon", "created_at")
+
+    # to show search box
+    search_fields = ["id"]
+
+    def get_search_results(self, request, queryset, search_term):
+        queryset = related_person_search(queryset, search_term)
+        return queryset, False
+
+    def get_queryset(self, request):
+        # save request for building filtering urls
+        self.request = request
+
+        qs = super().get_queryset(request)
+        qs = qs.select_related("person")
+        gconfig = request.user.get_active_group_config()
+        if gconfig.limit_view_by_region(self.model):
+            qs = qs.filter(person__region__in=request.user.get_active_regions())
+        if gconfig.limit_view_by_district(self.model):
+            qs = qs.filter(person__district__in=request.user.get_active_districts())
+        return qs
+
+    def get_rangefilter_date_default(self, request):
+        return (lambda: date.today() - timedelta(days=7), date.today)
+
+    @admin.display(description="akce", ordering="action")
+    def action_with_icon(self, obj):
+        return mark_safe(
+            f"{bool_icon(obj.action == PersonConsentLog.Action.GIVE)} {obj.get_action_display()}"
+        )

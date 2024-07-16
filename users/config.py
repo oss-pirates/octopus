@@ -27,6 +27,7 @@ from people.models import (
     MemberProxy,
     NewPersonProxy,
     Person,
+    PersonConsentLog,
     PersonContactsProxy,
     PersonEvent,
     PersonEventSyncProxy,
@@ -575,6 +576,10 @@ person_action_log_permissions = [
     "view_personactionlog",
 ]
 
+person_consent_log_permissions = [
+    "view_personconsentlog",
+]
+
 message_permissions = [
     "add_message",
     "change_message",
@@ -662,6 +667,7 @@ MODEL_VIEW_RESTRICTIONS = {
     Payment:                        (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  _,  _),
     Person:                         (A,  A,  A,  A,  A,  A,  RA, DA, _,  _,  _,  _),
     PersonEvent:                    (A,  A,  A,  A,  A,  A,  RA, DA, _,  _,  _,  _),
+    PersonConsentLog:               (A,  A,  A,  A,  A,  A,  RA, DA, _,  _,  _,  _),
     Profile:                        (A,  A,  A,  _,  A,  A,  RA, DA, _,  _,  _,  _),
     SupporterApplication:           (A,  A,  A,  A,  A,  A,  RA, RA, _,  _,  _,  _),
     Team:                           (A,  A,  A,  A,  A,  A,  A,  A,  _,  _,  A,  _),
@@ -860,6 +866,7 @@ AUTH_GROUPS = {
                 + interest_skill_tag_permisions
                 + nalodeni_tag_permisions
                 + person_action_log_permissions
+                + person_consent_log_permissions
                 + email_account_permissions
                 + username_lock_permissions
                 + message_permissions
@@ -918,6 +925,7 @@ AUTH_GROUPS = {
                 + dated_note_permisions
                 + deactivate_applications_permissions
                 + person_action_log_permissions
+                + person_consent_log_permissions
                 + nalodeni_tag_permisions
                 + message_permissions
                 + voting_message_permissions
@@ -1006,6 +1014,7 @@ AUTH_GROUPS = {
                 + nalodeni_tag_permisions
                 + message_permissions
                 + interest_skill_tag_permisions
+                + person_consent_log_permissions
                 + [
                     "process_verification",
                     "send_sms_info",
@@ -1032,6 +1041,7 @@ AUTH_GROUPS = {
                 + nalodeni_tag_permisions
                 + message_permissions
                 + voting_message_permissions
+                + person_consent_log_permissions
                 + [
                     "add_paperapplication",
                     "change_membershipapplication",
@@ -1072,6 +1082,7 @@ AUTH_GROUPS = {
                 + deactivate_applications_permissions
                 + message_permissions
                 + voting_message_permissions
+                + person_consent_log_permissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -1111,6 +1122,7 @@ AUTH_GROUPS = {
                 + deactivate_applications_permissions
                 + message_permissions
                 + voting_message_permissions
+                + person_consent_log_permissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -1134,6 +1146,8 @@ AUTH_GROUPS = {
                 MembershipCondition(shortcut="KK", role=TeamMembership.Role.MEMBER),
             },
             permissions=default_permissions
+            + person_action_log_permissions
+            + person_consent_log_permissions
             + [
                 "view_groupconfig",
                 "view_mailtrainteamshare",
