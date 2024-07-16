@@ -91,6 +91,7 @@ person_field_permissions = {
     "gender":                       (R,  R,  W,  R,  _,  _,  _,  _,  _,  _,  _,  _),
     "guest_team_info":              (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "has_nda":                      (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
+    "has_zulip":                    (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "history_change_reason":        (_,  W,  W,  _,  W,  W,  W,  W,  _,  _,  _,  _),
     "home_team_info":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "interest_tags":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),

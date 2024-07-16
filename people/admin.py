@@ -257,6 +257,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "forum_link",
                     "keycloak_id",
                     "keycloak_id_link",
+                    "has_zulip",
                     "zulip_id",
                     "mailtrain_id",
                     "codimd_id",
@@ -400,6 +401,10 @@ class PeopleAdmin(SimpleHistoryAdmin):
     @admin.display(description="Obec", ordering="city")
     def city(self, obj):
         return obj.city
+
+    @admin.display(description="má Zulip")
+    def has_zulip(self, obj):
+        return bool_icon(obj.zulip_id is not None)
 
 
 @admin.register(MemberProxy)
