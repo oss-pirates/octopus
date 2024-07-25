@@ -997,3 +997,12 @@ def test_person_changes__guest_membership__ending_events(
     person.refresh_from_db(fields=["guest_team"])
     assert not person.is_guest_member
     assert person.guest_team is None
+
+
+def test_person_changes__death(person_factory, person_event_factory):
+    person = person_factory(status=Person.Status.PERSON, is_active=True)
+    person_event_factory(
+        person=person, event=PersonEvent.Event.DEATH, date=date(2000, 7, 7)
+    )
+    person.refresh_from_db(fields=["is_active"])
+    assert person.is_active is False

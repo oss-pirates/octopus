@@ -134,6 +134,10 @@ class PersonEvent(models.Model):
             self.person.next_payment = None
             changed = True
 
+        if self.event == PersonEvent.Event.DEATH:
+            self.person.is_active = False
+            changed = True
+
         if self.person.is_guest_member and not state["is_guest_member"]:
             self.person.guest_team = None
             changed = True
