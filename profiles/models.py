@@ -69,6 +69,7 @@ class Profile(models.Model):
     class Meta:
         verbose_name = "medailonek"
         verbose_name_plural = "medailonky"
+        base_manager_name = "objects"
         constraints = [
             models.UniqueConstraint(
                 fields=["person", "kind"],

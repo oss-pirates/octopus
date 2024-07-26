@@ -216,6 +216,7 @@ class ElectionParty(models.Model):
     class Meta:
         verbose_name = "strany a hnutí"
         verbose_name_plural = "strany a hnutí"
+        base_manager_name = "objects"
         ordering = ("order", Unaccent("shortcut"))
         constraints = [
             models.UniqueConstraint(

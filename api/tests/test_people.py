@@ -23,7 +23,9 @@ def dummy_people(person_factory):
         "suspended_supporter": person_factory(
             status=Person.Status.SUSPENDED_SUPPORTER, username="dog"
         ),
-        "dead": person_factory(status=Person.Status.DEAD, username="zombie"),
+        "dead": person_factory(
+            status=Person.Status.DEAD, username="zombie", is_active=False
+        ),
     }
 
 
@@ -81,9 +83,53 @@ def test_person__public_by_status(api_call, person_factory, status):
     }
 
 
-@pytest.mark.parametrize("status", [Person.Status.PERSON, Person.Status.DEAD])
-def test_person__hidden_by_status(api_call, person_factory, status):
-    person = person_factory(status=status)
+def test_person__restricted_by_status(api_call, person_factory):
+    person = person_factory(status=Person.Status.PERSON)
+    id = get_global_id(types.PersonType, person.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            person (id: $id) {
+                status
+                username
+                isVerified
+                officialName
+                degreeBeforeName
+                officialFirstName
+                officialLastName
+                degreeAfterName
+                displayName
+                displayFirstName
+                displayLastName
+                email
+                keycloakId
+                profilePhoto
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert glom(response, "data.person") == {
+        "status": person.status,
+        "username": person.username,
+        "isVerified": None,
+        "officialName": None,
+        "degreeBeforeName": None,
+        "officialFirstName": None,
+        "officialLastName": None,
+        "degreeAfterName": None,
+        "displayName": None,
+        "displayFirstName": None,
+        "displayLastName": None,
+        "email": None,
+        "keycloakId": person.keycloak_id,
+        "profilePhoto": None,
+    }
+
+
+def test_person__not_active(api_call, person_factory):
+    person = person_factory(is_active=False)
     id = get_global_id(types.PersonType, person.id)
     response = api_call(
         """
@@ -150,7 +196,7 @@ def test_person__restricted_email(api_call, person_factory, api_token_factory):
     }
 
 
-def test_all_people__visible_in_directory_only(api_call, dummy_people):
+def test_all_people__active_only(api_call, dummy_people):
     response = api_call(
         """
         query {
@@ -167,6 +213,7 @@ def test_all_people__visible_in_directory_only(api_call, dummy_people):
     )
     assert "errors" not in response
     assert set(glom(response, ("data.allPeople.edges", ["node.status"]))) == {
+        Person.Status.PERSON,
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,
         Person.Status.SUPPORTER,

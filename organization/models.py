@@ -122,6 +122,7 @@ class Team(TreeNode):
     class Meta:
         verbose_name = "tým"
         verbose_name_plural = "týmy"
+        base_manager_name = "objects"
         ordering = ("name",)
 
     def __str__(self):
@@ -317,6 +318,7 @@ class TeamMembership(models.Model):
     class Meta:
         verbose_name = "členství v týmu"
         verbose_name_plural = "členství v týmech"
+        base_manager_name = "objects"
         unique_together = (
             ("person", "team", "role", "started_at"),
             ("person", "team", "role", "ended_at"),

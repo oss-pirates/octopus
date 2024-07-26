@@ -113,7 +113,7 @@ class PersonType(relay.Node):
 
     @classmethod
     def get_queryset(cls, queryset: QuerySet[Person], info: Info) -> QuerySet[Person]:
-        return queryset.visible_in_directory()
+        return queryset.active()
 
 
 @strawberry_django.type(GroupMembership)

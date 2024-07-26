@@ -329,6 +329,7 @@ class Person(FieldChangeMixin, models.Model):
     class Meta:
         verbose_name = "osoba"
         verbose_name_plural = "lidé"
+        base_manager_name = "objects"
         ordering = (
             Unaccent(Coalesce("display_last_name", "official_last_name")),
             Unaccent(Coalesce("display_first_name", "official_first_name")),
