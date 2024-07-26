@@ -10,7 +10,6 @@ from django.utils.timezone import now
 
 from notifications.models import EmailTemplate
 from people.models import Person, PersonEvent
-from sync.tasks import create_forum_user, subscribe_newsletter, verify_email_in_keycloak
 
 
 class Registration(models.Model):
@@ -70,6 +69,12 @@ class Registration(models.Model):
         return status == 1
 
     def finish(self, note=None):
+        from sync.tasks import (  # NOQA circular imports
+            create_forum_user,
+            subscribe_newsletter,
+            verify_email_in_keycloak,
+        )
+
         self.is_finished = True
         self.finished_at = now()
         self.save()

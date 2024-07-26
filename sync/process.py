@@ -15,16 +15,6 @@ from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
 from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP, exclude_forum_specific_groups
-from .tasks import (
-    deactivate_keycloak_user,
-    deactivate_zulip_user,
-    reactivate_keycloak_user,
-    reactivate_zulip_user,
-    update_username_in_codimd,
-    update_username_in_forum,
-    update_username_in_keycloak,
-    update_username_in_mailtrain,
-)
 from .zulipapi import ZulipAPI
 
 logger = logging.getLogger()
@@ -718,6 +708,13 @@ def sync_group_members_to_keycloak(keydb, keyapi, *, dry_run=False, printer=prin
 
 
 def update_username_in_other_systems(person):
+    from .tasks import (  # NOQA circular imports
+        update_username_in_codimd,
+        update_username_in_forum,
+        update_username_in_keycloak,
+        update_username_in_mailtrain,
+    )
+
     if person.keycloak_id:
         update_username_in_keycloak.delay(person.keycloak_id, person.username)
     if person.forum_id:
@@ -746,6 +743,11 @@ def finish_registration_by_keycloak(keydb, *, dry_run=False, printer=print):
 
 
 def deactivate_user_in_other_systems(person):
+    from .tasks import (  # NOQA circular imports
+        deactivate_keycloak_user,
+        deactivate_zulip_user,
+    )
+
     if person.keycloak_id:
         deactivate_keycloak_user.delay(person.keycloak_id)
     if person.zulip_id:
@@ -753,6 +755,11 @@ def deactivate_user_in_other_systems(person):
 
 
 def reactivate_user_in_other_systems(person):
+    from .tasks import (  # NOQA circular imports
+        reactivate_keycloak_user,
+        reactivate_zulip_user,
+    )
+
     if person.keycloak_id:
         reactivate_keycloak_user.delay(person.keycloak_id)
     if person.zulip_id:

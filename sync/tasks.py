@@ -3,20 +3,34 @@ import time
 
 from celery import shared_task
 from celery.utils.log import get_task_logger
+from django.conf import settings
 
+from organization.models import Group
 from people.models import Person
 
 from .connections import (
     codimd_db,
     forum_db,
     keycloak_api,
+    keycloak_db,
     mailtrain_api,
     mailtrain_db,
     nalodeni_db,
+    nextcloud_db,
     roundcube_db,
     zulip_api,
 )
 from .mailtrain import get_managed_namespaces, get_person_namespaces
+from .process import (
+    clean_new_memebrs_group,
+    sync_group_members_from_forum,
+    sync_group_members_to_keycloak,
+    sync_group_members_to_nextcloud,
+    sync_group_to_forum,
+    sync_groups_from_forum,
+    sync_groups_to_keycloak,
+    sync_groups_to_nextcloud,
+)
 
 logger = get_task_logger(__name__)
 
@@ -202,3 +216,41 @@ def deactivate_zulip_user(zulip_id):
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
 def reactivate_zulip_user(zulip_id):
     zulip_api.reactivate_user(zulip_id)
+
+
+@shared_task
+def sync_groups_forum():
+    dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+
+    logger.info("\nSync skupin z fóra do Chobotnice...")
+    sync_groups_from_forum(forum_db, dry_run=dry_run, printer=logger.info)
+
+    logger.info("\nSync členů skupin z fóra do Chobotnice...")
+    sync_group_members_from_forum(forum_db, dry_run=dry_run, printer=logger.info)
+
+    logger.info("\nSync členů skupin do fóra...")
+    for group in Group.objects.filter(sync_to_forum=True).exclude(forum_id=None):
+        sync_group_to_forum(forum_db, group, dry_run=dry_run, printer=logger.info)
+    clean_new_memebrs_group(forum_db, dry_run=dry_run, printer=logger.info)
+
+
+@shared_task
+def sync_groups_nextcloud():
+    dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+
+    logger.info("\nSync skupin do Nextcloud...")
+    sync_groups_to_nextcloud(nextcloud_db, dry_run=dry_run, printer=logger.info)
+    sync_group_members_to_nextcloud(nextcloud_db, dry_run=dry_run, printer=logger.info)
+
+
+@shared_task
+def sync_groups_keycloak():
+    dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+
+    logger.info("\nSync skupin do Keycloak...")
+    sync_groups_to_keycloak(
+        keycloak_db, keycloak_api, dry_run=dry_run, printer=logger.info
+    )
+    sync_group_members_to_keycloak(
+        keycloak_db, keycloak_api, dry_run=dry_run, printer=logger.info
+    )

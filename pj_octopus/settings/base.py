@@ -238,6 +238,9 @@ CELERY_TASK_ANNOTATIONS = {
 CELERY_TASK_ROUTES = {
     "messaging.tasks.send_message_by_email": {"queue": "emails"},
     "messaging.tasks.send_voting_message_by_email": {"queue": "emails"},
+    "sync.tasks.sync_groups_forum": {"queue": "sync"},
+    "sync.tasks.sync_groups_keycloak": {"queue": "sync"},
+    "sync.tasks.sync_groups_nextcloud": {"queue": "sync"},
 }
 
 # 3RD PARTY APPS SETTINGS

@@ -151,7 +151,6 @@ Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
 * `clean_duplicate_history --auto` - maže duplicitní záznamy v historii, viz
   dokumentace [django-simple-history](https://django-simple-history.readthedocs.io/en/latest/utils.html)
 * `background_tasks` - různé úlohy na pozadí (úklid, odesílání emailů které selhaly, ...)
-* `send_payments_summary_notifications` - notifikace AO, KoKS a POS na členy po
   splatnosti
 * `sync_zulip` - synchronizace se Zulipem
 * `refresh_groups` - aktualizace skupin (pouštět po přidání nových konfigurací skupin)
@@ -161,6 +160,9 @@ Pomocí Django Celery Beat je třeba nastavit pravidelné spouštění tasků:
 * `messages.tasks.send_scheduled_messages` - posílá naplánované zprávy (~ 5 min)
 * `payments.tasks.fetch_payments` - stahuje platby členských příspěvků z API Fio banky (~ 5 min)
 * `payments.tasks.process_payments` - zpracovává notifikace a události plateb (~ 1 hod, ve dne)
+* `sync.tasks.sync_groups_forum` - sync skupin s fórem (~ 5 min)
+* `sync.tasks.sync_groups_nextcloud` - sync skupin s Nextcloud (~ 5 min)
+* `sync.tasks.sync_groups_keycloak` - sync skupin s Keycloak (~ 5 min)
 
 ### Téma pro admin
 
