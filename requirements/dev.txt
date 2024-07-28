@@ -71,7 +71,7 @@ prompt-toolkit==3.0.47
     # via click-repl
 psutil==6.0.0
     # via pytest-celery
-pytest==8.3.1
+pytest==8.3.2
     # via
     #   -r dev.in
     #   pytest-cov

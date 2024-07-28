@@ -250,7 +250,9 @@ python-dateutil==2.9.0.post0
     #   celery
     #   python-crontab
     #   strawberry-graphql
-python-keycloak==4.2.2
+python-keycloak==4.2.3
+    # via -r base.in
+python-redmine==2.5.0
     # via -r base.in
 python-slugify==8.0.4
     # via django-admin-interface
@@ -267,6 +269,7 @@ requests[security]==2.32.3
     #   fiobank
     #   mozilla-django-oidc
     #   python-keycloak
+    #   python-redmine
     #   requests-toolbelt
     #   zulip
 requests-toolbelt==1.0.0
@@ -295,11 +298,11 @@ sqlparse==0.5.1
     # via django
 stack-data==0.6.3
     # via ipython
-strawberry-graphql==0.236.2
+strawberry-graphql==0.237.2
     # via
     #   -r base.in
     #   strawberry-graphql-django
-strawberry-graphql-django==0.47.0
+strawberry-graphql-django==0.47.1
     # via -r base.in
 tablib==3.5.0
     # via django-import-export
