@@ -263,8 +263,7 @@ def fix_wrong_usernames(keyapi, forum, *, dry_run=False, printer=print):
                 new_username = username
                 printer(f"   + available: {username}")
                 break
-            else:
-                printer(f"   - not avai.: {username}")
+            printer(f"   - not avai.: {username}")
         else:
             printer("   . skipping not available usernames")
             continue
