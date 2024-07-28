@@ -43,9 +43,9 @@ def test_registration__send_confirmation_email(
 def test_registration__finish(
     person_factory, registration_factory, mocker, django_capture_on_commit_callbacks
 ):
-    m_verify = mocker.patch("onboarding.models.verify_email_in_keycloak")
-    m_forum = mocker.patch("onboarding.models.create_forum_user")
-    m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
+    m_verify = mocker.patch("sync.tasks.verify_email_in_keycloak")
+    m_forum = mocker.patch("sync.tasks.create_forum_user")
+    m_subscribe = mocker.patch("sync.tasks.subscribe_newsletter")
     person = person_factory(is_active=False)
     registration = registration_factory(person=person)
     with django_capture_on_commit_callbacks(execute=True):
@@ -66,9 +66,9 @@ def test_registration__finish(
 def test_registration__finish__subscribe_main_newsletter(
     registration_factory, mocker, settings, django_capture_on_commit_callbacks
 ):
-    mocker.patch("onboarding.models.verify_email_in_keycloak")
-    mocker.patch("onboarding.models.create_forum_user")
-    m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
+    mocker.patch("sync.tasks.verify_email_in_keycloak")
+    mocker.patch("sync.tasks.create_forum_user")
+    m_subscribe = mocker.patch("sync.tasks.subscribe_newsletter")
     registration = registration_factory(subscribe_newsletter=True)
     with django_capture_on_commit_callbacks(execute=True):
         registration.finish()
@@ -84,9 +84,9 @@ def test_registration__finish__subscribe_region_newsletter(
     settings,
     django_capture_on_commit_callbacks,
 ):
-    mocker.patch("onboarding.models.verify_email_in_keycloak")
-    mocker.patch("onboarding.models.create_forum_user")
-    m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
+    mocker.patch("sync.tasks.verify_email_in_keycloak")
+    mocker.patch("sync.tasks.create_forum_user")
+    m_subscribe = mocker.patch("sync.tasks.subscribe_newsletter")
     person_wht.region.mailtrain_list_id = "abcdef"
     registration = registration_factory(subscribe_newsletter=True, person=person_wht)
     with django_capture_on_commit_callbacks(execute=True):
@@ -107,9 +107,9 @@ def test_registration__finish__sms_info(
     contact_by_koks,
     django_capture_on_commit_callbacks,
 ):
-    m_verify = mocker.patch("onboarding.models.verify_email_in_keycloak")
-    m_forum = mocker.patch("onboarding.models.create_forum_user")
-    m_subscribe = mocker.patch("onboarding.models.subscribe_newsletter")
+    m_verify = mocker.patch("sync.tasks.verify_email_in_keycloak")
+    m_forum = mocker.patch("sync.tasks.create_forum_user")
+    m_subscribe = mocker.patch("sync.tasks.subscribe_newsletter")
     person = person_factory(is_active=False, contact_by_koks=contact_by_koks)
     registration = registration_factory(person=person)
     with django_capture_on_commit_callbacks(execute=True):
