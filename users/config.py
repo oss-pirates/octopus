@@ -126,6 +126,7 @@ person_field_permissions = {
     "phone":                        (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "phone_visibility":             (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "problem_tags":                 (R,  W,  W,  W,  W,  W,  W,  W,  _,  _,  _,  _),
+    "redmine_id":                   (_,  R,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "registration_email":           (R,  W,  W,  R,  _,  _,  _,  _,  _,  _,  _,  _),
     "registration_email_link":      (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "registration_referer":         (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),

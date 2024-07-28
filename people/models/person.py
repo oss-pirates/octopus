@@ -243,6 +243,7 @@ class Person(FieldChangeMixin, models.Model):
     nalodeni_db_id = models.IntegerField(
         "ID v databázi Nalodění", unique=True, null=True, blank=True
     )
+    redmine_id = models.IntegerField("ID v Redmine", unique=True, null=True, blank=True)
 
     # info týkající členství
 

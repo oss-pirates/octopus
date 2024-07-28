@@ -261,6 +261,7 @@ class PeopleAdmin(SimpleHistoryAdmin):
                     "zulip_id",
                     "mailtrain_id",
                     "codimd_id",
+                    "redmine_id",
                     "system_tags",
                     "nalodeni_db_id",
                     "nalodeni_link",

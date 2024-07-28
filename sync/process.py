@@ -671,6 +671,7 @@ def update_username_in_other_systems(person):
         update_username_in_forum,
         update_username_in_keycloak,
         update_username_in_mailtrain,
+        update_username_in_redmine,
     )
 
     if person.keycloak_id:
@@ -681,7 +682,8 @@ def update_username_in_other_systems(person):
         update_username_in_mailtrain.delay(person.mailtrain_id, person.username)
     if person.codimd_id:
         update_username_in_codimd.delay(person.codimd_id, person.username)
-    # TODO Redmine
+    if person.redmine_id:
+        update_username_in_redmine.delay(person.redmine_id, person.username)
     # TODO Nextcloud
 
 
@@ -703,6 +705,7 @@ def finish_registration_by_keycloak(keydb, *, dry_run=False, printer=print):
 def deactivate_user_in_other_systems(person):
     from .tasks import (  # NOQA circular imports
         deactivate_keycloak_user,
+        deactivate_redmine_user,
         deactivate_zulip_user,
     )
 
@@ -710,11 +713,14 @@ def deactivate_user_in_other_systems(person):
         deactivate_keycloak_user.delay(person.keycloak_id)
     if person.zulip_id:
         deactivate_zulip_user.delay(person.zulip_id)
+    if person.redmine_id:
+        deactivate_redmine_user.delay(person.redmine_id)
 
 
 def reactivate_user_in_other_systems(person):
     from .tasks import (  # NOQA circular imports
         reactivate_keycloak_user,
+        reactivate_redmine_user,
         reactivate_zulip_user,
     )
 
@@ -722,3 +728,5 @@ def reactivate_user_in_other_systems(person):
         reactivate_keycloak_user.delay(person.keycloak_id)
     if person.zulip_id:
         reactivate_zulip_user.delay(person.zulip_id)
+    if person.redmine_id:
+        reactivate_redmine_user.delay(person.redmine_id)

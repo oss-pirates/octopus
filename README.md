@@ -132,6 +132,9 @@ Různé:
 | `PZ_API_URL` | https://z.pirati.cz/api | URL k API Pirátského zkracovače |
 | `PZ_API_SECRET_FILE` | | cesta k Docker secret s klíčem pro API Pirátského zkracovače |
 | `PZ_SHORT_URL` | https://pi2.cz/ | základ pro zkrácené URL Pirátského zkracovače |
+| `REDMINE_URL` | https://redmine.pirati.cz | URL k Redmine |
+| `REDMINE_API_KEY` | | API key pro Redmine |
+| `REDMINE_DB_DSN` | | DSN k databázi Redmine |
 
 ### Management commands
 
@@ -163,6 +166,7 @@ Pomocí Django Celery Beat je třeba nastavit pravidelné spouštění tasků:
 * `sync.tasks.sync_groups_forum` - sync skupin s fórem (~ 5 min)
 * `sync.tasks.sync_groups_nextcloud` - sync skupin s Nextcloud (~ 5 min)
 * `sync.tasks.sync_groups_keycloak` - sync skupin s Keycloak (~ 5 min)
+* `sync.tasks.sync_users_redmine` - sync uživatelů s Redmine (~ 5 min)
 
 ### Téma pro admin
 

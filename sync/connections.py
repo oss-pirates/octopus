@@ -11,6 +11,8 @@ from .nalodenidb import NalodeniDB
 from .nextclouddb import NextcloudDB
 from .pelikanapi import PelikanAPI
 from .pzapi import PZAPI
+from .redmineapi import RedmineAPI
+from .redminedb import RedmineDB
 from .roundcubedb import RoundcubeDB
 from .zulipapi import ZulipAPI
 from .zulipdb import ZulipDB
@@ -26,6 +28,8 @@ nextcloud_db = NextcloudDB()
 nalodeni_db = NalodeniDB()
 pelikan_api = PelikanAPI()
 pz_api = PZAPI()
+redmine_api = RedmineAPI()
+redmine_db = RedmineDB()
 roundcube_db = RoundcubeDB()
 zulip_api = ZulipAPI(settings.ZULIP_API_EMAIL, settings.ZULIP_API_KEY)
 zulip_api_messages = ZulipAPI(

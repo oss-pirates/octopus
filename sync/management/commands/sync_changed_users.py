@@ -24,7 +24,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         tim = Timer(self.stdout.write)
 
-        self.stdout.write("Dokončení registračí z Keycloaku...")
+        self.stdout.write("Dokončení registrací z Keycloaku...")
         finish_registration_by_keycloak(
             keycloak_db, dry_run=options["dry"], printer=self.stdout.write
         )

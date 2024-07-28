@@ -17,6 +17,8 @@ from .connections import (
     mailtrain_db,
     nalodeni_db,
     nextcloud_db,
+    redmine_api,
+    redmine_db,
     roundcube_db,
     zulip_api,
 )
@@ -31,6 +33,7 @@ from .process import (
     sync_groups_to_keycloak,
     sync_groups_to_nextcloud,
 )
+from .redmine import sync_user_ids_from_redmine
 
 logger = get_task_logger(__name__)
 
@@ -134,6 +137,11 @@ def update_username_in_codimd(codimd_id, username):
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def update_username_in_redmine(redmine_id, username):
+    redmine_api.update_username(redmine_id, username)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
 def subscribe_newsletter(person_id, mailtrain_list_id, require_confirmation):
     person = Person.objects.get(id=person_id)
     mailtrain_api.subscribe(
@@ -218,6 +226,16 @@ def reactivate_zulip_user(zulip_id):
     zulip_api.reactivate_user(zulip_id)
 
 
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def deactivate_redmine_user(redmine_id):
+    redmine_api.deactivate_user(redmine_id)
+
+
+@shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
+def reactivate_redmine_user(redmine_id):
+    redmine_api.activate_user(redmine_id)
+
+
 @shared_task
 def sync_groups_forum():
     dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
@@ -254,3 +272,11 @@ def sync_groups_keycloak():
     sync_group_members_to_keycloak(
         keycloak_db, keycloak_api, dry_run=dry_run, printer=logger.info
     )
+
+
+@shared_task
+def sync_users_redmine():
+    dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+
+    logger.info("\nSync ID nových uživatelů z Redmine...")
+    sync_user_ids_from_redmine(redmine_db, dry_run=dry_run, printer=logger.info)

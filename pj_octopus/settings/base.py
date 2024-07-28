@@ -425,6 +425,10 @@ PZ_API_URL = env.str("PZ_API_URL", default="https://z.pirati.cz/api/")
 PZ_API_SECRET = env.str("PZ_API_SECRET", default="")
 PZ_SHORT_URL = env.str("PZ_SHORT_URL", default="https://pi2.cz/")
 
+REDMINE_URL = env.str("REDMINE_URL", default="https://redmine.pirati.cz")
+REDMINE_API_KEY = env.str("REDMINE_API_KEY", default="")
+REDMINE_DB_DSN = env.str("REDMINE_DB_DSN", default="")
+
 # SETTINGS EXPORT INTO TEMPLATES
 # ------------------------------------------------------------------------------
 
