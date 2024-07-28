@@ -1,10 +1,12 @@
 import functools
 import logging
+import re
 import time
 from types import SimpleNamespace
 
 from django.conf import settings
 from sqlalchemy import MetaData, create_engine
+from unidecode import unidecode
 
 logger = logging.getLogger()
 
@@ -100,3 +102,34 @@ def skip_on_dry_run(return_value=True):
         return wrapper
 
     return decorate
+
+
+def is_email_banned(email):
+    for ending in settings.BANNED_REGISTRATION_EMAILS:
+        if email.endswith(ending):
+            return True
+    return False
+
+
+def make_compatible_username(username, replacer="."):
+    if re.match(r"^[a-zA-Z0-9._-]+$", username):
+        return username
+    username = unidecode(username)
+    username = re.sub(r"((?![a-zA-Z0-9._-]).)", replacer, username)
+    return username
+
+
+def is_valid_username(username):
+    return username == make_compatible_username(username)
+
+
+def username_gen(username):
+    if "@" in username:
+        m = re.match(r"(.+)@(.+)\.", username)
+        prefix = m.group(1)
+        suffix = m.group(2)
+        yield prefix
+        yield f"{prefix}.{suffix}"
+    if " " in username:
+        yield make_compatible_username(username)
+        yield make_compatible_username(username, "_")

@@ -1,12 +1,10 @@
 import logging
 import math
-import re
 from datetime import datetime
 
 from django.conf import settings
 from django.db.models import Q
 from django.db.models.functions import Coalesce
-from unidecode import unidecode
 
 from notifications.models import Notification
 from onboarding.models import Registration
@@ -15,16 +13,11 @@ from people.models import Person, PersonEvent
 
 from .constants import FIX_USERNAME_EMAIL_BODY, FIX_USERNAME_EMAIL_SUBJECT
 from .forumdb import DEFAULT_GROUP, NEW_MEMBERS_GROUP, exclude_forum_specific_groups
+from .utils import is_email_banned, username_gen
+from .zulip_utils import make_zulip_email, make_zulip_name
 from .zulipapi import ZulipAPI
 
 logger = logging.getLogger()
-
-
-def is_email_banned(email):
-    for ending in settings.BANNED_REGISTRATION_EMAILS:
-        if email.endswith(ending):
-            return True
-    return False
 
 
 def sync_registration_emails_from_keycloak(
@@ -126,18 +119,6 @@ def sync_names_to_keycloak(keyapi, keydb, *, dry_run=False, printer=print):
         )
 
 
-def make_compatible_username(username, replacer="."):
-    if re.match(r"^[a-zA-Z0-9._-]+$", username):
-        return username
-    username = unidecode(username)
-    username = re.sub(r"((?![a-zA-Z0-9._-]).)", replacer, username)
-    return username
-
-
-def is_valid_username(username):
-    return username == make_compatible_username(username)
-
-
 def get_registration_info(forum_user, key_user):
     key_reg_timestamp = math.floor(key_user.created_timestamp / 1000)
     if not forum_user or forum_user.user_regdate >= key_reg_timestamp:
@@ -226,16 +207,6 @@ def import_person(keydb, keyapi, forum, keycloak_id):
     return person
 
 
-def make_zulip_email(person):
-    return f"{person.keycloak_id}@zulip.pirati.cz"
-
-
-def make_zulip_name(person):
-    if person.is_verified:
-        return person.display_name
-    return f"{person.display_name} {settings.ZULIP_NOT_VERIFIED_MARK}"
-
-
 def create_zulip_user(zapi, person):
     """
     Vytvoří uživatele v Zulipu
@@ -265,18 +236,6 @@ def create_zulip_user(zapi, person):
         zapi.add_subscriptions(zulip_id, stream_names)
 
     return zulip_id
-
-
-def username_gen(username):
-    if "@" in username:
-        m = re.match(r"(.+)@(.+)\.", username)
-        prefix = m.group(1)
-        suffix = m.group(2)
-        yield prefix
-        yield f"{prefix}.{suffix}"
-    if " " in username:
-        yield make_compatible_username(username)
-        yield make_compatible_username(username, "_")
 
 
 def is_username_available(username, keycloak_id, forum_id, keyapi, forum):

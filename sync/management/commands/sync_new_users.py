@@ -3,8 +3,8 @@ import logging
 from django.core.management.base import BaseCommand
 
 from ...connections import forum_db, keycloak_api, keycloak_db
-from ...process import import_person, is_email_banned, is_valid_username
-from ...utils import Timer
+from ...process import import_person
+from ...utils import Timer, is_email_banned, is_valid_username
 
 logger = logging.getLogger()
 

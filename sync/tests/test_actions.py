@@ -186,8 +186,8 @@ def test_delete_person(person_factory, user, mocker):
 
 
 def test_deactivate_person(person_factory, user, mocker):
-    m_keycloak = mocker.patch("sync.process.deactivate_keycloak_user")
-    m_zulip = mocker.patch("sync.process.deactivate_zulip_user")
+    m_keycloak = mocker.patch("sync.tasks.deactivate_keycloak_user")
+    m_zulip = mocker.patch("sync.tasks.deactivate_zulip_user")
     keycloak_id = fake.uuid4()
     zulip_id = fake.pyint()
     person = person_factory(keycloak_id=keycloak_id, zulip_id=zulip_id)
@@ -208,8 +208,8 @@ def test_deactivate_person(person_factory, user, mocker):
 
 
 def test_reactivate_person(person_factory, user, mocker):
-    m_keycloak = mocker.patch("sync.process.reactivate_keycloak_user")
-    m_zulip = mocker.patch("sync.process.reactivate_zulip_user")
+    m_keycloak = mocker.patch("sync.tasks.reactivate_keycloak_user")
+    m_zulip = mocker.patch("sync.tasks.reactivate_zulip_user")
     keycloak_id = fake.uuid4()
     zulip_id = fake.pyint()
     person = person_factory(keycloak_id=keycloak_id, zulip_id=zulip_id, is_active=False)
