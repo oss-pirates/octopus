@@ -19,7 +19,6 @@ from .connections import (
     nextcloud_db,
     redmine_api,
     redmine_db,
-    roundcube_db,
     zulip_api,
 )
 from .mailtrain import get_managed_namespaces, get_person_namespaces
@@ -36,6 +35,7 @@ from .process import (
 from .redmine import (
     activate_members_and_supporters_in_redmine,
     sync_group_members_to_redmine,
+    sync_group_names_to_redmine,
     sync_user_ids_from_redmine,
 )
 
@@ -295,7 +295,12 @@ def sync_users_redmine():
 def sync_groups_redmine():
     dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
-    logger.info("Sync skupin do Redmine...")
+    logger.info("Sync názvů skupin do Redmine...")
+    sync_group_names_to_redmine(
+        redmine_db, redmine_api, dry_run=dry_run, printer=logger.info
+    )
+
+    logger.info("Sync členů skupin do Redmine...")
     sync_group_members_to_redmine(
         redmine_db, redmine_api, dry_run=dry_run, printer=logger.info
     )

@@ -1,5 +1,3 @@
-from operator import itemgetter
-
 from organization.models import Group, GroupMembership
 from people.models import Person
 
@@ -66,3 +64,23 @@ def sync_group_members_to_redmine(
 
             if not dry_run:
                 redmine_api.update_group_users(group.redmine_id, list(oct_mem))
+
+
+def sync_group_names_to_redmine(
+    redmine_db, redmine_api, *, dry_run=False, printer=print
+):
+    red_groups = redmine_db.select_groups()
+    oct_groups = (
+        Group.objects.exclude(redmine_id=None)
+        .filter(sync_to_redmine=True)
+        .values_list("redmine_id", "name")
+    )
+
+    names = dict(oct_groups)
+
+    for id, name in red_groups:
+        new_name = names.get(id, name)
+        if name != new_name:
+            printer(f"   + {id} | {name} -> {new_name}")
+            if not dry_run:
+                redmine_api.update_group_name(id, new_name)
