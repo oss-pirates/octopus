@@ -423,7 +423,7 @@ def sync_groups_from_forum(forum, *, dry_run=False, printer=print):
             new_groups.append(group)
 
     # update changed groups
-    printer("\n. updating changed groups")
+    printer(". updating changed groups")
     for group in changed_groups:
         octopus_group = Group.objects.get(forum_id=group.group_id)
         printer(f"  + {octopus_group.name} -> {group.group_name}")
@@ -432,7 +432,7 @@ def sync_groups_from_forum(forum, *, dry_run=False, printer=print):
             octopus_group.save()
 
     # create new groups
-    printer("\n. creating new groups")
+    printer(". creating new groups")
     for group in new_groups:
         printer(f"  + {group.group_id:3d} | {group.group_name}")
 
@@ -481,7 +481,7 @@ def sync_group_members_from_forum(forum, *, dry_run=False, printer=print):
     missing = forum_memberships - memberships
     orphaned = memberships - forum_memberships
 
-    printer("\n. removing orphaned members...")
+    printer(". removing orphaned members...")
     for group_id, user_id in sorted(orphaned):
         gm = GroupMembership.objects.get(
             group__forum_id=group_id, person__forum_id=user_id
@@ -490,7 +490,7 @@ def sync_group_members_from_forum(forum, *, dry_run=False, printer=print):
         if not dry_run:
             gm.delete()
 
-    printer("\n. adding missing members...")
+    printer(". adding missing members...")
 
     person_cache = {}
     group_cache = {}
@@ -517,7 +517,7 @@ def sync_group_members_from_forum(forum, *, dry_run=False, printer=print):
 def sync_groups_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
     groups = nextcloud.select_all_groups()
 
-    printer("\n. create new groups...")
+    printer(". create new groups...")
     known_codes = [g.gid for g in groups]
     for octo_group in Group.objects.filter(sync_to_nextcloud=True).exclude(
         rejman_code__in=known_codes
@@ -526,7 +526,7 @@ def sync_groups_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
         if not dry_run:
             nextcloud.insert_group(octo_group.rejman_code, octo_group.name)
 
-    printer("\n. update groups...")
+    printer(". update groups...")
     octo_names = dict(
         Group.objects.filter(sync_to_nextcloud=True).values_list("rejman_code", "name")
     )
@@ -551,13 +551,13 @@ def sync_group_members_to_nextcloud(nextcloud, *, dry_run=False, printer=print):
         )
     )
 
-    printer("\n. adding missing members...")
+    printer(". adding missing members...")
     for gid, uid in sorted(octo_members - members):
         printer(f"  + {gid} | {uid}")
         if not dry_run:
             nextcloud.insert_group_user(gid, uid)
 
-    printer("\n. removing orphaned members...")
+    printer(". removing orphaned members...")
     for gid, uid in sorted(members - octo_members):
         printer(f"  - {gid} | {uid}")
         if not dry_run:
@@ -569,7 +569,7 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
     groups = [(g[0], g[1], int(g[2])) for g in groups]
     refresh_groups = False
 
-    printer("\n. fix merged groups...")
+    printer(". fix merged groups...")
     known_ids = {g[2] for g in groups}
     octo_ids = set(Group.objects.values_list("id", flat=True))
     for group_id in known_ids - octo_ids:
@@ -581,7 +581,7 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
             keyapi.update_group_attributes(group.id, {"octopus_id": octo_group.id})
         refresh_groups = True
 
-    printer("\n. create new groups...")
+    printer(". create new groups...")
     known_ids = [g[2] for g in groups]
     for octo_group in Group.objects.filter(sync_to_keycloak=True).exclude(
         id__in=known_ids
@@ -605,7 +605,7 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
         groups = keydb.select_groups()
         groups = [(g[0], g[1], int(g[2])) for g in groups]
 
-    printer("\n. update groups...")
+    printer(". update groups...")
     octo_names = dict(
         Group.objects.filter(sync_to_keycloak=True).values_list("id", "rejman_code")
     )
@@ -615,7 +615,7 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
             if not dry_run:
                 keyapi.update_group_name(id, octo_names[octopus_id])
 
-    printer("\n. update groups titles...")
+    printer(". update groups titles...")
     group_ids = {rejman_code: id for id, rejman_code, title in groups}
 
     groups_titles = keydb.select_groups_titles()
@@ -642,7 +642,7 @@ def sync_group_members_to_keycloak(keydb, keyapi, *, dry_run=False, printer=prin
         group__sync_to_keycloak=True
     ).values_list("group__id", "person__keycloak_id")
 
-    printer("\n. update members...")
+    printer(". update members...")
     for group_id, name, octopus_id in groups:
         group_members = {u for id, u in key_members if id == octopus_id}
         octo_members = {u for id, u in all_members if id == octopus_id}

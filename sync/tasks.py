@@ -34,6 +34,7 @@ from .process import (
 )
 from .redmine import (
     activate_members_and_supporters_in_redmine,
+    create_groups_in_redmine,
     sync_group_members_to_redmine,
     sync_group_names_to_redmine,
     sync_user_ids_from_redmine,
@@ -294,6 +295,9 @@ def sync_users_redmine():
 @shared_task
 def sync_groups_redmine():
     dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+
+    logger.info("Vytvoření nových skupin v Redmine...")
+    create_groups_in_redmine(redmine_api, dry_run=dry_run, printer=logger.info)
 
     logger.info("Sync názvů skupin do Redmine...")
     sync_group_names_to_redmine(

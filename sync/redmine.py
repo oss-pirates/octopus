@@ -84,3 +84,12 @@ def sync_group_names_to_redmine(
             printer(f"   + {id} | {name} -> {new_name}")
             if not dry_run:
                 redmine_api.update_group_name(id, new_name)
+
+
+def create_groups_in_redmine(redmine_api, *, dry_run=False, printer=print):
+    for group in Group.objects.filter(redmine_id=None, sync_to_redmine=True):
+        print(f"   + {group}")
+        if not dry_run:
+            red_group = redmine_api.create_group(name=group.name)
+            group.redmine_id = red_group.id
+            group.save()
