@@ -49,6 +49,11 @@ function toggleNewApplicationsDashboard() {
 }
 
 
+function toggleNewRegistrationsDashboard() {
+  $("#new_registrations_dashboard > tbody").children("tr").slice(10).toggle();
+}
+
+
 // Django adds colons to labels, we don't want them
 function hideLabelColons() {
   $("label").html(function() {
@@ -82,6 +87,19 @@ $(document).ready(function() {
   $("#new_applications_dashboard_switch").click(function(event) {
     event.preventDefault();
     toggleNewApplicationsDashboard();
+    $(this).toggle();
+  });
+
+  if ($("#new_registrations_dashboard > tbody").children("tr").length > 10) {
+    toggleNewRegistrationsDashboard();
+  }
+  else {
+    $("#new_registrations_dashboard_switch").toggle();
+  }
+
+  $("#new_registrations_dashboard_switch").click(function(event) {
+    event.preventDefault();
+    toggleNewRegistrationsDashboard();
     $(this).toggle();
   });
 });

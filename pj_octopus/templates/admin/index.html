@@ -20,7 +20,7 @@
 {% block sidebar %}
 <div id="content-middle">
 
-  {% if perms.payments.can_pair_payments %}
+  {% if show_payments_to_process %}
     <div class="module">
       <h2>Platby k řešení</h2>
       <table>
@@ -42,7 +42,7 @@
     </div>
   {% endif %}
 
-  {% if applications %}
+  {% if show_applications %}
     <div class="module">
       <h2>Nové žádosti za poslední měsíc</h2>
       <table id="new_applications_dashboard">
@@ -67,7 +67,30 @@
     </div>
   {% endif %}
 
-  {% if perms.people.approve_display_name %}
+  {% if show_new_registrations %}
+    <div class="module">
+      <h2>Nové registrace za poslední měsíc</h2>
+      <table id="new_registrations_dashboard">
+        <thead>
+          <tr>
+            <th>datum</th>
+            <th>kam</th>
+            <th>osoba</th>
+          </tr>
+        </thead>
+        {% for person in new_registrations %}
+          <tr>
+            <td>{{ person.registration_date|date:"d.m." }}</a></td>
+            <td>{{ person.home_team.shortcut }}</td>
+            <td>{{ person.change_link }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+      <p><a href="#" id="new_registrations_dashboard_switch">zobrazit další...</a></p>
+    </div>
+  {% endif %}
+
+  {% if show_display_names_for_approval %}
     <div class="module">
       <h2>Zobrazovaná jména ke schválení</h2>
       <table>
