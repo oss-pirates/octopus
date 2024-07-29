@@ -66,6 +66,7 @@ from .home import (
     display_names_for_approval,
     new_registrations,
     payments_to_process,
+    recent_consents_changes,
 )
 from .models import News
 from .views import HelpView, UserAuthGroupChangeView
@@ -122,11 +123,15 @@ class OctopusAdminSite(AdminSite):
             extra_context["applications"] = applications_overview(request.user)
 
         gconfig = request.user.get_active_group_config()
+
         if gconfig.name == "KoKS":
+            regions = request.user.get_active_regions()
+
             extra_context["show_new_registrations"] = True
-            extra_context["new_registrations"] = new_registrations(
-                request.user.get_active_regions()
-            )
+            extra_context["new_registrations"] = new_registrations(regions)
+
+            extra_context["show_recent_consents_changes"] = True
+            extra_context["recent_consents_changes"] = recent_consents_changes(regions)
 
         return super().index(request, extra_context)
 

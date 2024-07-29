@@ -9,10 +9,11 @@ from applications.models import (
     VerificationApplication,
 )
 from payments.models import Payment
-from people.models import Person
+from people.models import Person, PersonConsentLog
 
 NEW_APPLICATIONS_DAYS = 31
 NEW_REGISTRATIONS_DAYS = 31
+RECENT_CONSENTS_CHANGES_DAYS = 31
 
 
 def payments_to_process():
@@ -120,3 +121,13 @@ def new_registrations(regions):
         .select_related("home_team")
         .order_by("-registration__created_at")
     )
+
+
+def recent_consents_changes(regions):
+    since = now() - relativedelta(days=RECENT_CONSENTS_CHANGES_DAYS)
+    return PersonConsentLog.objects.filter(
+        consent=PersonConsentLog.Consent.CONTACT_BY_KOKS,
+        action=PersonConsentLog.Action.GIVE,
+        created_at__gte=since,
+        person__region__in=regions,
+    ).select_related("person", "person__home_team")

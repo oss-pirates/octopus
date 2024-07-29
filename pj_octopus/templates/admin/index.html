@@ -90,6 +90,29 @@
     </div>
   {% endif %}
 
+  {% if show_recent_consents_changes %}
+    <div class="module">
+      <h2>Dání souhlasu s kontaktováním za poslední měsíc</h2>
+      <table id="recent_consents_changes_dashboard">
+        <thead>
+          <tr>
+            <th>datum</th>
+            <th>sdružení</th>
+            <th>osoba</th>
+          </tr>
+        </thead>
+        {% for log in recent_consents_changes %}
+          <tr>
+            <td>{{ log.created_at|date:"d.m." }}</a></td>
+            <td>{{ log.person.home_team.shortcut }}</td>
+            <td>{{ log.person.change_link }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+      <p><a href="#" id="recent_consents_changes_dashboard_switch">zobrazit další...</a></p>
+    </div>
+  {% endif %}
+
   {% if show_display_names_for_approval %}
     <div class="module">
       <h2>Zobrazovaná jména ke schválení</h2>
