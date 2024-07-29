@@ -38,6 +38,12 @@ class RedmineDB(LazyDB):
         ).where(self.users.c.type == "User", self.users.c.sso_u_id != None)
         return [self.to_namespace(i) for i in self.fetchall(statement)]
 
+    def select_inactive_users_ids(self):
+        statement = select(self.users.c.id).where(
+            self.users.c.type == "User", self.users.c.status.in_((2, 3))
+        )
+        return [row[0] for row in self.fetchall(statement)]
+
     def select_groups(self):
         statement = select(self.users.c.id, self.users.c.lastname).where(
             self.users.c.type == "Group"

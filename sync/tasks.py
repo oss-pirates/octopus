@@ -33,7 +33,11 @@ from .process import (
     sync_groups_to_keycloak,
     sync_groups_to_nextcloud,
 )
-from .redmine import sync_group_members_to_redmine, sync_user_ids_from_redmine
+from .redmine import (
+    activate_members_and_supporters_in_redmine,
+    sync_group_members_to_redmine,
+    sync_user_ids_from_redmine,
+)
 
 logger = get_task_logger(__name__)
 
@@ -240,13 +244,13 @@ def reactivate_redmine_user(redmine_id):
 def sync_groups_forum():
     dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
-    logger.info("\nSync skupin z fóra do Chobotnice...")
+    logger.info("Sync skupin z fóra do Chobotnice...")
     sync_groups_from_forum(forum_db, dry_run=dry_run, printer=logger.info)
 
-    logger.info("\nSync členů skupin z fóra do Chobotnice...")
+    logger.info("Sync členů skupin z fóra do Chobotnice...")
     sync_group_members_from_forum(forum_db, dry_run=dry_run, printer=logger.info)
 
-    logger.info("\nSync členů skupin do fóra...")
+    logger.info("Sync členů skupin do fóra...")
     for group in Group.objects.filter(sync_to_forum=True).exclude(forum_id=None):
         sync_group_to_forum(forum_db, group, dry_run=dry_run, printer=logger.info)
     clean_new_memebrs_group(forum_db, dry_run=dry_run, printer=logger.info)
@@ -256,7 +260,7 @@ def sync_groups_forum():
 def sync_groups_nextcloud():
     dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
-    logger.info("\nSync skupin do Nextcloud...")
+    logger.info("Sync skupin do Nextcloud...")
     sync_groups_to_nextcloud(nextcloud_db, dry_run=dry_run, printer=logger.info)
     sync_group_members_to_nextcloud(nextcloud_db, dry_run=dry_run, printer=logger.info)
 
@@ -265,7 +269,7 @@ def sync_groups_nextcloud():
 def sync_groups_keycloak():
     dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
-    logger.info("\nSync skupin do Keycloak...")
+    logger.info("Sync skupin do Keycloak...")
     sync_groups_to_keycloak(
         keycloak_db, keycloak_api, dry_run=dry_run, printer=logger.info
     )
@@ -278,15 +282,20 @@ def sync_groups_keycloak():
 def sync_users_redmine():
     dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
-    logger.info("\nSync ID nových uživatelů z Redmine...")
+    logger.info("Sync ID nových uživatelů z Redmine...")
     sync_user_ids_from_redmine(redmine_db, dry_run=dry_run, printer=logger.info)
+
+    logger.info("Aktivace členů a RegP...")
+    activate_members_and_supporters_in_redmine(
+        redmine_db, redmine_api, dry_run=dry_run, printer=logger.info
+    )
 
 
 @shared_task
 def sync_groups_redmine():
     dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
 
-    logger.info("\nSync skupin do Redmine...")
+    logger.info("Sync skupin do Redmine...")
     sync_group_members_to_redmine(
         redmine_db, redmine_api, dry_run=dry_run, printer=logger.info
     )

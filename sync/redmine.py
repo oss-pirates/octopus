@@ -16,6 +16,25 @@ def sync_user_ids_from_redmine(redmine_db, *, dry_run=False, printer=print):
             person.save_without_historical_record()
 
 
+def activate_members_and_supporters_in_redmine(
+    redmine_db, redmine_api, *, dry_run=False, printer=print
+):
+    inactive_ids = redmine_db.select_inactive_users_ids()
+
+    for person in Person.objects.filter(
+        status__in=[
+            Person.Status.MEMBER,
+            Person.Status.SUSPENDED_MEMBER,
+            Person.Status.SUPPORTER,
+            Person.Status.SUSPENDED_SUPPORTER,
+        ],
+        redmine_id__in=inactive_ids,
+    ):
+        printer(f"   + {person.get_status_display()} | {person}")
+        if not dry_run:
+            redmine_api.activate_user(person.redmine_id)
+
+
 def sync_group_members_to_redmine(
     redmine_db, redmine_api, *, dry_run=False, printer=print
 ):
