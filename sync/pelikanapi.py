@@ -1,3 +1,4 @@
+import uuid
 from urllib.parse import urljoin
 
 import requests
@@ -37,6 +38,7 @@ class PelikanAPI(DryRunMixin):
             "token": self.api_token,
             "number": phone,
             "payload": text,
+            "receipt": str(uuid.uuid4()),
         }
         response = requests.post(url, json=payload)
         response.raise_for_status()
