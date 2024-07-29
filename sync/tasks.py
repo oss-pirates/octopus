@@ -33,7 +33,11 @@ from .process import (
     sync_groups_to_keycloak,
     sync_groups_to_nextcloud,
 )
-from .redmine import sync_user_ids_from_redmine
+from .redmine import (
+    sync_group_ids_from_redmine,
+    sync_group_members_to_redmine,
+    sync_user_ids_from_redmine,
+)
 
 logger = get_task_logger(__name__)
 
@@ -280,3 +284,16 @@ def sync_users_redmine():
 
     logger.info("\nSync ID nových uživatelů z Redmine...")
     sync_user_ids_from_redmine(redmine_db, dry_run=dry_run, printer=logger.info)
+
+
+@shared_task
+def sync_groups_redmine():
+    dry_run = not settings.ALLOW_CHANGES_IN_REMOTE_SYSTEMS
+
+    logger.info("\nSync ID skupin z Redmine...")
+    sync_group_ids_from_redmine(redmine_db, dry_run=dry_run, printer=logger.info)
+
+    logger.info("\nSync skupin do Redmine...")
+    sync_group_members_to_redmine(
+        redmine_db, redmine_api, dry_run=dry_run, printer=logger.info
+    )

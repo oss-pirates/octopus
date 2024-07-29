@@ -30,3 +30,7 @@ class RedmineAPI(DryRunMixin):
     @skip_on_dry_run()
     def activate_user(self, user_id):
         return self.api.user.update(user_id, status=1)
+
+    @skip_on_dry_run()
+    def update_group_users(self, group_id, user_ids):
+        return self.api.group.update(group_id, user_ids=user_ids)

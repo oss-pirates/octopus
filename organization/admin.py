@@ -421,9 +421,12 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
                     "rejman_code",
                     "forum_id",
                     "forum_link",
+                    "redmine_id",
+                    "redmine_link",
                     "sync_to_forum",
                     "sync_to_keycloak",
                     "sync_to_nextcloud",
+                    "sync_to_redmine",
                 )
             },
         ),
@@ -465,6 +468,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         group.sync_to_nextcloud = (
             group.sync_to_nextcloud or forum_group.sync_to_nextcloud
         )
+        group.sync_to_redmine = group.sync_to_redmine or forum_group.sync_to_redmine
         group.voting = group.voting or forum_group.voting
 
         for acc in forum_group.emailaccount_set.all():
@@ -499,6 +503,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
             ("sync_to_forum", RadioBooleanListFilter),
             ("sync_to_keycloak", RadioBooleanListFilter),
             ("sync_to_nextcloud", RadioBooleanListFilter),
+            ("sync_to_redmine", RadioBooleanListFilter),
         ]
         gconfig = request.user.get_active_group_config()
         if "config_link" in gconfig.get_fields(self.model):
@@ -539,7 +544,9 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
         return super().team_link(obj)
 
     @admin.display(
-        description=mark_safe('<abbr title="(do Fóra) (do SSO) (do Mraku)">sync</abbr>')
+        description=mark_safe(
+            '<abbr title="(do Fóra) (do SSO) (do Mraku) (do Redmine)">sync</abbr>'
+        )
     )
     def sync_status(self, obj):
         if obj:
@@ -550,6 +557,7 @@ class GroupAdmin(SimpleHistoryAdmin, TeamExtrasMixin):
             icons += [
                 bool_icon(obj.sync_to_keycloak, "do SSO"),
                 bool_icon(obj.sync_to_nextcloud, "do Mraku"),
+                bool_icon(obj.sync_to_redmine, "do Redmine"),
             ]
             return mark_safe(" ".join(icons))
         return "-"

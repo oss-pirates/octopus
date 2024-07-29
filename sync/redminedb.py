@@ -12,6 +12,7 @@ class RedmineDB(LazyDB):
     REFLECT_TABLES = [
         "users",
         "groups_users",
+        "group_mappings",
     ]
 
     def get_dsn(self):
@@ -27,8 +28,26 @@ class RedmineDB(LazyDB):
     def groups_users(self):
         return self.metadata.tables["groups_users"]
 
+    @property
+    def group_mappings(self):
+        return self.metadata.tables["group_mappings"]
+
     def select_users_with_sso_id(self):
         statement = select(
             self.users.c.id, self.users.c.login, self.users.c.sso_u_id
         ).where(self.users.c.type == "User", self.users.c.sso_u_id != None)
-        return [self.to_namespace(g) for g in self.fetchall(statement)]
+        return [self.to_namespace(i) for i in self.fetchall(statement)]
+
+    def select_groups(self):
+        statement = select(self.users.c.id, self.users.c.lastname).where(
+            self.users.c.type == "Group"
+        )
+        return [self.to_namespace(i) for i in self.fetchall(statement)]
+
+    def select_group_mappings(self):
+        statement = select(self.group_mappings)
+        return [self.to_namespace(i) for i in self.fetchall(statement)]
+
+    def select_groups_users(self):
+        statement = select(self.groups_users)
+        return [tuple(i) for i in self.fetchall(statement)]

@@ -167,6 +167,7 @@ Pomocí Django Celery Beat je třeba nastavit pravidelné spouštění tasků:
 * `sync.tasks.sync_groups_nextcloud` - sync skupin s Nextcloud (~ 5 min)
 * `sync.tasks.sync_groups_keycloak` - sync skupin s Keycloak (~ 5 min)
 * `sync.tasks.sync_users_redmine` - sync uživatelů s Redmine (~ 5 min)
+* `sync.tasks.sync_groups_redmine` - sync skupin s Redmine (~ 5 min)
 
 ### Téma pro admin
 

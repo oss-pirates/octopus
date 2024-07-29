@@ -537,9 +537,11 @@ class Group(models.Model):
         Team, verbose_name="pro tým", on_delete=models.PROTECT, null=True, blank=True
     )
     forum_id = models.IntegerField("ID ve fóru", unique=True, null=True, blank=True)
+    redmine_id = models.IntegerField("ID v Redmine", unique=True, null=True, blank=True)
     sync_to_forum = models.BooleanField("sync do Fóra", default=False)
     sync_to_keycloak = models.BooleanField("sync do SSO", default=False)
     sync_to_nextcloud = models.BooleanField("sync do Mraku", default=False)
+    sync_to_redmine = models.BooleanField("sync do Redmine", default=False)
     voting = models.BooleanField("hlasovací", default=False)
     note = models.TextField("poznámka", null=True, blank=True)
     system_identifier = models.CharField(
@@ -699,6 +701,17 @@ class Group(models.Model):
                 settings.FORUM_GROUP_URL,
                 self.forum_id,
                 self.forum_id,
+            )
+        return "-"
+
+    @admin.display(description="ID v Redmine", ordering="redmine_id")
+    def redmine_link(self):
+        if self.redmine_id:
+            return format_html(
+                '<a href="{}/groups/{}/edit" target="_blank">{}</a>',
+                settings.REDMINE_URL,
+                self.redmine_id,
+                self.redmine_id,
             )
         return "-"
 
