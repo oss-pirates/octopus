@@ -241,6 +241,8 @@ CELERY_TASK_ROUTES = {
     "sync.tasks.sync_groups_forum": {"queue": "sync"},
     "sync.tasks.sync_groups_keycloak": {"queue": "sync"},
     "sync.tasks.sync_groups_nextcloud": {"queue": "sync"},
+    "sync.tasks.sync_groups_redmine": {"queue": "sync"},
+    "sync.tasks.sync_users_redmine": {"queue": "sync"},
 }
 
 # 3RD PARTY APPS SETTINGS
