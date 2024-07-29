@@ -69,11 +69,7 @@ def sync_group_members_to_redmine(
 ):
     redmine_members = redmine_db.select_groups_users()
 
-    groups = (
-        Group.objects.filter(sync_to_redmine=True)
-        .exclude(redmine_id=None)
-        .filter(id=941)
-    )
+    groups = Group.objects.filter(sync_to_redmine=True).exclude(redmine_id=None)
 
     all_members = (
         GroupMembership.objects.filter(group__sync_to_redmine=True)
