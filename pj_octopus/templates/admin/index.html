@@ -22,7 +22,7 @@
 
   {% if show_payments_to_process %}
     <div class="module">
-      <h2>Platby k řešení</h2>
+      <h2><a href="{% url "admin:payments_payment_changelist" %}?status=not_paired">Platby k řešení</a></h2>
       <table>
         <thead>
           <tr>
@@ -69,7 +69,7 @@
 
   {% if show_new_registrations %}
     <div class="module">
-      <h2>Nové registrace za poslední měsíc</h2>
+      <h2><a href="{% url "admin:people_newpersonproxy_changelist" %}">Nové registrace</a> za poslední měsíc</h2>
       <table id="new_registrations_dashboard">
         <thead>
           <tr>
@@ -92,7 +92,7 @@
 
   {% if show_recent_consents_changes %}
     <div class="module">
-      <h2>Dání souhlasu s kontaktováním za poslední měsíc</h2>
+      <h2><a href="{% url "admin:people_personconsentlog_changelist" %}?action__exact=give&consent__exact=contact_by_koks">Dání souhlasu s kontaktováním</a> za poslední měsíc</h2>
       <table id="recent_consents_changes_dashboard">
         <thead>
           <tr>

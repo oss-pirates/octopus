@@ -117,6 +117,7 @@ def new_registrations(regions):
             registration__is_finished=True,
             region__in=regions,
         )
+        .active()
         .annotate(registration_date=Cast("registration__created_at", DateField()))
         .select_related("home_team")
         .order_by("-registration__created_at")
