@@ -1,5 +1,4 @@
 import pytest
-from faker import Faker
 from glom import glom
 
 from organization.models import Group
@@ -10,8 +9,6 @@ from ..models import ApiToken
 from .utils import get_global_id
 
 pytestmark = [pytest.mark.django_db(), pytest.mark.urls("pj_api.urls")]
-
-fake = Faker()
 
 
 @pytest.fixture

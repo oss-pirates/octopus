@@ -1,10 +1,13 @@
-from typing import Optional
+from typing import List, Optional
 
 import strawberry
 import strawberry_django
 from strawberry.schema.config import StrawberryConfig
+from strawberry.types.info import Info
 from strawberry_django.optimizer import DjangoOptimizerExtension
 from strawberry_django.relay import ListConnectionWithTotalCount
+
+from organization.models import Team
 
 from . import types
 
@@ -26,6 +29,18 @@ class Query:
     all_profiles: ListConnectionWithTotalCount[types.ProfileType] = (
         strawberry_django.connection()
     )
+    team: Optional[types.TeamType] = strawberry_django.node()
+
+    @strawberry_django.connection(ListConnectionWithTotalCount[types.TeamType])
+    def all_teams(
+        self, info: Info, filters: types.TeamFilter | None = strawberry.UNSET
+    ) -> List[Team]:
+        # TeamFilter has default `include_terminated = False`. When filter is
+        # not set, we have to mimic this defaut behavior.
+        queryset = Team.objects.all()
+        if filters is not strawberry.UNSET:
+            return strawberry_django.filters.apply(filters, queryset, info)
+        return queryset.live()
 
 
 schema = strawberry.Schema(

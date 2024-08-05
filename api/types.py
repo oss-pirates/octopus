@@ -7,7 +7,7 @@ from django.db.models import QuerySet
 from strawberry import relay
 from strawberry.types.info import Info
 
-from organization.models import Group, GroupMembership
+from organization.models import Group, GroupMembership, Team, TeamMembership
 from people.models import Person
 from profiles.models import Profile
 
@@ -16,6 +16,9 @@ from .models import ApiToken
 PersonStatus = strawberry.enum(Person.Status)
 GroupManagement = strawberry.enum(Group.Management)
 ProfileKind = strawberry.enum(Profile.Kind)
+TeamLevel = strawberry.enum(Team.Level)
+TeamTypeEnum = strawberry.enum(Team.Type)
+TeamMembershipRole = strawberry.enum(TeamMembership.Role)
 
 
 @strawberry_django.filter(Person, lookups=True)
@@ -181,3 +184,99 @@ class ProfileType(relay.Node):
     @classmethod
     def get_queryset(cls, queryset: QuerySet[Profile], info: Info) -> QuerySet[Profile]:
         return queryset.live()
+
+
+@strawberry_django.filter(TeamMembership, lookups=True)
+class TeamMembershipFilter:
+    role: Optional[TeamMembershipRole]
+    is_suspended: strawberry.auto
+    is_active: Optional[bool]
+    include_inactive: Optional[bool] = False
+
+    def filter_include_inactive(
+        self, queryset: QuerySet[TeamMembership]
+    ) -> QuerySet[TeamMembership]:
+        if self.include_inactive is True:
+            return queryset
+        return queryset.active()
+
+    def filter_is_active(
+        self, queryset: QuerySet[TeamMembership]
+    ) -> QuerySet[TeamMembership]:
+        if self.is_active is True:
+            return queryset.active()
+        return queryset.not_active()
+
+
+@strawberry_django.type(TeamMembership, filters=TeamMembershipFilter)
+class TeamMembershipType(relay.Node):
+    person: Optional[PersonType]
+    team: "TeamType"
+    role: strawberry.auto
+    is_suspended: strawberry.auto
+    started_at: strawberry.auto
+    ended_at: strawberry.auto
+    expected_end_at: strawberry.auto
+    role_order: strawberry.auto
+
+    @strawberry_django.field(only=["started_at", "ended_at"])
+    def is_active(self, root: TeamMembership, info: Info) -> Optional[bool]:
+        return root.is_active
+
+    @strawberry_django.field(only=["role"], select_related=["team", "person"])
+    def role_display(self, root: TeamMembership, info: Info) -> Optional[str]:
+        return root.get_role_display()
+
+
+@strawberry_django.filter(Team, lookups=True)
+class TeamFilter:
+    name: strawberry.auto
+    shortcut: strawberry.auto
+    type: Optional[TeamTypeEnum]
+    is_terminated: strawberry.auto
+    include_terminated: Optional[bool] = False
+
+    def filter_include_terminated(self, queryset: QuerySet[Team]) -> QuerySet[Team]:
+        if self.include_terminated is True:
+            return queryset
+        return queryset.live()
+
+
+@strawberry_django.type(Team, filters=TeamFilter)
+class TeamType(relay.Node):
+    parent: Optional["TeamType"]
+    type: strawberry.auto
+    level: strawberry.auto
+    name: strawberry.auto
+    shortcut: strawberry.auto
+    is_terminated: strawberry.auto
+    established: strawberry.auto
+    jurisdiction: strawberry.auto
+
+    @strawberry_django.field
+    def children(
+        self,
+        root: Team,
+        info: Info,
+        filters: TeamFilter | None = strawberry.UNSET,
+    ) -> List["TeamType"]:
+        # TeamFilter has default `include_terminated = False`. When filter is
+        # not set, we have to mimic this defaut behavior.
+        qs = self.children.all()
+        if filters is not strawberry.UNSET:
+            return strawberry_django.filters.apply(filters, qs, info)
+        return qs.live()
+
+    @strawberry_django.field
+    def memberships(
+        self,
+        root: Team,
+        info: Info,
+        filters: TeamMembershipFilter | None = strawberry.UNSET,
+    ) -> List[TeamMembershipType]:
+        # TeamMembershipFilter has default `include_inactive = False`. When
+        # filter is not set, we have to mimic this defaut behavior.
+        qs = self.memberships.all()
+        if filters is not strawberry.UNSET:
+            return strawberry_django.filters.apply(filters, qs, info)
+        return qs.active()
