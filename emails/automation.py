@@ -1,6 +1,7 @@
 from django.conf import settings
 from unidecode import unidecode
 
+from organization.config import TERMINATED_GROUP_NAME_PREFIX
 from organization.models import Group
 
 from .models import EmailAccount
@@ -45,7 +46,12 @@ def update_person_email_aliases(person):
 def create_email_accounts_for_pms():
     groups = Group.objects.filter(shortcut__endswith="_pms_clenove")
     for group in groups:
-        name = unidecode(group.name[4:]).lower().replace(" ", "").replace("-", "")
+        name = group.name
+        if name.startswith(TERMINATED_GROUP_NAME_PREFIX):
+            name = name[len(TERMINATED_GROUP_NAME_PREFIX) + 5 :]
+        else:
+            name = name[4:]
+        name = unidecode(name).lower().replace(" ", "").replace("-", "")
         main_email = f"predsednictvo-{name}@{settings.EMAIL_DOMAIN}"
         if EmailAccount.objects.filter(email=main_email).exists():
             continue
