@@ -161,6 +161,9 @@ class EmailAccount(FieldChangeMixin, models.Model):
             if self.account:
                 self.alias_targets = [self.account.email]
 
+        if not self.allowed_send_as:
+            self.allowed_send_as = None
+
         if any(
             a and b
             for a, b in combinations(

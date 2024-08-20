@@ -184,6 +184,11 @@ def test_email_account__save__wrong_target(
         email_account_factory(account=email_account, is_system=True)
 
 
+def test_email_account__save__allowed_send_as__null_when_empty(email_account_factory):
+    email_account = email_account_factory(allowed_send_as=[])
+    assert email_account.allowed_send_as is None
+
+
 def test_email_account__refresh_group_alias_targets(
     group, group_membership_factory, email_account_factory, mocker
 ):
