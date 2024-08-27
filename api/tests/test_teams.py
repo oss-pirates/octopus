@@ -1,8 +1,10 @@
+from datetime import date
+
 import pytest
 from faker import Faker
 from glom import glom
 
-from organization.models import Team
+from organization.models import Team, TeamMembership
 
 from .. import types
 from .utils import get_global_id
@@ -44,7 +46,26 @@ def dummy_teams(team_factory):
         established=fake.past_date(),
         jurisdiction=fake.sentence(),
     )
-    return [t1, t2, t3]
+    return (t1, t2, t3)
+
+
+@pytest.fixture
+def dummy_memberships(dummy_teams, person_factory, team_membership_factory):
+    team = dummy_teams[0]
+    p1 = person_factory(username="Deadpool")
+    p2 = person_factory(username="Wolverine")
+    p3 = person_factory(username="Magneto")
+    p4 = person_factory(username="Hulk")
+    tm1 = team_membership_factory(team=team, person=p1, role=TeamMembership.Role.HEAD)
+    tm2 = team_membership_factory(
+        team=team,
+        person=p2,
+        started_at=date(2000, 1, 5),
+        expected_end_at=date(2030, 4, 15),
+    )
+    tm3 = team_membership_factory(team=team, person=p3, ended_at=date(2005, 5, 25))
+    tm4 = team_membership_factory(team=team, person=p4, is_suspended=True)
+    return (tm1, tm2, tm3, tm4)
 
 
 def test_team(api_call, dummy_teams):
@@ -324,3 +345,254 @@ def test_all_teams__filter_is_terminated__no_include(api_call, dummy_teams):
     )
     assert "errors" not in response
     assert not glom(response, ("data.allTeams.edges", ["node.name"]))
+
+
+@pytest.mark.freeze_time("2020-06-01")
+def test_team__with_memberships(api_call, dummy_teams, dummy_memberships):
+    team = dummy_teams[0]
+    id = get_global_id(types.TeamType, team.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            team (id: $id) {
+                memberships {
+                    person {
+                        username
+                    }
+                    role
+                    isActive
+                    isSuspended
+                    startedAt
+                    endedAt
+                    expectedEndAt
+                    roleOrder
+                    roleDisplay
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    memberships = glom(response, "data.team.memberships")
+    assert len(memberships) == 3
+    print(memberships)
+    assert {
+        "person": {"username": "Deadpool"},
+        "role": TeamMembership.Role.HEAD,
+        "isActive": True,
+        "isSuspended": False,
+        "startedAt": None,
+        "endedAt": None,
+        "expectedEndAt": None,
+        "roleOrder": 2,
+        "roleDisplay": "vedoucí",
+    } in memberships
+    assert {
+        "person": {"username": "Wolverine"},
+        "role": TeamMembership.Role.MEMBER,
+        "isActive": True,
+        "isSuspended": False,
+        "startedAt": "2000-01-05",
+        "endedAt": None,
+        "expectedEndAt": "2030-04-15",
+        "roleOrder": 0,
+        "roleDisplay": "člen/ka",
+    } in memberships
+    assert {
+        "person": {"username": "Hulk"},
+        "role": TeamMembership.Role.MEMBER,
+        "isActive": True,
+        "isSuspended": True,
+        "startedAt": None,
+        "endedAt": None,
+        "expectedEndAt": None,
+        "roleOrder": 0,
+        "roleDisplay": "člen/ka",
+    } in memberships
+
+
+@pytest.mark.freeze_time("2020-06-01")
+def test_team__with_memberships__include_inactive(
+    api_call, dummy_teams, dummy_memberships
+):
+    team = dummy_teams[0]
+    id = get_global_id(types.TeamType, team.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            team (id: $id) {
+                memberships (filters: {includeInactive: true}) {
+                    person {
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert set(glom(response, ("data.team.memberships", ["person.username"]))) == {
+        "Deadpool",
+        "Wolverine",
+        "Magneto",
+        "Hulk",
+    }
+
+
+@pytest.mark.freeze_time("2020-06-01")
+def test_team__with_memberships__is_active__true(
+    api_call, dummy_teams, dummy_memberships
+):
+    team = dummy_teams[0]
+    id = get_global_id(types.TeamType, team.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            team (id: $id) {
+                memberships (filters: {includeInactive: true, isActive: true}) {
+                    person {
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert set(glom(response, ("data.team.memberships", ["person.username"]))) == {
+        "Deadpool",
+        "Wolverine",
+        "Hulk",
+    }
+
+
+@pytest.mark.freeze_time("2020-06-01")
+def test_team__with_memberships__is_active__false(
+    api_call, dummy_teams, dummy_memberships
+):
+    team = dummy_teams[0]
+    id = get_global_id(types.TeamType, team.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            team (id: $id) {
+                memberships (filters: {includeInactive: true, isActive: false}) {
+                    person {
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert set(glom(response, ("data.team.memberships", ["person.username"]))) == {
+        "Magneto",
+    }
+
+
+@pytest.mark.freeze_time("2020-06-01")
+def test_team__with_memberships__is_active__no_include(
+    api_call, dummy_teams, dummy_memberships
+):
+    team = dummy_teams[0]
+    id = get_global_id(types.TeamType, team.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            team (id: $id) {
+                memberships (filters: {isActive: false}) {
+                    person {
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert not glom(response, ("data.team.memberships", ["person.username"]))
+
+
+@pytest.mark.freeze_time("2020-06-01")
+def test_team__with_memberships__is_suspended__true(
+    api_call, dummy_teams, dummy_memberships
+):
+    team = dummy_teams[0]
+    id = get_global_id(types.TeamType, team.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            team (id: $id) {
+                memberships (filters: {isSuspended: true}) {
+                    person {
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert set(glom(response, ("data.team.memberships", ["person.username"]))) == {
+        "Hulk",
+    }
+
+
+@pytest.mark.freeze_time("2020-06-01")
+def test_team__with_memberships__is_suspended__false(
+    api_call, dummy_teams, dummy_memberships
+):
+    team = dummy_teams[0]
+    id = get_global_id(types.TeamType, team.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            team (id: $id) {
+                memberships (filters: {isSuspended: false}) {
+                    person {
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert set(glom(response, ("data.team.memberships", ["person.username"]))) == {
+        "Deadpool",
+        "Wolverine",
+    }
+
+
+@pytest.mark.freeze_time("2020-06-01")
+def test_team__with_memberships__active_at(api_call, dummy_teams, dummy_memberships):
+    team = dummy_teams[0]
+    id = get_global_id(types.TeamType, team.id)
+    response = api_call(
+        """
+        query ($id: GlobalID!) {
+            team (id: $id) {
+                memberships (filters: {includeInactive: true, activeAt: "1999-01-01"}) {
+                    person {
+                        username
+                    }
+                }
+            }
+        }
+        """,
+        variables={"id": id},
+    )
+    assert "errors" not in response
+    assert set(glom(response, ("data.team.memberships", ["person.username"]))) == {
+        "Deadpool",
+        "Magneto",
+        "Hulk",
+    }

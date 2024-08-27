@@ -1,4 +1,5 @@
-from typing import Iterable, List, Optional, cast
+from datetime import date
+from typing import List, Optional
 
 import strawberry
 import strawberry_django
@@ -191,6 +192,7 @@ class TeamMembershipFilter:
     role: Optional[TeamMembershipRole]
     is_suspended: strawberry.auto
     is_active: Optional[bool]
+    active_at: Optional[date]
     include_inactive: Optional[bool] = False
 
     def filter_include_inactive(
@@ -206,6 +208,11 @@ class TeamMembershipFilter:
         if self.is_active is True:
             return queryset.active()
         return queryset.not_active()
+
+    def filter_active_at(
+        self, queryset: QuerySet[TeamMembership]
+    ) -> QuerySet[TeamMembership]:
+        return queryset.active(when=self.active_at)
 
 
 @strawberry_django.type(TeamMembership, filters=TeamMembershipFilter)
