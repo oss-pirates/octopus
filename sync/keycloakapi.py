@@ -77,7 +77,16 @@ class KeycloakAPI(DryRunMixin):
             user.attributes = {}
         for key, val in attributes.items():
             user.attributes[key] = [str(val)]
-        self.api.update_user(user_id, {"attributes": user.attributes})
+        self.api.update_user(
+            user_id,
+            {
+                "username": user.username,
+                "email": user.email,
+                "firstName": user.firstName,
+                "lastName": user.lastName,
+                "attributes": user.attributes,
+            },
+        )
 
     @skip_on_dry_run()
     def update_email(self, user_id, email):
