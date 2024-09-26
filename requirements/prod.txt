@@ -4,7 +4,7 @@
 #
 #    pip-compile prod.in
 #
-gunicorn==22.0.0
+gunicorn==23.0.0
     # via -r prod.in
 packaging==24.1
     # via gunicorn

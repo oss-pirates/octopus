@@ -2,7 +2,7 @@ SQLAlchemy<2.0
 bleach
 celery[redis]
 dal_admin_filters
-django
+django<5.1  # 5.1 requires PostgreSQL v13
 django-admin-interface
 django-admin-rangefilter
 django-apptemplates
