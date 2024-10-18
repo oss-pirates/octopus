@@ -10,7 +10,7 @@ from people.filters import PersonAutocompleteFilter
 from people.search import related_person_search
 from shared.search import search
 
-from .filters import ActiveAccountFilter, ForWhoListFilter
+from .filters import ActiveAccountFilter, ForWhoListFilter, InternalAccountFilter
 from .forms import EmailAccountForm
 from .models import EmailAccount, EmailDomain
 
@@ -50,6 +50,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
         ("has_smtp", RadioBooleanListFilter),
         PersonAutocompleteFilter,
         GroupAutocompleteFilter,
+        InternalAccountFilter,
     )
 
     readonly_fields = (

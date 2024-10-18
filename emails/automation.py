@@ -4,7 +4,7 @@ from unidecode import unidecode
 from organization.config import TERMINATED_GROUP_NAME_PREFIX
 from organization.models import Group
 
-from .models import EmailAccount
+from .models import EmailAccount, EmailDomain
 from .utils import make_pirate_email
 
 
@@ -47,6 +47,30 @@ def update_person_email_aliases(person):
         account.alias_targets = [person.registration_email]
         account._change_reason = "změna registračního emailu uživatele"
         account.save()
+
+
+def update_person_internal_email(person):
+    """
+    Vytváří či maže interní UUID emaily.
+    """
+    account = person.emailaccount_set.filter(is_internal=True).first()
+    if person.is_active and not account:
+        domain, _ = EmailDomain.objects.get_or_create(
+            name=settings.INTERNAL_EMAIL_DOMAIN
+        )
+        EmailAccount.objects.create(
+            email=person.internal_email,
+            domain=domain,
+            type=EmailAccount.Type.ALIAS,
+            person=person,
+            alias_targets=[person.registration_email],
+            is_internal=True,
+            is_active=True,
+            is_auto=True,
+            has_smtp=False,
+        )
+    elif not person.is_active and account:
+        account.delete()
 
 
 def create_email_accounts_for_pms():

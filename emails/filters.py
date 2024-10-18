@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from octopus.utils import DefaultYesRadioListFilter
+from octopus.utils import DefaultNoRadioListFilter, DefaultYesRadioListFilter
 
 
 class ActiveAccountFilter(DefaultYesRadioListFilter):
@@ -37,3 +37,15 @@ class ForWhoListFilter(admin.SimpleListFilter):
         if self.value() == "account":
             return queryset.exclude(account=None)
         return queryset
+
+
+class InternalAccountFilter(DefaultNoRadioListFilter):
+    title = "interní"
+    parameter_name = "is_internal"
+
+    def queryset(self, request, queryset):
+        if self.value() == "all":
+            return queryset
+        if self.value() == "yes":
+            return queryset.filter(is_internal=True)
+        return queryset.filter(is_internal=False)

@@ -302,6 +302,7 @@ APPLICATIONS_EMAIL_KOKS_WEEKDAYS = [7]
 APPLICATIONS_EMAIL_POS_WEEKDAYS = [7]
 
 EMAIL_DOMAIN = "pirati.cz"
+INTERNAL_EMAIL_DOMAIN = "intranet.pirati.cz"
 
 FORUM_PROFILE_URL = "https://forum.pirati.cz/memberlist.php?mode=viewprofile&u="
 FORUM_GROUP_URL = "https://forum.pirati.cz/memberlist.php?mode=group&g="

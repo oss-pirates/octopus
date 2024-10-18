@@ -55,6 +55,7 @@ class EmailAccount(FieldChangeMixin, models.Model):
     is_active = models.BooleanField("aktivní", default=True)
     is_system = models.BooleanField("manuální účet", default=False)
     is_restricted = models.BooleanField("spravuje TO", default=False)
+    is_internal = models.BooleanField("interní", default=False)
     quota = models.BigIntegerField("kvóta", default=settings.DEFAULT_MAILBOX_QUOTA)
     note = models.TextField("poznámka", null=True, blank=True)
     created_at = models.DateTimeField("vytvořeno", auto_now_add=True)

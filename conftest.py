@@ -294,6 +294,11 @@ def automock_update_person_email_aliases(mocker):
 
 
 @pytest.fixture(autouse=True)
+def automock_update_person_internal_email(mocker):
+    mocker.patch("people.models.person.update_person_internal_email")
+
+
+@pytest.fixture(autouse=True)
 def automock_update_related_candidates(mocker):
     mocker.patch("people.models.person.update_related_candidates")
 

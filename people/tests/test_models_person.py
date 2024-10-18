@@ -859,6 +859,25 @@ def test_update_email_accounts__registration_email_changed(person, mocker):
     m_update.assert_called_once_with(person)
 
 
+@pytest.mark.parametrize("is_active", (True, False))
+def test_update_internal_email__is_active_not_changed(
+    person_factory, mocker, is_active
+):
+    person = person_factory(is_active=is_active)
+    m_update = mocker.patch("people.models.person.update_person_internal_email")
+    person.save()
+    m_update.assert_not_called()
+
+
+@pytest.mark.parametrize("is_active", (True, False))
+def test_update_internal_email__is_active_changed(person_factory, mocker, is_active):
+    person = person_factory(is_active=is_active)
+    m_update = mocker.patch("people.models.person.update_person_internal_email")
+    person.is_active = not is_active
+    person.save()
+    m_update.assert_called_once_with(person)
+
+
 def test_refresh_contact_by_koks_groups__contact_by_koks_changed(person, mocker):
     m_refresh = mocker.patch("people.models.person.refresh_contact_by_koks_groups")
     person.contact_by_koks = not person.contact_by_koks
@@ -885,3 +904,9 @@ def test_refresh_contact_by_koks_groups__status_changed(person, mocker):
     person.status = Person.Status.DEAD
     person.save()
     m_refresh.assert_called_once_with(person)
+
+
+def test_internal_email(person_factory, settings):
+    keycloak_id = fake.uuid4()
+    person = person_factory(keycloak_id=keycloak_id)
+    assert person.internal_email == f"{keycloak_id}@{settings.INTERNAL_EMAIL_DOMAIN}"

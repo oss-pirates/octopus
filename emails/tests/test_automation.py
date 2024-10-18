@@ -20,13 +20,18 @@ def automock_update_person_email_aliases():
     pass
 
 
+@pytest.fixture(autouse=True)
+def automock_update_person_internal_email():
+    pass
+
+
 def test_process_email_account__membership_begin__new_account(
     person_factory, person_event_factory, email_domain_factory
 ):
     email_domain_factory(name="pirati.cz")
     person = person_factory(status=Person.Status.PERSON, username="John.Wick")
     person_event_factory(person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN)
-    account = person.emailaccount_set.get()
+    account = person.emailaccount_set.exclude(is_internal=True).get()
     assert account.type == EmailAccount.Type.ALIAS
     assert account.email == "john.wick@pirati.cz"
     assert account.alias_targets == [person.registration_email]
@@ -50,7 +55,7 @@ def test_process_email_account__membership_begin__already_has_active_account(
         type=old_type,
     )
     person_event_factory(person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN)
-    assert person.emailaccount_set.count() == 1
+    assert person.emailaccount_set.exclude(is_internal=True).count() == 1
     account.refresh_from_db(fields=["is_auto"])
     assert account.is_auto
 
@@ -67,10 +72,14 @@ def test_process_email_account__membership_begin__has_alias_with_old_username(
         alias_targets=[person.registration_email],
     )
     person_event_factory(person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN)
-    assert person.emailaccount_set.count() == 2
+    assert person.emailaccount_set.exclude(is_internal=True).count() == 2
     account1.refresh_from_db(fields=["is_auto"])
     assert not account1.is_auto
-    account2 = person.emailaccount_set.exclude(id=account1.id).first()
+    account2 = (
+        person.emailaccount_set.exclude(is_internal=True)
+        .exclude(id=account1.id)
+        .first()
+    )
     assert account2.type == EmailAccount.Type.ALIAS
     assert account2.email == "dr.strange@pirati.cz"
     assert account2.alias_targets == [person.registration_email]
@@ -99,7 +108,7 @@ def test_process_email_account__membership_begin__has_alias_and_active_account(
         alias_targets=[person.registration_email],
     )
     person_event_factory(person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN)
-    assert person.emailaccount_set.count() == 2
+    assert person.emailaccount_set.exclude(is_internal=True).count() == 2
     account1.refresh_from_db(fields=["is_auto"])
     assert not account1.is_auto
     account2.refresh_from_db(fields=["is_auto"])
@@ -139,7 +148,7 @@ def test_process_email_account__membership_end__account_is_auto(
         is_auto=True,
     )
     person_event_factory(person=person, event=end_event)
-    assert person.emailaccount_set.count() == 1
+    assert person.emailaccount_set.exclude(is_internal=True).count() == 1
     account.refresh_from_db()
     assert not account.is_active
     assert account.is_auto
@@ -170,7 +179,7 @@ def test_process_email_account__membership_end__account_is_not_auto(
         is_auto=False,
     )
     person_event_factory(person=person, event=end_event)
-    assert person.emailaccount_set.count() == 1
+    assert person.emailaccount_set.exclude(is_internal=True).count() == 1
     account.refresh_from_db()
     assert account.is_active
     assert not account.is_auto
@@ -216,3 +225,47 @@ def test_update_person_email_aliases__person_alias(
     assert account1.alias_targets == [new_registration_email]
     assert account2.alias_targets == [new_registration_email]
     assert account3.alias_targets is None
+
+
+def test_update_person_internal_email__create_inactive_person(person_factory):
+    person = person_factory(is_active=False)
+    assert not person.emailaccount_set.filter(is_internal=True).exists()
+
+
+def test_update_person_internal_email__create_active_person(person_factory, settings):
+    person = person_factory(is_active=True)
+    assert person.emailaccount_set.filter(
+        is_internal=True,
+        is_active=True,
+        is_auto=True,
+        has_smtp=False,
+        email=person.internal_email,
+        type=EmailAccount.Type.ALIAS,
+        alias_targets=[person.registration_email],
+        domain__name=settings.INTERNAL_EMAIL_DOMAIN,
+    ).exists()
+
+
+def test_update_person_internal_email__activate_person(person_factory, settings):
+    person = person_factory(is_active=False)
+    assert not person.emailaccount_set.filter(is_internal=True).exists()
+    person.is_active = True
+    person.save()
+    assert person.emailaccount_set.filter(
+        is_internal=True,
+        is_active=True,
+        is_auto=True,
+        has_smtp=False,
+        email=person.internal_email,
+        type=EmailAccount.Type.ALIAS,
+        alias_targets=[person.registration_email],
+        domain__name=settings.INTERNAL_EMAIL_DOMAIN,
+    ).exists()
+
+
+def test_update_person_internal_email__deactivate_person(person_factory):
+    person = person_factory(is_active=True)
+    assert person.emailaccount_set.filter(is_internal=True).exists()
+    person.is_active = False
+    person.save()
+    assert not person.emailaccount_set.filter(is_internal=True).exists()

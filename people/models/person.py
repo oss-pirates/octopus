@@ -14,7 +14,7 @@ from django.utils.html import format_html
 from taggit.managers import TaggableManager
 
 from elections.automation import update_related_agents, update_related_candidates
-from emails.automation import update_person_email_aliases
+from emails.automation import update_person_email_aliases, update_person_internal_email
 from emails.models import EmailAccount
 from emails.utils import make_pirate_email
 from octopus.utils import Color, ProxyAwareHistoricalRecords, bool_icon_alt
@@ -414,6 +414,8 @@ class Person(FieldChangeMixin, models.Model):
         update_related_agents(self)
         if self.field_has_changed("registration_email"):
             update_person_email_aliases(self)
+        if self.field_has_changed("is_active"):
+            update_person_internal_email(self)
         self._refresh_contact_by_koks_groups()
 
     def save_without_historical_record(self, *args, **kwargs):
@@ -649,6 +651,10 @@ class Person(FieldChangeMixin, models.Model):
     @admin.display(description="email")
     def first_available_email(self):
         return self.contact_email or self.pirate_email or self.registration_email
+
+    @property
+    def internal_email(self):
+        return f"{self.keycloak_id}@{settings.INTERNAL_EMAIL_DOMAIN}"
 
     @cached_property
     def is_suspended_by_payment(self):
