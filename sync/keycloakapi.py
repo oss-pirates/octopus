@@ -82,8 +82,8 @@ class KeycloakAPI(DryRunMixin):
             {
                 "username": user.username,
                 "email": user.email,
-                "firstName": user.firstName,
-                "lastName": user.lastName,
+                "firstName": getattr(user, "firstName", ""),
+                "lastName": getattr(user, "lastName", ""),
                 "attributes": user.attributes,
             },
         )
