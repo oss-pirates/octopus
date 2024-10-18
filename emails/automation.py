@@ -16,7 +16,13 @@ def process_email_account(event):
 
     if event.event == event.Event.MEMBERSHIP_BEGIN:
         email = make_pirate_email(person)
-        if not person.emailaccount_set.filter(is_active=True, email=email).exists():
+        account = person.emailaccount_set.filter(
+            is_active=True, is_auto=False, email=email
+        ).first()
+        if account:
+            account.is_auto = True
+            account.save()
+        elif not person.emailaccount_set.filter(is_active=True, email=email).exists():
             EmailAccount.objects.create(
                 email=email,
                 type=EmailAccount.Type.ALIAS,

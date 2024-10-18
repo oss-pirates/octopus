@@ -43,7 +43,7 @@ def test_process_email_account__membership_begin__already_has_active_account(
     person_factory, person_event_factory, email_account_factory, old_type, old_is_auto
 ):
     person = person_factory(status=Person.Status.PERSON, username="Beatrix.Kiddo")
-    email_account_factory(
+    account = email_account_factory(
         person=person,
         email="beatrix.kiddo@pirati.cz",
         is_auto=old_is_auto,
@@ -51,6 +51,8 @@ def test_process_email_account__membership_begin__already_has_active_account(
     )
     person_event_factory(person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN)
     assert person.emailaccount_set.count() == 1
+    account.refresh_from_db(fields=["is_auto"])
+    assert account.is_auto
 
 
 def test_process_email_account__membership_begin__has_alias_with_old_username(
@@ -66,6 +68,8 @@ def test_process_email_account__membership_begin__has_alias_with_old_username(
     )
     person_event_factory(person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN)
     assert person.emailaccount_set.count() == 2
+    account1.refresh_from_db(fields=["is_auto"])
+    assert not account1.is_auto
     account2 = person.emailaccount_set.exclude(id=account1.id).first()
     assert account2.type == EmailAccount.Type.ALIAS
     assert account2.email == "dr.strange@pirati.cz"
@@ -73,6 +77,33 @@ def test_process_email_account__membership_begin__has_alias_with_old_username(
     assert account2.is_active
     assert account2.is_auto
     assert account2.has_smtp
+
+
+@pytest.mark.parametrize("old_is_auto", [True, False])
+def test_process_email_account__membership_begin__has_alias_and_active_account(
+    person_factory, person_event_factory, email_account_factory, old_is_auto
+):
+    person = person_factory(status=Person.Status.PERSON, username="Dr.Strange")
+    account1 = email_account_factory(
+        person=person,
+        email="stephen.strange@pirati.cz",
+        is_auto=False,
+        type=EmailAccount.Type.ALIAS,
+        alias_targets=[person.registration_email],
+    )
+    account2 = email_account_factory(
+        person=person,
+        email="dr.strange@pirati.cz",
+        is_auto=old_is_auto,
+        type=EmailAccount.Type.ALIAS,
+        alias_targets=[person.registration_email],
+    )
+    person_event_factory(person=person, event=PersonEvent.Event.MEMBERSHIP_BEGIN)
+    assert person.emailaccount_set.count() == 2
+    account1.refresh_from_db(fields=["is_auto"])
+    assert not account1.is_auto
+    account2.refresh_from_db(fields=["is_auto"])
+    assert account2.is_auto
 
 
 @pytest.mark.parametrize(
