@@ -27,10 +27,10 @@ class RedmineDB(LazyDB):
     def groups_users(self):
         return self.metadata.tables["groups_users"]
 
-    def select_users_with_sso_id(self):
-        statement = select(
-            self.users.c.id, self.users.c.login, self.users.c.sso_u_id
-        ).where(self.users.c.type == "User", self.users.c.sso_u_id != None)
+    def select_users(self):
+        statement = select(self.users.c.id, self.users.c.login).where(
+            self.users.c.type == "User"
+        )
         return [self.to_namespace(i) for i in self.fetchall(statement)]
 
     def select_inactive_users_ids(self):
