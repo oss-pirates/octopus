@@ -46,7 +46,12 @@ from organization.views import (
     TeamSubtypesAutocomplete,
     TeamWithParentAutocomplete,
 )
-from payments.views import PaymentIgnoreView, PaymentPairingView, PaymentReturnView
+from payments.views import (
+    PaymentIgnoreView,
+    PaymentPairingView,
+    PaymentReturnView,
+    PaymentUnpairingView,
+)
 from people.views import (
     NalodeniTagAutocomplete,
     PersonActionsView,
@@ -284,6 +289,11 @@ class OctopusAdminSite(AdminSite):
             ),
             self.make_url(
                 "payments/payment/<int:id>/ignore/", PaymentIgnoreView, "payment_ignore"
+            ),
+            self.make_url(
+                "payments/payment/<int:id>/unpair/",
+                PaymentUnpairingView,
+                "payment_unpairing",
             ),
             ###################################################################
             # elections

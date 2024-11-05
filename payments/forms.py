@@ -26,6 +26,10 @@ class PaymentIgnoreForm(forms.Form):
     pass
 
 
+class PaymentUnpairingForm(forms.Form):
+    pass
+
+
 class HistoryPaymentForm(HistoryForm):
     class Meta(HistoryForm.Meta):
         model = Payment

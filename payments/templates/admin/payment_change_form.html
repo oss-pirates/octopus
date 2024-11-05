@@ -10,5 +10,8 @@
   {% if show_ignore_button %}
     <li><a href="{% url "admin:payment_ignore" id=original.id %}">odložení platby</a></li>
   {% endif %}
+  {% if show_unpairing_button %}
+    <li><a href="{% url "admin:payment_unpairing" id=original.id %}">odpárování platby</a></li>
+  {% endif %}
   {{ block.super }}
 {% endblock %}

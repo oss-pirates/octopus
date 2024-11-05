@@ -4,7 +4,12 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import FormView
 
-from .forms import PaymentIgnoreForm, PaymentPairingForm, PaymentReturnForm
+from .forms import (
+    PaymentIgnoreForm,
+    PaymentPairingForm,
+    PaymentReturnForm,
+    PaymentUnpairingForm,
+)
 from .models import Payment
 
 
@@ -124,4 +129,44 @@ class PaymentIgnoreView(PermissionRequiredMixin, FormView):
         payment._change_reason = "ruční odložení platby"
         payment.save()
         messages.success(self.request, "Platba byla nastavena jako odložená.")
+        return super().form_valid(form)
+
+
+class PaymentUnpairingView(PermissionRequiredMixin, FormView):
+    template_name = "admin/payment_unpairing.html"
+    form_class = PaymentUnpairingForm
+    permission_required = "payments.can_pair_payments"
+
+    def get_success_url(self):
+        return reverse("admin:payments_payment_change", args=(self.kwargs["id"],))
+
+    def get_payment(self):
+        return Payment.objects.get(id=self.kwargs["id"])
+
+    def get(self, request, *args, **kwargs):
+        payment = self.get_payment()
+
+        if payment.status not in [
+            Payment.Status.REPEATED,
+        ]:
+            messages.warning(self.request, "Odpárovat lze pouze opakované platby.")
+            return redirect(self.get_success_url())
+
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "platba: odpárování"
+        context["payment"] = self.get_payment()
+        return context
+
+    def form_valid(self, form):
+        payment = self.get_payment()
+        payment.status = Payment.Status.NEW
+        payment.person = None
+        payment.is_paired_automatically = False
+        payment._change_reason = "ruční odpárování platby"
+        payment.save()
+        messages.success(self.request, "Platba byla odpárována.")
         return super().form_valid(form)
