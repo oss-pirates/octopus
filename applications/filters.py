@@ -52,3 +52,39 @@ class ApplicationDistrictListFilter(DistrictListFilter):
             if self.value() in available:
                 return queryset.filter(team_id=self.value())
         return queryset
+
+
+class PersonIsVerifiedFilter(RadioListFilter):
+    title = "totožnost ověřena"
+    parameter_name = "is_verified"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Ano"),
+            ("no", "Ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(person__is_verified=True)
+        if self.value() == "no":
+            return queryset.filter(person__is_verified=False)
+        return queryset
+
+
+class PersonHasPaymentFilter(RadioListFilter):
+    title = "platba"
+    parameter_name = "is_paid"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Ano"),
+            ("no", "Ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.exclude(person__last_payment=None)
+        if self.value() == "no":
+            return queryset.filter(person__last_payment=None)
+        return queryset

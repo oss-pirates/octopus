@@ -23,6 +23,8 @@ from .filters import (
     ApplicationDistrictListFilter,
     ApplicationRegionListFilter,
     IsReadyListFilter,
+    PersonHasPaymentFilter,
+    PersonIsVerifiedFilter,
 )
 from .models import (
     MembershipApplication,
@@ -339,6 +341,7 @@ class SupporterApplicationAdmin(
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
+        PersonIsVerifiedFilter,
         ApplicationRegionListFilter,
         ApplicationDistrictListFilter,
     )
@@ -534,6 +537,8 @@ class MembershipApplicationAdmin(
     list_filter = (
         ("created_at", DateRangeFilter),
         "status",
+        PersonIsVerifiedFilter,
+        PersonHasPaymentFilter,
         ApplicationRegionListFilter,
         ApplicationDistrictListFilter,
     )
