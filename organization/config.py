@@ -491,7 +491,7 @@ TYPE_CONFIGS = {
             type=Type.MS,
             name=Type.MS.label,
             level=Level.DISTRICT,
-            subtypes=(Type.MF, Type.MS_REGP, Type.PMS, Type.MS_TEAM),
+            subtypes=(Type.MF, Type.MS_REGP, Type.PMS, Type.MS_CLUB, Type.MS_TEAM),
             name_prefix="MS ",
         ),
         TeamTypeConfig(
