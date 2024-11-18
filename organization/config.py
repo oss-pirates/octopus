@@ -380,6 +380,7 @@ TYPE_CONFIGS = {
                 Type.KS_COMMISSION,
                 Type.KS_CLUB,
                 Type.KS_TEAM,
+                Type.MS_CLUB,
             ),
             name_prefix="KS ",
         ),
