@@ -1,4 +1,4 @@
-django<5.1  # 5.1 requires PostgreSQL v13
+django
 django-debug-toolbar
 pytest
 pytest-celery

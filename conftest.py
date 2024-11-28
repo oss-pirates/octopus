@@ -5,6 +5,7 @@ from datetime import date, timedelta
 import pytest
 from django.core.files.images import ImageFile
 from django.core.management import call_command
+from django.db import connection
 from django.urls import reverse
 from pytest_factoryboy import register
 
@@ -96,6 +97,12 @@ register(VotingMessageFactory)
 def django_db_setup(django_db_setup, django_db_blocker):
     with django_db_blocker.unblock():
         call_command("load_auth_groups")
+
+
+@pytest.fixture(autouse=True)
+def activate_postgresql_unaccent(db):
+    with connection.cursor() as cursor:
+        cursor.execute("CREATE EXTENSION IF NOT EXISTS unaccent;")
 
 
 @pytest.fixture

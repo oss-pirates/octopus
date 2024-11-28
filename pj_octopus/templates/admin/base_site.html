@@ -1,6 +1,8 @@
 {% extends "admin_interface:admin/base_site.html" %}
 {% load static admin_interface_tags %}
 
+{% block dark-mode-vars %}{% endblock %}
+
 {% block extrastyle %}
 {{ block.super }}
 <link rel="stylesheet" type="text/css" href="{% static "admin/css/tweaks.css" %}">

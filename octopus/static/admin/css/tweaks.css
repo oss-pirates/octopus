@@ -10,6 +10,11 @@
         sans-serif;
 }
 
+/* hide dark mode switch */
+.theme-toggle {
+    display: none;
+}
+
 /* star after required fields */
 .required label, label.required {
     font-weight: normal !important;

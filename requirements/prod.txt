@@ -6,5 +6,5 @@
 #
 gunicorn==23.0.0
     # via -r prod.in
-packaging==24.1
+packaging==24.2
     # via gunicorn

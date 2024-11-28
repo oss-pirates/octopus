@@ -4,9 +4,9 @@
 #
 #    pip-compile base.in
 #
-amqp==5.2.0
+amqp==5.3.1
     # via kombu
-anyio==4.6.0
+anyio==4.6.2.post1
     # via httpx
 anytree==2.12.1
     # via -r base.in
@@ -24,9 +24,9 @@ beautifulsoup4==4.12.3
     # via markdownify
 billiard==4.2.1
     # via celery
-bleach==6.1.0
+bleach==6.2.0
     # via -r base.in
-boltons==24.0.0
+boltons==24.1.0
     # via
     #   face
     #   glom
@@ -48,7 +48,7 @@ cffi==1.17.1
     # via
     #   cryptography
     #   weasyprint
-charset-normalizer==3.3.2
+charset-normalizer==3.4.0
     # via requests
 click==8.1.7
     # via
@@ -66,7 +66,7 @@ click-repl==0.3.0
     # via celery
 cron-descriptor==1.4.5
     # via django-celery-beat
-cryptography==43.0.1
+cryptography==44.0.0
     # via
     #   josepy
     #   jwcrypto
@@ -80,11 +80,11 @@ decorator==5.1.1
     # via ipython
 deprecation==2.1.0
     # via python-keycloak
-diff-match-patch==20230430
+diff-match-patch==20241021
     # via django-import-export
 distro==1.9.0
     # via zulip
-django==5.0.9
+django==5.1.3
     # via
     #   -r base.in
     #   django-autocomplete-light
@@ -104,7 +104,7 @@ django==5.0.9
     #   django-weasyprint
     #   mozilla-django-oidc
     #   strawberry-graphql-django
-django-admin-interface==0.28.9
+django-admin-interface==0.29.2
     # via -r base.in
 django-admin-rangefilter==0.13.2
     # via -r base.in
@@ -126,7 +126,7 @@ django-extensions==3.2.3
     # via -r base.in
 django-filter==24.3
     # via -r base.in
-django-import-export==4.1.1
+django-import-export==4.3.1
     # via -r base.in
 django-jsonform==2.9.0
     # via -r base.in
@@ -140,7 +140,7 @@ django-simple-captcha==0.6.0
     # via -r base.in
 django-simple-history==3.7.0
     # via -r base.in
-django-taggit==6.0.0
+django-taggit==6.1.0
     # via -r base.in
 django-timezone-field==7.0
     # via django-celery-beat
@@ -152,15 +152,15 @@ django-widget-tweaks==1.5.0
     # via -r base.in
 executing==2.1.0
     # via stack-data
-face==20.1.1
+face==24.0.0
     # via glom
 fiobank==3.1.0
     # via -r base.in
-fonttools[woff]==4.54.0
+fonttools[woff]==4.55.0
     # via weasyprint
-glom==23.5.0
+glom==24.11.0
     # via -r base.in
-graphql-core==3.2.4
+graphql-core==3.2.5
     # via strawberry-graphql
 greenlet==3.1.1
     # via sqlalchemy
@@ -168,9 +168,7 @@ h11==0.14.0
     # via
     #   httpcore
     #   uvicorn
-html5lib==1.1
-    # via weasyprint
-httpcore==1.0.5
+httpcore==1.0.7
     # via httpx
 httpx==0.27.2
     # via python-keycloak
@@ -179,9 +177,9 @@ idna==3.10
     #   anyio
     #   httpx
     #   requests
-ipython==8.27.0
+ipython==8.29.0
     # via -r base.in
-jedi==0.19.1
+jedi==0.19.2
     # via ipython
 josepy==1.14.0
     # via mozilla-django-oidc
@@ -193,15 +191,15 @@ markdown==3.7
     # via
     #   -r base.in
     #   django-markdownx
-markdownify==0.13.1
+markdownify==0.14.1
     # via -r base.in
 matplotlib-inline==0.1.7
     # via ipython
 mozilla-django-oidc==3.0.0
     # via pirates
-mysqlclient==2.2.4
+mysqlclient==2.2.6
     # via -r base.in
-packaging==24.1
+packaging==24.2
     # via deprecation
 parso==0.8.4
     # via jedi
@@ -218,11 +216,11 @@ pillow==10.4.0
     #   weasyprint
 pirates==0.7.0
     # via -r base.in
-prompt-toolkit==3.0.47
+prompt-toolkit==3.0.48
     # via
     #   click-repl
     #   ipython
-psycopg2-binary==2.9.9
+psycopg2-binary==2.9.10
     # via -r base.in
 ptyprocess==0.7.0
     # via pexpect
@@ -234,11 +232,11 @@ pydyf==0.11.0
     # via weasyprint
 pygments==2.18.0
     # via ipython
-pyjwt==2.9.0
+pyjwt==2.10.0
     # via -r base.in
-pyopenssl==24.2.1
+pyopenssl==24.3.0
     # via josepy
-pyphen==0.16.0
+pyphen==0.15.0
     # via weasyprint
 pypng==0.20220715.0
     # via qrcode
@@ -250,7 +248,7 @@ python-dateutil==2.9.0.post0
     #   celery
     #   python-crontab
     #   strawberry-graphql
-python-keycloak==4.4.0
+python-keycloak==4.7.2
     # via -r base.in
 python-redmine==2.5.0
     # via -r base.in
@@ -260,7 +258,7 @@ qrcode==7.4.2
     # via qrplatba
 qrplatba==1.1.1
     # via -r base.in
-redis==5.0.8
+redis==5.2.0
     # via
     #   -r base.in
     #   celery
@@ -274,14 +272,12 @@ requests[security]==2.32.3
     #   zulip
 requests-toolbelt==1.0.0
     # via python-keycloak
-sentry-sdk[celery]==2.14.0
+sentry-sdk[celery]==2.19.0
     # via -r base.in
 six==1.16.0
     # via
     #   anytree
     #   asttokens
-    #   bleach
-    #   html5lib
     #   markdownify
     #   python-dateutil
 sniffio==1.3.1
@@ -294,24 +290,26 @@ soupsieve==2.6
     # via beautifulsoup4
 sqlalchemy==1.4.54
     # via -r base.in
-sqlparse==0.5.1
+sqlparse==0.5.2
     # via django
 stack-data==0.6.3
     # via ipython
-strawberry-graphql==0.242.0
+strawberry-graphql==0.253.0
     # via
     #   -r base.in
     #   strawberry-graphql-django
-strawberry-graphql-django==0.47.2
+strawberry-graphql-django==0.50.0
     # via -r base.in
-tablib==3.5.0
+tablib==3.7.0
     # via django-import-export
 text-unidecode==1.3
     # via python-slugify
-tinycss2==1.3.0
+tinycss2==1.4.0
     # via
     #   cssselect2
     #   weasyprint
+tinyhtml5==2.0.0
+    # via weasyprint
 traitlets==5.14.3
     # via
     #   ipython
@@ -334,7 +332,7 @@ urllib3==2.2.3
     # via
     #   requests
     #   sentry-sdk
-uvicorn==0.30.6
+uvicorn==0.32.1
     # via -r base.in
 vine==5.1.0
     # via
@@ -343,7 +341,7 @@ vine==5.1.0
     #   kombu
 wcwidth==0.2.13
     # via prompt-toolkit
-weasyprint==62.3
+weasyprint==63.0
     # via
     #   -r base.in
     #   django-weasyprint
@@ -351,11 +349,11 @@ webencodings==0.5.1
     # via
     #   bleach
     #   cssselect2
-    #   html5lib
     #   tinycss2
-whitenoise==6.7.0
+    #   tinyhtml5
+whitenoise==6.8.2
     # via -r base.in
-zopfli==0.2.3
+zopfli==0.2.3.post1
     # via fonttools
 zulip==0.9.0
     # via -r base.in
