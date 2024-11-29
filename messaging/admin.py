@@ -469,41 +469,24 @@ class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
             return ("name", "team_link", "note", "costs_total", "costs_2024")
         return ("name", "team", "note")
 
-    def get_queryset(self, request):
-        qs = super().get_queryset(request)
-        return qs.annotate(
-            costs_message_total=Sum(
-                "message__sms_costs",
-                default=0,
-                distinct=True,
-            ),
-            costs_voting_total=Sum(
-                "votingmessage__sms_costs",
-                default=0,
-                distinct=True,
-            ),
-            costs_message_2024=Sum(
-                "message__sms_costs",
-                filter=Q(message__sent_at__year=2024),
-                default=0,
-                distinct=True,
-            ),
-            costs_voting_2024=Sum(
-                "votingmessage__sms_costs",
-                filter=Q(votingmessage__sent_at__year=2024),
-                default=0,
-                distinct=True,
-            ),
-        )
-
     @admin.display(description="celkové náklady")
     def costs_total(self, obj):
-        costs = obj.costs_message_total + obj.costs_voting_total
+        costs = sum(obj.message_set.values_list("sms_costs", flat=True)) + sum(
+            obj.votingmessage_set.values_list("sms_costs", flat=True)
+        )
         return f"{format_sms_costs(costs)} Kč"
 
     @admin.display(description="náklady 2024")
     def costs_2024(self, obj):
-        costs = obj.costs_message_2024 + obj.costs_voting_2024
+        costs = sum(
+            obj.message_set.filter(sent_at__year=2024).values_list(
+                "sms_costs", flat=True
+            )
+        ) + sum(
+            obj.votingmessage_set.filter(sent_at__year=2024).values_list(
+                "sms_costs", flat=True
+            )
+        )
         return f"{format_sms_costs(costs)} Kč"
 
 
