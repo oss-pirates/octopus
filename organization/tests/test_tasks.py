@@ -9,7 +9,9 @@ from ..tasks import refresh_groups
 
 
 def test_refresh_groups__update_existing_groups_memberships(
-    teams_set, group_config_cf, team_membership_factory
+    teams_set,
+    group_config_cf,
+    team_membership_factory,
 ):
     team = teams_set["cf"]
     group, _ = Group.get_or_create(group_config_cf, team)

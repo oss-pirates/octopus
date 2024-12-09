@@ -191,7 +191,10 @@ def teams_extra(teams_set, team_factory):
         type=Team.Type.REGP, parent=teams_set["cen"], name="RegP"
     )
     teams_set["some_team"] = team_factory(
-        type=Team.Type.TEAM, parent=teams_set["cf"], name="some team"
+        type=Team.Type.TEAM,
+        parent=teams_set["cf"],
+        name="some team",
+        shortcut_part="some-team",
     )
     teams_set["regp_ks_a"] = team_factory(
         type=Team.Type.KS_REGP, parent=teams_set["ks_a"], name="RegP KS A"
@@ -341,8 +344,8 @@ def automock_group_membership_log_remove(mocker):
 
 
 @pytest.fixture(autouse=True)
-def automock_team_membership_process_auto_groups(mocker):
-    mocker.patch("organization.models.TeamMembership._process_auto_groups")
+def automock_team_membership_process_derived_groups(mocker):
+    mocker.patch("organization.models.TeamMembership._process_derived_groups")
 
 
 @pytest.fixture(autouse=True)

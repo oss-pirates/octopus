@@ -694,7 +694,7 @@ class GroupConfigAdmin(ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltField
     list_display = (
         "name",
         "groups_count",
-        "team_type",
+        "team_type_or_team",
         "shortcut_part",
         "name_format",
         "voting",
@@ -708,20 +708,32 @@ class GroupConfigAdmin(ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltField
         ("voting", RadioBooleanListFilter),
     )
 
+    list_select_related = ("team",)
+
     search_fields = ("name", "shortcut_part", "name_format")
 
     fieldsets = [
         (
             None,
+            {"fields": ("name",)},
+        ),
+        (
+            "typy týmu nebo tým pro který se aplikuje",
             {
                 "fields": (
-                    "name",
                     "team_type",
+                    "team",
+                )
+            },
+        ),
+        (
+            "nastavení skupiny",
+            {
+                "fields": (
                     "name_format",
                     "shortcut_part",
                     "voting",
                     "forum_priority",
-                    "management",
                 )
             },
         ),
@@ -730,6 +742,7 @@ class GroupConfigAdmin(ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltField
             {
                 "description": "Zkratky týmů se vyhodnocují jako regulární výrazy na plnou shodu (jako by začínaly <tt>'^'</tt> a končily <tt>'$'</tt>). Lze tak použít přímo konkrétní zkratku <tt>'RP'</tt>, <tt>'OLK-KF'</tt>, apod. A nebo regulární výraz <tt>'PHA-KET-.+'</tt>, <tt>'.+-PMS'</tt>, apod.",
                 "fields": (
+                    "is_shallow",
                     "bound_roles_json",
                     "precondition_roles_json",
                 ),
@@ -786,3 +799,9 @@ class GroupConfigAdmin(ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltField
     @admin.display(description=get_verbose_name(GroupConfig, "precondition_roles_json"))
     def precondition_roles_alt(self, obj):
         return self._print_roles(obj.precondition_roles)
+
+    @admin.display(description="typ týmu či tým")
+    def team_type_or_team(self, obj):
+        if obj.team_type:
+            return obj.get_team_type_display()
+        return obj.team.change_link()

@@ -156,3 +156,13 @@ def test_save__shortcut_part__lower(group_config_factory):
 def test_save__shortcut_part__wrong(group_config_factory, shortcut_part):
     with pytest.raises(ValueError):
         group_config_factory(shortcut_part=shortcut_part)
+
+
+def test_save__team_type_and_team(group_config_factory, team):
+    with pytest.raises(ValueError):
+        group_config_factory(team_type=Team.Type.TEAM, team=team)
+
+
+def test_save__missing_team_type_or_team(group_config_factory):
+    with pytest.raises(ValueError):
+        group_config_factory(team_type=None, team=None)

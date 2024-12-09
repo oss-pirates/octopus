@@ -184,6 +184,12 @@ class GroupConfigForm(forms.ModelForm):
     class Meta:
         model = GroupConfig
         fields = "__all__"
+        widgets = {
+            "team": autocomplete.ModelSelect2(
+                url="admin:team_with_parent_autocomplete",
+                attrs={"data-html": True, "class": "wide-input"},
+            ),
+        }
 
     def clean(self):
         cleaned_data = super().clean()
@@ -209,6 +215,13 @@ class GroupConfigForm(forms.ModelForm):
                     "precondition_roles_json",
                     f"Tým typu „{team_config.name}“ nemá roli „{r['role']}“.",
                 )
+
+        team_type = cleaned_data.get("team_type")
+        team = cleaned_data.get("team")
+
+        if team and team_type or not team and not team_type:
+            self.add_error("team_type", "Zvol typ týmu nebo tým.")
+            self.add_error("team", "Zvol typ týmu nebo tým.")
 
     def clean_shortcut_part(self):
         value = self.cleaned_data["shortcut_part"]

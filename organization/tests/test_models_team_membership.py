@@ -11,7 +11,7 @@ from faker import Faker
 from people.models import Person
 
 from ..config import MembershipCondition
-from ..models import Group, GroupMembership, Team, TeamMembership
+from ..models import Team, TeamMembership
 
 pytestmark = pytest.mark.django_db
 
@@ -21,7 +21,7 @@ D = partial(date, 2000, 1)
 
 
 @pytest.fixture
-def automock_team_membership_process_auto_groups():
+def automock_team_membership_process_derived_groups():
     pass
 
 
@@ -33,106 +33,6 @@ def automock_team_membership_reset_user_auth_groups():
 @pytest.fixture
 def automock_team_membership_refresh_mailtrain_shares():
     pass
-
-
-@pytest.fixture
-def group_configs(group_config_factory):
-    group_config_factory(
-        team_type=Team.Type.KF,
-        shortcut_part="clenove",
-        bound_roles_json=[
-            MembershipCondition(
-                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
-            ).to_dict(),
-            MembershipCondition(
-                type=Team.Type.KF,
-                role=TeamMembership.Role.GUEST_MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-        ],
-    )
-    group_config_factory(
-        team_type=Team.Type.KF,
-        shortcut_part="hostujici",
-        name_format="{team_name} hostující",
-        bound_roles_json=[
-            MembershipCondition(
-                type=Team.Type.KF,
-                role=TeamMembership.Role.GUEST_MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-        ],
-        precondition_roles_json=[
-            MembershipCondition(
-                type=Team.Type.KF,
-                role=TeamMembership.Role.GUEST_MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-        ],
-    )
-    group_config_factory(
-        team_type=Team.Type.KF,
-        shortcut_part="bez-hostujicich",
-        name_format="{team_name} bez hostujících",
-        bound_roles_json=[
-            MembershipCondition(
-                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
-            ).to_dict(),
-        ],
-        precondition_roles_json=[
-            MembershipCondition(
-                type=Team.Type.KF,
-                role=TeamMembership.Role.GUEST_MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-        ],
-    )
-    group_config_factory(
-        team_type=Team.Type.KS_REGP,
-        shortcut_part="",
-        bound_roles_json=[
-            MembershipCondition(
-                type=Team.Type.KS_REGP,
-                role=TeamMembership.Role.MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-        ],
-        precondition_roles_json=[
-            MembershipCondition(
-                type=Team.Type.KS_REGP,
-                role=TeamMembership.Role.MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-            MembershipCondition(
-                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
-            ).to_dict(),
-            MembershipCondition(
-                type=Team.Type.KF,
-                role=TeamMembership.Role.GUEST_MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-        ],
-    )
-    group_config_factory(
-        team_type=Team.Type.KS,
-        shortcut_part="clenove-regp",
-        name_format="{team_name} členové a RegP",
-        bound_roles_json=[
-            MembershipCondition(
-                type=Team.Type.KF, role=TeamMembership.Role.MEMBER, is_suspended=False
-            ).to_dict(),
-            MembershipCondition(
-                type=Team.Type.KF,
-                role=TeamMembership.Role.GUEST_MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-            MembershipCondition(
-                type=Team.Type.KS_REGP,
-                role=TeamMembership.Role.MEMBER,
-                is_suspended=False,
-            ).to_dict(),
-        ],
-    )
 
 
 @pytest.mark.parametrize(
@@ -407,203 +307,6 @@ def test_membership_condition(
     assert tm.membership_condition() == expected
 
 
-def test_save__create_auto_groups__precondition__match(
-    teams_extra,
-    team_membership_factory,
-    group_configs,
-    automock_team_membership_process_auto_groups,
-):
-    team_membership_factory(
-        team=teams_extra["kf_a"], role=TeamMembership.Role.GUEST_MEMBER
-    )
-    assert Group.objects.filter(shortcut="ksa_kf_hostujici").exists()
-    assert Group.objects.filter(shortcut="ksa_kf_bez-hostujicich").exists()
-
-
-def test_save__create_auto_groups__precondition__no_match(
-    teams_extra,
-    team_membership_factory,
-    group_configs,
-    automock_team_membership_process_auto_groups,
-):
-    team_membership_factory(team=teams_extra["kf_a"], role=TeamMembership.Role.MEMBER)
-    assert not Group.objects.filter(shortcut="ksa_kf_hostujici").exists()
-    assert not Group.objects.filter(shortcut="ksa_kf_bez-hostujicich").exists()
-
-
-def test_save__create_auto_groups__bound(
-    teams_extra,
-    team_membership_factory,
-    group_configs,
-    automock_team_membership_process_auto_groups,
-):
-    team_membership_factory(team=teams_extra["kf_a"], role=TeamMembership.Role.MEMBER)
-    assert Group.objects.filter(shortcut="ksa_kf_clenove").exists()
-    assert Group.objects.filter(shortcut="ksa_clenove-regp").exists()
-
-
-def test_save__create_auto_groups__sibling_precondition_match(
-    teams_extra,
-    team_membership_factory,
-    group_configs,
-    automock_team_membership_process_auto_groups,
-):
-    team_membership_factory(team=teams_extra["kf_a"], role=TeamMembership.Role.MEMBER)
-    assert Group.objects.filter(shortcut="ksa_regp").exists()
-
-
-def test_save__update_auto_group_memberships__create(
-    person,
-    teams_extra,
-    team_membership_factory,
-    group_configs,
-    automock_team_membership_process_auto_groups,
-):
-    tm = team_membership_factory(
-        person=person, team=teams_extra["kf_a"], role=TeamMembership.Role.MEMBER
-    )
-    assert GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_extra["kf_a"],
-        group__shortcut="ksa_kf_clenove",
-        is_auto=True,
-        team_membership=tm,
-    ).exists()
-    assert GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_extra["ks_a"],
-        group__shortcut="ksa_clenove-regp",
-        is_auto=True,
-        team_membership=tm,
-    ).exists()
-    assert GroupMembership.objects.count() == 2
-
-
-def test_save__update_auto_group_memberships__remove(
-    person,
-    teams_extra,
-    team_membership_factory,
-    group_configs,
-    automock_team_membership_process_auto_groups,
-):
-    tm = team_membership_factory(
-        person=person, team=teams_extra["kf_a"], role=TeamMembership.Role.MEMBER
-    )
-    tm.ended_at = fake.past_date()
-    tm.save()
-    assert GroupMembership.objects.count() == 0
-
-
-def test_save__update_auto_group_memberships__colliding_conditions(
-    person,
-    teams_set,
-    team_membership_factory,
-    group_config_factory,
-    automock_team_membership_process_auto_groups,
-):
-    group_config_factory(
-        team_type=Team.Type.PARTY,
-        shortcut_part="clenove-pos",
-        bound_roles_json=[
-            MembershipCondition(
-                type=Team.Type.PKS, role=TeamMembership.Role.HEAD
-            ).to_dict(),
-            MembershipCondition(
-                type=Team.Type.PKS, role=TeamMembership.Role.DEPUTY_1
-            ).to_dict(),
-            MembershipCondition(
-                type=Team.Type.PMS, role=TeamMembership.Role.HEAD
-            ).to_dict(),
-            MembershipCondition(
-                type=Team.Type.PMS, role=TeamMembership.Role.DEPUTY_1
-            ).to_dict(),
-        ],
-    )
-    tm1 = team_membership_factory(
-        person=person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
-    )
-    tm2 = team_membership_factory(
-        person=person, team=teams_set["pms_a"], role=TeamMembership.Role.DEPUTY_1
-    )
-    assert GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_set["party"],
-        group__shortcut="pir_clenove-pos",
-        is_auto=True,
-        team_membership=tm1,
-    ).exists()
-    assert not GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_set["party"],
-        group__shortcut="pir_clenove-pos",
-        is_auto=True,
-        team_membership=tm2,
-    ).exists()
-
-    tm1.ended_at = fake.past_date()
-    tm1.save()
-
-    assert not GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_set["party"],
-        group__shortcut="pir_clenove-pos",
-        is_auto=True,
-        team_membership=tm1,
-    ).exists()
-    assert GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_set["party"],
-        group__shortcut="pir_clenove-pos",
-        is_auto=True,
-        team_membership=tm2,
-    ).exists()
-
-
-def test_save__update_auto_group_memberships__suspension(
-    person,
-    teams_extra,
-    team_membership_factory,
-    group_configs,
-    automock_team_membership_process_auto_groups,
-):
-    tm = team_membership_factory(
-        person=person, team=teams_extra["kf_a"], role=TeamMembership.Role.MEMBER
-    )
-    assert GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_extra["kf_a"],
-        group__shortcut="ksa_kf_clenove",
-        is_auto=True,
-        team_membership=tm,
-    ).exists()
-    assert GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_extra["ks_a"],
-        group__shortcut="ksa_clenove-regp",
-        is_auto=True,
-        team_membership=tm,
-    ).exists()
-    assert GroupMembership.objects.count() == 2
-
-    tm.is_suspended = True
-    tm.save()
-
-    assert not GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_extra["kf_a"],
-        group__shortcut="ksa_kf_clenove",
-        is_auto=True,
-        team_membership=tm,
-    ).exists()
-    assert not GroupMembership.objects.filter(
-        person=person,
-        group__team=teams_extra["ks_a"],
-        group__shortcut="ksa_clenove-regp",
-        is_auto=True,
-        team_membership=tm,
-    ).exists()
-
-
 def test_save__refresh_mailtrain_shares(
     person,
     mocker,
@@ -629,6 +332,19 @@ def test_save__refresh_mailtrain_shares__no_shares(
     with django_capture_on_commit_callbacks(execute=True):
         team_membership_factory(person=person)
     m_refresh.delay.assert_not_called()
+
+
+def test_save__process_derived_groups(
+    mocker,
+    team_membership_factory,
+    group_config_factory,
+    automock_team_membership_process_derived_groups,
+    django_capture_on_commit_callbacks,
+):
+    m_refresh = mocker.patch("organization.tasks.refresh_groups")
+    with django_capture_on_commit_callbacks(execute=True):
+        team_membership_factory()
+    m_refresh.delay.assert_called_once()
 
 
 @pytest.mark.parametrize(

@@ -1,8 +1,7 @@
 import logging
 import re
 from datetime import date
-from functools import partial, reduce
-from operator import or_
+from functools import partial
 
 from django.conf import settings
 from django.contrib import admin
@@ -28,12 +27,24 @@ logger = logging.getLogger()
 
 NAME_FORMAT_HELP = (
     f"Může obsahovat placeholdery:<br>"
-    f"<tt>{config.TEAM_NAME_PLACEHOLDER}</tt> = název týmu (pro který se skupina vytváří dle zvoleného typu týmu)<br>"
-    f"<tt>{config.TEAM_SHORTCUT_PLACEHOLDER}</tt> = zkratka týmu (pro který se skupina vytváří dle zvoleného typu týmu)<br>"
+    f"<tt>{config.TEAM_NAME_PLACEHOLDER}</tt> = název týmu (pro který se skupina vytváří)<br>"
+    f"<tt>{config.TEAM_SHORTCUT_PLACEHOLDER}</tt> = zkratka týmu (pro který se skupina vytváří)<br>"
     f"<tt>{config.REGION_NAME_PLACEHOLDER}</tt> = název KS (pro týmy na úrovni KS a MS)<br>"
     f"<tt>{config.REGION_SHORTCUT_PLACEHOLDER}</tt> = zkratka KS (pro týmy na úrovni KS a MS)<br>"
     f"<tt>{config.DISTRICT_NAME_PLACEHOLDER}</tt> = název MS (pro týmy na úrovni MS)<br>"
     f"<tt>{config.DISTRICT_SHORTCUT_PLACEHOLDER}</tt> = zkratka MS (pro týmy na úrovni MS)"
+)
+
+TEAM_HELP = (
+    f"Volí se pro obecné typů týmů (typicky „(ce) tým“, „(ks) tým“ a „(ms) tým“) v případě, "
+    f"že se má vytvořit jedna skupina. Tzn. podmínky členství v týmu sedí na více "
+    f"než jeden tým a zároveň formát názvu skupiny neobsahuje placeholder "
+    f"„<tt>{config.TEAM_NAME_PLACEHOLDER}</tt>“ nebo „<tt>{config.TEAM_SHORTCUT_PLACEHOLDER}</tt>“."
+)
+
+SHORTCUT_PART_HELP = (
+    "Může obsahovat pouze písmena, čísla a znak „minus“.<br>"
+    "Zkratka skupiny se tvoří jako: <tt>{zkratka týmu}_{specifická část zkratky skupiny}</tt>"
 )
 
 
@@ -343,14 +354,14 @@ class TeamMembership(models.Model):
 
         super().save(*args, **kwargs)
 
-        self._process_auto_groups()
+        self._process_derived_groups()
         self._reset_user_auth_groups()
         self._refresh_mailtrain_shares()
 
-    def _process_auto_groups(self):
-        group_configs = GroupConfig.objects.all()
-        self.create_auto_groups(group_configs)
-        self.update_auto_group_memberships(group_configs)
+    def _process_derived_groups(self):
+        from .tasks import refresh_groups  # circular import
+
+        transaction.on_commit(refresh_groups.delay)
 
     def _reset_user_auth_groups(self):
         user = self.person.get_user()
@@ -438,74 +449,6 @@ class TeamMembership(models.Model):
             type=self.team.type, shortcut=self.team.shortcut, role=self.role
         )
 
-    def create_auto_groups(self, group_configs):
-        result = []
-        condition = self.membership_condition()
-        for group_config in group_configs:
-            # if group has conditional roles for creating, we don't create it
-            # when just bound roles match
-            if group_config.precondition_roles:
-                group_roles = group_config.precondition_roles
-            else:
-                group_roles = group_config.bound_roles
-
-            for group_role in group_roles:
-                if condition == group_role:
-                    team = (
-                        self.team.ancestors(include_self=True)
-                        .filter(type=group_config.team_type)
-                        .last()
-                    )
-                    if team is None:
-                        team = Team.objects.get(
-                            parent_id=self.team.parent_id, type=group_config.team_type
-                        )
-                    group, created = Group.get_or_create(group_config, team)
-                    result.append((group, created))
-        return result
-
-    def update_auto_group_memberships(self, group_configs):
-        if self.is_active():
-            condition = self.membership_condition()
-
-            # delete group memberships which doesn't match condition anymore
-            for gm in self.groupmembership_set.all().select_related("group"):
-                for group_role in gm.group.config.bound_roles:
-                    if condition == group_role:
-                        break
-                else:
-                    gm.delete()
-
-            # create new group memberships
-            team_ancestors = self.team.ancestors(include_self=True).only("id", "type")
-            for group_config in group_configs:
-                for group_role in group_config.bound_roles:
-                    if condition == group_role:
-                        team = team_ancestors.get(type=group_config.team_type)
-
-                        try:
-                            group = Group.objects.only("id").get(
-                                config=group_config, team=team
-                            )
-                        except Group.DoesNotExist:
-                            continue
-
-                        GroupMembership.objects.only("id").get_or_create(
-                            person_id=self.person_id,
-                            group_id=group.id,
-                            is_auto=True,
-                            defaults={"team_membership_id": self.id},
-                        )
-
-        else:
-            for gm in self.groupmembership_set.all():
-                gm.delete()
-
-            # there may be team memberships with colliding group membership
-            # condition, so trigger update
-            for tm in self.person.teammembership_set.active():
-                tm.update_auto_group_memberships(group_configs)
-
 
 # Tohle se bude plést s django.contrib.auth.models.Group Ale prostě není dobrá
 # alternativa. (Klidně tohle použijte jako epitaf na můj hrob.)
@@ -576,9 +519,14 @@ class Group(models.Model):
 
     @classmethod
     def get_or_create(cls, config, team):
-        if team.type != config.team_type:
+        if config.team_type and team.type != config.team_type:
             raise ValueError(
                 f"Wrong team type '{team.type}' for group config expecting '{config.team_type}'."
+            )
+
+        if config.team and team != config.team:
+            raise ValueError(
+                f"Wrong team '{team}' for group config expecting '{config.team}'."
             )
 
         try:
@@ -594,9 +542,6 @@ class Group(models.Model):
                 voting=config.voting,
             )
             created = True
-
-        if created:
-            group.update_auto_memberships()
 
         return group, created
 
@@ -635,36 +580,6 @@ class Group(models.Model):
 
         return "_".join(parts).lower()
 
-    def update_auto_memberships(self):
-        if not self.config.bound_roles:
-            return
-
-        cond = reduce(or_, (r.as_q() for r in self.config.bound_roles))
-        team_memberships = (
-            TeamMembership.objects.active()
-            .filter(team__id__in=self.team.descendants(include_self=True))
-            .filter(cond)
-            .only("id", "person_id")
-        )
-
-        expected = {tm.id for tm in team_memberships}
-        actual = set(self.memberships.values_list("team_membership_id", flat=True))
-
-        # remove extra
-        for tm_id in actual - expected:
-            for gm in self.memberships.filter(team_membership_id=tm_id):
-                gm.delete()
-
-        # add missing
-        for tm_id in expected - actual:
-            tm = next(tm for tm in team_memberships if tm.id == tm_id)
-            GroupMembership.objects.only("id").get_or_create(
-                person_id=tm.person_id,
-                group=self,
-                is_auto=True,
-                defaults={"team_membership_id": tm.id},
-            )
-
     def update_name(self):
         if self.config:
             name = self.config.make_name(self.team)
@@ -690,6 +605,13 @@ class Group(models.Model):
             type=EmailAccount.Type.ALIAS, is_active=True
         ):
             account.refresh_group_alias_targets()
+
+    def team_and_descendants_ids(self):
+        if not hasattr(self, "_team_and_descendants_ids"):
+            self._team_and_descendants_ids = self.team.descendants(
+                include_self=True
+            ).values_list("id", flat=True)
+        return self._team_and_descendants_ids
 
     # pomocné funkce pro admin
 
@@ -852,9 +774,23 @@ class GroupConfig(models.Model):
     """
 
     name = models.CharField("název konfigurace", unique=True, max_length=255)
-    team_type = models.CharField("typ týmu", max_length=20, choices=Team.Type.choices)
+    team_type = models.CharField(
+        "pro typ týmu", max_length=20, choices=Team.Type.choices, null=True, blank=True
+    )
+    team = models.ForeignKey(
+        Team,
+        verbose_name="pro tým",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        help_text=TEAM_HELP,
+    )
     shortcut_part = models.CharField(
-        "specifická část zkratky", max_length=50, null=True, blank=True
+        "specifická část zkratky",
+        max_length=50,
+        null=True,
+        blank=True,
+        help_text=SHORTCUT_PART_HELP,
     )
     management = models.CharField(
         "správa",
@@ -870,6 +806,7 @@ class GroupConfig(models.Model):
     )
     voting = models.BooleanField("hlasovací", default=False)
     forum_priority = models.IntegerField("priorita ve fóru", default=100000)
+    is_shallow = models.BooleanField("neaplikovat na podtýmy", default=False)
     bound_roles_json = JSONField(
         "podmínky pro členství ve skupině",
         blank=True,
@@ -886,7 +823,18 @@ class GroupConfig(models.Model):
     class Meta:
         verbose_name = "konfigurace skupiny"
         verbose_name_plural = "konfigurace skupin"
-        unique_together = (("team_type", "shortcut_part"),)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["team_type", "shortcut_part"],
+                condition=models.Q(team_type__isnull=False),
+                name="unique_team_type_shortcut_part",
+            ),
+            models.UniqueConstraint(
+                fields=["team", "shortcut_part"],
+                condition=models.Q(team__isnull=False),
+                name="unique_team_shortcut_part",
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -902,6 +850,12 @@ class GroupConfig(models.Model):
 
             if self.shortcut_part.startswith("-") or self.shortcut_part.endswith("-"):
                 raise ValueError("Shortcut part can't start or end with minus.")
+
+        if self.team_type and self.team:
+            raise ValueError("Set `team_type` or `team` but not both.")
+
+        if not self.team_type and not self.team:
+            raise ValueError("Missing `team_type` or `team`.")
 
         super().save(*args, **kwargs)
 

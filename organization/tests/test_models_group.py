@@ -10,7 +10,7 @@ from faker import Faker
 from emails.models import EmailAccount
 
 from ..config import TEAM_NAME_PLACEHOLDER
-from ..models import Group, GroupMembership, Team, TeamMembership
+from ..models import Group, Team
 
 pytestmark = pytest.mark.django_db
 
@@ -70,6 +70,12 @@ def test_get_or_create__wrong_team_type(teams_set, group_config_factory):
         Group.get_or_create(config, teams_set["pms_a"])
 
 
+def test_get_or_create__wrong_team(teams_set, group_config_factory):
+    config = group_config_factory(team=teams_set["pms_b"], team_type=None)
+    with pytest.raises(ValueError):
+        Group.get_or_create(config, teams_set["pms_a"])
+
+
 @pytest.mark.parametrize(
     "name_format, expected",
     [
@@ -123,105 +129,6 @@ def test_get_or_create__already_exists(teams_set, group_config_factory):
         shortcut="ksb-msb_pms_clenove",
         team=teams_set["pms_b"],
     )
-
-
-def test_get_or_create__created__creates_memberships(
-    teams_set, group_config_cf, team_membership_factory
-):
-    team = teams_set["cf"]
-    tm = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
-    Group.objects.all().delete()
-
-    group, created = Group.get_or_create(group_config_cf, teams_set["cf"])
-
-    assert created
-    assert GroupMembership.objects.filter(
-        person=tm.person,
-        group=group,
-        is_auto=True,
-        team_membership=tm,
-    ).exists()
-
-
-def test_update_auto_memberships__create_memberships(
-    teams_set, group_config_cf, team_membership_factory
-):
-    team = teams_set["cf"]
-    group, _ = Group.get_or_create(group_config_cf, teams_set["cf"])
-    tm1 = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
-    tm2 = team_membership_factory(
-        team=team,
-        role=TeamMembership.Role.MEMBER,
-        started_at=fake.past_date(),
-        ended_at=fake.future_date(),
-    )
-    tm3 = team_membership_factory(
-        team=team, role=TeamMembership.Role.MEMBER, is_suspended=True
-    )
-    tm4 = team_membership_factory(
-        team=team, role=TeamMembership.Role.MEMBER, ended_at=fake.past_date()
-    )
-    tm5 = team_membership_factory(
-        team=team, role=TeamMembership.Role.MEMBER, started_at=fake.future_date()
-    )
-    for gm in GroupMembership.objects.all():
-        gm.delete()
-
-    group.update_auto_memberships()
-
-    assert GroupMembership.objects.filter(
-        person=tm1.person,
-        group=group,
-        is_auto=True,
-        team_membership=tm1,
-    ).exists()
-    assert GroupMembership.objects.filter(
-        person=tm2.person,
-        group=group,
-        is_auto=True,
-        team_membership=tm2,
-    ).exists()
-    assert not GroupMembership.objects.filter(person=tm3.person, group=group).exists()
-    assert not GroupMembership.objects.filter(person=tm4.person, group=group).exists()
-    assert not GroupMembership.objects.filter(person=tm5.person, group=group).exists()
-
-
-def test_update_auto_memberships__clean_memberships(
-    teams_set, group_config_cf, team_membership_factory
-):
-    team = teams_set["cf"]
-    group, _ = Group.get_or_create(group_config_cf, teams_set["cf"])
-    tm1 = team_membership_factory(team=team, role=TeamMembership.Role.MEMBER)
-    tm2 = team_membership_factory(
-        team=team, role=TeamMembership.Role.MEMBER, started_at=fake.future_date()
-    )
-    tm3 = team_membership_factory(
-        team=team, role=TeamMembership.Role.MEMBER, ended_at=fake.past_date()
-    )
-    tm4 = team_membership_factory(
-        team=team, role=TeamMembership.Role.MEMBER, is_suspended=True
-    )
-    GroupMembership.objects.create(
-        group=group, person=tm2.person, is_auto=True, team_membership=tm2
-    )
-    GroupMembership.objects.create(
-        group=group, person=tm3.person, is_auto=True, team_membership=tm3
-    )
-    GroupMembership.objects.create(
-        group=group, person=tm4.person, is_auto=True, team_membership=tm4
-    )
-
-    group.update_auto_memberships()
-
-    assert GroupMembership.objects.filter(
-        person=tm1.person,
-        group=group,
-        is_auto=True,
-        team_membership=tm1,
-    ).exists()
-    assert not GroupMembership.objects.filter(person=tm2.person, group=group).exists()
-    assert not GroupMembership.objects.filter(person=tm3.person, group=group).exists()
-    assert not GroupMembership.objects.filter(person=tm4.person, group=group).exists()
 
 
 def test_update_name__team_name_change(group_config_factory, team_factory):
@@ -362,3 +269,16 @@ def test_update_email_alias_targets__active_only(
     group.update_email_alias_targets()
     email_account.refresh_from_db(fields=["alias_targets"])
     assert not email_account.alias_targets
+
+
+def test_team_and_descendants_ids(group_factory, teams_set):
+    group = group_factory(team=teams_set["ks_a"])
+    expected = {
+        teams_set["ks_a"].id,
+        teams_set["kf_a"].id,
+        teams_set["pks_a"].id,
+        teams_set["ms_a"].id,
+        teams_set["mf_a"].id,
+        teams_set["pms_a"].id,
+    }
+    assert set(group.team_and_descendants_ids()) == expected
