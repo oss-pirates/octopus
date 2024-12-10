@@ -74,7 +74,7 @@ class Role(TextChoices):
     DEPUTY_4 = "deputy_4", "4. místopředseda"
     ASSISTANT = "assistant", "asistent"
     CF_REPRESENTATIVE = "cf_representative", "zástupce CF"
-    KF_REPRESENTATIVE = "kf_representative", "zástupce KF"
+    KF_REPRESENTATIVE = "kf_representative", "zástupce zastupitelů"
     CONTRACTOR = "contractor", "dodavatel"
 
 
