@@ -64,6 +64,12 @@ def test_make_shortcut__no_shortcut(teams_extra, group_config_factory):
     assert shortcut == "cen_regp"
 
 
+def test_make_shortcut__district_level_under_region(teams_extra, group_config_factory):
+    config = group_config_factory(team_type=Team.Type.MS_CLUB, shortcut_part="rabbits")
+    shortcut = Group.make_shortcut(config, teams_extra["ms_club_ks_a"])
+    assert shortcut == "ksa_cluba1_rabbits"
+
+
 def test_get_or_create__wrong_team_type(teams_set, group_config_factory):
     config = group_config_factory(team_type=Team.Type.PKS)
     with pytest.raises(ValueError):

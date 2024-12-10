@@ -559,6 +559,9 @@ class Group(models.Model):
         if team.level == Team.Level.DISTRICT:
             if team.type == Team.Type.MS:
                 parts.append(team.shortcut)
+            elif team.district is None:
+                parts.append(team.region.shortcut)
+                parts.append(team.shortcut_part)
             else:
                 parts.append(team.district.shortcut)
                 parts.append(team.shortcut_part)

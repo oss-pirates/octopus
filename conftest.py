@@ -241,6 +241,12 @@ def teams_extra(teams_set, team_factory):
         name="Team MS B",
         shortcut_part="tmb1",
     )
+    teams_set["ms_club_ks_a"] = team_factory(
+        type=Team.Type.MS_CLUB,
+        parent=teams_set["ks_a"],
+        name="Club MS KS A",
+        shortcut_part="cluba1",
+    )
     return teams_set
 
 
