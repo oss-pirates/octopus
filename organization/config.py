@@ -158,9 +158,9 @@ roles_rv = {
         "zástupkyně celostátního fóra",
     ),
     Role.KF_REPRESENTATIVE: (
-        "zástupce/kyně krajského fóra",
-        "zástupce krajského fóra",
-        "zástupkyně krajského fóra",
+        "zástupce/kyně zastupitelů",
+        "zástupce zastupitelů",
+        "zástupkyně zastupitelů",
     ),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
 }
