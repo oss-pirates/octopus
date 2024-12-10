@@ -966,6 +966,7 @@ AUTH_GROUPS = {
                     "send_sms_voting",
                     "edit_voting_message_templates",
                     "add_recipients_action",
+                    "view_taskresult",
                 ]
             ),
             table_column=COL_AO,
