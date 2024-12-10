@@ -10,8 +10,10 @@ def create_derived_groups(team_membership, group_configs):
         # when just bound roles match
         if group_config.precondition_roles:
             group_roles = group_config.precondition_roles
+            is_precondition = True
         else:
             group_roles = group_config.bound_roles
+            is_precondition = False
 
         for group_role in group_roles:
             if condition == group_role:
@@ -28,7 +30,7 @@ def create_derived_groups(team_membership, group_configs):
                     )
 
                 # this may be necessary for precondition_roles
-                if not teams:
+                if is_precondition and not teams:
                     teams = [
                         Team.objects.get(
                             parent_id=team_membership.team.parent_id,
