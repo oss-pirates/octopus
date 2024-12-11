@@ -90,6 +90,7 @@ roles_team = {
     ),
     Role.ASSISTANT: ("asistent/ka", "asistent", "asistentka"),
     Role.GUEST_MEMBER: ("spolupracovník/nice", "spolupracovník", "spolupracovnice"),
+    Role.CONTRACTOR: ("dodavatel/ka", "dodavatel", "dodavatelka"),
 }
 roles_forum = {
     Role.MEMBER: ("člen/ka", "člen", "členka"),
