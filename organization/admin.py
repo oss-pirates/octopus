@@ -750,7 +750,7 @@ class GroupConfigAdmin(ModelPermissionsMixin, admin.ModelAdmin, ReadonlyAltField
         ),
     ]
 
-    ordering = ["forum_priority", Unaccent("name")]
+    ordering = [Unaccent("name")]
 
     readonly_fields_alts = (
         ("bound_roles_json", "bound_roles_alt"),
