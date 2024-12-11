@@ -236,6 +236,7 @@ CELERY_TASK_ANNOTATIONS = {
     "messaging.tasks.send_message_by_email": {"rate_limit": "20/m"}
 }
 CELERY_TASK_ROUTES = {
+    "organization.tasks.refresh_groups": {"queue": "groups"},
     "messaging.tasks.send_message_by_email": {"queue": "emails"},
     "messaging.tasks.send_voting_message_by_email": {"queue": "emails"},
     "sync.tasks.sync_groups_forum": {"queue": "sync"},
