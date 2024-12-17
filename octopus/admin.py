@@ -65,6 +65,12 @@ from people.views import (
     SkillTagAutocomplete,
     SystemTagAutocomplete,
 )
+from stats.views import (
+    StatsApplicationsKoKSView,
+    StatsApplicationsPOSView,
+    StatsApplicationsVerificationsView,
+    StatsMainView,
+)
 from sync.views import ZulipChannelsAutocomplete
 from users.config import GROUP_NAME_KOKS
 
@@ -466,6 +472,25 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/zulip_channels/",
                 ZulipChannelsAutocomplete,
                 "zulip_channels_autocomplete",
+            ),
+            ###################################################################
+            # stats
+            ###################################################################
+            self.make_url("stats/", StatsMainView, "stats_main"),
+            self.make_url(
+                "stats/applications_koks/",
+                StatsApplicationsKoKSView,
+                "stats_applications_koks",
+            ),
+            self.make_url(
+                "stats/applications_pos/",
+                StatsApplicationsPOSView,
+                "stats_applications_pos",
+            ),
+            self.make_url(
+                "stats/applications_verifications/",
+                StatsApplicationsVerificationsView,
+                "stats_applications_verifications",
             ),
             ###################################################################
             # redirects from old url patterns

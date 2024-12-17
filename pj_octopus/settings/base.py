@@ -84,6 +84,7 @@ INSTALLED_APPS = [
     "messaging",
     "api",
     "emails",
+    "stats",
     # must be after onboarding so we can override widget template
     "markdownx",
 ]

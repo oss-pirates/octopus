@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="breadcrumbs">
+  <a href="{% url "admin:index" %}">{% trans "Home" %}</a>
+  &rsaquo; <a href="{% url "admin:stats_main" %}">Statistiky</a>
+  &rsaquo; {{ title }}
+</div>
