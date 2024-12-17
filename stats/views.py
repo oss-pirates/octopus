@@ -4,6 +4,7 @@ from django.views.generic import TemplateView
 
 from organization.models import Team
 
+from .person_events import get_person_events_stats
 from .utils import membership_applications_count, ratio
 
 
@@ -95,4 +96,15 @@ class StatsApplicationsVerificationsView(TemplateView):
         context = super().get_context_data(**kwargs)
         context.update(self.kwargs["admin_site"].each_context(self.request))
         context["title"] = "Ověření totožnosti"
+        return context
+
+
+class StatsPersonEventsView(TemplateView):
+    template_name = "stats/person_events.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "Události osob"
+        context["headers"], context["data"] = get_person_events_stats()
         return context

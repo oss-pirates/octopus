@@ -70,6 +70,7 @@ from stats.views import (
     StatsApplicationsPOSView,
     StatsApplicationsVerificationsView,
     StatsMainView,
+    StatsPersonEventsView,
 )
 from sync.views import ZulipChannelsAutocomplete
 from users.config import GROUP_NAME_KOKS
@@ -491,6 +492,9 @@ class OctopusAdminSite(AdminSite):
                 "stats/applications_verifications/",
                 StatsApplicationsVerificationsView,
                 "stats_applications_verifications",
+            ),
+            self.make_url(
+                "stats/person_events/", StatsPersonEventsView, "stats_person_events"
             ),
             ###################################################################
             # redirects from old url patterns

@@ -4,7 +4,7 @@ from django.core.management.base import BaseCommand
 from django.db.models import Count
 from django.db.models.functions import ExtractIsoYear, ExtractWeek
 
-from ...models import PersonEvent
+from people.models import PersonEvent
 
 EVENTS = (
     PersonEvent.Event.MEMBERSHIP_APPLIED,
@@ -65,20 +65,17 @@ def get_values(counter):
         yield counter[k]
 
 
-class Command(BaseCommand):
-    help = "Exportuje statistiky osob"
+def get_person_events_stats():
+    headers = []
+    datasets = []
 
-    def handle(self, *args, **options):
-        headers = []
-        datasets = []
-        for event in EVENTS:
-            counter = get_counts(event)
-            if not datasets:
-                datasets.append(sorted(counter.keys()))
-                headers.append("týden")
-            datasets.append(get_values(counter))
-            headers.append(event.label)
+    for event in EVENTS:
+        counter = get_counts(event)
+        if not datasets:
+            datasets.append(sorted(counter.keys()))
+            headers.append("týden")
+        datasets.append(get_values(counter))
+        headers.append(event.label)
 
-        print(",".join(headers))
-        for row in zip(*datasets):
-            print(",".join(map(str, row)))
+    data = reversed(list(zip(*datasets)))
+    return headers, data

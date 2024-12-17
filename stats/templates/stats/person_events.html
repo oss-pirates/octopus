@@ -1,0 +1,32 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+  {% include "stats/_stats_breadcrumbs.html" with title=title %}
+{% endblock %}
+
+{% block content %}
+
+<table>
+  <thead>
+    <tr>
+      {% for label in headers %}
+        <th>{{ label }}</th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in data %}
+      <tr>
+        {% for item in row %}
+          {% if item == 0 %}
+            <td class="text-quiet">{{ item }}</td>
+          {% else %}
+            <td>{{ item }}</td>
+          {% endif %}
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}
