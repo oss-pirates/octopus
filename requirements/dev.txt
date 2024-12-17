@@ -12,7 +12,7 @@ billiard==4.2.1
     # via celery
 celery==5.4.0
     # via pytest-celery
-certifi==2024.8.30
+certifi==2024.12.14
     # via requests
 charset-normalizer==3.4.0
     # via requests
@@ -28,11 +28,11 @@ click-plugins==1.1.1
     # via celery
 click-repl==0.3.0
     # via celery
-coverage[toml]==7.6.8
+coverage[toml]==7.6.9
     # via pytest-cov
-debugpy==1.8.9
+debugpy==1.8.11
     # via pytest-celery
-django==5.1.3
+django==5.1.4
     # via
     #   -r dev.in
     #   django-debug-toolbar
@@ -46,7 +46,7 @@ execnet==2.1.1
     # via pytest-xdist
 factory-boy==3.3.1
     # via pytest-factoryboy
-faker==33.0.0
+faker==33.1.0
     # via factory-boy
 fastdiff==0.3.0
     # via snapshottest
@@ -71,7 +71,7 @@ prompt-toolkit==3.0.48
     # via click-repl
 psutil==6.1.0
     # via pytest-celery
-pytest==8.3.3
+pytest==8.3.4
     # via
     #   -r dev.in
     #   pytest-cov
@@ -107,13 +107,13 @@ python-dateutil==2.9.0.post0
     #   freezegun
 requests==2.32.3
     # via docker
-six==1.16.0
+six==1.17.0
     # via
     #   python-dateutil
     #   snapshottest
 snapshottest==0.6.0
     # via -r dev.in
-sqlparse==0.5.2
+sqlparse==0.5.3
     # via
     #   django
     #   django-debug-toolbar
