@@ -7,6 +7,10 @@ from people.models import Person
 from ..config import (
     AUTH_GROUPS,
     DA,
+    GROUP_NAME_ADMIN_AO,
+    GROUP_NAME_KOKS,
+    GROUP_NAME_PKS,
+    GROUP_NAME_PMS,
     MODEL_CHANGE_RESTRICTIONS,
     MODEL_PROCESS_RESTRICTIONS,
     MODEL_VIEW_RESTRICTIONS,
@@ -102,7 +106,7 @@ def test_group_config__get_user_regions__pks(
         team=teams_extra["team_ks_b"],
         role=TeamMembership.Role.MEMBER,
     )
-    config = AUTH_GROUPS["Člen PKS"]
+    config = AUTH_GROUPS[GROUP_NAME_PKS]
     assert set(config.get_user_regions(user)) == {teams_extra["ks_a"]}
 
 
@@ -117,7 +121,7 @@ def test_group_config__get_user_regions__koks(
         team=teams_extra["team_ks_a"],
         role=TeamMembership.Role.MEMBER,
     )
-    config = AUTH_GROUPS["KoKS"]
+    config = AUTH_GROUPS[GROUP_NAME_KOKS]
     assert set(config.get_user_regions(user)) == {teams_extra["ks_b"]}
 
 
@@ -132,7 +136,7 @@ def test_group_config__get_user_regions__pms(
         team=teams_extra["team_ks_b"],
         role=TeamMembership.Role.MEMBER,
     )
-    config = AUTH_GROUPS["Člen PMS"]
+    config = AUTH_GROUPS[GROUP_NAME_PMS]
     assert set(config.get_user_regions(user)) == {teams_extra["ks_a"]}
 
 
@@ -145,7 +149,7 @@ def test_group_config__get_user_regions__no_duplications_in_result(
     team_membership_factory(
         person=user.person, team=teams_set["pks_a"], role=TeamMembership.Role.DEPUTY_1
     )
-    config = AUTH_GROUPS["Člen PKS"]
+    config = AUTH_GROUPS[GROUP_NAME_PKS]
     assert list(config.get_user_regions(user)) == [teams_set["ks_a"]]
 
 
@@ -161,12 +165,12 @@ def test_group_config__get_user_regions__ignore_past_membership(
         role=TeamMembership.Role.HEAD,
         ended_at=fake.past_date(),
     )
-    config = AUTH_GROUPS["Člen PKS"]
+    config = AUTH_GROUPS[GROUP_NAME_PKS]
     assert set(config.get_user_regions(user)) == {teams_set["ks_a"]}
 
 
 def test_group_config__get_user_regions__only_for_can_be_limited_by_region(user):
-    config = AUTH_GROUPS["Správce AO"]
+    config = AUTH_GROUPS[GROUP_NAME_ADMIN_AO]
     with pytest.raises(RuntimeError):
         config.get_user_regions(user)
 
@@ -180,7 +184,7 @@ def test_group_config__get_user_districts(user, teams_extra, team_membership_fac
         team=teams_extra["team_ms_b"],
         role=TeamMembership.Role.MEMBER,
     )
-    config = AUTH_GROUPS["Člen PMS"]
+    config = AUTH_GROUPS[GROUP_NAME_PMS]
     assert set(config.get_user_districts(user)) == {teams_extra["ms_a"]}
 
 
@@ -193,7 +197,7 @@ def test_group_config__get_user_districts__no_duplications_in_result(
     team_membership_factory(
         person=user.person, team=teams_set["pms_a"], role=TeamMembership.Role.DEPUTY_1
     )
-    config = AUTH_GROUPS["Člen PMS"]
+    config = AUTH_GROUPS[GROUP_NAME_PMS]
     assert list(config.get_user_districts(user)) == [teams_set["ms_a"]]
 
 
@@ -209,12 +213,12 @@ def test_group_config__get_user_districts__ignore_past_membership(
         role=TeamMembership.Role.HEAD,
         ended_at=fake.past_date(),
     )
-    config = AUTH_GROUPS["Člen PMS"]
+    config = AUTH_GROUPS[GROUP_NAME_PMS]
     assert set(config.get_user_districts(user)) == {teams_set["ms_a"]}
 
 
 def test_group_config__get_user_districts__only_for_can_be_limited_by_district(user):
-    config = AUTH_GROUPS["Člen PKS"]
+    config = AUTH_GROUPS[GROUP_NAME_PKS]
     with pytest.raises(RuntimeError):
         config.get_user_districts(user)
 

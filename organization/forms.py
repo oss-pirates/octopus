@@ -24,7 +24,7 @@ class HistoryTeamForm(HistoryForm):
         model = Team
         widgets = {
             "parent": autocomplete.ModelSelect2(
-                url="admin:team_with_parent_autocomplete",
+                url="admin:team_with_parent_admined_autocomplete",
                 attrs={"data-html": True, "class": "wide-input"},
             ),
             "type": autocomplete.ListSelect2(
@@ -48,10 +48,11 @@ class HistoryTeamForm(HistoryForm):
             type = self.instance.type
         else:
             type = cleaned_data.get("type")
+
         name = cleaned_data.get("name")
         team_config = config.TYPE_CONFIGS[type]
 
-        if team_config.name_prefix:
+        if name and team_config.name_prefix:
             if not name.startswith(team_config.name_prefix):
                 msg = f'Jméno týmu musí začínat na "{team_config.name_prefix}"'
                 self.add_error("name", msg)

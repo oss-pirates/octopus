@@ -26,6 +26,7 @@ from people.filters import PersonAutocompleteFilter
 from people.search import related_person_search
 from shared.search import search
 from users.config import ModelPermissionsMixin
+from users.utils import is_team_admin, is_this_team_admin
 
 from .filters import (
     ActiveMembershipFilter,
@@ -38,6 +39,8 @@ from .filters import (
     TeamAutocompleteFilter,
     TeamDistrictListFilter,
     TeamRegionListFilter,
+    UserAdminedRelatedTeamsFilter,
+    UserAdminedTeamsFilter,
 )
 from .forms import (
     GroupConfigForm,
@@ -78,21 +81,10 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
         "shortcut",
         "type",
         "members_count",
-        "is_managed_manually_alt",
         "is_terminated_alt",
     )
 
     list_display_links = ("name",)
-
-    list_filter = (
-        ("is_managed_manually", RadioBooleanListFilter),
-        IsTerminatedFilter,
-        "level",
-        ("type", DropdownListFilter),
-        ParentTeamAutocompleteFilter,
-        TeamRegionListFilter,
-        TeamDistrictListFilter,
-    )
 
     fieldsets = [
         (
@@ -112,7 +104,6 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
                     "parent",
                     "type",
                     "level",
-                    "is_managed_manually",
                 )
             },
         ),
@@ -130,7 +121,14 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
         ),
         (
             "kontakty",
-            {"fields": ("zulip_id", "zulip_id_link")},
+            {
+                "fields": (
+                    "web_url",
+                    "forum_url",
+                    "zulip_id",
+                    "contact_email",
+                )
+            },
         ),
         (
             "jiné",
@@ -152,9 +150,11 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
 
     readonly_fields_alts = (
         ("documents_json", "documents_json_alt"),
-        ("is_managed_manually", "is_managed_manually_alt"),
         ("is_terminated", "is_terminated_alt"),
         ("parent", "parent_link"),
+        ("zulip_id", "zulip_id_link"),
+        ("forum_url", "forum_link"),
+        ("web_url", "web_link"),
     )
 
     def get_search_results(self, request, queryset, search_term):
@@ -178,14 +178,19 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
     def get_fieldsets(self, request, obj=None):
         fieldsets = super().get_fieldsets(request, obj)
         restricted_fields = set()
+
         if not obj:
             restricted_fields |= {"level", "shortcut"}
+
         if obj and obj.type == Team.Type.PARTY:
             restricted_fields |= {"parent_link"}
+
         if not obj or not obj.available_roles:
             restricted_fields |= {"members_count"}
+
         if not obj or obj.type not in [Team.Type.KS, Team.Type.MS]:
             restricted_fields |= {"mailtrain_list_id", "nalodeni_newsletter_id"}
+
         gconfig = request.user.get_active_group_config()
         fieldsets = self.replace_readonly_alts_in_fieldsets(request, fieldsets, obj)
         return gconfig.filter_fieldsets(self.model, fieldsets, restricted_fields)
@@ -193,15 +198,46 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
     def get_readonly_fields(self, request, obj=None):
         gconfig = request.user.get_active_group_config()
         fields = gconfig.get_readonly_fields(self.model)
+
         if obj:
             fields |= {"type", "parent"}
+
             if obj.type_config.shortcut_part:
                 fields |= {"shortcut_part"}
-            if obj.type_config.auto_members:
-                fields |= {"is_managed_manually"}
-            if not obj.available_roles:
-                fields |= {"is_managed_manually"}
+
+            if obj.type_config.restricted_edit:
+                if is_team_admin(request.user):
+                    fields |= {
+                        "documents_json",
+                        "established",
+                        "is_terminated",
+                        "jurisdiction",
+                        "name",
+                        "parent",
+                        "shortcut_part",
+                        "terminated",
+                        "type",
+                    }
+
+        if not self.has_change_permission(request, obj):
+            fields |= {"zulip_id", "web_url", "forum_url"}
+
         return fields
+
+    def get_list_filter(self, request):
+        filters = [
+            IsTerminatedFilter,
+            "level",
+            ("type", DropdownListFilter),
+            ParentTeamAutocompleteFilter,
+            TeamRegionListFilter,
+            TeamDistrictListFilter,
+        ]
+
+        if is_team_admin(request.user):
+            return [UserAdminedTeamsFilter] + filters
+
+        return filters
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
@@ -210,6 +246,14 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
             messages.success(
                 request, f"Pod {obj.name} byly vytvořeny podřazené týmy MF, PMS a RegP."
             )
+
+    def has_change_permission(self, request, obj=None):
+        perm = super().has_change_permission(request, obj)
+
+        if obj and is_team_admin(request.user):
+            return is_this_team_admin(request.user, obj)
+
+        return perm
 
     @admin.display(description="osob v týmu", ordering="members_count")
     def members_count(self, obj):
@@ -253,17 +297,6 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
     )
 
     list_select_related = ("team", "person")
-
-    list_filter = (
-        TeamAutocompleteFilter,
-        PersonAutocompleteFilter,
-        ActiveMembershipFilter,
-        "team__level",
-        ("team__type", DropdownListFilter),
-        ("role", DropdownListFilter),
-        RelatedTeamRegionListFilter,
-        RelatedTeamDistrictListFilter,
-    )
 
     search_fields = ("team__name", "team__shortcut")
 
@@ -323,15 +356,48 @@ class TeamMembershipAdmin(admin.ModelAdmin, PersonExtrasMixin, TeamExtrasMixin):
                 fields += ["started_at", "ended_at"]
         return fields
 
+    def get_list_filter(self, request):
+        filters = [
+            TeamAutocompleteFilter,
+            PersonAutocompleteFilter,
+            ActiveMembershipFilter,
+            "team__level",
+            ("team__type", DropdownListFilter),
+            ("role", DropdownListFilter),
+            RelatedTeamRegionListFilter,
+            RelatedTeamDistrictListFilter,
+        ]
+
+        if is_team_admin(request.user):
+            return [UserAdminedRelatedTeamsFilter] + filters
+
+        return filters
+
     def get_changeform_initial_data(self, request):
         initial = super().get_changeform_initial_data(request)
         if "started_at" not in initial:
             initial["started_at"] = date.today()
         return initial
 
+    def has_change_permission(self, request, obj=None):
+        perm = super().has_change_permission(request, obj)
+
+        if obj and is_team_admin(request.user):
+            if obj.team.type_config.restricted_edit:
+                return False
+            return is_this_team_admin(request.user, obj.team)
+
+        return perm
+
     def has_delete_permission(self, request, obj=None):
         if obj and obj.team.type_config.auto_members:
             return False
+
+        if obj and is_team_admin(request.user):
+            if obj.team.type_config.restricted_edit:
+                return False
+            return is_this_team_admin(request.user, obj.team)
+
         return super().has_delete_permission(request, obj)
 
     def _another_redirect(self, obj):

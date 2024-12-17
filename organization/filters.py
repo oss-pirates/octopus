@@ -1,7 +1,12 @@
 from dal_admin_filters import AutocompleteFilter
 
-from octopus.utils import DefaultNoRadioListFilter, DefaultYesRadioListFilter
+from octopus.utils import (
+    DefaultNoRadioListFilter,
+    DefaultYesRadioListFilter,
+    RadioListFilter,
+)
 from people.filters import DistrictListFilter, RegionListFilter
+from users.utils import get_user_admined_team_ids
 
 
 class ActiveMembershipFilter(DefaultYesRadioListFilter):
@@ -71,3 +76,39 @@ class IsTerminatedFilter(DefaultNoRadioListFilter):
         if self.value() == "yes":
             return queryset.filter(is_terminated=True)
         return queryset.filter(is_terminated=False)
+
+
+class UserAdminedTeamsFilter(RadioListFilter):
+    title = "mnou spravované týmy"
+    parameter_name = "user_admined"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Ano"),
+            ("no", "Ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(id__in=get_user_admined_team_ids(request.user))
+        if self.value() == "no":
+            return queryset.exclude(id__in=get_user_admined_team_ids(request.user))
+        return queryset
+
+
+class UserAdminedRelatedTeamsFilter(RadioListFilter):
+    title = "mnou spravované týmy"
+    parameter_name = "user_admined"
+
+    def lookups(self, request, model_admin):
+        return (
+            ("yes", "Ano"),
+            ("no", "Ne"),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(team_id__in=get_user_admined_team_ids(request.user))
+        if self.value() == "no":
+            return queryset.exclude(team_id__in=get_user_admined_team_ids(request.user))
+        return queryset

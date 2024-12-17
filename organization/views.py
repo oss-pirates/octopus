@@ -5,6 +5,7 @@ from django.utils.html import format_html
 
 from elections.models import CandidatesList
 from octopus.utils import AutocompleteCheckMixin
+from users.utils import get_user_admined_team_ids, is_team_admin
 
 from .models import Group, GroupConfig, Team
 from .utils import team_members_count
@@ -37,10 +38,20 @@ class TeamWithParentAutocomplete(autocomplete.Select2QuerySetView):
         return format_html("{}", item)
 
 
-class TeamHasEditableMembersAutocomplete(TeamWithParentAutocomplete):
+class TeamWithParentAdminedAutocomplete(TeamWithParentAutocomplete):
+    def get_queryset(self):
+        qs = super().get_queryset()
+        if is_team_admin(self.request.user):
+            qs = qs.filter(id__in=get_user_admined_team_ids(self.request.user))
+        return qs
+
+
+class TeamHasEditableMembersAutocomplete(TeamWithParentAdminedAutocomplete):
     def get_queryset(self):
         qs = super().get_queryset()
         qs = [t for t in qs if t.has_editable_members]
+        if is_team_admin(self.request.user):
+            qs = [t for t in qs if not t.type_config.restricted_edit]
         return qs
 
 
@@ -67,7 +78,7 @@ class RegionsAndDistrictsAutocomplete(TeamWithParentAutocomplete):
         return qs
 
 
-class TeamForMessagingAutocomplete(TeamWithParentAutocomplete):
+class TeamForMessagingAutocomplete(TeamWithParentAdminedAutocomplete):
     def get_queryset(self):
         qs = super().get_queryset()
         qs = qs.live()

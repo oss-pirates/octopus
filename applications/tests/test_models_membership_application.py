@@ -5,6 +5,13 @@ pytestmark = pytest.mark.django_db
 
 from organization.models import TeamMembership
 from people.models import Person, PersonEvent
+from users.config import (
+    GROUP_NAME_ADMIN_AO,
+    GROUP_NAME_ADMIN_TO,
+    GROUP_NAME_KOKS,
+    GROUP_NAME_PKS,
+    GROUP_NAME_PMS,
+)
 
 from ..models import MembershipApplication, SupporterApplication
 
@@ -222,12 +229,12 @@ def test_can_process__no_permission(membership_application, approver):
 
 
 def test_can_process__ao_admin(membership_application, approver):
-    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_ADMIN_AO))
     assert membership_application.can_process(approver) is True
 
 
 def test_can_process__to_admin(membership_application, approver):
-    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_ADMIN_TO))
     assert membership_application.can_process(approver) is False
 
 
@@ -257,7 +264,7 @@ def test_can_process__pks(
     team_membership_factory(
         person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
-    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_PKS))
     assert membership_application.can_process(approver) is expected
 
 
@@ -287,7 +294,7 @@ def test_can_process__pms(
     team_membership_factory(
         person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
     )
-    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_PMS))
     assert membership_application.can_process(approver) is expected
 
 
@@ -319,7 +326,7 @@ def test_can_process__koks(
         team=teams_extra["koks_a"],
         role=TeamMembership.Role.MEMBER,
     )
-    approver.set_active_group(AuthGroup.objects.get(name="KoKS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_KOKS))
     assert membership_application.can_process(approver) is expected
 
 
@@ -328,12 +335,12 @@ def test_can_deactivate__no_permission(membership_application, approver):
 
 
 def test_can_deactivate__ao_admin(membership_application, approver):
-    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_ADMIN_AO))
     assert membership_application.can_deactivate(approver) is True
 
 
 def test_can_deactivate__to_admin(membership_application, approver):
-    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_ADMIN_TO))
     assert membership_application.can_deactivate(approver) is False
 
 
@@ -363,7 +370,7 @@ def test_can_deactivate__pks(
     team_membership_factory(
         person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
-    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_PKS))
     assert membership_application.can_deactivate(approver) is expected
 
 
@@ -393,7 +400,7 @@ def test_can_deactivate__pms(
     team_membership_factory(
         person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
     )
-    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_PMS))
     assert membership_application.can_deactivate(approver) is expected
 
 
@@ -425,7 +432,7 @@ def test_can_deactivate__koks(
         team=teams_extra["koks_a"],
         role=TeamMembership.Role.MEMBER,
     )
-    approver.set_active_group(AuthGroup.objects.get(name="KoKS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_KOKS))
     assert membership_application.can_deactivate(approver) is expected
 
 

@@ -1,5 +1,5 @@
 from django.contrib import admin, messages
-from django.db.models import Q, Sum
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.html import format_html
@@ -10,6 +10,7 @@ from simple_history.admin import SimpleHistoryAdmin
 from octopus.utils import RadioBooleanListFilter, TeamExtrasMixin, bool_icon_optional
 from people.filters import RegionListFilter
 from shared.search import search
+from users.config import GROUP_NAME_ADMIN_TEAM
 
 from .filters import (
     MessageIsSentListFilter,
@@ -98,6 +99,11 @@ class MessageAdmin(SimpleHistoryAdmin):
         ):
             channels.append("sms_counter")
 
+        targets = ("teams", "groups", "people")
+        if request.user.get_active_group().name == GROUP_NAME_ADMIN_TEAM:
+            if not obj or obj.user == request.user:
+                targets = ("teams",)
+
         fieldsets += [
             (
                 "výběr příjemců",
@@ -108,7 +114,7 @@ class MessageAdmin(SimpleHistoryAdmin):
                         "má), kteří nemají pozastavené členství v týmu (týká se "
                         "CF, KF, MF)."
                     ),
-                    "fields": ("teams", "groups", "people"),
+                    "fields": targets,
                 },
             ),
             ("způsob doručení", {"fields": channels}),
@@ -394,7 +400,7 @@ class VotingMessageAdmin(SimpleHistoryAdmin):
 
     def has_change_permission(self, request, obj=None):
         if not obj:
-            return True
+            return super().has_change_permission(request, obj)
         if obj.is_sent or obj.is_scheduled:
             return False
         return request.user == obj.user
@@ -571,7 +577,7 @@ class MessageTemplateAdmin(SimpleHistoryAdmin):
 
     def has_change_permission(self, request, obj=None):
         if not obj:
-            return True
+            return super().has_change_permission(request, obj)
         if obj.is_shared:
             return True
         if obj.type == MessageTemplate.Type.VOTING and request.user.has_perm(

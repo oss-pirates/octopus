@@ -55,13 +55,13 @@ COL_PKS = 6
 COL_PMS = 7
 COL_RV = 8
 COL_CVS = 9
-COL_SVT = 10  # správce všech týmů
+COL_ST = 10  # správce týmu
 COL_MAIL = 11  # rozesílači mimořádného emailu
 
 # fmt: off
 
 person_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "age":                          (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "applying_first_time":          (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "birth_date":                   (R,  R,  W,  R,  R,  R,  _,  _,  _,  _,  _,  _),
@@ -141,7 +141,7 @@ person_field_permissions = {
 }
 
 person_event_field_persmissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "date":                         (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "event":                        (R,  R,  W,  R,  R,  R,  R,  R,  _,  _,  _,  _),
@@ -151,7 +151,7 @@ person_event_field_persmissions = {
 }
 
 paper_application_field_persmissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "created_at":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "scan_file":                    (R,  R,  W,  W,  W,  W,  W,  W,  _,  _,  _,  _),
     "is_in_archive":                (R,  R,  W,  W,  R,  R,  R,  R,  _,  _,  _,  _),
@@ -160,7 +160,7 @@ paper_application_field_persmissions = {
 }
 
 membership_application_field_persmissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "acceptation_link":             (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "acceptation_url":              (_,  _,  W,  _,  _,  _,  W,  W,  _,  _,  _,  _),
     "applying_first_time":          (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
@@ -193,7 +193,7 @@ membership_application_field_persmissions = {
 }
 
 payment_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "account_name":                 (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "account_number":               (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
     "account_number_full":          (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  _,  _),
@@ -226,7 +226,7 @@ payment_field_permissions = {
 }
 
 candidate_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "affiliation":                  (R,  R,  W,  R,  R,  W,  W,  W,  R,  R,  _,  _),
     "age":                          (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "birth_date":                   (R,  R,  W,  R,  R,  W,  W,  W,  R,  R,  _,  _),
@@ -278,7 +278,7 @@ candidate_field_permissions = {
 }
 
 candidates_list_field_permissions = {
-    # field,                           KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                           KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "agent":                          (R,  R,  W,  R,  R,  W,  W,  W,  R,  R,  _,  _),
     "agent_address":                  (R,  R,  W,  R,  R,  W,  W,  W,  R,  R,  _,  _),
     "agent_databox_id":               (R,  R,  W,  R,  R,  W,  W,  W,  R,  R,  _,  _),
@@ -325,7 +325,7 @@ candidates_list_field_permissions = {
 }
 
 election_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "announced_date":               (R,  R,  W,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "candidate_cancel_deadline":    (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "candidates_deadline":          (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
@@ -348,7 +348,7 @@ election_field_permissions = {
 }
 
 election_party_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "is_blocked":                   (R,  R,  W,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "is_blocked_alt":               (R,  R,  R,  R,  R,  R,  R,  R,  R,  R,  _,  _),
     "is_terminated":                (R,  R,  W,  R,  R,  R,  R,  R,  R,  R,  _,  _),
@@ -359,7 +359,7 @@ election_party_field_permissions = {
 }
 
 profile_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "directory_url_link":           (R,  R,  R,  _,  R,  R,  R,  R,  _,  _,  _,  _),
     "email":                        (R,  R,  W,  _,  R,  W,  W,  W,  _,  _,  _,  _),
     "facebook_url":                 (R,  R,  W,  _,  R,  W,  W,  W,  _,  _,  _,  _),
@@ -380,7 +380,7 @@ profile_field_permissions = {
 }
 
 group_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "config":                       (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "config_link":                  (R,  R,  R,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "forum_id":                     (_,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
@@ -404,7 +404,7 @@ group_field_permissions = {
 }
 
 group_config_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     "bound_roles_alt":              (R,  R,  R,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "bound_roles_json":             (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "forum_priority":               (R,  W,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _),
@@ -419,29 +419,32 @@ group_config_field_permissions = {
 }
 
 team_field_permissions = {
-    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
-    "documents_json":               (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
+    # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
+    "contact_email":                (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "documents_json":               (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "documents_json_alt":           (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
-    "established":                  (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
-    "history_change_reason":        (_,  W,  W,  _,  _,  _,  _,  _,  _,  _,  W,  _),
-    "is_managed_manually":          (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
-    "is_managed_manually_alt":      (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
-    "is_terminated":                (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
+    "established":                  (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "forum_link":                   (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
+    "forum_url":                    (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "history_change_reason":        (_,  W,  W,  _,  _,  W,  W,  W,  _,  _,  W,  _),
+    "is_terminated":                (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "is_terminated_alt":            (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
-    "jurisdiction":                 (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
+    "jurisdiction":                 (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "level":                        (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
     "mailtrain_list_id":            (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "members_count":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
     "nalodeni_newsletter_id":       (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),
-    "name":                         (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
-    "note":                         (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
-    "parent":                       (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
+    "name":                         (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "note":                         (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "parent":                       (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "parent_link":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
     "shortcut":                     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
-    "shortcut_part":                (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
-    "terminated":                   (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
-    "type":                         (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
-    "zulip_id":                     (R,  W,  W,  R,  R,  R,  R,  R,  _,  _,  W,  _),
+    "shortcut_part":                (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "terminated":                   (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "type":                         (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "web_link":                     (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
+    "web_url":                      (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "zulip_id":                     (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "zulip_id_link":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
 }
 
@@ -513,6 +516,17 @@ teams_persmissions = [
     "add_teammembership",
     "change_teammembership",
     "delete_teammembership",
+]
+
+teams_admin_persmissions = [
+    "change_team",
+    "add_teammembership",
+    "change_teammembership",
+    "delete_teammembership",
+    "add_team",
+    "view_group",
+    "view_groupmembership",
+    "view_groupmembershiplog",
 ]
 
 groups_persmissions = [
@@ -658,7 +672,7 @@ DA = "district_all"
 # fmt: off
 
 MODEL_VIEW_RESTRICTIONS = {
-    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     Candidate:                      (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _,  _),
     CandidatesList:                 (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _,  _),
     Comment:                        (A,  A,  A,  A,  A,  A,  A,  A,  A,  A,  _,  _),
@@ -688,28 +702,28 @@ MODEL_VIEW_RESTRICTIONS[SupporterProxy] = MODEL_VIEW_RESTRICTIONS[Person]
 MODEL_VIEW_RESTRICTIONS[PersonEventSyncProxy] = MODEL_VIEW_RESTRICTIONS[PersonEvent]
 
 MODEL_CHANGE_RESTRICTIONS = {
-    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     Candidate:                      (_,  _,  A,  _,  _,  RA, RA, DA, A,  _,  _,  _),
     CandidatesList:                 (_,  _,  A,  _,  _,  RA, RA, DA, A,  _,  _,  _),
     MembershipApplication:          (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _,  _),
 }
 
 MODEL_PROCESS_RESTRICTIONS = {
-    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     MembershipApplication:          (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _,  _),
     SupporterApplication:           (_,  _,  A,  _,  _,  _,  RO, DA, _,  _,  _,  _),
     VerificationApplication:        (_,  _,  A,  _,  A,  A,  RA, RA, _,  _,  _,  _),
 }
 
 MODEL_DEACTIVATE_RESTRICTIONS = {
-    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     MembershipApplication:          (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _,  _),
     SupporterApplication:           (_,  _,  A,  _,  _,  RA, RO, DA, _,  _,  _,  _),
     VerificationApplication:        (_,  _,  A,  _,  _,  RA, RA, RA, _,  _,  _,  _),
 }
 
 MODEL_MESSAGING_RESTRICTIONS = {
-    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,SVT,MAIL
+    # model,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
     Person:                         (_,  _,  A,  _,  _,  RA, RA, DA, _,  _,  _,  _),
     Team:                           (_,  _,  A,  _,  _,  RA, RA, DA, _,  _,  _,  _),
 }
@@ -851,11 +865,45 @@ class AuthGroupConfig:
 
 
 # skupina se identifikuje podle `name`, tak je neměň!!!
+GROUP_NAME_ADMIN_TO = "Admin TO"
+GROUP_NAME_ADMIN_AO = "Správce AO"
+GROUP_NAME_ADMIN_PO = "Správce PO"
+GROUP_NAME_ADMIN_TEAM = "Správce týmu"
+GROUP_NAME_ADMIN_TEAM_ALL = "Správce všech týmů"
+GROUP_NAME_PKS = "Člen PKS"
+GROUP_NAME_PMS = "Člen PMS"
+GROUP_NAME_KOKS = "KoKS"
+GROUP_NAME_KK = "Člen KK"
+GROUP_NAME_KAS = "Správce KaS"
+GROUP_NAME_RV = "Člen RV"
+GROUP_NAME_CVS = "Člen CVŠ"
+GROUP_NAME_SENDER = "Rozesílač"
+
+ADMIN_TEAM_TYPES_TEAM = (
+    Team.Type.TEAM,
+    Team.Type.KS_TEAM,
+    Team.Type.MS_TEAM,
+)
+ADMIN_TEAM_ROLES_TEAM = (
+    TeamMembership.Role.HEAD,
+    TeamMembership.Role.DEPUTY_1,
+    TeamMembership.Role.ASSISTANT,
+)
+ADMIN_TEAM_TYPES_CLUB = (
+    Team.Type.CLUB,
+    Team.Type.KS_CLUB,
+    Team.Type.MS_CLUB,
+)
+ADMIN_TEAM_ROLES_CLUB = (
+    TeamMembership.Role.HEAD,
+    TeamMembership.Role.ASSISTANT,
+)
+
 AUTH_GROUPS = {
     gconfig.name: gconfig
     for gconfig in (
         AuthGroupConfig(
-            name="Admin TO",
+            name=GROUP_NAME_ADMIN_TO,
             bound_roles={
                 MembershipCondition(shortcut="TO", role=TeamMembership.Role.HEAD),
                 MembershipCondition(
@@ -912,7 +960,7 @@ AUTH_GROUPS = {
             table_column=COL_TO,
         ),
         AuthGroupConfig(
-            name="Správce AO",
+            name=GROUP_NAME_ADMIN_AO,
             bound_roles={
                 MembershipCondition(shortcut="AO", role=TeamMembership.Role.HEAD),
                 MembershipCondition(
@@ -972,25 +1020,32 @@ AUTH_GROUPS = {
             table_column=COL_AO,
         ),
         AuthGroupConfig(
-            name="Správce všech týmů",
+            name=GROUP_NAME_ADMIN_TEAM_ALL,
             bound_roles={
                 MembershipCondition(
                     shortcut="AO-admin-tymy", role=TeamMembership.Role.MEMBER
                 ),
             },
-            permissions=(
-                teams_persmissions
-                + [
-                    "add_team",
-                    "view_group",
-                    "view_groupmembership",
-                    "view_groupmembershiplog",
-                ]
-            ),
-            table_column=COL_SVT,
+            permissions=teams_admin_persmissions,
+            table_column=COL_ST,
         ),
         AuthGroupConfig(
-            name="Správce KaS",
+            name=GROUP_NAME_ADMIN_TEAM,
+            bound_roles={
+                MembershipCondition(type=t, role=r)
+                for t in ADMIN_TEAM_TYPES_TEAM
+                for r in ADMIN_TEAM_ROLES_TEAM
+            }
+            | {
+                MembershipCondition(type=t, role=r)
+                for t in ADMIN_TEAM_TYPES_CLUB
+                for r in ADMIN_TEAM_ROLES_CLUB
+            },
+            permissions=teams_admin_persmissions + message_permissions,
+            table_column=COL_ST,
+        ),
+        AuthGroupConfig(
+            name=GROUP_NAME_KAS,
             bound_roles={
                 MembershipCondition(type=Team.Type.KAS, role=TeamMembership.Role.HEAD),
                 MembershipCondition(
@@ -1006,7 +1061,7 @@ AUTH_GROUPS = {
             table_column=COL_KAS,
         ),
         AuthGroupConfig(
-            name="Správce PO",
+            name=GROUP_NAME_ADMIN_PO,
             bound_roles={
                 MembershipCondition(shortcut="PO", role=TeamMembership.Role.HEAD),
                 MembershipCondition(
@@ -1032,7 +1087,7 @@ AUTH_GROUPS = {
             table_column=COL_PO,
         ),
         AuthGroupConfig(
-            name="KoKS",
+            name=GROUP_NAME_KOKS,
             bound_roles={
                 MembershipCondition(
                     type=Team.Type.KOKS, role=TeamMembership.Role.MEMBER
@@ -1048,6 +1103,7 @@ AUTH_GROUPS = {
                 + message_permissions
                 + voting_message_permissions
                 + person_consent_log_permissions
+                + teams_admin_persmissions
                 + [
                     "add_paperapplication",
                     "change_membershipapplication",
@@ -1064,7 +1120,7 @@ AUTH_GROUPS = {
             can_be_limited_by_region=True,
         ),
         AuthGroupConfig(
-            name="Člen PKS",
+            name=GROUP_NAME_PKS,
             bound_roles={
                 MembershipCondition(type=Team.Type.PKS, role=TeamMembership.Role.HEAD),
                 MembershipCondition(
@@ -1089,6 +1145,7 @@ AUTH_GROUPS = {
                 + message_permissions
                 + voting_message_permissions
                 + person_consent_log_permissions
+                + teams_admin_persmissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -1104,7 +1161,7 @@ AUTH_GROUPS = {
             can_be_limited_by_region=True,
         ),
         AuthGroupConfig(
-            name="Člen PMS",
+            name=GROUP_NAME_PMS,
             bound_roles={
                 MembershipCondition(type=Team.Type.PMS, role=TeamMembership.Role.HEAD),
                 MembershipCondition(
@@ -1129,6 +1186,7 @@ AUTH_GROUPS = {
                 + message_permissions
                 + voting_message_permissions
                 + person_consent_log_permissions
+                + teams_admin_persmissions
                 + [
                     "process_verification",
                     "process_supporter",
@@ -1145,7 +1203,7 @@ AUTH_GROUPS = {
             can_be_limited_by_district=True,
         ),
         AuthGroupConfig(
-            name="Člen KK",
+            name=GROUP_NAME_KK,
             bound_roles={
                 MembershipCondition(shortcut="KK", role=TeamMembership.Role.HEAD),
                 MembershipCondition(shortcut="KK", role=TeamMembership.Role.DEPUTY_1),
@@ -1162,7 +1220,7 @@ AUTH_GROUPS = {
             table_column=COL_KK,
         ),
         AuthGroupConfig(
-            name="Člen RV",
+            name=GROUP_NAME_RV,
             bound_roles={
                 MembershipCondition(
                     shortcut="RV", role=TeamMembership.Role.CF_REPRESENTATIVE
@@ -1176,7 +1234,7 @@ AUTH_GROUPS = {
             requires_nda=False,
         ),
         AuthGroupConfig(
-            name="Člen CVŠ",
+            name=GROUP_NAME_CVS,
             bound_roles={
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.HEAD),
                 MembershipCondition(shortcut="CVS", role=TeamMembership.Role.MEMBER),
@@ -1186,7 +1244,7 @@ AUTH_GROUPS = {
             requires_nda=False,
         ),
         AuthGroupConfig(
-            name="Rozesílač",
+            name=GROUP_NAME_SENDER,
             bound_roles={
                 MembershipCondition(type=Team.Type.RP),
                 MembershipCondition(

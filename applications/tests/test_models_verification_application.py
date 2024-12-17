@@ -5,6 +5,12 @@ pytestmark = pytest.mark.django_db
 
 from organization.models import TeamMembership
 from people.models import PersonEvent
+from users.config import (
+    GROUP_NAME_ADMIN_AO,
+    GROUP_NAME_ADMIN_TO,
+    GROUP_NAME_PKS,
+    GROUP_NAME_PMS,
+)
 
 from ..models import VerificationApplication
 
@@ -155,12 +161,12 @@ def test_can_process__no_permisson(verification_application, approver):
 
 
 def test_can_process__ao_admin(verification_application, approver):
-    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_ADMIN_AO))
     assert verification_application.can_process(approver) is True
 
 
 def test_can_process__to_admin(verification_application, approver):
-    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_ADMIN_TO))
     assert verification_application.can_process(approver) is False
 
 
@@ -190,7 +196,7 @@ def test_can_process__region_by_pks(
     team_membership_factory(
         person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
-    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_PKS))
     assert verification_application.can_process(approver) is expected
 
 
@@ -220,7 +226,7 @@ def test_can_process__region_by_pms(
     team_membership_factory(
         person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
     )
-    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_PMS))
     assert verification_application.can_process(approver) is expected
 
 
@@ -229,12 +235,12 @@ def test_can_deactivate__no_permisson(verification_application, approver):
 
 
 def test_can_deactivate__ao_admin(verification_application, approver):
-    approver.set_active_group(AuthGroup.objects.get(name="Správce AO"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_ADMIN_AO))
     assert verification_application.can_deactivate(approver) is True
 
 
 def test_can_deactivate__to_admin(verification_application, approver):
-    approver.set_active_group(AuthGroup.objects.get(name="Admin TO"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_ADMIN_TO))
     assert verification_application.can_deactivate(approver) is False
 
 
@@ -264,7 +270,7 @@ def test_can_deactivate__region_by_pks(
     team_membership_factory(
         person=approver.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
-    approver.set_active_group(AuthGroup.objects.get(name="Člen PKS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_PKS))
     assert verification_application.can_deactivate(approver) is expected
 
 
@@ -294,7 +300,7 @@ def test_can_deactivate__region_by_pms(
     team_membership_factory(
         person=approver.person, team=teams_set["pms_a"], role=TeamMembership.Role.HEAD
     )
-    approver.set_active_group(AuthGroup.objects.get(name="Člen PMS"))
+    approver.set_active_group(AuthGroup.objects.get(name=GROUP_NAME_PMS))
     assert verification_application.can_deactivate(approver) is expected
 
 

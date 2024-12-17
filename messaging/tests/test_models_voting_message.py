@@ -8,6 +8,7 @@ from faker import Faker
 
 from organization.models import TeamMembership
 from people.models import Person
+from users.config import GROUP_NAME_ADMIN_AO, GROUP_NAME_PKS
 
 from ..models import VotingMessage
 from .utils import dummy_election_data
@@ -269,7 +270,7 @@ def test_save__region(user, voting_message_factory, team_membership_factory, tea
     team_membership_factory(
         person=user.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
-    group = AuthGroup.objects.get(name="Člen PKS")
+    group = AuthGroup.objects.get(name=GROUP_NAME_PKS)
     user.set_active_group(group)
     message = voting_message_factory(user=user)
     assert message.region == teams_set["ks_a"]
@@ -281,7 +282,7 @@ def test_save__region__clean(
     team_membership_factory(
         person=user.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
-    group = AuthGroup.objects.get(name="Správce AO")
+    group = AuthGroup.objects.get(name=GROUP_NAME_ADMIN_AO)
     user.set_active_group(group)
     message = voting_message_factory(user=user, region=teams_set["ks_a"])
     assert message.region is None

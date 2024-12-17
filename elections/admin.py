@@ -28,7 +28,7 @@ from octopus.utils import (
 )
 from people.models import Person
 from people.search import person_search
-from users.config import ModelPermissionsMixin
+from users.config import GROUP_NAME_KK, GROUP_NAME_RV, ModelPermissionsMixin
 
 from .config import INDEPENDENT_PARTY_SHORTCUT, NO_PARTY_AFFILIATION_SHORTCUT
 from .filters import (
@@ -691,7 +691,7 @@ class CandidateAdmin(
         gconfig = request.user.get_active_group_config()
         restricted_fields = None
         if obj and not (
-            self.has_change_permission(request, obj) or gconfig.name == "Člen KK"
+            self.has_change_permission(request, obj) or gconfig.name == GROUP_NAME_KK
         ):
             restricted_fields = [
                 "official_sex_alt",
@@ -735,7 +735,7 @@ class CandidateAdmin(
         if can_delete:
             gconfig = request.user.get_active_group_config()
             # TODO hardcoded hack, refactor!
-            if gconfig.name == "Člen RV":
+            if gconfig.name == GROUP_NAME_RV:
                 return False
         return can_delete
 

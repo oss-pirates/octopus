@@ -4,7 +4,7 @@ from faker import Faker
 
 from organization.models import TeamMembership
 
-from ..config import AUTH_GROUPS
+from ..config import AUTH_GROUPS, GROUP_NAME_PKS, GROUP_NAME_PMS
 from ..models import User
 
 pytestmark = pytest.mark.django_db
@@ -84,12 +84,12 @@ def test_user__missing_related_person(caplog):
 @pytest.mark.parametrize(
     "group_name, teams, expected",
     [
-        ("Člen PKS", ["pks_a"], ["ks_a"]),
-        ("Člen PKS", ["pks_a", "pms_b"], ["ks_a"]),
-        ("Člen PKS", ["pks_a", "pks_b"], ["ks_a", "ks_b"]),
-        ("Člen PMS", ["pms_b"], ["ks_b"]),
-        ("Člen PMS", ["pks_a", "pms_b"], ["ks_b"]),
-        ("Člen PMS", ["pms_a", "pms_b"], ["ks_a", "ks_b"]),
+        (GROUP_NAME_PKS, ["pks_a"], ["ks_a"]),
+        (GROUP_NAME_PKS, ["pks_a", "pms_b"], ["ks_a"]),
+        (GROUP_NAME_PKS, ["pks_a", "pks_b"], ["ks_a", "ks_b"]),
+        (GROUP_NAME_PMS, ["pms_b"], ["ks_b"]),
+        (GROUP_NAME_PMS, ["pks_a", "pms_b"], ["ks_b"]),
+        (GROUP_NAME_PMS, ["pms_a", "pms_b"], ["ks_a", "ks_b"]),
     ],
 )
 def test_user__get_active_regions(
@@ -112,9 +112,9 @@ def test_user__get_active_regions(
 @pytest.mark.parametrize(
     "group_name, teams, expected",
     [
-        ("Člen PMS", ["pms_b"], ["ms_b"]),
-        ("Člen PMS", ["pks_a", "pms_b"], ["ms_b"]),
-        ("Člen PMS", ["pms_a", "pms_b"], ["ms_a", "ms_b"]),
+        (GROUP_NAME_PMS, ["pms_b"], ["ms_b"]),
+        (GROUP_NAME_PMS, ["pks_a", "pms_b"], ["ms_b"]),
+        (GROUP_NAME_PMS, ["pms_a", "pms_b"], ["ms_a", "ms_b"]),
     ],
 )
 def test_user__get_active_districts(

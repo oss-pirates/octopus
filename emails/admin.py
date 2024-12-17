@@ -9,6 +9,7 @@ from organization.filters import GroupAutocompleteFilter
 from people.filters import PersonAutocompleteFilter
 from people.search import related_person_search
 from shared.search import search
+from users.config import GROUP_NAME_ADMIN_TO
 
 from .filters import ActiveAccountFilter, ForWhoListFilter, InternalAccountFilter
 from .forms import EmailAccountForm
@@ -190,7 +191,7 @@ class EmailAccountAdmin(SimpleHistoryAdmin):
         if (
             obj
             and obj.is_restricted
-            and request.user.get_active_group().name != "Admin TO"
+            and request.user.get_active_group().name != GROUP_NAME_ADMIN_TO
         ):
             return False
         return can_change

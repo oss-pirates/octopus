@@ -44,6 +44,7 @@ from organization.views import (
     TeamHasEditableMembersAutocomplete,
     TeamMembershipRoleAutocomplete,
     TeamSubtypesAutocomplete,
+    TeamWithParentAdminedAutocomplete,
     TeamWithParentAutocomplete,
 )
 from payments.views import (
@@ -65,6 +66,7 @@ from people.views import (
     SystemTagAutocomplete,
 )
 from sync.views import ZulipChannelsAutocomplete
+from users.config import GROUP_NAME_KOKS
 
 from .home import (
     applications_overview,
@@ -129,7 +131,7 @@ class OctopusAdminSite(AdminSite):
 
         gconfig = request.user.get_active_group_config()
 
-        if gconfig.name == "KoKS":
+        if gconfig.name == GROUP_NAME_KOKS:
             regions = request.user.get_active_regions()
 
             extra_context["show_new_registrations"] = True
@@ -344,6 +346,11 @@ class OctopusAdminSite(AdminSite):
                 "_autocomplete/team_with_parent/",
                 TeamWithParentAutocomplete,
                 "team_with_parent_autocomplete",
+            ),
+            self.make_url(
+                "_autocomplete/team_with_parent_admined/",
+                TeamWithParentAdminedAutocomplete,
+                "team_with_parent_admined_autocomplete",
             ),
             self.make_url(
                 "_autocomplete/team_has_editable_members/",

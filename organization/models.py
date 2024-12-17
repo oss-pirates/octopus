@@ -76,7 +76,7 @@ class Team(TreeNode):
         "zkratka", max_length=20, unique=True, null=True, blank=True
     )
     shortcut_part = models.CharField(
-        "specifická část zkratky", max_length=20, null=True, blank=True
+        "specifická část zkratky", max_length=20, null=True
     )
     people_db_id = models.IntegerField(
         "ID v databázi People", unique=True, null=True, blank=True
@@ -85,7 +85,6 @@ class Team(TreeNode):
     lide_db_id = models.IntegerField(
         "ID v databázi Lidé", unique=True, null=True, blank=True
     )
-    is_managed_manually = models.BooleanField("ručně spravovaný", default=False)
     note = models.TextField("poznámka", null=True, blank=True)
     established = models.DateField("datum založení", null=True, blank=True)
     terminated = models.DateField("datum zrušení", null=True, blank=True)
@@ -108,6 +107,9 @@ class Team(TreeNode):
         "ID newsletteru v databázi Nalodění", unique=True, null=True, blank=True
     )
     zulip_id = models.IntegerField("Zulip kanál", null=True, blank=True)
+    forum_url = models.URLField("odkaz na fórum", null=True, blank=True)
+    web_url = models.URLField("odkaz na web", null=True, blank=True)
+    contact_email = models.EmailField("kontaktní email", null=True, blank=True)
     # denormalizované KS a MS pro efektivní filtrování
     region = models.ForeignKey(
         "self",
@@ -268,10 +270,6 @@ class Team(TreeNode):
     def is_terminated_alt(self):
         return bool_icon_alt(self.is_terminated)
 
-    @admin.display(description="ručně spravovaný", ordering="is_managed_manually")
-    def is_managed_manually_alt(self):
-        return bool_icon_alt(self.is_managed_manually)
-
     @admin.display(description="Zulip kanál", ordering="is_terminated")
     def zulip_id_link(self):
         if self.zulip_id:
@@ -282,6 +280,26 @@ class Team(TreeNode):
                     settings.ZULIP_CHANNEL_URL.format(self.zulip_id),
                     stream.name,
                 )
+        return "-"
+
+    @admin.display(description="odkaz na fórum", ordering="forum_id")
+    def forum_link(self):
+        if self.forum_url:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                self.forum_url,
+                self.forum_url,
+            )
+        return "-"
+
+    @admin.display(description="odkaz na web", ordering="web_url")
+    def web_link(self):
+        if self.web_url:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                self.web_url,
+                self.web_url,
+            )
         return "-"
 
     def full_name_links(self):

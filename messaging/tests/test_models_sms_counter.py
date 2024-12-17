@@ -6,6 +6,7 @@ import pytest
 from django.contrib.auth.models import Group as AuthGroup
 
 from organization.models import TeamMembership
+from users.config import GROUP_NAME_ADMIN_AO, GROUP_NAME_PKS
 
 from ..models import SmsCounter
 
@@ -20,7 +21,7 @@ def test_get_avaliable_counters__limit_by_region(
     team_membership_factory(
         person=user.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
-    group = AuthGroup.objects.get(name="Člen PKS")
+    group = AuthGroup.objects.get(name=GROUP_NAME_PKS)
     user.set_active_group(group)
     assert set(SmsCounter.get_avaliable_counters(user)) == {sc1}
 
@@ -34,6 +35,6 @@ def test_get_avaliable_counters__unlimited(
     team_membership_factory(
         person=user.person, team=teams_set["pks_a"], role=TeamMembership.Role.HEAD
     )
-    group = AuthGroup.objects.get(name="Správce AO")
+    group = AuthGroup.objects.get(name=GROUP_NAME_ADMIN_AO)
     user.set_active_group(group)
     assert set(SmsCounter.get_avaliable_counters(user)) == {sc1, sc2, sc3}

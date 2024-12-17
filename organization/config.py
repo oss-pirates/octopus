@@ -199,6 +199,7 @@ class TeamTypeConfig:
     suspendable: bool = False
     expected_end: bool = False
     name_prefix: str = None
+    restricted_edit: bool = False
 
 
 TYPE_CONFIGS = {
@@ -214,6 +215,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.CEN, Type.KS, Type.TEAM),
             is_singleton=True,
             shortcut_part="PIR",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.CEN,
@@ -234,6 +236,7 @@ TYPE_CONFIGS = {
             ),
             is_singleton=True,
             shortcut_part="CEN",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.CF,
@@ -246,6 +249,7 @@ TYPE_CONFIGS = {
             hide_members=True,
             auto_members=True,
             suspendable=True,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.RP,
@@ -256,6 +260,7 @@ TYPE_CONFIGS = {
             shortcut_part="RP",
             expected_end=True,
             roles=roles_presidium,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.RV,
@@ -266,6 +271,7 @@ TYPE_CONFIGS = {
             shortcut_part="RV",
             expected_end=True,
             roles=roles_rv,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.JRV,
@@ -275,6 +281,7 @@ TYPE_CONFIGS = {
             shortcut_part="JRV",
             expected_end=True,
             roles=roles_jrv,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KK,
@@ -285,6 +292,7 @@ TYPE_CONFIGS = {
             shortcut_part="KK",
             expected_end=True,
             roles=roles_commission,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.RK,
@@ -295,6 +303,7 @@ TYPE_CONFIGS = {
             shortcut_part="RK",
             expected_end=True,
             roles=roles_commission,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.DEPARTMENT,
@@ -303,6 +312,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.TEAM,),
             expected_end=True,
             roles=roles_department,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.COMMISSION,
@@ -311,6 +321,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.TEAM,),
             expected_end=True,
             roles=roles_commission,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KAS,
@@ -320,6 +331,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="KaS",
             roles=roles_kas,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.VS,
@@ -329,6 +341,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="CVS",
             roles=roles_vs,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.VV,
@@ -338,6 +351,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="VV",
             roles=roles_vv,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.REGP,
@@ -349,6 +363,7 @@ TYPE_CONFIGS = {
             hide_members=True,
             auto_members=True,
             suspendable=True,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.CLUB,
@@ -384,6 +399,7 @@ TYPE_CONFIGS = {
                 Type.MS_CLUB,
             ),
             name_prefix="KS ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KF,
@@ -396,6 +412,7 @@ TYPE_CONFIGS = {
             auto_members=True,
             suspendable=True,
             name_prefix="KF ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.PKS,
@@ -407,6 +424,7 @@ TYPE_CONFIGS = {
             expected_end=True,
             roles=roles_presidium,
             name_prefix="PKS ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KS_REGP,
@@ -418,6 +436,7 @@ TYPE_CONFIGS = {
             auto_members=True,
             suspendable=True,
             name_prefix="RegP ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KOKS,
@@ -428,6 +447,7 @@ TYPE_CONFIGS = {
             shortcut_part="KoKS",
             roles=roles_koks,
             name_prefix="KoKS ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KS_DEPARTMENT,
@@ -436,6 +456,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.KS_TEAM,),
             expected_end=True,
             roles=roles_team,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KS_COMMISSION,
@@ -444,6 +465,7 @@ TYPE_CONFIGS = {
             subtypes=(Type.KS_TEAM,),
             expected_end=True,
             roles=roles_commission,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KS_VS,
@@ -453,6 +475,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="VS",
             roles=roles_vs,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KS_VV,
@@ -462,6 +485,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="VV",
             roles=roles_vv,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KS_VK,
@@ -471,6 +495,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="VK",
             roles=roles_member_only,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.KS_CLUB,
@@ -495,6 +520,7 @@ TYPE_CONFIGS = {
             level=Level.DISTRICT,
             subtypes=(Type.MF, Type.MS_REGP, Type.PMS, Type.MS_CLUB, Type.MS_TEAM),
             name_prefix="MS ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.MF,
@@ -507,6 +533,7 @@ TYPE_CONFIGS = {
             auto_members=True,
             suspendable=True,
             name_prefix="MF ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.PMS,
@@ -518,6 +545,7 @@ TYPE_CONFIGS = {
             expected_end=True,
             roles=roles_presidium,
             name_prefix="PMS ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.MS_REGP,
@@ -529,6 +557,7 @@ TYPE_CONFIGS = {
             auto_members=True,
             suspendable=True,
             name_prefix="RegP ",
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.MS_VS,
@@ -538,6 +567,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="VS",
             roles=roles_vs,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.MS_VV,
@@ -547,6 +577,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="VV",
             roles=roles_vv,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.MS_VK,
@@ -556,6 +587,7 @@ TYPE_CONFIGS = {
             is_singleton=True,
             shortcut_part="VK",
             roles=roles_member_only,
+            restricted_edit=True,
         ),
         TeamTypeConfig(
             type=Type.MS_CLUB,
