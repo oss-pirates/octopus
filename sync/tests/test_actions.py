@@ -20,6 +20,11 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
+@pytest.fixture(autouse=True)
+def automock_update_person_internal_email():
+    pass
+
+
 def test_change_username(person, user, mocker):
     m_update = mocker.patch("sync.actions.update_username_in_other_systems")
     old_username = person.username

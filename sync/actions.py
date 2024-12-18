@@ -3,6 +3,7 @@ import random
 from django.conf import settings
 from django.utils.html import format_html
 
+from emails.models import EmailAccount
 from people.models import Person, PersonActionLog, PersonEvent
 from sync.process import (
     deactivate_user_in_other_systems,
@@ -209,6 +210,9 @@ def delete_person(person, user, change_reason=None):
     forum_id = person.forum_id
     nalodeni_id = person.nalodeni_db_id
     zulip_id = person.zulip_id
+
+    for ea in EmailAccount.objects.filter(person=person, is_internal=True):
+        ea.delete()
 
     person.delete()
 
