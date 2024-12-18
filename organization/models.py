@@ -107,8 +107,23 @@ class Team(TreeNode):
         "ID newsletteru v databázi Nalodění", unique=True, null=True, blank=True
     )
     zulip_id = models.IntegerField("Zulip kanál", null=True, blank=True)
+    zulip_internal_url = models.URLField(
+        "odkaz na interní Zulip kanál", null=True, blank=True
+    )
     forum_url = models.URLField("odkaz na fórum", null=True, blank=True)
     web_url = models.URLField("odkaz na web", null=True, blank=True)
+    calendar_url = models.URLField(
+        "odkaz na kalendář",
+        null=True,
+        blank=True,
+        help_text="Veřejný odkaz na přímé zobrazení kalendáře (stránku s kalendářem) ve webovém prohlížeči. (Ověř funkčnost v anonymním okně prohlížeče.)",
+    )
+    calendar_ical_url = models.URLField(
+        "odkaz na kalendář iCal",
+        null=True,
+        blank=True,
+        help_text="Veřejný odkaz pro sdílení kalendáře ve formátu iCal do kalendářových aplikací, pro integrace na weby, apod. (Ověř funkčnost v anonymním okně prohlížeče.)",
+    )
     contact_email = models.EmailField("kontaktní email", null=True, blank=True)
     # denormalizované KS a MS pro efektivní filtrování
     region = models.ForeignKey(

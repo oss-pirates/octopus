@@ -126,7 +126,10 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
                     "web_url",
                     "forum_url",
                     "zulip_id",
+                    "zulip_internal_url",
                     "contact_email",
+                    "calendar_url",
+                    "calendar_ical_url",
                 )
             },
         ),

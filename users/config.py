@@ -420,6 +420,8 @@ group_config_field_permissions = {
 
 team_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
+    "calendar_ical_url":            (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "calendar_url":                 (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "contact_email":                (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "documents_json":               (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "documents_json_alt":           (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
@@ -446,6 +448,7 @@ team_field_permissions = {
     "web_url":                      (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "zulip_id":                     (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "zulip_id_link":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
+    "zulip_internal_url":           (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
 }
 
 # fmt: on
