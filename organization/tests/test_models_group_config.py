@@ -20,7 +20,7 @@ from ..models import Team, TeamMembership
 pytestmark = pytest.mark.django_db
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def automock_group_config_refresh_groups():
     pass
 
@@ -105,7 +105,6 @@ def test_save__calls_refresh_groups_task(
     group_config_factory,
     mocker,
     django_capture_on_commit_callbacks,
-    automock_group_config_refresh_groups,
 ):
     m_task = mocker.patch("organization.tasks.refresh_groups")
     with django_capture_on_commit_callbacks(execute=True):

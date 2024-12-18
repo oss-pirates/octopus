@@ -17,7 +17,7 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def automock_group_update_email_alias_targets():
     pass
 
@@ -242,7 +242,6 @@ def test_update_email_alias_targets(
     group_membership_factory,
     email_account_factory,
     settings,
-    automock_group_update_email_alias_targets,
 ):
     email_account = email_account_factory(type=EmailAccount.Type.ALIAS, group=group)
     with mock.patch.object(group, "update_email_alias_targets"):
@@ -262,7 +261,6 @@ def test_update_email_alias_targets__active_only(
     group,
     group_membership_factory,
     email_account_factory,
-    automock_group_update_email_alias_targets,
 ):
     email_account = email_account_factory(
         type=EmailAccount.Type.ALIAS, group=group, is_active=False

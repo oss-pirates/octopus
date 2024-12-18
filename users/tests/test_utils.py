@@ -17,7 +17,7 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def automock_team_membership_reset_user_auth_groups():
     pass
 
@@ -251,7 +251,6 @@ def test_is_team_admin__team(
     role,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     team_membership_factory(person=user_nda.person, team=team, role=role)
@@ -279,7 +278,6 @@ def test_is_team_admin__club(
     role,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     team_membership_factory(person=user_nda.person, team=team, role=role)
@@ -301,7 +299,6 @@ def test_is_team_admin__pks(
     role,
     teams_set,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(person=user_nda.person, team=teams_set["pks_a"], role=role)
     assert is_team_admin(user_nda) is True
@@ -322,15 +319,12 @@ def test_is_team_admin__pms(
     role,
     teams_set,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(person=user_nda.person, team=teams_set["pms_b"], role=role)
     assert is_team_admin(user_nda) is True
 
 
-def test_is_team_admin__no_role(
-    user_nda, automock_team_membership_reset_user_auth_groups
-):
+def test_is_team_admin__no_role(user_nda):
     assert is_team_admin(user_nda) is False
 
 
@@ -338,7 +332,6 @@ def test_is_team_admin__not_active_team_admin_role(
     user_nda,
     team_kk,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person, team=team_kk, role=TeamMembership.Role.HEAD
@@ -464,7 +457,6 @@ def test_get_user_admined_team_ids__pks(
     role,
     teams_extra,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person, team=teams_extra["pks_a"], role=role
@@ -504,7 +496,6 @@ def test_get_user_admined_team_ids__pms(
     role,
     teams_extra,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person, team=teams_extra["pms_a"], role=role
@@ -523,7 +514,6 @@ def test_get_user_admined_team_ids__koks(
     user_nda,
     teams_extra,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person,
@@ -554,7 +544,6 @@ def test_get_user_admined_team_ids__koks_multi(
     user_nda,
     teams_extra,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person,
@@ -598,9 +587,7 @@ def test_get_user_admined_team_ids__koks_multi(
     }
 
 
-def test_is_this_team_admin__no_role(
-    user_nda, team, automock_team_membership_reset_user_auth_groups
-):
+def test_is_this_team_admin__no_role(user_nda, team):
     assert is_this_team_admin(user_nda, team) is False
 
 
@@ -609,7 +596,6 @@ def test_is_this_team_admin__not_active_team_admin_role(
     team_kk,
     team,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person, team=team_kk, role=TeamMembership.Role.HEAD
@@ -639,7 +625,6 @@ def test_is_this_team_admin__team_admin__team(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     team_membership_factory(person=user_nda.person, team=team, role=role)
@@ -667,7 +652,6 @@ def test_is_this_team_admin__team_admin__club(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     team_membership_factory(person=user_nda.person, team=team, role=role)
@@ -696,7 +680,6 @@ def test_is_this_team_admin__not_team_admin__team(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     team_membership_factory(person=user_nda.person, team=team, role=role)
@@ -725,7 +708,6 @@ def test_is_this_team_admin__not_team_admin__club(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     team_membership_factory(person=user_nda.person, team=team, role=role)
@@ -754,7 +736,6 @@ def test_is_this_team_admin__team_admin__other_team(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     other_team = team_factory(type=team_type)
@@ -783,7 +764,6 @@ def test_is_this_team_admin__team_admin__other_club(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     other_team = team_factory(type=team_type)
@@ -813,7 +793,6 @@ def test_is_this_team_admin__team_admin__sub_team(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     sub_team = team_factory(type=team_type, parent=team)
@@ -843,7 +822,6 @@ def test_is_this_team_admin__team_admin__sub_team_deep(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     sub_team = team_factory(type=team_type, parent=team)
@@ -874,7 +852,6 @@ def test_is_this_team_admin__team_admin__sub_team_under_club(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     club = team_factory(type=club_type)
     sub_team = team_factory(type=team_type, parent=club)
@@ -904,7 +881,6 @@ def test_is_this_team_admin__team_admin__sub_team_under_club_deep(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     club = team_factory(type=club_type)
     sub_team = team_factory(type=team_type, parent=club)
@@ -935,7 +911,6 @@ def test_is_this_team_admin__ex_team_admin__team(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     other_team = team_factory(type=team_type)
@@ -967,7 +942,6 @@ def test_is_this_team_admin__ex_team_admin__club(
     user_nda,
     team_factory,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team = team_factory(type=team_type)
     other_team = team_factory(type=team_type)
@@ -1004,7 +978,6 @@ def test_is_this_team_admin__pks(
     expected,
     teams_extra,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person, team=teams_extra["pks_a"], role=role
@@ -1038,7 +1011,6 @@ def test_is_this_team_admin__pms(
     expected,
     teams_extra,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person, team=teams_extra["pms_a"], role=role
@@ -1061,7 +1033,6 @@ def test_is_this_team_admin__koks(
     expected,
     teams_extra,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     team_membership_factory(
         person=user_nda.person,

@@ -16,7 +16,7 @@ pytestmark = pytest.mark.django_db
 fake = Faker()
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def automock_update_related_user():
     pass
 
@@ -748,7 +748,7 @@ def test_is_suspended_by_payment__not_suspended(person, person_event_factory, da
     assert person.is_suspended_by_payment is False
 
 
-def test_set_name_of_user__official_name(user, automock_update_related_user):
+def test_set_name_of_user__official_name(user):
     person = user.person
     person.official_first_name = fake.first_name()
     person.official_last_name = fake.last_name()
@@ -760,9 +760,7 @@ def test_set_name_of_user__official_name(user, automock_update_related_user):
     assert user.last_name == person.official_last_name
 
 
-def test_set_name_of_user__display_name__not_approved(
-    user, automock_update_related_user
-):
+def test_set_name_of_user__display_name__not_approved(user):
     person = user.person
     person.official_first_name = fake.first_name()
     person.official_last_name = fake.last_name()
@@ -775,7 +773,7 @@ def test_set_name_of_user__display_name__not_approved(
     assert user.last_name == person.official_last_name
 
 
-def test_set_name_of_user__display_name__approved(user, automock_update_related_user):
+def test_set_name_of_user__display_name__approved(user):
     person = user.person
     person.official_first_name = fake.first_name()
     person.official_last_name = fake.last_name()
@@ -788,7 +786,7 @@ def test_set_name_of_user__display_name__approved(user, automock_update_related_
     assert user.last_name == person.display_last_name
 
 
-def test_set_name_of_user__unknown(user, automock_update_related_user):
+def test_set_name_of_user__unknown(user):
     person = user.person
     person.official_first_name = None
     person.official_last_name = None

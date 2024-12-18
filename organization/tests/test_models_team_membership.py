@@ -20,17 +20,17 @@ fake = Faker()
 D = partial(date, 2000, 1)
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def automock_team_membership_process_derived_groups():
     pass
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def automock_team_membership_reset_user_auth_groups():
     pass
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
 def automock_team_membership_refresh_mailtrain_shares():
     pass
 
@@ -234,7 +234,6 @@ def test_save__reset_user_auth_groups(
     user,
     mocker,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     m_reset = mocker.patch("users.utils.reset_user_auth_groups")
     team_membership_factory(person=user.person)
@@ -245,7 +244,6 @@ def test_save__reset_user_auth_groups__no_user(
     person,
     mocker,
     team_membership_factory,
-    automock_team_membership_reset_user_auth_groups,
 ):
     m_reset = mocker.patch("users.utils.reset_user_auth_groups")
     team_membership_factory(person=person)
@@ -313,7 +311,6 @@ def test_save__refresh_mailtrain_shares(
     team_membership_factory,
     mailtrain_team_share,
     django_capture_on_commit_callbacks,
-    automock_team_membership_refresh_mailtrain_shares,
 ):
     m_refresh = mocker.patch("sync.tasks.refresh_mailtrain_shares")
     with django_capture_on_commit_callbacks(execute=True):
@@ -326,7 +323,6 @@ def test_save__refresh_mailtrain_shares__no_shares(
     mocker,
     team_membership_factory,
     django_capture_on_commit_callbacks,
-    automock_team_membership_refresh_mailtrain_shares,
 ):
     m_refresh = mocker.patch("sync.tasks.refresh_mailtrain_shares")
     with django_capture_on_commit_callbacks(execute=True):
@@ -338,7 +334,6 @@ def test_save__process_derived_groups(
     mocker,
     team_membership_factory,
     group_config_factory,
-    automock_team_membership_process_derived_groups,
     django_capture_on_commit_callbacks,
 ):
     m_refresh = mocker.patch("organization.tasks.refresh_groups")
