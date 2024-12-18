@@ -4,7 +4,7 @@
 
 {% block content %}
 
-<h1 class="head-alt-md md:head-alt-lg my-4">{{ object.name }}</h1>
+<h1 class="head-alt-md md:head-alt-lg mb-4">{{ object.name }}</h1>
 <div class="content-block">
   <p>
     Sdružení spadá pod <a href="{% url "directory:area_detail" object.region.id %}">{{ object.region.name }}</a>.
@@ -19,11 +19,25 @@
     <h2 class="head-alt-sm">působnost</h2>
     <p>{{ object.jurisdiction }}</p>
   {% endif %}
-
-  <h2 class="head-alt-sm">předsednictvo</h2>
 </div>
 
-{% include "directory/_leaders.html" %}
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-8 mt-8">
+
+  <div>
+    <div class="content-block">
+      <h2 class="head-alt-sm">předsednictvo</h2>
+    </div>
+    {% include "directory/_leaders.html" %}
+  </div>
+
+  <div>
+    <div class="content-block">
+      <h2 class="head-alt-sm">Kontakty</h2>
+      {% include "directory/_contacts.html" %}
+    </div>
+  </div>
+
+</div>
 
 <div class="content-block">
   <h2 class="head-alt-sm">členové ({{ members|length }})</h2>

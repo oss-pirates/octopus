@@ -86,6 +86,15 @@ class AreaDetailView(DetailView):
             )
         )
 
+        context["koks"] = (
+            TeamMembership.objects.active()
+            .filter(
+                team__type=Team.Type.KOKS,
+                team__region=self.object,
+            )
+            .select_related("person", "team")
+        )
+
     def set_district_context(self, context):
         context["leaders"] = (
             TeamMembership.objects.active()
@@ -116,6 +125,15 @@ class AreaDetailView(DetailView):
                 )
                 .values("person_id")
             )
+        )
+
+        context["koks"] = (
+            TeamMembership.objects.active()
+            .filter(
+                team__type=Team.Type.KOKS,
+                team__region=self.object.region,
+            )
+            .select_related("person", "team")
         )
 
     def get_context_data(self, **kwargs):
@@ -161,6 +179,11 @@ class PersonDetailView(DetailView):
         )
         context["political_profile"] = political_profile
         context["pirate_profile"] = pirate_profile
+        context["is_koks"] = (
+            self.object.teammembership_set.active()
+            .filter(team__type=Team.Type.KOKS)
+            .exists()
+        )
         return context
 
     def get(self, request, *args, **kwargs):

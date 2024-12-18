@@ -23,10 +23,15 @@
       {% gender_title object "Registrovaný/á příznivec/kyně" "Registrovaný příznivec" "Registrovaná příznivkyně" %} České pirátské strany
     </p>
   {% endif %}
+  {% if is_koks %}
+    <p>
+      {% gender_title object "Koordinátor/ka" "Koordinátor" "Koordinátorka" %} krajského sdružení
+    </p>
+  {% endif %}
 </div>
 
 <div class="overflow-x-auto">
-  <table class="table table--bordered table--condensed my-3">
+  <table class="table table--bordered table--condensed my-4">
     <tbody>
       {% if object.has_pseudonym %}
         {% if object.is_member_like or object.is_supporter_like and user.is_authenticated %}

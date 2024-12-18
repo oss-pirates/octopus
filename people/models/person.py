@@ -558,7 +558,10 @@ class Person(FieldChangeMixin, models.Model):
 
     @property
     def is_visible_in_directory(self):
-        return any((self.is_member_like, self.is_supporter_like))
+        return (
+            any((self.is_member_like, self.is_supporter_like))
+            or self.teammembership_set.active().exists()
+        )
 
     @property
     def is_candidate(self):
