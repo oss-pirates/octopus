@@ -130,6 +130,7 @@ class TeamAdmin(SimpleHistoryAdmin, ReadonlyAltFieldsMixin):
                     "contact_email",
                     "calendar_url",
                     "calendar_ical_url",
+                    "nextcloud_url",
                 )
             },
         ),

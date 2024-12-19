@@ -125,6 +125,12 @@ class Team(TreeNode):
         help_text="Veřejný odkaz pro sdílení kalendáře ve formátu iCal do kalendářových aplikací, pro integrace na weby, apod. (Ověř funkčnost v anonymním okně prohlížeče.)",
     )
     contact_email = models.EmailField("kontaktní email", null=True, blank=True)
+    nextcloud_url = models.URLField(
+        "odkaz na Mrak",
+        null=True,
+        blank=True,
+        help_text="Z podrobností týmové složky v Mraku zkopírujte „Interní odkaz“. Nevytvářejte a nevkládejte „Odkaz pro sdílení“!",
+    )
     # denormalizované KS a MS pro efektivní filtrování
     region = models.ForeignKey(
         "self",
@@ -267,6 +273,22 @@ class Team(TreeNode):
         ):
             group.update_name()
 
+    @property
+    def zulip_stream_url(self):
+        if not self.zulip_id:
+            return None
+        return settings.ZULIP_CHANNEL_URL.format(self.zulip_id)
+
+    @property
+    def zulip_stream_name(self):
+        if not self.zulip_id:
+            return None
+
+        if not hasattr(self, "_zulip_stream"):
+            self._zulip_stream = zulip_api.get_stream(self.zulip_id)
+
+        return f"# {self._zulip_stream.name}" if self._zulip_stream else None
+
     # pomocné funkce pro admin
 
     @admin.display(description="název")
@@ -287,14 +309,12 @@ class Team(TreeNode):
 
     @admin.display(description="Zulip kanál", ordering="is_terminated")
     def zulip_id_link(self):
-        if self.zulip_id:
-            stream = zulip_api.get_stream(self.zulip_id)
-            if stream:
-                return format_html(
-                    '<a href="{}" target="_blank"># {}</a>',
-                    settings.ZULIP_CHANNEL_URL.format(self.zulip_id),
-                    stream.name,
-                )
+        if self.zulip_stream_name:
+            return format_html(
+                '<a href="{}" target="_blank">{}</a>',
+                self.zulip_stream_url,
+                self.zulip_stream_name,
+            )
         return "-"
 
     @admin.display(description="odkaz na fórum", ordering="forum_id")

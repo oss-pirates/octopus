@@ -437,6 +437,7 @@ team_field_permissions = {
     "members_count":                (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
     "nalodeni_newsletter_id":       (_,  W,  _,  _,  _,  _,  _,  _,  _,  _,  _,  _),
     "name":                         (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
+    "nextcloud_url":                (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "note":                         (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "parent":                       (R,  W,  W,  R,  R,  W,  W,  W,  _,  _,  W,  _),
     "parent_link":                  (R,  R,  R,  R,  R,  R,  R,  R,  _,  _,  R,  _),
