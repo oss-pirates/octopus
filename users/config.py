@@ -360,6 +360,8 @@ election_party_field_permissions = {
 
 profile_field_permissions = {
     # field,                         KK, TO, AO, KaS,PO, KoK,PKS,PMS,RV, CVS,ST ,MAIL
+    "calendar_ical_url":            (R,  R,  W,  _,  R,  W,  W,  W,  _,  _,  _,  _),
+    "calendar_url":                 (R,  R,  W,  _,  R,  W,  W,  W,  _,  _,  _,  _),
     "directory_url_link":           (R,  R,  R,  _,  R,  R,  R,  R,  _,  _,  _,  _),
     "email":                        (R,  R,  W,  _,  R,  W,  W,  W,  _,  _,  _,  _),
     "facebook_url":                 (R,  R,  W,  _,  R,  W,  W,  W,  _,  _,  _,  _),

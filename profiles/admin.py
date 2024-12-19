@@ -51,6 +51,8 @@ class ProfileAdmin(
         "youtube_url",
         "flickr_url",
         "tiktok_url",
+        "calendar_url",
+        "calendar_ical_url",
     )
 
     readonly_fields_alts = (

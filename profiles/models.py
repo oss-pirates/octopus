@@ -37,6 +37,7 @@ class Profile(models.Model):
         db_index=True,
     )
     is_deleted = models.BooleanField("smazaný", default=False, db_index=True)
+    changed_at = models.DateTimeField("změněno", auto_now=True)
 
     lide_db_id = models.IntegerField(
         "ID v databázi Lidé", unique=True, null=True, blank=True
@@ -54,6 +55,18 @@ class Profile(models.Model):
     mastodon_url = models.URLField("Mastodon URL", blank=True, null=True)
     text_short = models.TextField("krátké shrnutí", null=True, default=None)
     text_long = MarkdownxField("text medailonku", null=True, default=None)
+    calendar_url = models.URLField(
+        "URL kalendáře",
+        null=True,
+        blank=True,
+        help_text="Veřejný odkaz na přímé zobrazení kalendáře (stránku s kalendářem) ve webovém prohlížeči. (Ověř funkčnost v anonymním okně prohlížeče.)",
+    )
+    calendar_ical_url = models.URLField(
+        "URL kalendáře iCal",
+        null=True,
+        blank=True,
+        help_text="Veřejný odkaz pro sdílení kalendáře ve formátu iCal do kalendářových aplikací, pro integrace na weby, apod. (Ověř funkčnost v anonymním okně prohlížeče.)",
+    )
     photo = models.ImageField(
         "fotografie",
         upload_to=profile_photo_path,

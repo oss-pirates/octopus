@@ -257,6 +257,7 @@ class ProfileDetailView(DetailView):
             or self.object.mastodon_url
             or self.object.youtube_url
             or self.object.web_url
+            or self.object.calendar_url
             or self.object.person.has_pseudonym
         )
         return context

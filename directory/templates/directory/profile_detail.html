@@ -54,6 +54,12 @@
             <td><a href="{{ object.web_url }}" rel="me">{{ object.web_url }}</a></td>
           </tr>
         {% endif %}
+        {% if object.calendar_url %}
+          <tr>
+            <td>Kalendář</td>
+            <td><a href="{{ object.calendar_url }}" rel="me">{{ object.calendar_url }}</a></td>
+          </tr>
+        {% endif %}
         {% if object.facebook_url %}
           <tr>
             <td>Facebook</td>
@@ -116,6 +122,7 @@
 
 <div class="content-block">
   <p class="alert alert--grey-125 alert--faded mt-16">
+    Poslední aktualizace proběhla {{ object.changed_at|date:"DATE_FORMAT" }}.<br>
     Informace zde uvedené si spravuje osoba sama. Česká pirátská strana neručí za jejich pravdivost a aktuálnost.
   </p>
 </div>
