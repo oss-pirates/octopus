@@ -316,6 +316,8 @@ class ProfileForm(forms.ModelForm):
             "tiktok_url",
             "mastodon_url",
             "photo",
+            "calendar_url",
+            "calendar_ical_url",
         ]
         widgets = {
             "text_short": forms.Textarea(attrs={"rows": 5, "cols": 40}),
