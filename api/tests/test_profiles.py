@@ -32,6 +32,8 @@ def test_profile(api_call, profile_factory, image_file):
                 textLong
                 url
                 photo
+                calendarUrl
+                calendarIcalUrl
             }
         }
         """,
@@ -54,6 +56,8 @@ def test_profile(api_call, profile_factory, image_file):
         "textLong": profile.text_long,
         "url": profile.directory_url,
         "photo": profile.photo_url,
+        "calendarUrl": profile.calendar_url,
+        "calendarIcalUrl": profile.calendar_ical_url,
     }
 
 

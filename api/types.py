@@ -173,6 +173,8 @@ class ProfileType(relay.Node):
     mastodon_url: strawberry.auto
     text_short: strawberry.auto
     text_long: Optional[str]
+    calendar_url: strawberry.auto
+    calendar_ical_url: strawberry.auto
 
     @strawberry_django.field(only=["id"])
     def url(self, root: Profile, info: Info) -> Optional[str]:

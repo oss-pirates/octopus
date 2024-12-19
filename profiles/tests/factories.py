@@ -20,6 +20,8 @@ class ProfileFactory(DjangoModelFactory):
     mastodon_url = Faker("uri")
     text_short = Faker("job")
     text_long = Faker("paragraph")
+    calendar_url = Faker("uri")
+    calendar_ical_url = Faker("uri")
 
     class Meta:
         model = Profile
