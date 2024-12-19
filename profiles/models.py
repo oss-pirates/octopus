@@ -83,6 +83,7 @@ class Profile(models.Model):
         verbose_name = "medailonek"
         verbose_name_plural = "medailonky"
         base_manager_name = "objects"
+        ordering = ("-changed_at",)
         constraints = [
             models.UniqueConstraint(
                 fields=["person", "kind"],

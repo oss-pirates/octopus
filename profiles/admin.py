@@ -23,7 +23,7 @@ class ProfileAdmin(
     preserve_filters = True
     form = ProfileForm
 
-    list_display = ("kind", "person_link", "directory_url_link")
+    list_display = ("kind", "person_link", "directory_url_link", "changed_at")
 
     list_filter = (
         "kind",
@@ -53,6 +53,7 @@ class ProfileAdmin(
         "tiktok_url",
         "calendar_url",
         "calendar_ical_url",
+        "changed_at",
     )
 
     readonly_fields_alts = (
