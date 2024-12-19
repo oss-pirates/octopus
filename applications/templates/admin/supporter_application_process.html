@@ -112,13 +112,13 @@ náležet.
       {% if not application.person.is_verified %}
       <div class="form-row">
         <ul class="messagelist">
-          <li class="warning">Osoba se stane registrovaným příznivcem po této registraci a ověření totožnosti!</li>
+          <li class="warning">Registraci příznivce lze provést až po ověření totožnosti!</li>
         </ul>
       </div>
       {% endif %}
 
       <div class="submit-row">
-        <input type="submit" value="registrovat příznivce" class="default" name="_save">
+        <input type="submit" value="registrovat příznivce" class="default" name="_save" {% if not application.person.is_verified %}disabled{% endif %}>
       </div>
     </div>
 
