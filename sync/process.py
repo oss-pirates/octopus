@@ -610,10 +610,14 @@ def sync_groups_to_keycloak(keydb, keyapi, *, dry_run=False, printer=print):
         Group.objects.filter(sync_to_keycloak=True).values_list("id", "rejman_code")
     )
     for id, name, octopus_id in groups:
-        if name != octo_names[octopus_id]:
-            printer(f"  + {name} -> {octo_names[octopus_id]}")
+        octo_name = octo_names.get(octopus_id)
+        if not octo_name:
+            printer(f"  - missing group {name}, id: {id}")
+            continue
+        if name != octo_name:
+            printer(f"  + {name} -> {octo_name}")
             if not dry_run:
-                keyapi.update_group_name(id, octo_names[octopus_id])
+                keyapi.update_group_name(id, octo_name)
 
     printer(". update groups titles...")
     group_ids = {rejman_code: id for id, rejman_code, title in groups}
