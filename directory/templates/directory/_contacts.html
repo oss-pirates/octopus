@@ -2,7 +2,9 @@
   <ul>
     {% if object.web_url %}<li><a href="{{ object.web_url }}">web sdružení</a></li>{% endif %}
     {% if object.calendar_url %}<li><a href="{{ object.calendar_url }}">kalendář</a></li>{% endif %}
-    {% if object.forum_url %}<li><a href="{{ object.forum_url }}">fórum</a></li>{% endif %}
+    {% if visibility <= visibility_choices.SHOW_TO_LOGGED_IN %}
+      {% if object.forum_url %}<li><a href="{{ object.forum_url }}">fórum</a></li>{% endif %}
+    {% endif %}
     {% if object.contact_email %}<li>email: <a href="mailto:{{ object.contact_email }}">{{ object.contact_email }}</a></li>{% endif %}
     {% for tm in koks %}
       <li>{{ tm.get_role_display}}: <a href="{% url "directory:person_detail" tm.person.id %}">{{ tm.person.display_name }}</a></li>

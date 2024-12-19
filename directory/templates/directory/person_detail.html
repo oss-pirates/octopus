@@ -60,16 +60,16 @@
           </td>
         </tr>
       {% endif %}
-      {% if object.contact_email and object.contact_email_visibility == object.Visibility.SHOW_TO_ANYONE %}
+      {% if object.contact_email and object.contact_email_visibility >= visibility %}
         <tr>
           <td>Email</td>
-          <td><a href="mailto:{{ object.contact_email }}">{{ object.contact_email }}</a></td>
+          <td>{% if object.contact_email_visibility < visibility.SHOW_TO_ANYONE %}<strong class="text-violet-400">*</strong> {% endif %}<a href="mailto:{{ object.contact_email }}">{{ object.contact_email }}</a></td>
         </tr>
       {% endif %}
-      {% if object.phone and object.phone_visibility == object.Visibility.SHOW_TO_ANYONE %}
+      {% if object.phone and object.phone_visibility >= visibility %}
         <tr>
           <td>Telefon</td>
-          <td><a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
+          <td>{% if object.phone_visibility < visibility.SHOW_TO_ANYONE %}<strong class="text-violet-400">*</strong> {% endif %}<a href="tel:{{ object.phone }}">{{ object.phone }}</a></td>
         </tr>
       {% endif %}
       <tr>
@@ -97,6 +97,14 @@
     </tbody>
   </table>
 </div>
+
+{% if visibility < visibility_choices.SHOW_TO_ANYONE %}
+  {% if object.phone and object.phone_visibility >= visibility and object.phone_visibility < visibility_choices.SHOW_TO_ANYONE or object.contact_email and object.contact_email_visibility >= visibility and object.contact_email_visibility < visibility_choices.SHOW_TO_ANYONE %}
+    <div class="content-block">
+      <p><strong class="text-violet-400">*</strong> <em class="text-violet-500">důvěrný údaj viditelný pro vás</em></p>
+    </div>
+  {% endif %}
+{% endif %}
 
 {% if political_profile %}
   <h2 class="head-alt-sm my-10 mb-4">Politický medailonek</h2>

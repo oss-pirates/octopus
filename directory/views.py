@@ -13,6 +13,7 @@ from shared.sanitizers import extract_text
 from shared.search import search
 
 from .forms import SearchForm
+from .utils import VisibilityMixin
 
 
 class HomeView(TemplateView):
@@ -44,7 +45,7 @@ class AreaIndexView(TemplateView):
         return context
 
 
-class AreaDetailView(DetailView):
+class AreaDetailView(VisibilityMixin, DetailView):
     model = Team
 
     def get_template_names(self):
@@ -74,6 +75,18 @@ class AreaDetailView(DetailView):
             )
         )
 
+        context["suspended_members"] = Person.objects.filter(
+            id__in=Subquery(
+                TeamMembership.objects.active()
+                .filter(
+                    team__type=Team.Type.KF,
+                    team__region=self.object,
+                    person__status=Person.Status.SUSPENDED_MEMBER,
+                )
+                .values("person_id")
+            )
+        )
+
         context["supporters"] = Person.objects.filter(
             id__in=Subquery(
                 TeamMembership.objects.active()
@@ -81,6 +94,18 @@ class AreaDetailView(DetailView):
                     team__type=Team.Type.KS_REGP,
                     team__region=self.object,
                     person__status=Person.Status.SUPPORTER,
+                )
+                .values("person_id")
+            )
+        )
+
+        context["suspended_supporters"] = Person.objects.filter(
+            id__in=Subquery(
+                TeamMembership.objects.active()
+                .filter(
+                    team__type=Team.Type.KS_REGP,
+                    team__region=self.object,
+                    person__status=Person.Status.SUSPENDED_SUPPORTER,
                 )
                 .values("person_id")
             )
@@ -115,6 +140,18 @@ class AreaDetailView(DetailView):
             )
         )
 
+        context["suspended_members"] = Person.objects.filter(
+            id__in=Subquery(
+                TeamMembership.objects.active()
+                .filter(
+                    team__type=Team.Type.MF,
+                    team__district=self.object,
+                    person__status=Person.Status.SUSPENDED_MEMBER,
+                )
+                .values("person_id")
+            )
+        )
+
         context["supporters"] = Person.objects.filter(
             id__in=Subquery(
                 TeamMembership.objects.active()
@@ -122,6 +159,18 @@ class AreaDetailView(DetailView):
                     team__type=Team.Type.MS_REGP,
                     team__district=self.object,
                     person__status=Person.Status.SUPPORTER,
+                )
+                .values("person_id")
+            )
+        )
+
+        context["suspended_supporters"] = Person.objects.filter(
+            id__in=Subquery(
+                TeamMembership.objects.active()
+                .filter(
+                    team__type=Team.Type.MS_REGP,
+                    team__district=self.object,
+                    person__status=Person.Status.SUSPENDED_SUPPORTER,
                 )
                 .values("person_id")
             )
@@ -165,7 +214,7 @@ class AreaDetailView(DetailView):
         return response
 
 
-class PersonDetailView(DetailView):
+class PersonDetailView(VisibilityMixin, DetailView):
     model = Person
     template_name = "directory/person_detail.html"
 
