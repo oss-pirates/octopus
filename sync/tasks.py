@@ -4,6 +4,7 @@ import time
 from celery import shared_task
 from celery.utils.log import get_task_logger
 from django.conf import settings
+from redminelib.exceptions import ResourceNotFoundError
 
 from organization.models import Group
 from people.models import Person
@@ -233,7 +234,12 @@ def reactivate_zulip_user(zulip_id):
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
 def deactivate_redmine_user(redmine_id):
-    redmine_api.deactivate_user(redmine_id)
+    try:
+        redmine_api.deactivate_user(redmine_id)
+    except ResourceNotFoundError:
+        logger.warning(
+            "Tried to deactivate Redmine user ID %s which does not exists.", redmine_id
+        )
 
 
 @shared_task(autoretry_for=(Exception,), max_retries=None, retry_backoff=True)
