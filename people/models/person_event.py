@@ -12,6 +12,7 @@ NOTE_SUPPORTER_BEGIN = "Splněny podmínky RegP (ověření a přijetí)."
 NOTE_SUPPORTER_END_UNVERIFIED = (
     "Zrušen status RegP na základě storna ověření totožnosti."
 )
+NOTE_SUPPORTER_END_BY_MEMBERSHIP = "Ukončení RegP na základě vzniku členství."
 NOTE_MEMBERSHIP_BEGIN = "Splněny podmínky členství (přijetí, přihláška a platba)."
 NOTE_MEMBERSHIP_EXPULSED = "Na základě vyloučení člena."
 NOTE_SUSPENSION_PAYMENT_END = "Obnova členství po zaplacení příspěvku."
@@ -146,9 +147,47 @@ class PersonEvent(models.Model):
             self.person._change_reason = f"Událost: {self.get_event_display()}"
             self.person.save()
 
-    def _process_auto_events(self):
+    def _process_before_auto_events(self):
         """
-        Vyhodnotí a vygeneruje automatické události na základě předchozích událostí.
+        Vyhodnotí a vygeneruje automatické události předcházející událost.
+        """
+        if self.event == PersonEvent.Event.MEMBERSHIP_BEGIN:
+            if self.person.status == Person.Status.SUPPORTER:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.Event.SUPPORTER_END,
+                    is_auto=True,
+                    note=NOTE_SUPPORTER_END_BY_MEMBERSHIP,
+                )
+
+        elif self.event == PersonEvent.Event.DEATH:
+
+            if self.person.status in [
+                Person.Status.SUPPORTER,
+                Person.Status.SUSPENDED_SUPPORTER,
+            ]:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.Event.SUPPORTER_END,
+                    is_auto=True,
+                )
+
+            if self.person.status in [
+                Person.Status.MEMBER,
+                Person.Status.SUSPENDED_MEMBER,
+            ]:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.Event.MEMBERSHIP_END,
+                    is_auto=True,
+                )
+
+    def _process_after_auto_events(self):
+        """
+        Vyhodnotí a vygeneruje automatické události na základě události.
         """
         if self.event == PersonEvent.Event.SUPPORTER_ACCEPTED:
             # už je ověřen? tak je to RegP
@@ -271,11 +310,14 @@ class PersonEvent(models.Model):
                 f"Can't process guest membership begin. Missing guest team for person: {self.person}"
             )
 
+        if adding:
+            self._process_before_auto_events()
+
         super().save(*args, **kwargs)
 
         if adding:
             self._process_person_changes()
-            self._process_auto_events()
+            self._process_after_auto_events()
             process_team_membership(self)
             send_person_event_notifications(self)
             process_email_account(self)
@@ -462,6 +504,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.Event.SUPPORTER_END: {
         Person.Status.SUPPORTER,
         Person.Status.SUSPENDED_SUPPORTER,
+        Person.Status.DEAD,
     },
     PersonEvent.Event.SUPPORTER_BAN: _any_but_dead_statuses,
     PersonEvent.Event.SUPPORTER_BAN_END: _any_but_dead_statuses,
@@ -483,6 +526,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.Event.MEMBERSHIP_END: {
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,
+        Person.Status.DEAD,
     },
     PersonEvent.Event.MEMBERSHIP_EXPULSED: _any_but_dead_statuses,
     PersonEvent.Event.MEMBERSHIP_BAN: _any_but_dead_statuses,

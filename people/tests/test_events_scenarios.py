@@ -5,6 +5,7 @@ from ..models.person_event import (
     NOTE_MEMBERSHIP_BEGIN,
     NOTE_MEMBERSHIP_EXPULSED,
     NOTE_SUPPORTER_BEGIN,
+    NOTE_SUPPORTER_END_BY_MEMBERSHIP,
     NOTE_SUPPORTER_END_UNVERIFIED,
     NOTE_SUSPENSION_PAYMENT_END,
 )
@@ -389,6 +390,54 @@ def test_supporter__suspended_and_ended(date_gen, person, person_event_factory):
     ]
 
 
+def test_supporter__death(date_gen, person, person_event_factory):
+    create_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.DEATH
+    )
+    assert has_status(person, Person.Status.DEAD)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.SUPPORTER_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.SUPPORTER_ACCEPTED,
+        PersonEvent.Event.SUPPORTER_BEGIN,
+        PersonEvent.Event.SUPPORTER_END,
+        PersonEvent.Event.DEATH,
+    ]
+
+
+def test_supporter__suspended_death(date_gen, person, person_event_factory):
+    create_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person,
+        date=next(date_gen),
+        event=PersonEvent.Event.SUPPORTER_SUSPENSION_BEGIN,
+    )
+    assert has_status(person, Person.Status.SUSPENDED_SUPPORTER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.DEATH
+    )
+    assert has_status(person, Person.Status.DEAD)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.SUPPORTER_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.SUPPORTER_ACCEPTED,
+        PersonEvent.Event.SUPPORTER_BEGIN,
+        PersonEvent.Event.SUPPORTER_SUSPENSION_BEGIN,
+        PersonEvent.Event.SUPPORTER_END,
+        PersonEvent.Event.DEATH,
+    ]
+
+
 def test_citizen_to_member__last_event_payment(date_gen, person, person_event_factory):
     person_event_factory(
         person=person, date=next(date_gen), event=PersonEvent.Event.REGISTRATION
@@ -591,6 +640,13 @@ def test_supporter_to_member__last_event_payment(
     )
     assert PersonEvent.objects.filter(
         is_auto=True,
+        event=PersonEvent.Event.SUPPORTER_END,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_END_BY_MEMBERSHIP,
+    ).exists()
+    assert PersonEvent.objects.filter(
+        is_auto=True,
         event=PersonEvent.Event.MEMBERSHIP_BEGIN,
         date=event.date,
         person=person,
@@ -609,6 +665,7 @@ def test_supporter_to_member__last_event_payment(
         PersonEvent.Event.MEMBERSHIP_ACCEPTED,
         PersonEvent.Event.MEMBERSHIP_APPLICATION,
         PersonEvent.Event.PAYMENT_PAIRED,
+        PersonEvent.Event.SUPPORTER_END,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
     ]
 
@@ -640,6 +697,13 @@ def test_supporter_to_member__last_event_application(
     )
     assert PersonEvent.objects.filter(
         is_auto=True,
+        event=PersonEvent.Event.SUPPORTER_END,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_END_BY_MEMBERSHIP,
+    ).exists()
+    assert PersonEvent.objects.filter(
+        is_auto=True,
         event=PersonEvent.Event.MEMBERSHIP_BEGIN,
         date=event.date,
         person=person,
@@ -658,6 +722,7 @@ def test_supporter_to_member__last_event_application(
         PersonEvent.Event.MEMBERSHIP_ACCEPTED,
         PersonEvent.Event.PAYMENT_PAIRED,
         PersonEvent.Event.MEMBERSHIP_APPLICATION,
+        PersonEvent.Event.SUPPORTER_END,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
     ]
 
@@ -689,6 +754,13 @@ def test_supporter_to_member__last_event_acceptation(
     )
     assert PersonEvent.objects.filter(
         is_auto=True,
+        event=PersonEvent.Event.SUPPORTER_END,
+        date=event.date,
+        person=person,
+        note=NOTE_SUPPORTER_END_BY_MEMBERSHIP,
+    ).exists()
+    assert PersonEvent.objects.filter(
+        is_auto=True,
         event=PersonEvent.Event.MEMBERSHIP_BEGIN,
         date=event.date,
         person=person,
@@ -707,6 +779,7 @@ def test_supporter_to_member__last_event_acceptation(
         PersonEvent.Event.MEMBERSHIP_APPLICATION,
         PersonEvent.Event.PAYMENT_PAIRED,
         PersonEvent.Event.MEMBERSHIP_ACCEPTED,
+        PersonEvent.Event.SUPPORTER_END,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
     ]
 
@@ -753,6 +826,7 @@ def test_member__former_supporter__end_by_request(
         PersonEvent.Event.MEMBERSHIP_ACCEPTED,
         PersonEvent.Event.MEMBERSHIP_APPLICATION,
         PersonEvent.Event.PAYMENT_PAIRED,
+        PersonEvent.Event.SUPPORTER_END,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
         PersonEvent.Event.MEMBERSHIP_END,
     ]
@@ -828,6 +902,7 @@ def test_member__former_supporter__expulsed(date_gen, person, person_event_facto
         PersonEvent.Event.MEMBERSHIP_ACCEPTED,
         PersonEvent.Event.MEMBERSHIP_APPLICATION,
         PersonEvent.Event.PAYMENT_PAIRED,
+        PersonEvent.Event.SUPPORTER_END,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
         PersonEvent.Event.MEMBERSHIP_EXPULSED,
         PersonEvent.Event.SUPPORTER_BAN,
@@ -1330,6 +1405,56 @@ def test_member__end_by_late_payment(date_gen, person, person_event_factory):
         PersonEvent.Event.PAYMENT_REMINDER,
         PersonEvent.Event.SUSPENSION_PAYMENT,
         PersonEvent.Event.MEMBERSHIP_END,
+    ]
+
+
+def test_member__death(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.DEATH
+    )
+    assert has_status(person, Person.Status.DEAD)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.MEMBERSHIP_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.MEMBERSHIP_ACCEPTED,
+        PersonEvent.Event.MEMBERSHIP_APPLICATION,
+        PersonEvent.Event.PAYMENT_PAIRED,
+        PersonEvent.Event.MEMBERSHIP_BEGIN,
+        PersonEvent.Event.MEMBERSHIP_END,
+        PersonEvent.Event.DEATH,
+    ]
+
+
+def test_member__suspended_death(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.Status.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.DEATH
+    )
+    assert has_status(person, Person.Status.DEAD)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.MEMBERSHIP_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.MEMBERSHIP_ACCEPTED,
+        PersonEvent.Event.MEMBERSHIP_APPLICATION,
+        PersonEvent.Event.PAYMENT_PAIRED,
+        PersonEvent.Event.MEMBERSHIP_BEGIN,
+        PersonEvent.Event.SUSPENSION_BEGIN,
+        PersonEvent.Event.MEMBERSHIP_END,
+        PersonEvent.Event.DEATH,
     ]
 
 

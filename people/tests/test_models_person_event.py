@@ -67,11 +67,12 @@ def test_unexpected_event__allow_update(person, person_event_factory):
 
 
 def test_no_side_effects_on_update(mocker, person_wht, person_event_factory):
-    m1 = mocker.patch.object(PersonEvent, "_process_person_changes")
-    m2 = mocker.patch.object(PersonEvent, "_process_auto_events")
-    m3 = mocker.patch("people.models.person_event.process_team_membership")
-    m4 = mocker.patch("people.models.person_event.send_person_event_notifications")
-    m5 = mocker.patch("people.models.person_event.process_email_account")
+    m1 = mocker.patch.object(PersonEvent, "_process_before_auto_events")
+    m2 = mocker.patch.object(PersonEvent, "_process_person_changes")
+    m3 = mocker.patch.object(PersonEvent, "_process_after_auto_events")
+    m4 = mocker.patch("people.models.person_event.process_team_membership")
+    m5 = mocker.patch("people.models.person_event.send_person_event_notifications")
+    m6 = mocker.patch("people.models.person_event.process_email_account")
     event = person_event_factory(
         person=person_wht, event=PersonEvent.Event.MEMBERSHIP_BEGIN
     )
@@ -81,6 +82,7 @@ def test_no_side_effects_on_update(mocker, person_wht, person_event_factory):
     m3.assert_called_once()
     m4.assert_called_once()
     m5.assert_called_once()
+    m6.assert_called_once()
     event.save()
     # no more calls on update
     m1.assert_called_once()
@@ -88,6 +90,7 @@ def test_no_side_effects_on_update(mocker, person_wht, person_event_factory):
     m3.assert_called_once()
     m4.assert_called_once()
     m5.assert_called_once()
+    m6.assert_called_once()
 
 
 def test_guest_membership_begin_missing_guest_team(
