@@ -161,6 +161,36 @@ class PersonEvent(models.Model):
                     note=NOTE_SUPPORTER_END_BY_MEMBERSHIP,
                 )
 
+        elif self.event == PersonEvent.Event.MEMBERSHIP_END:
+            if self.person.status == Person.Status.SUSPENDED_MEMBER:
+                events = PersonEvent.get_events_list(self.person)
+                state = PersonEvent.determine_state(events)
+
+                if state["active_suspension_other"]:
+                    PersonEvent.objects.create(
+                        person=self.person,
+                        date=self.date,
+                        event=PersonEvent.Event.SUSPENSION_END,
+                        is_auto=True,
+                    )
+
+        elif self.event == PersonEvent.Event.MEMBERSHIP_EXPULSED:
+            PersonEvent.objects.create(
+                person=self.person,
+                date=self.date,
+                event=PersonEvent.Event.MEMBERSHIP_END,
+                is_auto=True,
+            )
+
+        elif self.event == PersonEvent.Event.SUPPORTER_END:
+            if self.person.status == Person.Status.SUSPENDED_SUPPORTER:
+                PersonEvent.objects.create(
+                    person=self.person,
+                    date=self.date,
+                    event=PersonEvent.Event.SUPPORTER_SUSPENSION_END,
+                    is_auto=True,
+                )
+
         elif self.event == PersonEvent.Event.DEATH:
 
             if self.person.status in [
@@ -174,7 +204,7 @@ class PersonEvent(models.Model):
                     is_auto=True,
                 )
 
-            if self.person.status in [
+            elif self.person.status in [
                 Person.Status.MEMBER,
                 Person.Status.SUSPENDED_MEMBER,
             ]:

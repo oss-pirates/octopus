@@ -386,6 +386,7 @@ def test_supporter__suspended_and_ended(date_gen, person, person_event_factory):
         PersonEvent.Event.SUPPORTER_ACCEPTED,
         PersonEvent.Event.SUPPORTER_BEGIN,
         PersonEvent.Event.SUPPORTER_SUSPENSION_BEGIN,
+        PersonEvent.Event.SUPPORTER_SUSPENSION_END,
         PersonEvent.Event.SUPPORTER_END,
     ]
 
@@ -433,6 +434,7 @@ def test_supporter__suspended_death(date_gen, person, person_event_factory):
         PersonEvent.Event.SUPPORTER_ACCEPTED,
         PersonEvent.Event.SUPPORTER_BEGIN,
         PersonEvent.Event.SUPPORTER_SUSPENSION_BEGIN,
+        PersonEvent.Event.SUPPORTER_SUSPENSION_END,
         PersonEvent.Event.SUPPORTER_END,
         PersonEvent.Event.DEATH,
     ]
@@ -863,6 +865,7 @@ def test_member__expulsed(date_gen, person, person_event_factory):
         PersonEvent.Event.MEMBERSHIP_APPLICATION,
         PersonEvent.Event.PAYMENT_PAIRED,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
+        PersonEvent.Event.MEMBERSHIP_END,
         PersonEvent.Event.MEMBERSHIP_EXPULSED,
         PersonEvent.Event.SUPPORTER_BAN,
         PersonEvent.Event.MEMBERSHIP_BAN,
@@ -904,6 +907,7 @@ def test_member__former_supporter__expulsed(date_gen, person, person_event_facto
         PersonEvent.Event.PAYMENT_PAIRED,
         PersonEvent.Event.SUPPORTER_END,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
+        PersonEvent.Event.MEMBERSHIP_END,
         PersonEvent.Event.MEMBERSHIP_EXPULSED,
         PersonEvent.Event.SUPPORTER_BAN,
         PersonEvent.Event.MEMBERSHIP_BAN,
@@ -1040,6 +1044,34 @@ def test_member__suspended(date_gen, person, person_event_factory):
         PersonEvent.Event.MEMBERSHIP_BEGIN,
         PersonEvent.Event.SUSPENSION_BEGIN,
         PersonEvent.Event.SUSPENSION_END,
+    ]
+
+
+def test_member__suspended_and_ended(date_gen, person, person_event_factory):
+    create_member(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUSPENSION_BEGIN
+    )
+    assert has_status(person, Person.Status.SUSPENDED_MEMBER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.MEMBERSHIP_END
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.MEMBERSHIP_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.MEMBERSHIP_ACCEPTED,
+        PersonEvent.Event.MEMBERSHIP_APPLICATION,
+        PersonEvent.Event.PAYMENT_PAIRED,
+        PersonEvent.Event.MEMBERSHIP_BEGIN,
+        PersonEvent.Event.SUSPENSION_BEGIN,
+        PersonEvent.Event.SUSPENSION_END,
+        PersonEvent.Event.MEMBERSHIP_END,
     ]
 
 
@@ -1453,6 +1485,7 @@ def test_member__suspended_death(date_gen, person, person_event_factory):
         PersonEvent.Event.PAYMENT_PAIRED,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
         PersonEvent.Event.SUSPENSION_BEGIN,
+        PersonEvent.Event.SUSPENSION_END,
         PersonEvent.Event.MEMBERSHIP_END,
         PersonEvent.Event.DEATH,
     ]
@@ -1591,6 +1624,7 @@ def test_guest_member__expulsed(date_gen, person, person_event_factory, guest_te
         PersonEvent.Event.PAYMENT_PAIRED,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
         PersonEvent.Event.GUEST_MEMBERSHIP_BEGIN,
+        PersonEvent.Event.MEMBERSHIP_END,
         PersonEvent.Event.MEMBERSHIP_EXPULSED,
         PersonEvent.Event.SUPPORTER_BAN,
         PersonEvent.Event.MEMBERSHIP_BAN,
