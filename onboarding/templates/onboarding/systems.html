@@ -36,29 +36,31 @@
   <p><a href="https://zulip.pirati.cz">Zulip</a> je <b>neveřejná</b> platforma pro přímý a skupinový chat formou otevřených či soukromých kanálů členěných do témat. Operativně na něm komunikují orgány, týmy a různé pracovní skupiny. Neslouží k oficiálním jednáním.<p>
   <p><b>Členové a registrovaní příznivci mají volný přístup</b> do otevřených kanálů. <b>Ostatní bytosti</b> mají obvykle přístup <b>pouze jako hosté</b>. Hosté nevidí žádné kanály a konverzace, pokud je do konkrétního kanálu nepřidá nějaký člen. Podrobnosti o výchozích kanálech <a href="https://wiki.pirati.cz/to/technicke-systemy/zulip">najdete na wiki</a>.</p>
   <p>Zulip lze používat v <a href="https://zulip.com/apps/">aplikacích pro počítače či mobilní telefony</a>. Nebo přes webové rozhraní na <a href="https://zulip.pirati.cz">zulip.pirati.cz</a></p>
-  <div class="card elevation-6 bg-grey-100">
-    <div class="card__body py-5">
-      {% if has_zulip %}
-        <p><i class="ico--checkbox-checked text-green-400 mr-1"></i> Máte účet v Zulipu. K přihlášení použijte Pirátskou identitu.</p>
-      {% else %}
-        <p><i class="ico--warning text-red-600 mr-1"></i> <span class="text-red-600">Pokud již máte účet v Zulipu, není propojen s vaší Pirátskou identitou.</span> Nevytvářejte nový, ale nastavte si v Zulipu váš registrační email (viz <a href="{% url "onboarding:contacts" %}">kontakty</a>). Během několika minut dojde k propojení účtů. K přihlášení do Zulipu bude poté sloužit Pirátská identita.</p>
-        {% if not user.person.is_supporter_like and not user.person.is_member_like %}
-          <p>Nejste člen ani registrovaný příznivec. Účet si vytvořte, pouze pokud vám někdo řekl, že tak máte učinit (vedoucí týmu se kterým spolupracujete apod.).</p>
-        {% endif %}
-        <form class="mt-6" method="post">
-          {% csrf_token %}
-          <div class="grid grid-cols-3 gap-4 row-gap-6 my-4 md:w-3/5">
-            {% include "onboarding/_form_field.html" with field=create_zulip_user_form.is_confirmed %}
-            <div>
-              <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none text-sm" name="create_zulip_user">
-                <div class="btn__body">vytvořit nový účet</div>
-              </button>
+  {% if show_zulip_form %}
+    <div class="card elevation-6 bg-grey-100">
+      <div class="card__body py-5">
+        {% if has_zulip %}
+          <p><i class="ico--checkbox-checked text-green-400 mr-1"></i> Máte účet v Zulipu. K přihlášení použijte Pirátskou identitu.</p>
+        {% else %}
+          <p><i class="ico--warning text-red-600 mr-1"></i> <span class="text-red-600">Pokud již máte účet v Zulipu, není propojen s vaší Pirátskou identitou.</span> Nevytvářejte nový, ale nastavte si v Zulipu váš registrační email (viz <a href="{% url "onboarding:contacts" %}">kontakty</a>). Během několika minut dojde k propojení účtů. K přihlášení do Zulipu bude poté sloužit Pirátská identita.</p>
+          {% if not user.person.is_supporter_like and not user.person.is_member_like %}
+            <p>Nejste člen ani registrovaný příznivec. Účet si vytvořte, pouze pokud vám někdo řekl, že tak máte učinit (vedoucí týmu se kterým spolupracujete apod.).</p>
+          {% endif %}
+          <form class="mt-6" method="post">
+            {% csrf_token %}
+            <div class="grid grid-cols-3 gap-4 row-gap-6 my-4 md:w-3/5">
+              {% include "onboarding/_form_field.html" with field=create_zulip_user_form.is_confirmed %}
+              <div>
+                <button class="btn btn--blue-300 btn--hoveractive btn--to-black max-w-none text-sm" name="create_zulip_user">
+                  <div class="btn__body">vytvořit nový účet</div>
+                </button>
+              </div>
             </div>
-          </div>
-        </form>
-      {% endif %}
+          </form>
+        {% endif %}
+      </div>
     </div>
-  </div>
+  {% endif %}
 </div>
 
 <h2 class="head-alt-sm mt-10 mb-4">Helios</h2>

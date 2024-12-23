@@ -1,7 +1,5 @@
-import hashlib
 import logging
 import re
-from datetime import date
 
 from django.contrib import messages
 from django.contrib.auth import logout
@@ -12,6 +10,7 @@ from django.shortcuts import redirect
 from django.views.generic import TemplateView
 
 from elections.models import Candidate
+from organization.models import TeamMembership
 from sync.connections import zulip_api
 from sync.process import create_zulip_user
 
@@ -42,10 +41,20 @@ class SystemsView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         person = self.request.user.person
 
+        context["show_zulip_form"] = False
         if person.zulip_id is None:
-            context["has_zulip"] = False
-            context["create_zulip_user_form"] = CreateZulipUserForm()
+            if (
+                person.is_member_like
+                or person.is_supporter_like
+                or person.teammembership_set.active().filter(
+                    role=TeamMembership.Role.CONTRACTOR
+                )
+            ):
+                context["show_zulip_form"] = True
+                context["has_zulip"] = False
+                context["create_zulip_user_form"] = CreateZulipUserForm()
         else:
+            context["show_zulip_form"] = True
             context["has_zulip"] = True
 
         if person.pirate_email and person.get_pirate_email_account().has_smtp:
