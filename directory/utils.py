@@ -22,16 +22,17 @@ class VisibilityMixin:
                 .filter(
                     team__shortcut__in=[
                         "AO",
-                        "AO-admin",
-                        "AO-admin-tymy",
+                        "AT",
+                        "chair",
                         "KK",
+                        "KP",
                         "KT",
                         "KaS",
                         "OM",
                         "PO",
                         "RK",
+                        "RP",
                         "TO",
-                        "TO-admin",
                     ]
                 )
                 .exists()
