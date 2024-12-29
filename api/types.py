@@ -261,6 +261,13 @@ class TeamType(relay.Node):
     is_terminated: strawberry.auto
     established: strawberry.auto
     jurisdiction: strawberry.auto
+    zulip_internal_url: strawberry.auto
+    forum_url: strawberry.auto
+    web_url: strawberry.auto
+    calendar_url: strawberry.auto
+    calendar_ical_url: strawberry.auto
+    contact_email: strawberry.auto
+    nextcloud_url: strawberry.auto
 
     @strawberry_django.field
     def children(
@@ -289,3 +296,7 @@ class TeamType(relay.Node):
         if filters is not strawberry.UNSET:
             return strawberry_django.filters.apply(filters, qs, info)
         return qs.active()
+
+    @strawberry_django.field(only=["zulip_id"])
+    def zulip_url(self, root: Team, info: Info) -> Optional[str]:
+        return root.zulip_url

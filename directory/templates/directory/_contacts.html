@@ -5,7 +5,7 @@
       {% if object.forum_url %}<li><a href="{{ object.forum_url }}">fórum</a></li>{% endif %}
     {% endif %}
     {% if visibility <= visibility_choices.SHOW_TO_SUPPORTERS %}
-      {% if object.zulip_stream_name %}<li>Zulip: <a href="{{ object.zulip_stream_url }}">{{ object.zulip_stream_name }}</a></li>{% endif %}
+      {% if object.zulip_stream_name %}<li>Zulip: <a href="{{ object.zulip_url }}">{{ object.zulip_stream_name }}</a></li>{% endif %}
       {% if object.nextcloud_url %}<li><a href="{{ object.nextcloud_url }}">složka v Mraku</a></li>{% endif %}
     {% endif %}
     {% if object.calendar_url %}<li><a href="{{ object.calendar_url }}">kalendář</a></li>{% endif %}

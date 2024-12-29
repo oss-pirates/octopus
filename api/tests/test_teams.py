@@ -25,6 +25,14 @@ def dummy_teams(team_factory):
         is_terminated=False,
         established=fake.past_date(),
         jurisdiction=fake.sentence(),
+        zulip_id=fake.pyint(),
+        zulip_internal_url=fake.url(),
+        forum_url=fake.url(),
+        web_url=fake.url(),
+        calendar_url=fake.url(),
+        calendar_ical_url=fake.url(),
+        contact_email=fake.ascii_email(),
+        nextcloud_url=fake.url(),
     )
     t2 = team_factory(
         parent=t1,
@@ -35,6 +43,14 @@ def dummy_teams(team_factory):
         is_terminated=False,
         established=fake.past_date(),
         jurisdiction=fake.sentence(),
+        zulip_id=fake.pyint(),
+        zulip_internal_url=fake.url(),
+        forum_url=fake.url(),
+        web_url=fake.url(),
+        calendar_url=fake.url(),
+        calendar_ical_url=fake.url(),
+        contact_email=fake.ascii_email(),
+        nextcloud_url=fake.url(),
     )
     t3 = team_factory(
         parent=t1,
@@ -45,6 +61,14 @@ def dummy_teams(team_factory):
         is_terminated=True,
         established=fake.past_date(),
         jurisdiction=fake.sentence(),
+        zulip_id=fake.pyint(),
+        zulip_internal_url=fake.url(),
+        forum_url=fake.url(),
+        web_url=fake.url(),
+        calendar_url=fake.url(),
+        calendar_ical_url=fake.url(),
+        contact_email=fake.ascii_email(),
+        nextcloud_url=fake.url(),
     )
     return (t1, t2, t3)
 
@@ -85,6 +109,14 @@ def test_team(api_call, dummy_teams):
                 isTerminated
                 established
                 jurisdiction
+                zulipUrl
+                zulipInternalUrl
+                forumUrl
+                webUrl
+                calendarUrl
+                calendarIcalUrl
+                contactEmail
+                nextcloudUrl
             }
         }
         """,
@@ -100,6 +132,14 @@ def test_team(api_call, dummy_teams):
         "isTerminated": team.is_terminated,
         "established": team.established.isoformat(),
         "jurisdiction": team.jurisdiction,
+        "zulipUrl": team.zulip_url,
+        "zulipInternalUrl": team.zulip_internal_url,
+        "forumUrl": team.forum_url,
+        "webUrl": team.web_url,
+        "calendarUrl": team.calendar_url,
+        "calendarIcalUrl": team.calendar_ical_url,
+        "contactEmail": team.contact_email,
+        "nextcloudUrl": team.nextcloud_url,
     }
 
 

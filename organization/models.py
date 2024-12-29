@@ -274,7 +274,7 @@ class Team(TreeNode):
             group.update_name()
 
     @property
-    def zulip_stream_url(self):
+    def zulip_url(self):
         if not self.zulip_id:
             return None
         return settings.ZULIP_CHANNEL_URL.format(self.zulip_id)
@@ -312,7 +312,7 @@ class Team(TreeNode):
         if self.zulip_stream_name:
             return format_html(
                 '<a href="{}" target="_blank">{}</a>',
-                self.zulip_stream_url,
+                self.zulip_url,
                 self.zulip_stream_name,
             )
         return "-"
