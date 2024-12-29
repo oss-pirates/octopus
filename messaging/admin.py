@@ -464,15 +464,22 @@ class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
     actions = None
     preserve_filters = True
 
-    list_display = ("name", "team_link", "costs_total", "costs_2024")
+    list_display = ("name", "team_link", "costs_total", "costs_2025", "costs_2024")
 
     list_select_related = ("team",)
 
-    readonly_fields = ("team_link", "costs_total", "costs_2024")
+    readonly_fields = ("team_link", "costs_total", "costs_2025", "costs_2024")
 
     def get_fields(self, request, obj=None):
         if obj:
-            return ("name", "team_link", "note", "costs_total", "costs_2024")
+            return (
+                "name",
+                "team_link",
+                "note",
+                "costs_total",
+                "costs_2025",
+                "costs_2024",
+            )
         return ("name", "team", "note")
 
     @admin.display(description="celkové náklady")
@@ -490,6 +497,19 @@ class SmsCounterAdmin(admin.ModelAdmin, TeamExtrasMixin):
             )
         ) + sum(
             obj.votingmessage_set.filter(sent_at__year=2024).values_list(
+                "sms_costs", flat=True
+            )
+        )
+        return f"{format_sms_costs(costs)} Kč"
+
+    @admin.display(description="náklady 2025")
+    def costs_2025(self, obj):
+        costs = sum(
+            obj.message_set.filter(sent_at__year=2025).values_list(
+                "sms_costs", flat=True
+            )
+        ) + sum(
+            obj.votingmessage_set.filter(sent_at__year=2025).values_list(
                 "sms_costs", flat=True
             )
         )
