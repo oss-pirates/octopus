@@ -13,6 +13,7 @@ from applications.views import (
     MembershipApplicationProcessView,
     MembershipApplicationRejectView,
     SupporterApplicationProcessView,
+    SupporterApplicationRejectView,
     VerificationApplicationProcessView,
 )
 from comments.views import CommentAuthorAutocomplete, DatedNoteAuthorAutocomplete
@@ -199,6 +200,11 @@ class OctopusAdminSite(AdminSite):
                 "applications/supporterapplication/<int:id>/process/",
                 SupporterApplicationProcessView,
                 "supporter_application_process",
+            ),
+            self.make_url(
+                "applications/supporterapplication/<int:id>/reject/",
+                SupporterApplicationRejectView,
+                "supporter_application_reject",
             ),
             self.make_url(
                 "applications/supporterapplication/<int:id>/deactivate/",

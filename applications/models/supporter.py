@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib import admin
 from django.db import models
 from django.urls import reverse
 from simple_history.models import HistoricalRecords
@@ -22,14 +23,24 @@ class SupporterApplication(
     class Status(models.TextChoices):
         NEW = "new", "nová"
         APPROVED = "approved", "schválená"
+        REJECTED = "rejected", "zamítnutá"
         CANCELLED = "cancelled", "zrušená"
         INACTIVE = "inactive", "neaktivní"
 
     STATUS_COLORS = {
         Status.NEW: Color.ORANGE,
         Status.APPROVED: Color.GREEN,
+        Status.REJECTED: Color.RED,
         Status.CANCELLED: Color.GREY,
         Status.INACTIVE: Color.PURPLE,
+    }
+
+    STATUS_ORDER = {
+        Status.NEW: 10,
+        Status.INACTIVE: 20,
+        Status.APPROVED: 30,
+        Status.REJECTED: 40,
+        Status.CANCELLED: 50,
     }
 
     status = models.CharField(
@@ -39,6 +50,7 @@ class SupporterApplication(
         default=Status.NEW,
         db_index=True,
     )
+    status_order = models.IntegerField("pořadí dle statusu", default=100)
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
     team = models.ForeignKey(
         Team, verbose_name="oblastní sdružení", on_delete=models.PROTECT
@@ -54,19 +66,20 @@ class SupporterApplication(
     )
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="schválil*a",
+        verbose_name="zpracoval*a",
         on_delete=models.PROTECT,
         related_name="approved_supporter_applications",
         related_query_name="approved_supporter_application",
         null=True,
         blank=True,
     )
+    rejection_reason = models.TextField("odůvodnění zamítnutí", null=True, blank=True)
     history = HistoricalRecords()
 
     class Meta:
         verbose_name = "žádost registrace příznivce"
         verbose_name_plural = "žádosti registrace příznivců"
-        ordering = ("-status", "-created_at")
+        ordering = ("status_order", "-created_at")
         permissions = [
             ("process_supporter", "Může provést registraci příznivce"),
             ("deactivate_supporterapplication", "Může provést zneaktivnění žádosti"),
@@ -83,6 +96,9 @@ class SupporterApplication(
                 )
             else:
                 del kwargs["_using_correct_create"]
+
+        self.status_order = self.STATUS_ORDER[self.status]
+
         super().save(*args, **kwargs)
 
     @classmethod
@@ -160,6 +176,28 @@ class SupporterApplication(
             is_auto=False,
         )
 
+    def reject(self, user, rejection_reason):
+        """
+        Zamítne žádost stát se RegP.
+        """
+        if self.status != SupporterApplication.Status.NEW:
+            raise ValueError("Zamítnout lze pouze nová žádost.")
+
+        self.status = SupporterApplication.Status.REJECTED
+        self.approved_by = user
+        self.rejection_reason = rejection_reason
+        self._history_user = user
+        self.save()
+
+        # vytvoříme event
+        PersonEvent.objects.create(
+            person=self.person,
+            set_by=user,
+            date=self.changed_at.date(),
+            event=PersonEvent.Event.SUPPORTER_REJECTED,
+            is_auto=False,
+        )
+
     def can_process(self, user):
         """
         Může uživatel zpracovat tuto žádost?
@@ -209,3 +247,9 @@ class SupporterApplication(
         return reverse(
             "admin:applications_supporterapplication_change", args=(self.id,)
         )
+
+    # pomocné funkce pro admin
+
+    @admin.display(description="status", ordering="status_order")
+    def colored_status(self):
+        return super().colored_status()

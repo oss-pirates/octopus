@@ -14,6 +14,7 @@ from .forms import (
     MembershipApplicationProcessForm,
     MembershipApplicationRejectForm,
     SupporterApplicationProcessForm,
+    SupporterApplicationRejectForm,
     VerificationApplicationProcessForm,
 )
 from .models import MembershipApplication, SupporterApplication, VerificationApplication
@@ -167,6 +168,62 @@ class SupporterApplicationProcessView(FormView):
 
         messages.success(
             self.request, f"Registrace příznivce {application.person} proběhla úspěšně"
+        )
+        return super().form_valid(form)
+
+
+class SupporterApplicationRejectView(FormView):
+    template_name = "admin/supporter_application_reject.html"
+    form_class = SupporterApplicationRejectForm
+
+    def get_success_url(self):
+        return reverse("admin:applications_supporterapplication_changelist")
+
+    def get_supporter_application(self):
+        return SupporterApplication.objects.select_related("person", "team").get(
+            id=self.kwargs["id"]
+        )
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.application = self.get_supporter_application()
+        except SupporterApplication.DoesNotExist:
+            logger.exception("SupporterApplication does not exists.")
+            messages.warning(self.request, "Žádost neexistuje.")
+            return redirect(self.get_success_url())
+
+        if not self.application.can_process(self.request.user):
+            logger.warning(
+                "Missing permissions for processing supporter application.",
+                extra={
+                    "user_id": self.request.user.id,
+                    "supporter_application_id": self.kwargs["id"],
+                },
+            )
+            messages.warning(self.request, "Nemáte oprávnění k zamítnutí této žádosti.")
+            return redirect(self.get_success_url())
+
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "Zamítnout registraci příznivce"
+        context["application"] = self.application
+        return context
+
+    def form_valid(self, form):
+        application = self.get_supporter_application()
+
+        try:
+            application.reject(self.request.user, form.cleaned_data["rejection_reason"])
+        except ValueError as err:
+            form.add_error(None, str(err))
+            return self.form_invalid(form)
+
+        messages.success(
+            self.request,
+            f"Zamítnutí registrace příznivce {application.person} proběhla úspěšně",
         )
         return super().form_valid(form)
 

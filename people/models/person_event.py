@@ -35,6 +35,7 @@ class PersonEvent(models.Model):
             "supporter_end_unverified",
             "RegP - ukončení neověřen",
         )
+        SUPPORTER_REJECTED = "supporter_rejected", "RegP - zamítnutí"
         SUPPORTER_END = "supporter_end", "RegP - ukončení"
         SUPPORTER_BAN = "supporter_ban", "RegP - zákaz"
         SUPPORTER_BAN_END = "supporter_ban_end", "RegP - konec zákazu"
@@ -528,6 +529,7 @@ EVENT_RESTRICTIONS = {
     PersonEvent.Event.SUPPORTER_APPLIED: {Person.Status.PERSON},
     PersonEvent.Event.SUPPORTER_ACCEPTED: {Person.Status.PERSON},
     PersonEvent.Event.SUPPORTER_BEGIN: {Person.Status.PERSON},
+    PersonEvent.Event.SUPPORTER_REJECTED: {Person.Status.PERSON},
     PersonEvent.Event.SUPPORTER_END_UNVERIFIED: {
         Person.Status.SUPPORTER,
         Person.Status.SUSPENDED_SUPPORTER,

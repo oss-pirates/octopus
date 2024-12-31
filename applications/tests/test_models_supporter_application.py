@@ -44,6 +44,12 @@ def inactive_application(supporter_application, user):
     return supporter_application
 
 
+@pytest.fixture
+def rejected_application(supporter_application, user):
+    supporter_application.reject(user, None)
+    return supporter_application
+
+
 def test_create_incorrectly(person):
     with pytest.raises(RuntimeError):
         SupporterApplication.objects.create(person=person)
@@ -90,7 +96,11 @@ def test_create__has_inactive_application(person_wht, user):
 
 @pytest.mark.parametrize(
     "old_status",
-    [SupporterApplication.Status.APPROVED, SupporterApplication.Status.CANCELLED],
+    [
+        SupporterApplication.Status.APPROVED,
+        SupporterApplication.Status.CANCELLED,
+        SupporterApplication.Status.REJECTED,
+    ],
 )
 def test_create__has_old_application(person_wht, user, old_status):
     application = SupporterApplication.create(person_wht, user)
@@ -133,7 +143,8 @@ def test_cancel(application_fixture, user, request):
 
 
 @pytest.mark.parametrize(
-    "application_fixture", ["cancelled_application", "approved_application"]
+    "application_fixture",
+    ["cancelled_application", "approved_application", "rejected_application"],
 )
 def test_cancel__wrong_status(application_fixture, user, request):
     application = request.getfixturevalue(application_fixture)
@@ -159,12 +170,49 @@ def test_approve(new_application, user, approver):
 
 @pytest.mark.parametrize(
     "application_fixture",
-    ["inactive_application", "approved_application", "cancelled_application"],
+    [
+        "inactive_application",
+        "approved_application",
+        "cancelled_application",
+        "rejected_application",
+    ],
 )
 def test_approve__wrong_status(application_fixture, approver, request):
     application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
         application.approve(approver)
+
+
+def test_reject(new_application, user, approver):
+    new_application.reject(approver, "reason")
+    new_application.refresh_from_db()
+    assert new_application.status == SupporterApplication.Status.REJECTED
+    assert new_application.created_by == user
+    assert new_application.approved_by == approver
+    assert new_application.rejection_reason == "reason"
+    assert PersonEvent.objects.filter(
+        person=new_application.person,
+        set_by=approver,
+        date=new_application.changed_at.date(),
+        event=PersonEvent.Event.SUPPORTER_REJECTED,
+        note=None,
+        is_auto=False,
+    ).exists()
+
+
+@pytest.mark.parametrize(
+    "application_fixture",
+    [
+        "inactive_application",
+        "approved_application",
+        "cancelled_application",
+        "rejected_application",
+    ],
+)
+def test_reject__wrong_status(application_fixture, approver, request):
+    application = request.getfixturevalue(application_fixture)
+    with pytest.raises(ValueError):
+        application.reject(approver, None)
 
 
 def test_can_process__no_permission(supporter_application, approver):
@@ -355,7 +403,12 @@ def test_deactivate(new_application, user):
 
 @pytest.mark.parametrize(
     "application_fixture",
-    ["inactive_application", "approved_application", "cancelled_application"],
+    [
+        "inactive_application",
+        "approved_application",
+        "cancelled_application",
+        "rejected_application",
+    ],
 )
 def test_deactivate__wrong_status(application_fixture, user, request):
     application = request.getfixturevalue(application_fixture)
@@ -371,7 +424,12 @@ def test_reactivate(inactive_application, user):
 
 @pytest.mark.parametrize(
     "application_fixture",
-    ["new_application", "approved_application", "cancelled_application"],
+    [
+        "new_application",
+        "approved_application",
+        "cancelled_application",
+        "rejected_application",
+    ],
 )
 def test_reactivate__wrong_status(application_fixture, user, request):
     application = request.getfixturevalue(application_fixture)

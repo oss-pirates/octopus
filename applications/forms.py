@@ -25,6 +25,15 @@ class SupporterApplicationProcessForm(forms.Form):
     )
 
 
+class SupporterApplicationRejectForm(forms.Form):
+    rejection_reason = forms.CharField(
+        label="odůvodnění zamítnutí",
+        required=True,
+        widget=forms.Textarea(attrs={"class": "wide-input"}),
+        help_text="Dle Stanov čl. 3 (3) je nutné zamítnutí registrace příznivce zdůvodnit.",
+    )
+
+
 class MembershipApplicationProcessForm(forms.Form):
     values_are_correct = forms.BooleanField(
         label="potvrzuji že osoba splňuje podmínky členství dle stanov",

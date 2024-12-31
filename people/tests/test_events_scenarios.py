@@ -260,6 +260,117 @@ def test_citizen_to_supporter__verification_cancelled(
     ]
 
 
+def test_citizen_to_supporter__not_verified__rejected(
+    date_gen, person, person_event_factory
+):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.REGISTRATION
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUPPORTER_APPLIED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.VERIFICATION_DONE
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUPPORTER_REJECTED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.SUPPORTER_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.SUPPORTER_REJECTED,
+    ]
+
+
+def test_citizen_to_supporter__not_verified__rejected__last_event_verification(
+    date_gen, person, person_event_factory
+):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.REGISTRATION
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUPPORTER_APPLIED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUPPORTER_REJECTED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.VERIFICATION_DONE
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.SUPPORTER_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.SUPPORTER_REJECTED,
+        PersonEvent.Event.VERIFICATION_DONE,
+    ]
+
+
+def test_citizen_to_supporter__already_verified__rejected(
+    date_gen, person, person_event_factory
+):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.REGISTRATION
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.VERIFICATION_DONE
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUPPORTER_APPLIED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.SUPPORTER_REJECTED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.SUPPORTER_APPLIED,
+        PersonEvent.Event.SUPPORTER_REJECTED,
+    ]
+
+
 def test_supporter__end_requested_and_applied_again(
     date_gen, person, person_event_factory
 ):

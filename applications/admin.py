@@ -437,7 +437,9 @@ class SupporterApplicationAdmin(
         return list_display
 
     def get_fieldsets(self, request, obj=None):
-        if request.user.has_perm("applications.process_supporter"):
+        if obj and obj.status == SupporterApplication.Status.REJECTED:
+            process_fields = ("approved_by", "rejection_reason")
+        elif request.user.has_perm("applications.process_supporter"):
             process_fields = ("approved_by", "process_link")
         else:
             process_fields = ("approved_by",)
@@ -455,7 +457,7 @@ class SupporterApplicationAdmin(
                     ]
                 },
             ),
-            ("zpracovat", {"fields": process_fields}),
+            ("POS", {"fields": process_fields}),
             (
                 "info",
                 {"fields": ("created_by", "created_at", "changed_at")},
@@ -480,8 +482,9 @@ class SupporterApplicationAdmin(
         if obj.status == SupporterApplication.Status.NEW:
             if obj.can_process(self.request.user):
                 return format_html(
-                    '<a href="{}">zpracovat</a>',
+                    '<a href="{}">zpracovat</a> | <a href="{}">zamítnout</a>',
                     reverse("admin:supporter_application_process", args=(obj.id,)),
+                    reverse("admin:supporter_application_reject", args=(obj.id,)),
                 )
         return "-"
 
