@@ -55,6 +55,12 @@ def inactive_application(membership_application, user):
     return membership_application
 
 
+@pytest.fixture
+def rejected_application(membership_application, user):
+    membership_application.reject(user, None, None)
+    return membership_application
+
+
 def test_create_incorrectly(person):
     with pytest.raises(RuntimeError):
         MembershipApplication.objects.create(person=person)
@@ -105,6 +111,7 @@ def test_create__has_new_application(person_wht, user, old_status):
     [
         MembershipApplication.Status.DONE,
         MembershipApplication.Status.CANCELLED,
+        MembershipApplication.Status.REJECTED,
     ],
 )
 def test_create__has_old_application(person_wht, user, old_status):
@@ -148,7 +155,12 @@ def test_cancel(application_fixture, user, request):
 
 @pytest.mark.parametrize(
     "application_fixture",
-    ["cancelled_application", "approved_application", "confirmed_application"],
+    [
+        "cancelled_application",
+        "approved_application",
+        "confirmed_application",
+        "rejected_application",
+    ],
 )
 def test_cancel__wrong_status(application_fixture, user, request):
     application = request.getfixturevalue(application_fixture)
@@ -181,12 +193,48 @@ def test_approve(membership_application, user, approver):
         "approved_application",
         "cancelled_application",
         "confirmed_application",
+        "rejected_application",
     ],
 )
 def test_approve__wrong_status(application_fixture, approver, request):
     application = request.getfixturevalue(application_fixture)
     with pytest.raises(ValueError):
         application.approve(approver, None)
+
+
+def test_reject(membership_application, user, approver):
+    membership_application.reject(approver, "https://foo.bar", "reason")
+    membership_application.refresh_from_db()
+    assert membership_application.status == MembershipApplication.Status.REJECTED
+    assert membership_application.created_by == user
+    assert membership_application.is_approved is False
+    assert membership_application.approved_by == approver
+    assert membership_application.acceptation_url == "https://foo.bar"
+    assert membership_application.rejection_reason == "reason"
+    assert PersonEvent.objects.filter(
+        person=membership_application.person,
+        set_by=approver,
+        date=membership_application.changed_at.date(),
+        event=PersonEvent.Event.MEMBERSHIP_REJECTED,
+        note="https://foo.bar",
+        is_auto=False,
+    ).exists()
+
+
+@pytest.mark.parametrize(
+    "application_fixture",
+    [
+        "inactive_application",
+        "approved_application",
+        "cancelled_application",
+        "confirmed_application",
+        "rejected_application",
+    ],
+)
+def test_reject__wrong_status(application_fixture, approver, request):
+    application = request.getfixturevalue(application_fixture)
+    with pytest.raises(ValueError):
+        application.reject(approver, None, None)
 
 
 def test_confirm(membership_application, user, approver, confirmer):
@@ -216,6 +264,7 @@ def test_confirm(membership_application, user, approver, confirmer):
         "inactive_application",
         "cancelled_application",
         "confirmed_application",
+        "rejected_application",
     ],
 )
 def test_confirm__wrong_status(application_fixture, confirmer, request):
@@ -466,6 +515,7 @@ def test_deactivate(new_application, user):
         "approved_application",
         "cancelled_application",
         "confirmed_application",
+        "rejected_application",
     ],
 )
 def test_deactivate__wrong_status(application_fixture, user, request):
@@ -487,6 +537,7 @@ def test_reactivate(inactive_application, user):
         "approved_application",
         "cancelled_application",
         "confirmed_application",
+        "rejected_application",
     ],
 )
 def test_reactivate__wrong_status(application_fixture, user, request):

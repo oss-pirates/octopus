@@ -12,6 +12,7 @@ from shared.utils import running_in_test_env
 from .forms import (
     MembershipApplicationConfirmForm,
     MembershipApplicationProcessForm,
+    MembershipApplicationRejectForm,
     SupporterApplicationProcessForm,
     VerificationApplicationProcessForm,
 )
@@ -343,6 +344,66 @@ class MembershipApplicationPdfView(WeasyTemplateResponseMixin, TemplateView):
                 args=(self.application.id,),
             )
         )
+
+
+class MembershipApplicationRejectView(FormView):
+    template_name = "admin/membership_application_reject.html"
+    form_class = MembershipApplicationRejectForm
+
+    def get_success_url(self):
+        return reverse("admin:applications_membershipapplication_changelist")
+
+    def get_membership_application(self):
+        return MembershipApplication.objects.select_related("person", "team").get(
+            id=self.kwargs["id"]
+        )
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.application = self.get_membership_application()
+        except MembershipApplication.DoesNotExist:
+            logger.exception("MembershipApplication does not exists.")
+            messages.warning(self.request, "Žádost neexistuje.")
+            return redirect(self.get_success_url())
+
+        if not self.application.can_process(self.request.user):
+            logger.warning(
+                "Missing permissions for rejecting membership application.",
+                extra={
+                    "user_id": self.request.user.id,
+                    "membership_application_id": self.kwargs["id"],
+                },
+            )
+            messages.warning(self.request, "Nemáte oprávnění k zamítnutí této žádosti.")
+            return redirect(self.get_success_url())
+
+        return super().get(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(self.kwargs["admin_site"].each_context(self.request))
+        context["title"] = "Zamítnout přihlášku člena"
+        context["application"] = self.application
+        return context
+
+    def form_valid(self, form):
+        application = self.get_membership_application()
+
+        try:
+            application.reject(
+                self.request.user,
+                form.cleaned_data["acceptation_url"],
+                form.cleaned_data["rejection_reason"],
+            )
+        except ValueError as err:
+            form.add_error(None, str(err))
+            return self.form_invalid(form)
+
+        messages.success(
+            self.request,
+            f"Zamítnutí žádosti o členství {application.person} proběhlo úspěšně",
+        )
+        return super().form_valid(form)
 
 
 class ApplicationDeactivateView(View):

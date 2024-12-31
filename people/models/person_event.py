@@ -44,6 +44,7 @@ class PersonEvent(models.Model):
         MEMBERSHIP_ACCEPTED = "membership_accepted", "členství - přijetí"
         MEMBERSHIP_APPLICATION = "membership_application", "členství - potvrzení"
         MEMBERSHIP_BEGIN = "membership_begin", "členství - vznik"
+        MEMBERSHIP_REJECTED = "membership_rejected", "členství - zamítnutí"
         MEMBERSHIP_END = "membership_end", "členství - ukončení"
         MEMBERSHIP_EXPULSED = "membership_expulsed", "členství - vyloučení"
         MEMBERSHIP_BAN = "membership_ban", "členství - zákaz"
@@ -553,6 +554,10 @@ EVENT_RESTRICTIONS = {
         Person.Status.SUPPORTER,
     },
     PersonEvent.Event.MEMBERSHIP_BEGIN: {Person.Status.PERSON, Person.Status.SUPPORTER},
+    PersonEvent.Event.MEMBERSHIP_REJECTED: {
+        Person.Status.PERSON,
+        Person.Status.SUPPORTER,
+    },
     PersonEvent.Event.MEMBERSHIP_END: {
         Person.Status.MEMBER,
         Person.Status.SUSPENDED_MEMBER,

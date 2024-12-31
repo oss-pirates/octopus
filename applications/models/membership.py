@@ -24,13 +24,15 @@ class MembershipApplication(
     """
     Źádost stát se členem.
 
-    Nehraj si s modelem přímo, ale použij metody `create`, `cancel` a `approve`.
+    Nehraj si s modelem přímo, ale použij metody `create`, `cancel`, `approve`,
+    `confirm`, `reject`.
     """
 
     class Status(models.TextChoices):
         NEW = "new", "nová"
         APPROVED = "approved", "schválená"
         DONE = "done", "dokončená"
+        REJECTED = "rejected", "zamítnutá"
         CANCELLED = "cancelled", "zrušená"
         INACTIVE = "inactive", "neaktivní"
 
@@ -38,8 +40,18 @@ class MembershipApplication(
         Status.NEW: Color.ORANGE,
         Status.APPROVED: Color.BLUE,
         Status.DONE: Color.GREEN,
+        Status.REJECTED: Color.RED,
         Status.CANCELLED: Color.GREY,
         Status.INACTIVE: Color.PURPLE,
+    }
+
+    STATUS_ORDER = {
+        Status.NEW: 10,
+        Status.APPROVED: 20,
+        Status.INACTIVE: 30,
+        Status.DONE: 40,
+        Status.REJECTED: 50,
+        Status.CANCELLED: 60,
     }
 
     status = models.CharField(
@@ -49,6 +61,7 @@ class MembershipApplication(
         default=Status.NEW,
         db_index=True,
     )
+    status_order = models.IntegerField("pořadí dle statusu", default=100)
     person = models.ForeignKey(Person, verbose_name="osoba", on_delete=models.PROTECT)
     team = models.ForeignKey(
         Team, verbose_name="oblastní sdružení", on_delete=models.PROTECT
@@ -66,7 +79,7 @@ class MembershipApplication(
     is_approved = models.BooleanField("schválena", default=False)
     approved_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="schválil*a",
+        verbose_name="zpracoval*a",
         on_delete=models.PROTECT,
         related_name="approved_membership_applications",
         related_query_name="approved_membership_application",
@@ -79,6 +92,7 @@ class MembershipApplication(
     redmine_issue_url = models.URLField(
         "odkaz na podání v Redmine", max_length=255, null=True, blank=True
     )
+    rejection_reason = models.TextField("odůvodnění zamítnutí", null=True, blank=True)
 
     is_confirmed = models.BooleanField("potvrzena", default=False)
     confirmed_by = models.ForeignKey(
@@ -96,7 +110,7 @@ class MembershipApplication(
     class Meta:
         verbose_name = "žádost stát se členem"
         verbose_name_plural = "žádosti stát se členy"
-        ordering = ("-status", "-created_at")
+        ordering = ("status_order", "-created_at")
         permissions = [
             ("process_membership", "Může provést přijetí člena"),
             ("confirm_membership", "Může provést potvrzení přijetí člena"),
@@ -114,6 +128,9 @@ class MembershipApplication(
                 )
             else:
                 del kwargs["_using_correct_create"]
+
+        self.status_order = self.STATUS_ORDER[self.status]
+
         super().save(*args, **kwargs)
 
     @property
@@ -229,6 +246,30 @@ class MembershipApplication(
             is_auto=False,
         )
 
+    def reject(self, user, decision_url, rejection_reason):
+        """
+        Zamítne žádost stát se členem.
+        """
+        if self.status != MembershipApplication.Status.NEW:
+            raise ValueError("Zamítnout lze pouze nová žádost.")
+
+        self.status = MembershipApplication.Status.REJECTED
+        self.acceptation_url = decision_url
+        self.rejection_reason = rejection_reason
+        self.approved_by = user
+        self._history_user = user
+        self.save()
+
+        # vytvoříme event
+        PersonEvent.objects.create(
+            person=self.person,
+            set_by=user,
+            date=self.changed_at.date(),
+            event=PersonEvent.Event.MEMBERSHIP_REJECTED,
+            is_auto=False,
+            note=decision_url,
+        )
+
     def can_process(self, user):
         """
         Může uživatel zpracovat tuto žádost?
@@ -299,6 +340,10 @@ class MembershipApplication(
         return self.person.past_political_membership is not None
 
     # pomocné funkce pro admin
+
+    @admin.display(description="status", ordering="status_order")
+    def colored_status(self):
+        return super().colored_status()
 
     @admin.display(description="přihláška")
     def paper_application_status(self):

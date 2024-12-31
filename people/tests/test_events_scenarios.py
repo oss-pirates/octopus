@@ -615,6 +615,41 @@ def test_citizen_to_member__last_event_acceptation(
     ]
 
 
+def test_citizen_to_member__rejected(date_gen, person, person_event_factory):
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.REGISTRATION
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.MEMBERSHIP_APPLIED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.VERIFICATION_APPLIED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.VERIFICATION_DONE
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.MEMBERSHIP_REJECTED
+    )
+    assert has_status(person, Person.Status.PERSON)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.MEMBERSHIP_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.MEMBERSHIP_REJECTED,
+    ]
+
+
 def test_supporter_to_member__last_event_payment(
     date_gen, person, person_event_factory
 ):
@@ -783,6 +818,31 @@ def test_supporter_to_member__last_event_acceptation(
         PersonEvent.Event.MEMBERSHIP_ACCEPTED,
         PersonEvent.Event.SUPPORTER_END,
         PersonEvent.Event.MEMBERSHIP_BEGIN,
+    ]
+
+
+def test_supporter_to_member__rejected(date_gen, person, person_event_factory):
+    create_supporter(person, person_event_factory, date_gen)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.MEMBERSHIP_APPLIED
+    )
+    assert has_status(person, Person.Status.SUPPORTER)
+
+    person_event_factory(
+        person=person, date=next(date_gen), event=PersonEvent.Event.MEMBERSHIP_REJECTED
+    )
+    assert has_status(person, Person.Status.SUPPORTER)
+
+    assert PersonEvent.get_events_list(person) == [
+        PersonEvent.Event.REGISTRATION,
+        PersonEvent.Event.SUPPORTER_APPLIED,
+        PersonEvent.Event.VERIFICATION_APPLIED,
+        PersonEvent.Event.VERIFICATION_DONE,
+        PersonEvent.Event.SUPPORTER_ACCEPTED,
+        PersonEvent.Event.SUPPORTER_BEGIN,
+        PersonEvent.Event.MEMBERSHIP_APPLIED,
+        PersonEvent.Event.MEMBERSHIP_REJECTED,
     ]
 
 

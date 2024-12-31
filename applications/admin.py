@@ -525,7 +525,6 @@ class MembershipApplicationAdmin(
         "has_payment",
         "is_confirmed_with_link",
         "team_name",
-        "approved_by",
         "created_at",
         "changed_at",
     )
@@ -664,18 +663,36 @@ class MembershipApplicationAdmin(
                     ),
                 },
             ),
-            (
-                "POS",
-                {
-                    "fields": (
-                        "is_approved_with_link",
-                        "approved_by",
-                        "acceptation_url",
-                        "acceptation_link",
-                    )
-                },
-            ),
         ]
+
+        if obj and obj.status == MembershipApplication.Status.REJECTED:
+            fieldsets += [
+                (
+                    "POS",
+                    {
+                        "fields": (
+                            "approved_by",
+                            "acceptation_url",
+                            "acceptation_link",
+                            "rejection_reason",
+                        )
+                    },
+                ),
+            ]
+        else:
+            fieldsets += [
+                (
+                    "POS",
+                    {
+                        "fields": (
+                            "is_approved_with_link",
+                            "approved_by",
+                            "acceptation_url",
+                            "acceptation_link",
+                        )
+                    },
+                ),
+            ]
 
         if obj and obj.is_approved:
             fieldsets += [
@@ -770,8 +787,9 @@ class MembershipApplicationAdmin(
 
         if obj.can_be_approved() and obj.can_process(self.request.user):
             return format_html(
-                '<img src="/static/admin/img/icon-no.svg"> <a href="{}">schválit</a>',
+                '<img src="/static/admin/img/icon-no.svg"> <a href="{}">schválit</a> | <a href="{}">zamítnout</a>',
                 reverse("admin:membership_application_process", args=(obj.id,)),
+                reverse("admin:membership_application_reject", args=(obj.id,)),
             )
 
         return format_html('<img src="/static/admin/img/icon-no.svg">')

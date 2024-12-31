@@ -44,3 +44,17 @@ class MembershipApplicationConfirmForm(forms.Form):
         initial=False,
         required=True,
     )
+
+
+class MembershipApplicationRejectForm(forms.Form):
+    acceptation_url = forms.URLField(
+        label="odkaz na zápis či jednání o zamítnutí",
+        required=True,
+        widget=forms.TextInput(attrs={"class": "wide-input"}),
+    )
+    rejection_reason = forms.CharField(
+        label="odůvodnění zamítnutí",
+        required=True,
+        widget=forms.Textarea(attrs={"class": "wide-input"}),
+        help_text="Dle Stanov čl. 3 (3) je nutné zamítnutí přihlášky zdůvodnit.",
+    )

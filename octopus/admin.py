@@ -11,6 +11,7 @@ from applications.views import (
     MembershipApplicationConfirmView,
     MembershipApplicationPdfView,
     MembershipApplicationProcessView,
+    MembershipApplicationRejectView,
     SupporterApplicationProcessView,
     VerificationApplicationProcessView,
 )
@@ -220,6 +221,11 @@ class OctopusAdminSite(AdminSite):
                 "applications/membershipapplication/<int:id>/confirm/",
                 MembershipApplicationConfirmView,
                 "membership_application_confirm",
+            ),
+            self.make_url(
+                "applications/membershipapplication/<int:id>/reject/",
+                MembershipApplicationRejectView,
+                "membership_application_reject",
             ),
             self.make_url(
                 "applications/membershipapplication/<int:id>/export_pdf/",
