@@ -1059,6 +1059,9 @@ AUTH_GROUPS = {
                 MembershipCondition(
                     type=Team.Type.KAS, role=TeamMembership.Role.MEMBER
                 ),
+                MembershipCondition(
+                    type=Team.Type.KAS, role=TeamMembership.Role.ASSISTANT
+                ),
             },
             permissions=default_permissions
             + message_permissions
@@ -1256,12 +1259,12 @@ AUTH_GROUPS = {
             name=GROUP_NAME_SENDER,
             bound_roles={
                 MembershipCondition(type=Team.Type.RP),
+                MembershipCondition(shortcut="chair", role=TeamMembership.Role.MEMBER),
                 MembershipCondition(shortcut="spam", role=TeamMembership.Role.MEMBER),
                 MembershipCondition(shortcut="KP", role=TeamMembership.Role.MEMBER),
                 MembershipCondition(shortcut="KT", role=TeamMembership.Role.HEAD),
                 MembershipCondition(shortcut="KT", role=TeamMembership.Role.DEPUTY_1),
                 MembershipCondition(shortcut="KT", role=TeamMembership.Role.ASSISTANT),
-                MembershipCondition(shortcut="RRT", role=TeamMembership.Role.ASSISTANT),
             },
             permissions=(
                 message_permissions
