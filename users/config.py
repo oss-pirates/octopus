@@ -1061,6 +1061,7 @@ AUTH_GROUPS = {
                 ),
             },
             permissions=default_permissions
+            + message_permissions
             + [
                 "add_paperapplication",
                 "change_paperapplication",
@@ -1255,18 +1256,11 @@ AUTH_GROUPS = {
             name=GROUP_NAME_SENDER,
             bound_roles={
                 MembershipCondition(type=Team.Type.RP),
-                MembershipCondition(
-                    type=Team.Type.DEPARTMENT, role=TeamMembership.Role.HEAD
-                ),
-                MembershipCondition(
-                    type=Team.Type.DEPARTMENT, role=TeamMembership.Role.DEPUTY_1
-                ),
-                MembershipCondition(
-                    type=Team.Type.DEPARTMENT, role=TeamMembership.Role.ASSISTANT
-                ),
-                MembershipCondition(shortcut="CVS", role=TeamMembership.Role.HEAD),
-                MembershipCondition(shortcut="CVS", role=TeamMembership.Role.ASSISTANT),
-                MembershipCondition(shortcut="SnP", role=TeamMembership.Role.ASSISTANT),
+                MembershipCondition(shortcut="spam", role=TeamMembership.Role.MEMBER),
+                MembershipCondition(shortcut="KP", role=TeamMembership.Role.MEMBER),
+                MembershipCondition(shortcut="KT", role=TeamMembership.Role.HEAD),
+                MembershipCondition(shortcut="KT", role=TeamMembership.Role.DEPUTY_1),
+                MembershipCondition(shortcut="KT", role=TeamMembership.Role.ASSISTANT),
                 MembershipCondition(shortcut="RRT", role=TeamMembership.Role.ASSISTANT),
             },
             permissions=(
