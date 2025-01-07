@@ -1,297 +1,294 @@
-# Chobotnice
+# Octopus
 
-Aplikace na správu lidí a organizační struktury Pirátské strany.
+Application for managing the people and organizational structure of the Pirate Party,
+and potentially other parties or volunteer-based organizations.
 
 [![code style: Black](https://img.shields.io/badge/code%20style-Black-000000)](https://github.com/psf/black)
 [![powered by: Django](https://img.shields.io/badge/powered%20by-Django-0C4B33)](https://www.djangoproject.com)
 
-## Pod pokličkou
+## Under the hood
 
-### Struktura projektu
+### Project structure
 
     .
-    ├── api             = app na GraphQL API
-    ├── applications    = app na žádosti o ověření, členství, atd.
-    ├── comments        = app na komentáře v administraci
-    ├── directory       = app na web adresáře
-    ├── elections       = app na volby a kandidátní listiny
-    ├── messages        = app na hromadné zprávy
-    ├── notifications   = app na emailové a jiné notifikace
-    ├── octopus         = app na admin rozhraní chobotnice
-    ├── onboarding      = app na web nalodění
-    ├── organization    = app na týmy a skupiny
-    ├── payments        = app na členské příspěvky
-    ├── people          = app na lidi
-    ├── profiles        = app na osobní medailonky
-    ├── sync            = app na synchronizace a importy
-    ├── users           = app s custom user modelem a SSO, apod.
-    ├── pj_octopus      = Django projekt s konfigurací admin rozhraní chobotnice
-    ├── pj_onboarding   = Django projekt s konfigurací webu nalodění
-    ├── pj_directory    = Django projekt s konfigurací webu adresáře
-    └── pj_api          = Django projekt s konfigurací GraphQL API
+    ├── api             = app for GraphQL API
+    ├── applications    = app for membership applications, etc.
+    ├── comments        = app for comments in admin
+    ├── directory       = app for directory web UI
+    ├── elections       = app for organizing elections and candidates
+    ├── emails          = app for managing email mailboxes and aliases
+    ├── messages        = app for group messaging by emails, SMS, Zulip
+    ├── notifications   = app for notifications by email, etc.
+    ├── octopus         = app for main admin UI
+    ├── onboarding      = app for onboardin web UI
+    ├── organization    = app for teams and groups
+    ├── payments        = app for membership payments
+    ├── people          = app for people management
+    ├── profiles        = app for personal CV's
+    ├── sync            = app for synchronizations with other systems
+    ├── users           = app for custom user model with SSO, etc.
+    ├── pj_octopus      = Django project for main admin UI
+    ├── pj_onboarding   = Django project for onboardin web UI
+    ├── pj_directory    = Django project for directory web UI
+    └── pj_api          = Django project for GraphQL API
 
-*Django weby se skládají z aplikací a projektů. Aplikace jsou funkční moduly,
-které plní roli od knihovny až po webové rozhraní. Ideálně jsou znovupoužitelné.
-Projekty jsou sada instalačních konfigurací pro sadu aplikací. A zde tedy máme
-tři projekty, pro tři webová rozhraní, které sdílejí stejné aplikace.*
+*Django websites consist of applications and projects. Applications are
+functional modules that serve roles ranging from libraries to web interfaces.
+Ideally, they are reusable. Projects are sets of installation configurations for
+a group of applications. In this case, we have three projects for three web 
+interfaces that share the same applications. And another project for serving
+API.*
 
 ### GraphQL API
 
-API je postaveno na standardu [GraphQL](https://graphql.org). Pro stránkování
-je implementována specifikace [Relay](https://relay.dev/docs/guides/graphql-server-specification/).
+The API is built on the [GraphQL](https://graphql.org) standard. For pagination,
+the [Relay](https://relay.dev/docs/guides/graphql-server-specification/) specification is implemented.
 
-#### Authorizace
+#### Authorization
 
-Pro přístup k neveřejným informacím v API je třeba spolu s požadavkem poslat
-v HTTP hlavičce authorizační token. Jako např.:
+To access non-public information in the API, you must include
+an authorization token in the HTTP header of your request. For example:
 
     Authorization: Bearer 5aMOd4a455JHJKhda4789dsapqPOj
 
 ## Deployment
 
-### Konfigurace
+### Configuration
 
-Protože máme tři Django projekty s konfigurací, může být potřeba zvolit který se
-má použít. A to přes proměnnou `DJANGO_SETTINGS_MODULE`, která má všude default
-vedoucí na `pj_octopus`. Chceme-li ale spustit např. `manage.py` pro jiný
-projekt, můžeme to udělat jako:
+Since we have four Django projects with configurations, it may be necessary
+to specify which one to use. This is done through the `DJANGO_SETTINGS_MODULE` variable,
+which defaults everywhere to `pj_octopus`.
+If you want to run `manage.py` for another project, you can do it like this:
 
     $ DJANGO_SETTINGS_MODULE="pj_onboarding.settings.dev" python manage.py runserver
 
-Je třeba nastavit environment proměnné:
+You need to set the following environment variables:
 
-| proměnná | default | popis |
+| variable | default | description |
 | --- | --- | --- |
-| `DATABASE_URL` | | DSN k databázi (např. `postgres://user:pass@localhost:5342/majak`) |
-| `OIDC_RP_REALM_URL` | | OpenID server realm URL (např. `http://localhost:8080/auth/realms/master/`) |
+| `DATABASE_URL` | | DSN for the database (e.g. `postgres://user:pass@localhost:5342/octopus`) |
+| `OIDC_RP_REALM_URL` | | OpenID server realm URL (e.g. `http://localhost:8080/auth/realms/master/`) |
 | `OIDC_RP_CLIENT_ID` | | OpenID Client ID |
 | `OIDC_RP_CLIENT_SECRET` | | OpenID Client Secret |
-| `CELERY_BROKER_URL` | | Celery Broker (např. `redis://localhost`) |
+| `CELERY_BROKER_URL` | | Celery Broker (e.g. `redis://localhost`) |
 
-V produkci musí být navíc nastaveno:
+In production, you must also set:
 
-| proměnná | default | popis |
+| variable | default | description |
 | --- | --- | --- |
-| `DJANGO_SECRET_KEY` | | tajný šifrovací klíč |
-| `DJANGO_ALLOWED_HOSTS` | | allowed hosts (více hodnot odděleno čárkami) |
-| `DJANGO_SETTINGS_MODULE` | `pj_octopus.settings.prod` | produkční settings |
-| `EMAIL_URL` | consolemail:// | DSN k emailovému serveru (např. `smtp://user:pass@localhost:25`) |
+| `DJANGO_SECRET_KEY` | | secret encryption key |
+| `DJANGO_ALLOWED_HOSTS` | | allowed hosts (comma-separated list) |
+| `DJANGO_SETTINGS_MODULE` | `pj_octopus.settings.prod` | production settings |
+| `EMAIL_URL` | consolemail:// | DSN for the email server (e.g. `smtp://user:pass@localhost:25`) |
 
-Různé:
+Miscellaneous:
 
-| proměnná | default | popis |
+| variable | default | description |
 | --- | --- | --- |
-| `OCTOPUS_ENV` | prod | `prod`/`test`/`dev` prostředí kde Chobotnice běží |
-| `SENTRY_DSN` | | pokud je zadáno, pády se reportují do Sentry |
-| `FORUM_DB_DSN` | | DSN k databázi fóra |
-| `NEXTCLOUD_DB_DSN` | | DSN k databázi Nextcloud |
-| `KEYCLOAK_DB_DSN` | | DSN k databázi Keycloak |
-| `KEYCLOAK_API_URL` | | URL k API Keycloak |
-| `KEYCLOAK_API_USER` | | uživatel k API Keycloak |
-| `KEYCLOAK_API_PASS` | | heslo k API Keycloak |
-| `KEYCLOAK_API_REALM` | | název realm k API Keycloak |
-| `KEYCLOAK_API_USER_REALM` | | název realm uživatele k API Keycloak (pokud se liší) |
-| `ALLOW_CHANGES_IN_REMOTE_SYSTEMS` | False | může provádět změny ve vzdálených systémech? Keycloak, Forum, ... |
-| `FIO_TOKEN` | | Fio API token k účtu členských příspěvků |
-| `BANNED_REGISTRATION_EMAILS`| pirati.cz | zakázané domény pro registrační emaily (více hodnot oddělených čárkami) |
-| `OCTOPUS_MATOMO_ID` | | Matomo ID pro Chobotnici |
-| `ONBOARDING_MATOMO_ID` | | Matomo ID pro nalodění |
-| `DIRECTORY_MATOMO_ID` | | Matomo ID pro adresář |
-| `OCTOPUS_URL` | https://chobotnice.pirati.cz | URL kde běží chobotnice |
-| `ONBOARDING_URL` | https://profil.pirati.cz | URL kde běží nalodění |
-| `DIRECTORY_URL` | https://lide.pirati.cz | URL kde běží adresář |
-| `DEFAULT_FROM_EMAIL` | `Členství <clenstvi@pirati.cz>` | Adresa odesílatele emailů z chobotnice |
-| `NOREPLY_FROM_EMAIL` | `noreply@pirati.cz` | Adresa odesílatele emailů bez odpovědi |
-| `MESSAGES_FROM_EMAIL` | `zpravy@pirati.cz` | Adresa odesílatele emailů zpráv |
-| `MESSAGES_FROM_NAME` | Zprávy od Pirátů | Jméno odesílatele emailů zpráv |
-| `VOTING_FROM_EMAIL` | `helios@pirati.cz` | Adresa odesílatele emailů hlasovacích zpráv |
-| `VOTING_FROM_NAME` | Pirati - Helios Voting | Jméno odesílatele emailů hlasovacích zpráv |
-| `SEND_NOTIFICATIONS` | True | Posílat notifikační zprávy/emaily |
-| `SEND_ONBOARDING_EMAILS` | True | Posílat emaily z nalodění (registrace apod.) |
-| `SEND_MESSAGES` | True | Posílat zprávy |
-| `ZULIP_DB_DSN` | | DSN k databázi Zulip |
-| `ZULIP_API_SITE` | https://zulip.pirati.cz | adresa kde běží Zulip |
-| `ZULIP_API_KEY` | | API klíč k Zulipu bota Chobotnice |
-| `ZULIP_API_EMAIL` | | e-mail bota Chobotnice |
-| `ZULIP_API_KEY_MESSAGES` | | API klíč k Zulipu pro bota na zprávy |
-| `ZULIP_API_EMAIL_MESSAGES` | | e-mail bota na zprávy |
-| `ZULIP_API_KEY_VOTING` | | API klíč k Zulipu pro bota na hlasovací zprávy |
-| `ZULIP_API_EMAIL_VOTING` | | e-mail bota na hlasovací zprávy |
-| `ZULIP_REALM_ID` | 2 | ID Zulip Realmu |
-| `ZULIP_DEFAULT_STREAMS` | | výchozí Zulip kanály pro nové uživatele (ID oddělené čárkou) |
-| `ZULIP_DEFAULT_STREAMS_MEMBER` | | výchozí Zulip kanály pro členy (ID oddělené čárkou) |
-| `ZULIP_DEFAULT_STREAMS_SUPPORTER` | | výchozí Zulip kanály pro RegP (ID oddělené čárkou) |
-| `MAILTRAIN_DB_DSN` | | DSN k databázi Mailtrain |
-| `MAILTRAIN_API_URL` | | URL k API Mailtrain |
-| `MAILTRAIN_API_TOKEN` | | token k API Mailtrain |
-| `NALODENI_DB_DSN` | | DSN k databázi Nalodění |
-| `EMPTY_ALIAS_EMAIL` | `ztraceno@pirati.cz` | cíl pro emailové účty typu alias bez definovaných cílů |
-| `ROUNDCUBE_DB_DSN` | | DSN k databázi Roundcube |
-| `HELIOS_URL` | https://helios.pirati.cz | URL k Helios |
-| `HELIOS_API_TOKEN` | | API token pro Helios |
-| `PZ_API_URL` | https://z.pirati.cz/api | URL k API Pirátského zkracovače |
-| `PZ_API_SECRET_FILE` | | cesta k Docker secret s klíčem pro API Pirátského zkracovače |
-| `PZ_SHORT_URL` | https://pi2.cz/ | základ pro zkrácené URL Pirátského zkracovače |
-| `REDMINE_URL` | https://redmine.pirati.cz | URL k Redmine |
-| `REDMINE_API_KEY` | | API key pro Redmine |
-| `REDMINE_DB_DSN` | | DSN k databázi Redmine |
+| `OCTOPUS_ENV` | prod | `prod`/`test`/`dev` environment where Octopus runs |
+| `SENTRY_DSN` | | if set, crashes are reported to Sentry |
+| `FORUM_DB_DSN` | | DSN for the forum database |
+| `NEXTCLOUD_DB_DSN` | | DSN for the Nextcloud database |
+| `KEYCLOAK_DB_DSN` | | DSN for the Keycloak database |
+| `KEYCLOAK_API_URL` | | URL to the Keycloak API |
+| `KEYCLOAK_API_USER` | | Keycloak API user |
+| `KEYCLOAK_API_PASS` | | Keycloak API password |
+| `KEYCLOAK_API_REALM` | | Keycloak API realm name |
+| `KEYCLOAK_API_USER_REALM` | | Keycloak user realm name (if different) |
+| `ALLOW_CHANGES_IN_REMOTE_SYSTEMS` | False | can make changes in remote systems? (Keycloak, Forum, etc.) |
+| `FIO_TOKEN` | | Fio API token for membership payments |
+| `BANNED_REGISTRATION_EMAILS` | pirati.cz | banned domains for registration emails (comma-separated) |
+| `OCTOPUS_MATOMO_ID` | | Matomo ID for Octopus |
+| `ONBOARDING_MATOMO_ID` | | Matomo ID for Onboarding |
+| `DIRECTORY_MATOMO_ID` | | Matomo ID for Directory |
+| `OCTOPUS_URL` | https://chobotnice.pirati.cz | URL where Octopus runs |
+| `ONBOARDING_URL` | https://nalodeni.pirati.cz | URL where Onboarding runs |
+| `DIRECTORY_URL` | https://lide.pirati.cz | URL where Directory runs |
+| `DEFAULT_FROM_EMAIL` | `Členství <clenstvi@pirati.cz>` | sender address for Octopus emails |
+| `NOREPLY_FROM_EMAIL` | `noreply@pirati.cz` | no-reply sender address |
+| `MESSAGES_FROM_EMAIL` | `zpravy@pirati.cz` | sender address for messages |
+| `MESSAGES_FROM_NAME` | Zprávy od Pirátů | sender name for messages |
+| `VOTING_FROM_EMAIL` | `helios@pirati.cz` | sender address for voting emails |
+| `VOTING_FROM_NAME` | Pirates - Helios Voting | sender name for voting emails |
+| `SEND_NOTIFICATIONS` | True | send notification messages/emails |
+| `SEND_ONBOARDING_EMAILS` | True | send onboarding (registration) emails |
+| `SEND_MESSAGES` | True | send messages |
+| `ZULIP_DB_DSN` | | DSN for the Zulip database |
+| `ZULIP_API_SITE` | https://zulip.pirati.cz | URL where Zulip runs |
+| `ZULIP_API_KEY` | | API key for Octopus Zulip bot |
+| `ZULIP_API_EMAIL` | | email of Octopus bot |
+| `ZULIP_API_KEY_MESSAGES` | | API key for message bot |
+| `ZULIP_API_EMAIL_MESSAGES` | | email for message bot |
+| `ZULIP_API_KEY_VOTING` | | API key for voting bot |
+| `ZULIP_API_EMAIL_VOTING` | | email for voting bot |
+| `ZULIP_REALM_ID` | 2 | Zulip Realm ID |
+| `ZULIP_DEFAULT_STREAMS` | | default Zulip channels for new users (IDs comma-separated) |
+| `ZULIP_DEFAULT_STREAMS_MEMBER` | | default Zulip channels for members (IDs comma-separated) |
+| `ZULIP_DEFAULT_STREAMS_SUPPORTER` | | default Zulip channels for supporters (IDs comma-separated) |
+| `MAILTRAIN_DB_DSN` | | DSN for the Mailtrain database |
+| `MAILTRAIN_API_URL` | | URL to the Mailtrain API |
+| `MAILTRAIN_API_TOKEN` | | API token for Mailtrain |
+| `NALODENI_DB_DSN` | | DSN for the Onboarding database |
+| `EMPTY_ALIAS_EMAIL` | `ztraceno@pirati.cz` | target for alias-type email accounts without defined destinations |
+| `ROUNDCUBE_DB_DSN` | | DSN for the Roundcube database |
+| `HELIOS_URL` | https://helios.pirati.cz | URL to Helios |
+| `HELIOS_API_TOKEN` | | API token for Helios |
+| `PZ_API_URL` | https://z.pirati.cz/api | URL to the Pirate URL shortener API |
+| `PZ_API_SECRET_FILE` | | path to Docker secret with the API key for the URL shortener |
+| `PZ_SHORT_URL` | https://pi2.cz/ | base for shortened URLs |
+| `REDMINE_URL` | https://redmine.pirati.cz | URL to Redmine |
+| `REDMINE_API_KEY` | | API key for Redmine |
+| `REDMINE_DB_DSN` | | DSN for the Redmine database |
 
 ### Management commands
 
-Pro vytvoření nebo aktualizaci skupin oprávnění je třeba zavolat command:
+To create or update permission groups, use:
 
 * `load_auth_groups`
 
-Je součástí `run.sh` pro spuštění aplikace v Docker kontejneru.
+This command is included in `run.sh` for running the app in a Docker container.
 
-Pro import jednotlivců, kteří nebyli v People, slouží command:
+You need to run Django `manage.py` commands via CRON in the background:
 
-* `import_person`
+* `clearsessions` - deletes expired sessions (daily to weekly)
+* `clean_duplicate_history --auto` - removes duplicate history records, see
+  [django-simple-history docs](https://django-simple-history.readthedocs.io/en/latest/utils.html)
+* `background_tasks` - various background jobs (cleanup, retrying failed emails, etc.)
+* `sync_zulip` - synchronization with Zulip
+* `refresh_groups` - updates groups (run after adding new group configurations)
 
-Přes CRON je třeba na pozadí spouštět Django `manage.py` commandy:
+Using Django Celery Beat, you must schedule regular tasks:
 
-* `clearsessions` - maže expirované sessions (denně až týdně)
-* `clean_duplicate_history --auto` - maže duplicitní záznamy v historii, viz
-  dokumentace [django-simple-history](https://django-simple-history.readthedocs.io/en/latest/utils.html)
-* `background_tasks` - různé úlohy na pozadí (úklid, odesílání emailů které selhaly, ...)
-  splatnosti
-* `sync_zulip` - synchronizace se Zulipem
-* `refresh_groups` - aktualizace skupin (pouštět po přidání nových konfigurací skupin)
+* `messages.tasks.send_scheduled_messages` - sends scheduled messages (~ every 5 min)
+* `payments.tasks.fetch_payments` - fetches membership payments from the Fio Bank API (~ every 5 min)
+* `payments.tasks.process_payments` - processes payment notifications and events (~ hourly during the day)
+* `sync.tasks.sync_groups_forum` - syncs groups with the forum (~ every 5 min)
+* `sync.tasks.sync_groups_nextcloud` - syncs groups with Nextcloud (~ every 5 min)
+* `sync.tasks.sync_groups_keycloak` - syncs groups with Keycloak (~ every 5 min)
+* `sync.tasks.sync_users_redmine` - syncs users with Redmine (~ every 5 min)
+* `sync.tasks.sync_groups_redmine` - syncs groups with Redmine (~ every 5 min)
 
-Pomocí Django Celery Beat je třeba nastavit pravidelné spouštění tasků:
+### Admin Theme
 
-* `messages.tasks.send_scheduled_messages` - posílá naplánované zprávy (~ 5 min)
-* `payments.tasks.fetch_payments` - stahuje platby členských příspěvků z API Fio banky (~ 5 min)
-* `payments.tasks.process_payments` - zpracovává notifikace a události plateb (~ 1 hod, ve dne)
-* `sync.tasks.sync_groups_forum` - sync skupin s fórem (~ 5 min)
-* `sync.tasks.sync_groups_nextcloud` - sync skupin s Nextcloud (~ 5 min)
-* `sync.tasks.sync_groups_keycloak` - sync skupin s Keycloak (~ 5 min)
-* `sync.tasks.sync_users_redmine` - sync uživatelů s Redmine (~ 5 min)
-* `sync.tasks.sync_groups_redmine` - sync skupin s Redmine (~ 5 min)
-
-### Téma pro admin
-
-Téma využívající [django-admin-interface](https://github.com/fabiocaccamo/django-admin-interface)
-nahrajete příkazem:
+The theme using [django-admin-interface](https://github.com/fabiocaccamo/django-admin-interface)
+can be loaded with:
 
     python manage.py loaddata admin_interface_theme_pirati.json
 
-Logo chobotnice je umístěno v `octopus/admin/static/admin/chobotnice.png`. Je
-třeba ho uploadovat v nastavení tématu "Piráti".
+The Octopus logo is located in `octopus/admin/static/admin/chobotnice.png`.
+It must be uploaded in the theme settings under "Pirates".
 
-Je tam i `chobotnice-test.png` pro odlišení testovací instalace a
-`chobotnice-dev.png` pro lokální vývojovou verzi.
+There is also `chobotnice-test.png` for test installations and
+`chobotnice-dev.png` for local development versions.
 
-## Vývoj
+## Development
 
-Pro vývoj je definován pomocný `Makefile` pro časté akce. Pro nápovědu zavolej:
+A helper `Makefile` is defined for common tasks. For help, run:
 
     $ make help
 
-### Lokální instalace a spuštění
+### Local installation and running
 
-#### Vytvoření virtualenv pro instalaci závislostí
+#### Create virtualenv for dependency installation
 
-Vytvoř virtualenv:
+Create the virtualenv:
 
     $ make venv
 
-Vytvoří virtualenv ve složce `.venv`. Předpokládá že výchozí `python` v terminálu
-je Python 3. Pokud tomu tak není, použijte třeba [Pyenv](https://github.com/pyenv/pyenv)
-pro instalaci více verzí Pythonu bez rizika rozbití systému.
+It creates a virtualenv in the `.venv` folder. It assumes the default terminal `python`
+is Python 3. If not, use [Pyenv](https://github.com/pyenv/pyenv)
+to install multiple Python versions safely.
 
-#### Aktivace virtualenvu
+#### Activate the virtualenv
 
-Před prací na projektu je třeba aktivovat virtualenv. To bohužel nejde dělat
-pomocí nástroje `make`. Je třeba zavolat příkaz:
+Before working on the project, activate the virtualenv.
+This cannot be done using `make`. You must run:
 
     $ source .venv/bin/activate
 
-Můžete asi na to vytvořit alias pro shell. Do `~/.bash_profile` nebo `~/.zshrc`
-nebo jiného konfiguračního souboru dle vašeho shellu přidejte:
+You can create a shell alias for this. Add to `~/.bash_profile`, `~/.zshrc`, or similar:
 
     alias senv='source .venv/bin/activate'
 
-A pak můžete virtualenv aktivovat pouze jednoduchým voláním:
+Then you can activate it simply with:
 
     $ senv
 
-Pro sofistikovanější řešení, které vám aktivuje virtualenv při změně adresáře na
-adresář s projektem, slouží nástroj [direnv](https://direnv.net/).
+For a more advanced solution that automatically activates the virtualenv when
+entering the project directory, use [direnv](https://direnv.net/).
 
-Deaktivace virtualenvu se dělá příkazem:
+Deactivate the virtualenv with:
 
     $ deactivate
 
-#### Instalace závislostí
+#### Install dependencies
 
-V aktivovaném virtualenvu spusťte:
+In the activated virtualenv, run:
 
     $ make install
 
-To nainstaluje Pythonní závislosti pro vývoj projektu na lokále.
+This installs Python dependencies for local project development.
 
-#### Nastavení environment proměnných
+#### Set environment variables
 
-Environment proměnné (viz konfigurace výše) se načítají ze souboru `.env`, který
-může vypadat takto:
+Environment variables (see configuration above) are loaded from the `.env` file,
+which may look like this:
 
     DATABASE_URL=postgres://db:db@localhost:5432/octopus
     OIDC_RP_REALM_URL=http://localhost:8080/auth/realms/master/
     OIDC_RP_CLIENT_ID=octopus
     OIDC_RP_CLIENT_SECRET=abcd
 
-Pro lokální vývoj obsahují settings tyto výchozí hodnoty:
+For local development, the settings include the following defaults:
 
     DEBUG = True
     ALLOWED_HOSTS = ["*"]
 
-### Management projektu
+### Project management
 
-#### Migrace databáze
+#### Database migrations
 
-Aplikuj migrace databáze:
+Apply database migrations:
 
     $ make migrate
 
-Při změně modelů vygeneruj migrace pomocí:
+When models change, generate migrations with:
 
     $ make migrations
 
-#### Spuštění development serveru
+#### Run development server
 
-Django development server s admin rozhraním chobotnice na portu `8008` se spustí
-příkazem:
+Start the Django development server with the Octopus admin interface on port `8008`:
 
     $ make run
 
-Poté můžete otevřít web na adrese [http://localhost:8008](http://localhost:8008)
+Then open [http://localhost:8008](http://localhost:8008)
 
-Obdobně lze spustit web nalodění (onborading) na portu `8009`:
+Similarly, you can run the onboarding web (profile) on port `8009`:
 
     $ make onrun
 
-Nebo web adresáře (directory) na portu `8010`:
+Or the directory web on port `8010`:
 
     $ make dirun
 
-Nebo API na portu `8011`:
+Or the API on port `8011`:
 
     $ make apirun
 
 #### Django shell
 
-Django shell používající `shell_plus` z Django extensions spustíte:
+Start Django shell using `shell_plus` from Django Extensions:
 
     $ make shell
 
-### Testy
+### Tests
 
-Používá se testovací framework [pytest](https://pytest.org). Spuštění testů:
+The [pytest](https://pytest.org) testing framework is used. Run tests with:
 
     $ pytest
 
-Případně přes `make`, ale bez možnosti parametrizovat spuštění testů:
+Or via `make` (without parameters):
 
     $ make test
 
@@ -299,48 +296,46 @@ Coverage report:
 
     $ make coverage
 
-Paralelizace testů pro rychlejší běh zejména všech zároveň:
+Parallel test execution for faster runs:
 
     $ pytest -n auto
 
 ### Code quality
 
-K formátování kódu se používá [black](https://github.com/psf/black). Doporučujeme
-ho nainstalovat do vašeho editoru kódu, aby soubory přeformátoval po uložení.
+Code formatting is handled by [black](https://github.com/psf/black).
+It’s recommended to configure your editor to auto-format files on save.
 
-Přeformátování kódu nástrojem `black` je součástí `pre-commit` hooks (viz níže).
+`black` formatting runs automatically as part of the `pre-commit` hooks (see below).
 
-Součástí `pre-commit` hooků je také automatické seřazení importů v Pythonních
-souborech nástrojem [isort](https://github.com/timothycrosley/isort/).
+The `pre-commit` hooks also automatically sort imports
+using [isort](https://github.com/timothycrosley/isort).
 
-### Pre-commit hooky
+### Pre-commit hooks
 
-Použivá se [pre-commit](https://pre-commit.com/) framework pro management git
-pre-commit hooks.
+The [pre-commit](https://pre-commit.com/) framework is used for managing Git pre-commit hooks.
 
-Máte-li pre-commit framework [nainstalovaný](https://pre-commit.com/#installation)
-spusttě příkaz:
+If you have pre-commit [installed](https://pre-commit.com/#installation), run:
 
     $ make install-hooks
 
-Ten naisntaluje hooky pro projekt. A poté při každém commitu dojde k požadovaným
-akcím na změněných souborech.
+This installs the hooks for the project. From then on, each commit
+will automatically run the defined actions on changed files.
 
-Ručně se dají hooky na všechny soubory spustit příkazem:
+To run hooks manually for all files:
 
     $ make hooks
 
-## Upgrade závislostí
+## Dependency upgrade
 
-K upgrade se používají [pip-tools](https://github.com/jazzband/pip-tools) (`pip install pip-tools`):
+To upgrade dependencies, use [pip-tools](https://github.com/jazzband/pip-tools) (`pip install pip-tools`):
 
     $ cd requirements/
     $ pip-compile -U base.in
     $ pip-compile -U prod.in
     $ pip-compile -U dev.in
 
-Tím se vygenerují `base.txt`, `prod.txt` a `dev.txt`.
+This generates `base.txt`, `prod.txt`, and `dev.txt`.
 
-Nebo to stejné lze provést příkazem:
+Alternatively, you can do the same with:
 
     $ make upgrade
